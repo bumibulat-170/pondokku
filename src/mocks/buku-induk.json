@@ -1,0 +1,82 @@
+{
+  "status": "success",
+  "code": 200,
+  "message": "Data buku induk berhasil dimuat",
+  "data": [
+    {
+      "id": "bi-1001",
+      "nomor_induk": "2026001",
+      "nisn": "0081234561",
+      "nama_lengkap": "Ahmad Fauzan Pratama",
+      "jenis_kelamin": "L",
+      "tempat_lahir": "Bandung",
+      "tanggal_lahir": "2010-04-15",
+      "tahun_masuk": "2025",
+      "kelas_rombel": "X-IPA-1",
+      "nama_wali": "Hendra Pratama",
+      "telepon_wali": "081234567890",
+      "alamat": "Jl. Merdeka No. 45, Kota Bandung",
+      "status": "AKTIF"
+    },
+    {
+      "id": "bi-1002",
+      "nomor_induk": "2026002",
+      "nisn": "0081234562",
+      "nama_lengkap": "Siti Nabila Azzahra",
+      "jenis_kelamin": "P",
+      "tempat_lahir": "Jakarta",
+      "tanggal_lahir": "2010-08-22",
+      "tahun_masuk": "2025",
+      "kelas_rombel": "X-IPA-2",
+      "nama_wali": "Rahmat Hidayat",
+      "telepon_wali": "081398765432",
+      "alamat": "Jl. Sudirman Kav. 12, Jakarta Selatan",
+      "status": "AKTIF"
+    },
+    {
+      "id": "bi-1003",
+      "nomor_induk": "2024089",
+      "nisn": "0079876543",
+      "nama_lengkap": "Dimas Aditya Nugroho",
+      "jenis_kelamin": "L",
+      "tempat_lahir": "Surabaya",
+      "tanggal_lahir": "2009-01-10",
+      "tahun_masuk": "2024",
+      "kelas_rombel": "XI-IPS-1",
+      "nama_wali": "Agus Nugroho",
+      "telepon_wali": "085711223344",
+      "alamat": "Jl. Diponegoro No. 88, Surabaya",
+      "status": "MUTASI"
+    },
+    {
+      "id": "bi-1004",
+      "nomor_induk": "2023045",
+      "nisn": "0068765432",
+      "nama_lengkap": "Nurul Hidayati",
+      "jenis_kelamin": "P",
+      "tempat_lahir": "Semarang",
+      "tanggal_lahir": "2008-11-03",
+      "tahun_masuk": "2023",
+      "kelas_rombel": "XII-IPA-1",
+      "nama_wali": "Muhammad Mansur",
+      "telepon_wali": "082133445566",
+      "alamat": "Jl. Pandanaran No. 10, Semarang",
+      "status": "LULUS"
+    },
+    {
+      "id": "bi-1005",
+      "nomor_induk": "2026005",
+      "nisn": "0087654321",
+      "nama_lengkap": "Muhammad Rizky Maulana",
+      "jenis_kelamin": "L",
+      "tempat_lahir": "Yogyakarta",
+      "tanggal_lahir": "2010-02-18",
+      "tahun_masuk": "2025",
+      "kelas_rombel": "X-IPS-2",
+      "nama_wali": "Slamet Maulana",
+      "telepon_wali": "087788990011",
+      "alamat": "Jl. Malioboro No. 23, Yogyakarta",
+      "status": "AKTIF"
+    }
+  ]
+}

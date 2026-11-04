@@ -1,0 +1,64 @@
+{
+  "status": "success",
+  "code": 200,
+  "message": "Menu sidebar modul berhasil dimuat",
+  "data": {
+    "BUKU_INDUK": [
+      {
+        "id": "bi-01",
+        "title": "Dashboard Ringkasan",
+        "icon": "LayoutDashboard",
+        "path": "/modules/buku-induk/dashboard",
+        "children": []
+      },
+      {
+        "id": "bi-02",
+        "title": "Data Pokok Induk",
+        "icon": "Users",
+        "path": "/modules/buku-induk/data-pokok/list",
+        "children": [
+          {
+            "id": "bi-02-1",
+            "title": "Daftar Buku Induk",
+            "path": "/modules/buku-induk/data-pokok/list"
+          },
+          {
+            "id": "bi-02-2",
+            "title": "Riwayat & Mutasi",
+            "path": "/modules/buku-induk/data-pokok/mutasi"
+          }
+        ]
+      },
+      {
+        "id": "bi-03",
+        "title": "Cetak & Ekspor Arsip",
+        "icon": "Printer",
+        "path": "/modules/buku-induk/cetak",
+        "children": []
+      }
+    ],
+    "PENDAFTARAN": [
+      {
+        "id": "pd-01",
+        "title": "Dashboard Pendaftaran",
+        "icon": "BarChart3",
+        "path": "/modules/pendaftaran/dashboard",
+        "children": []
+      },
+      {
+        "id": "pd-02",
+        "title": "Data Calon Pendaftar",
+        "icon": "FileCheck2",
+        "path": "/modules/pendaftaran/verifikasi",
+        "children": []
+      },
+      {
+        "id": "pd-03",
+        "title": "Lihat Landing Page",
+        "icon": "Globe",
+        "path": "/pendaftaran",
+        "children": []
+      }
+    ]
+  }
+}

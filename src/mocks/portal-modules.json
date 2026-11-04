@@ -1,0 +1,35 @@
+{
+  "status": "success",
+  "code": 200,
+  "message": "Daftar modul berhasil dimuat sesuai role pengguna",
+  "data": [
+    {
+      "id": "mod-01",
+      "code": "BUKU_INDUK",
+      "name": "Modul Buku Induk",
+      "description": "Pengelolaan data pokok peserta didik, riwayat akademik, mutasi masuk/keluar, dan cetak arsip buku induk.",
+      "icon": "BookOpen",
+      "route": "/modules/buku-induk/dashboard",
+      "badge": "Utama",
+      "allowed_roles": [
+        "ADMIN_UTAMA",
+        "OPERATOR_BUKU_INDUK"
+      ],
+      "is_active": true
+    },
+    {
+      "id": "mod-02",
+      "code": "PENDAFTARAN",
+      "name": "Modul Pendaftaran",
+      "description": "Manajemen halaman depan (Landing Page Buku Induk), verifikasi calon pendaftar baru, dan sinkronisasi ke Buku Induk.",
+      "icon": "UserPlus",
+      "route": "/modules/pendaftaran/dashboard",
+      "badge": "Publik & Seleksi",
+      "allowed_roles": [
+        "ADMIN_UTAMA",
+        "PANITIA_PENDAFTARAN"
+      ],
+      "is_active": true
+    }
+  ]
+}

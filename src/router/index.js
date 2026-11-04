@@ -1,0 +1,119 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
+
+const routes = [
+  {
+    path: '/',
+    redirect: '/pendaftaran',
+  },
+  {
+    path: '/pendaftaran',
+    name: 'landing-page',
+    component: () => import('@/views/modules/pendaftaran/LandingPageView.vue'),
+    meta: { title: 'Portal Pendaftaran & Buku Induk', public: true },
+  },
+  {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/auth/LoginView.vue'),
+    meta: { title: 'Masuk - Buku Induk', guestOnly: true },
+  },
+  {
+    path: '/portal',
+    name: 'portal',
+    component: () => import('@/views/portal/PortalView.vue'),
+    meta: { title: 'Portal Modul', requiresAuth: true },
+  },
+  {
+    path: '/design-system',
+    name: 'design-system',
+    component: () => import('@/views/design-system/DesignSystemView.vue'),
+    meta: { title: 'Prototype Design System', requiresAuth: false },
+  },
+  {
+    path: '/modules/buku-induk',
+    name: 'module-buku-induk',
+    redirect: '/modules/buku-induk/dashboard',
+    children: [
+      {
+        path: 'dashboard',
+        name: 'buku-induk-dashboard',
+        component: () => import('@/views/modules/buku-induk/DashboardView.vue'),
+        meta: { title: 'Dashboard Buku Induk', requiresAuth: true, module: 'BUKU_INDUK' },
+      },
+      {
+        path: 'data-pokok/list',
+        name: 'buku-induk-list',
+        component: () => import('@/views/modules/buku-induk/DataPokokListView.vue'),
+        meta: { title: 'Daftar Buku Induk', requiresAuth: true, module: 'BUKU_INDUK' },
+      },
+      {
+        path: 'data-pokok/mutasi',
+        name: 'buku-induk-mutasi',
+        component: () => import('@/views/modules/buku-induk/MutasiView.vue'),
+        meta: { title: 'Riwayat & Mutasi', requiresAuth: true, module: 'BUKU_INDUK' },
+      },
+      {
+        path: 'cetak',
+        name: 'buku-induk-cetak',
+        component: () => import('@/views/modules/buku-induk/CetakView.vue'),
+        meta: { title: 'Cetak Arsip', requiresAuth: true, module: 'BUKU_INDUK' },
+      },
+    ],
+  },
+  {
+    path: '/modules/pendaftaran',
+    name: 'module-pendaftaran',
+    redirect: '/modules/pendaftaran/dashboard',
+    children: [
+      {
+        path: 'dashboard',
+        name: 'pendaftaran-dashboard',
+        component: () => import('@/views/modules/pendaftaran/DashboardPendaftaranView.vue'),
+        meta: { title: 'Dashboard Pendaftaran', requiresAuth: true, module: 'PENDAFTARAN' },
+      },
+      {
+        path: 'verifikasi',
+        name: 'pendaftaran-verifikasi',
+        component: () => import('@/views/modules/pendaftaran/VerifikasiPendaftarView.vue'),
+        meta: { title: 'Verifikasi Calon Pendaftar', requiresAuth: true, module: 'PENDAFTARAN' },
+      },
+    ],
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/portal',
+  },
+]
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+  scrollBehavior() {
+    return { top: 0 }
+  },
+})
+
+// Navigation Guards
+router.beforeEach((to, from, next) => {
+  const authStore = useAuthStore()
+
+  // Update document title
+  if (to.meta.title) {
+    document.title = `${to.meta.title} - Sistem Informasi Pondok`
+  }
+
+  // Check guest-only routes (e.g. login)
+  if (to.meta.guestOnly && authStore.isAuthenticated) {
+    return next({ name: 'portal' })
+  }
+
+  // Check routes that require authentication
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    return next({ name: 'login', query: { redirect: to.fullPath } })
+  }
+
+  next()
+})
+
+export default router

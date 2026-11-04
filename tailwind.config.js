@@ -1,0 +1,52 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{vue,js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+      },
+    },
+  },
+  plugins: [
+    // eslint-disable-next-line no-undef
+    require('daisyui'),
+  ],
+  daisyui: {
+    themes: [
+      {
+        light: {
+          ...require("daisyui/src/theming/themes")["light"],
+          primary: "#0d9488",
+          secondary: "#0284c7",
+          accent: "#f59e0b",
+          neutral: "#1f2937",
+          "base-100": "#ffffff",
+          "base-200": "#f8fafc",
+          "base-300": "#e2e8f0",
+          "base-content": "#1e293b",
+        },
+        dark: {
+          ...require("daisyui/src/theming/themes")["dark"],
+          primary: "#14b8a6",
+          secondary: "#38bdf8",
+          accent: "#fbbf24",
+          neutral: "#1e293b",
+          "base-100": "#0f172a",
+          "base-200": "#020617",
+          "base-300": "#1e293b",
+          "base-content": "#f1f5f9",
+        },
+      },
+      "corporate",
+      "night",
+    ],
+    darkTheme: "dark",
+    base: true,
+    styled: true,
+    utils: true,
+  },
+}

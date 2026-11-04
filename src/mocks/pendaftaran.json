@@ -1,0 +1,35 @@
+{
+  "status": "success",
+  "code": 200,
+  "message": "Data calon pendaftar berhasil dimuat",
+  "data": [
+    {
+      "id": "reg-2026-001",
+      "no_registrasi": "REG2026001",
+      "nik": "3273012345670001",
+      "nama_lengkap": "Farhan Al-Farisi",
+      "jenis_kelamin": "L",
+      "tempat_lahir": "Bandung",
+      "tanggal_lahir": "2011-05-12",
+      "nama_wali": "Ahmad Farisi",
+      "telepon_wali": "081223344556",
+      "sekolah_asal": "SMP IT Bina Insani",
+      "status_verifikasi": "MENUNGGU",
+      "tanggal_daftar": "2026-03-01"
+    },
+    {
+      "id": "reg-2026-002",
+      "no_registrasi": "REG2026002",
+      "nik": "3171012345670002",
+      "nama_lengkap": "Aisyah Zahira",
+      "jenis_kelamin": "P",
+      "tempat_lahir": "Jakarta",
+      "tanggal_lahir": "2011-07-20",
+      "nama_wali": "Lukman Hakim",
+      "telepon_wali": "081334455667",
+      "sekolah_asal": "MTs Negeri 1 Jakarta",
+      "status_verifikasi": "TERVERIFIKASI",
+      "tanggal_daftar": "2026-03-02"
+    }
+  ]
+}
