@@ -30,53 +30,65 @@ const routes = [
     component: () => import('@/views/design-system/DesignSystemView.vue'),
     meta: { title: 'Prototype Design System', requiresAuth: false },
   },
+  // Module Routes wrapped inside MainLayout
   {
-    path: '/modules/buku-induk',
-    name: 'module-buku-induk',
-    redirect: '/modules/buku-induk/dashboard',
+    path: '/modules',
+    component: () => import('@/components/layout/MainLayout.vue'),
+    meta: { requiresAuth: true },
     children: [
       {
-        path: 'dashboard',
-        name: 'buku-induk-dashboard',
-        component: () => import('@/views/modules/buku-induk/DashboardView.vue'),
-        meta: { title: 'Dashboard Buku Induk', requiresAuth: true, module: 'BUKU_INDUK' },
+        path: 'buku-induk',
+        redirect: '/modules/buku-induk/dashboard',
+        children: [
+          {
+            path: 'dashboard',
+            name: 'buku-induk-dashboard',
+            component: () => import('@/views/modules/buku-induk/DashboardView.vue'),
+            meta: { title: 'Dashboard Ringkasan', requiresAuth: true, module: 'BUKU_INDUK' },
+          },
+          {
+            path: 'data-pokok',
+            redirect: '/modules/buku-induk/data-pokok/list',
+            children: [
+              {
+                path: 'list',
+                name: 'buku-induk-list',
+                component: () => import('@/views/modules/buku-induk/DataPokokListView.vue'),
+                meta: { title: 'Daftar Buku Induk', requiresAuth: true, module: 'BUKU_INDUK' },
+              },
+              {
+                path: 'mutasi',
+                name: 'buku-induk-mutasi',
+                component: () => import('@/views/modules/buku-induk/MutasiView.vue'),
+                meta: { title: 'Riwayat & Mutasi', requiresAuth: true, module: 'BUKU_INDUK' },
+              },
+            ],
+          },
+          {
+            path: 'cetak',
+            name: 'buku-induk-cetak',
+            component: () => import('@/views/modules/buku-induk/CetakView.vue'),
+            meta: { title: 'Cetak & Ekspor Arsip', requiresAuth: true, module: 'BUKU_INDUK' },
+          },
+        ],
       },
       {
-        path: 'data-pokok/list',
-        name: 'buku-induk-list',
-        component: () => import('@/views/modules/buku-induk/DataPokokListView.vue'),
-        meta: { title: 'Daftar Buku Induk', requiresAuth: true, module: 'BUKU_INDUK' },
-      },
-      {
-        path: 'data-pokok/mutasi',
-        name: 'buku-induk-mutasi',
-        component: () => import('@/views/modules/buku-induk/MutasiView.vue'),
-        meta: { title: 'Riwayat & Mutasi', requiresAuth: true, module: 'BUKU_INDUK' },
-      },
-      {
-        path: 'cetak',
-        name: 'buku-induk-cetak',
-        component: () => import('@/views/modules/buku-induk/CetakView.vue'),
-        meta: { title: 'Cetak Arsip', requiresAuth: true, module: 'BUKU_INDUK' },
-      },
-    ],
-  },
-  {
-    path: '/modules/pendaftaran',
-    name: 'module-pendaftaran',
-    redirect: '/modules/pendaftaran/dashboard',
-    children: [
-      {
-        path: 'dashboard',
-        name: 'pendaftaran-dashboard',
-        component: () => import('@/views/modules/pendaftaran/DashboardPendaftaranView.vue'),
-        meta: { title: 'Dashboard Pendaftaran', requiresAuth: true, module: 'PENDAFTARAN' },
-      },
-      {
-        path: 'verifikasi',
-        name: 'pendaftaran-verifikasi',
-        component: () => import('@/views/modules/pendaftaran/VerifikasiPendaftarView.vue'),
-        meta: { title: 'Verifikasi Calon Pendaftar', requiresAuth: true, module: 'PENDAFTARAN' },
+        path: 'pendaftaran',
+        redirect: '/modules/pendaftaran/dashboard',
+        children: [
+          {
+            path: 'dashboard',
+            name: 'pendaftaran-dashboard',
+            component: () => import('@/views/modules/pendaftaran/DashboardPendaftaranView.vue'),
+            meta: { title: 'Dashboard Pendaftaran', requiresAuth: true, module: 'PENDAFTARAN' },
+          },
+          {
+            path: 'verifikasi',
+            name: 'pendaftaran-verifikasi',
+            component: () => import('@/views/modules/pendaftaran/VerifikasiPendaftarView.vue'),
+            meta: { title: 'Data Calon Pendaftar', requiresAuth: true, module: 'PENDAFTARAN' },
+          },
+        ],
       },
     ],
   },
@@ -117,4 +129,3 @@ router.beforeEach((to, from, next) => {
 })
 
 export default router
-

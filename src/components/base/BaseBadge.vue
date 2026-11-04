@@ -44,3 +44,4 @@ const badgeClasses = computed(() => {
     <slot />
   </span>
 </template>
+
