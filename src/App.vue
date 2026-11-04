@@ -14,3 +14,4 @@ onMounted(() => {
     <RouterView />
   </div>
 </template>
+

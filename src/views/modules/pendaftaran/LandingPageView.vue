@@ -8,3 +8,4 @@
     <p class="text-sm opacity-70">Placeholder Landing Page Publik</p>
   </div>
 </template>
+

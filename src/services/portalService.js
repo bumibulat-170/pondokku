@@ -49,3 +49,4 @@ export const portalService = {
 }
 
 export default portalService
+

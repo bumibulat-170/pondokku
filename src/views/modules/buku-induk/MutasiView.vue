@@ -7,3 +7,4 @@
     <h1 class="text-2xl font-bold">Riwayat & Mutasi Buku Induk</h1>
   </div>
 </template>
+

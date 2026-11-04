@@ -8,3 +8,4 @@
     <p class="text-sm opacity-70">Placeholder Halaman Portal Modul</p>
   </div>
 </template>
+
