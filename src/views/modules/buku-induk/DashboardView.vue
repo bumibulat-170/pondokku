@@ -82,20 +82,20 @@ const columns = [
   { key: 'waktu', label: 'Waktu Update', class: 'text-xs text-base-content/60' },
 ]
 
-// 12 Rombel Classes (exactly matching total_kelas: 12 and sum: 301 students)
+// 12 Kelas Madin (exactly matching total_kelas: 12 and sum: 301 students)
 const rombelList = ref([
-  { id: 'vii-a', label: 'VII-A', count: 26, height: '86%' },
-  { id: 'vii-b', label: 'VII-B', count: 25, height: '83%' },
-  { id: 'viii-a', label: 'VIII-A', count: 24, height: '80%' },
-  { id: 'viii-b', label: 'VIII-B', count: 28, height: '93%', highlighted: true },
-  { id: 'ix-a', label: 'IX-A', count: 25, height: '83%' },
-  { id: 'ix-b', label: 'IX-B', count: 26, height: '86%' },
-  { id: 'x-ipa', label: 'X-IPA', count: 25, height: '83%' },
-  { id: 'x-ips', label: 'X-IPS', count: 24, height: '80%' },
-  { id: 'xi-ipa', label: 'XI-IPA', count: 26, height: '86%' },
-  { id: 'xi-ips', label: 'XI-IPS', count: 23, height: '76%' },
-  { id: 'xii-ipa', label: 'XII-IPA', count: 27, height: '90%' },
-  { id: 'xii-ips', label: 'XII-IPS', count: 22, height: '73%' },
+  { id: 'sifir-a-pa', label: 'Sifir A', count: 26, height: '86%' },
+  { id: 'sifir-b-pi', label: 'Sifir B', count: 25, height: '83%' },
+  { id: 'sifir-2-pa', label: 'Sifir 2', count: 24, height: '80%' },
+  { id: '1-ula-pa', label: '1 Ula PA', count: 28, height: '93%', highlighted: true },
+  { id: '1-ula-pi', label: '1 Ula PI', count: 24, height: '80%' },
+  { id: '2-ula-pa', label: '2 Ula PA', count: 25, height: '83%' },
+  { id: '2-ula-pi', label: '2 Ula PI', count: 24, height: '80%' },
+  { id: '1-wst-pa', label: '1 Wst PA', count: 26, height: '86%' },
+  { id: '1-wst-pi', label: '1 Wst PI', count: 25, height: '83%' },
+  { id: '2-wst-pa', label: '2 Wst PA', count: 27, height: '90%' },
+  { id: '1-ulya', label: '1 Ulya', count: 22, height: '73%' },
+  { id: 'tahfidz', label: 'Tahfidz', count: 25, height: '83%' },
 ])
 
 const activeHoveredBar = ref(rombelList.value.find((r) => r.highlighted) || rombelList.value[3])
@@ -289,10 +289,10 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- 4. KELAS (Amber / Orange) -->
+      <!-- 4. KELAS MADIN (Amber / Orange) -->
       <div
         class="rounded-2xl p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-amber-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5 group cursor-pointer"
-        title="Klik untuk melihat Master Kelompok Belajar (12 Rombel)"
+        title="Klik untuk melihat Master Kelas Madin (12 Kelas)"
         @click="router.push('/modules/buku-induk/master/kelompok-belajar')"
       >
         <div class="w-12 h-12 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
@@ -300,7 +300,7 @@ onMounted(() => {
         </div>
         <div class="min-w-0 flex-1">
           <span class="text-[10px] sm:text-[11px] font-bold tracking-wider text-base-content/60 uppercase block truncate">
-            KELAS
+            KELAS MADIN
           </span>
           <span class="text-xl sm:text-2xl font-black text-base-content tracking-tight block truncate mt-0.5 group-hover:text-amber-500 transition-colors">
             {{ loadingStats ? '...' : stats.total_kelas }}
@@ -358,13 +358,13 @@ onMounted(() => {
           <div>
             <h3 class="font-bold text-sm sm:text-base text-base-content flex items-center gap-1.5">
               <Layers class="w-4 h-4 text-primary" />
-              <span>Distribusi Santri per Rombel (12 Kelas)</span>
+              <span>Distribusi Santri per Kelas Madin (12 Kelas)</span>
             </h3>
             <p class="text-xs text-base-content/60">
-              Statistik kuota rombongan belajar tingkat MTs & MA tahun 2026/2027
+              Statistik kuota & santri terdaftar per jenjang Sifir, Ula, Wustho, Ulya tahun 2026/2027
             </p>
           </div>
-          <span class="badge badge-sm badge-outline text-[11px] font-mono">12 Rombel</span>
+          <span class="badge badge-sm badge-outline text-[11px] font-mono">12 Kelas Madin</span>
         </div>
 
         <!-- Vertical Bar Chart Area -->

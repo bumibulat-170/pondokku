@@ -28,7 +28,7 @@
       "sekolah_asal": "MTS NURUL HUDA",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "SMK Assa'adah",
-      "kelas_rombel": "VII-A",
+      "kelas_rombel": "Sifir Awal A PA",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "WANUJI",
@@ -45,7 +45,11 @@
       "pendidikan_ibu": "SLTP/SEDERAJAT",
       "nama_wali": "WANUJI",
       "telepon_wali": "081217875242",
-      "email_wali": "azzakirmuhammad20@gmail.com"
+      "email_wali": "azzakirmuhammad20@gmail.com",
+      "kelas_madin": "Sifir Awal A PA",
+      "kelompok_belajar": "Kelompok Sifir Awal (Tahsin & Pegon)",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Al-Fattah / Kamar A.01"
     },
     {
       "id": "bi-1002",
@@ -72,7 +76,7 @@
       "sekolah_asal": "MI BABUSSALAM",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah II",
-      "kelas_rombel": "VII-B",
+      "kelas_rombel": "Sifir Tsani PI",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "ABDUL MANAN",
@@ -89,7 +93,11 @@
       "pendidikan_ibu": "SLTP/SEDERAJAT",
       "nama_wali": "ABDUL MANAN",
       "telepon_wali": "0822-3485-6947",
-      "email_wali": "mishbahulbadri717@gmail.com"
+      "email_wali": "mishbahulbadri717@gmail.com",
+      "kelas_madin": "Sifir Tsani PI",
+      "kelompok_belajar": "Kelompok Sifir Tsani (I'dadiyah)",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Khadijah / Kamar D.02"
     },
     {
       "id": "bi-1003",
@@ -116,7 +124,7 @@
       "sekolah_asal": "SDN 70 GRESIK",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah II",
-      "kelas_rombel": "VIII-A",
+      "kelas_rombel": "1 Ula B PI",
       "tahun_masuk": "2026",
       "status": "MUTASI",
       "nama_ayah": "KUSMANTO",
@@ -133,7 +141,11 @@
       "pendidikan_ibu": "DIPLOMA IV/ STRATA I",
       "nama_wali": "KUSMANTO",
       "telepon_wali": "081234107027",
-      "email_wali": "kajikusmanto@gmail.com"
+      "email_wali": "kajikusmanto@gmail.com",
+      "kelas_madin": "1 Ula B PI",
+      "kelompok_belajar": "Halaqah Kitab Safinatun Najah",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Aisyah / Kamar E.01"
     },
     {
       "id": "bi-1004",
@@ -160,7 +172,7 @@
       "sekolah_asal": "MI AL KHOIRIYAH",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah I",
-      "kelas_rombel": "VIII-B",
+      "kelas_rombel": "2 Ula PA",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "RUSDI AMSYAH",
@@ -177,7 +189,11 @@
       "pendidikan_ibu": "DIPLOMA I / II",
       "nama_wali": "RUSDI AMSYAH",
       "telepon_wali": "+62 823-3087-7220",
-      "email_wali": "deviarroiyani2004@gmail.com"
+      "email_wali": "deviarroiyani2004@gmail.com",
+      "kelas_madin": "2 Ula PA",
+      "kelompok_belajar": "Halaqah Kitab Fathul Qorib",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Al-Ghazali / Kamar B.02"
     },
     {
       "id": "bi-1005",
@@ -204,7 +220,7 @@
       "sekolah_asal": "SMP MODERN AL MIFTAH",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "SMA Assa'adah",
-      "kelas_rombel": "IX-A",
+      "kelas_rombel": "1 Wustho PI",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "NANANG KAROMIYANTOKO",
@@ -221,7 +237,11 @@
       "pendidikan_ibu": "SLTA / SEDERAJAT",
       "nama_wali": "NANANG KAROMIYANTOKO",
       "telepon_wali": "081333370019 / 085855723188",
-      "email_wali": "nangkaram70@gmail.com"
+      "email_wali": "nangkaram70@gmail.com",
+      "kelas_madin": "1 Wustho PI",
+      "kelompok_belajar": "Halaqah Kitab Jurumiyah",
+      "status_mondok": "Non-Mondok (Santri Kalong)",
+      "kamar_pondok": "- (Santri Kalong)"
     },
     {
       "id": "bi-1006",
@@ -248,7 +268,7 @@
       "sekolah_asal": "MI MIFTAHUL HUDA",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah II",
-      "kelas_rombel": "IX-B",
+      "kelas_rombel": "2 Wustho PI",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "ABDUL QOSIN",
@@ -265,7 +285,11 @@
       "pendidikan_ibu": "SLTA / SEDERAJAT",
       "nama_wali": "ABDUL QOSIN",
       "telepon_wali": "085748465667",
-      "email_wali": "khoirunniswatin175@gmail.com"
+      "email_wali": "khoirunniswatin175@gmail.com",
+      "kelas_madin": "2 Wustho PI",
+      "kelompok_belajar": "Halaqah Kitab Al-Imrithi",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Maryam / Kamar F.02"
     },
     {
       "id": "bi-1007",
@@ -292,7 +316,7 @@
       "sekolah_asal": "MI SAFINDA SURABAYA",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah II",
-      "kelas_rombel": "X-IPA",
+      "kelas_rombel": "1 Ulya PI",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "SUYONO",
@@ -309,7 +333,11 @@
       "pendidikan_ibu": "TAMAT SD / SEDERAJAT",
       "nama_wali": "SUYONO",
       "telepon_wali": "085648469222/085732494147",
-      "email_wali": "asantivio@gmail.com"
+      "email_wali": "asantivio@gmail.com",
+      "kelas_madin": "1 Ulya PI",
+      "kelompok_belajar": "Halaqah Kitab Ta'limul Muta'allim",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Khadijah / Kamar D.01"
     },
     {
       "id": "bi-1008",
@@ -336,7 +364,7 @@
       "sekolah_asal": "MI HJ. ASHFIYAH SURABAYA",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah I",
-      "kelas_rombel": "X-IPS",
+      "kelas_rombel": "Sifir Awal A PA",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "SUTONO",
@@ -353,7 +381,11 @@
       "pendidikan_ibu": "SLTA / SEDERAJAT",
       "nama_wali": "SUTONO",
       "telepon_wali": "0882009895535",
-      "email_wali": "kajikusmanto@gmail.com"
+      "email_wali": "kajikusmanto@gmail.com",
+      "kelas_madin": "Sifir Awal A PA",
+      "kelompok_belajar": "Halaqah Tahfidz Al-Qur'an Juz 1-5",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Al-Fattah / Kamar A.02"
     },
     {
       "id": "bi-1009",
@@ -380,7 +412,7 @@
       "sekolah_asal": "MI Ma'arif Sidomukti",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah I",
-      "kelas_rombel": "XI-IPA",
+      "kelas_rombel": "Sifir Tsani PA",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "SULAIMAN",
@@ -397,7 +429,11 @@
       "pendidikan_ibu": "SLTA / SEDERAJAT",
       "nama_wali": "SULAIMAN",
       "telepon_wali": "085707141275",
-      "email_wali": "rochma2109@gmail.com"
+      "email_wali": "rochma2109@gmail.com",
+      "kelas_madin": "Sifir Tsani PA",
+      "kelompok_belajar": "Kelompok Sifir Awal (Tahsin & Pegon)",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Al-Ghazali / Kamar B.01"
     },
     {
       "id": "bi-1010",
@@ -424,7 +460,7 @@
       "sekolah_asal": "MI AL AZHAR",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "SMP Assa'adah",
-      "kelas_rombel": "XI-IPS",
+      "kelas_rombel": "1 Ula A PA",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "MUHAMMAD ALI UDIN",
@@ -441,7 +477,11 @@
       "pendidikan_ibu": "SLTA / SEDERAJAT",
       "nama_wali": "MUHAMMAD ALI UDIN",
       "telepon_wali": "081249283717",
-      "email_wali": "endangsulistiana747@gmail.com"
+      "email_wali": "endangsulistiana747@gmail.com",
+      "kelas_madin": "1 Ula A PA",
+      "kelompok_belajar": "Kelompok Sifir Tsani (I'dadiyah)",
+      "status_mondok": "Non-Mondok (Santri Kalong)",
+      "kamar_pondok": "- (Santri Kalong)"
     },
     {
       "id": "bi-1011",
@@ -468,7 +508,7 @@
       "sekolah_asal": "MI ROUDLOTUT THOLIBIN",
       "tahun_lulus": "2025-2026",
       "sekolah_tujuan": "MTs Assa'adah II",
-      "kelas_rombel": "XII-IPA",
+      "kelas_rombel": "2 Ula PI",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "ASY'ARI",
@@ -485,7 +525,11 @@
       "pendidikan_ibu": "DIPLOMA IV/ STRATA I",
       "nama_wali": "ASY'ARI",
       "telepon_wali": "085784392670",
-      "email_wali": "asyarisiddiq@gmail.com"
+      "email_wali": "asyarisiddiq@gmail.com",
+      "kelas_madin": "2 Ula PI",
+      "kelompok_belajar": "Halaqah Kitab Safinatun Najah",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Fatimah / Kamar F.01"
     },
     {
       "id": "bi-1012",
@@ -512,7 +556,7 @@
       "sekolah_asal": "POndok Mts daruttakwa",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MA Assa'adah",
-      "kelas_rombel": "XII-IPS",
+      "kelas_rombel": "1 Wustho PA",
       "tahun_masuk": "2026",
       "status": "LULUS",
       "nama_ayah": "MUHAMMAD ALI",
@@ -529,7 +573,11 @@
       "pendidikan_ibu": "SLTA / SEDERAJAT",
       "nama_wali": "MUHAMMAD ALI",
       "telepon_wali": "0812 95995958",
-      "email_wali": "Ma 3550138@gmal com"
+      "email_wali": "Ma 3550138@gmal com",
+      "kelas_madin": "1 Wustho PA",
+      "kelompok_belajar": "Halaqah Kitab Fathul Qorib",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Ibnu Sina / Kamar C.02"
     },
     {
       "id": "bi-1013",
@@ -556,7 +604,7 @@
       "sekolah_asal": "MI NURUL ISLAM PONGANGAN",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah I",
-      "kelas_rombel": "VII-A",
+      "kelas_rombel": "2 Wustho PA",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "ABDUL MUIS",
@@ -573,7 +621,11 @@
       "pendidikan_ibu": "SLTA / SEDERAJAT",
       "nama_wali": "ABDUL MUIS",
       "telepon_wali": "085784216007",
-      "email_wali": "arvinarka187@gmail.com"
+      "email_wali": "arvinarka187@gmail.com",
+      "kelas_madin": "2 Wustho PA",
+      "kelompok_belajar": "Halaqah Kitab Jurumiyah",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Al-Fattah / Kamar A.01"
     },
     {
       "id": "bi-1014",
@@ -600,7 +652,7 @@
       "sekolah_asal": "MI MIFTAHULHUDA",
       "tahun_lulus": "2025 - 2026",
       "sekolah_tujuan": "MTs Assa'adah II",
-      "kelas_rombel": "VII-B",
+      "kelas_rombel": "1 Ulya PI",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "NUR SHODIQ",
@@ -617,7 +669,11 @@
       "pendidikan_ibu": "SLTP/SEDERAJAT",
       "nama_wali": "NUR SHODIQ",
       "telepon_wali": "085745280793",
-      "email_wali": "fardanfarida2021@gmail.com"
+      "email_wali": "fardanfarida2021@gmail.com",
+      "kelas_madin": "1 Ulya PI",
+      "kelompok_belajar": "Halaqah Kitab Al-Imrithi",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Khadijah / Kamar D.02"
     },
     {
       "id": "bi-1015",
@@ -644,7 +700,7 @@
       "sekolah_asal": "MI MA'ARIF NU MIFTAHUL HUDA",
       "tahun_lulus": "2025",
       "sekolah_tujuan": "MTs Assa'adah II",
-      "kelas_rombel": "VIII-A",
+      "kelas_rombel": "Sifir Awal B PI",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "MOH KHOIRUL",
@@ -661,7 +717,11 @@
       "pendidikan_ibu": "DIPLOMA IV/ STRATA I",
       "nama_wali": "MOH KHOIRUL",
       "telepon_wali": "081242794486",
-      "email_wali": "noorfaiq.ips1@gmail.com"
+      "email_wali": "noorfaiq.ips1@gmail.com",
+      "kelas_madin": "Sifir Awal B PI",
+      "kelompok_belajar": "Halaqah Kitab Ta'limul Muta'allim",
+      "status_mondok": "Non-Mondok (Santri Kalong)",
+      "kamar_pondok": "- (Santri Kalong)"
     },
     {
       "id": "bi-1016",
@@ -688,7 +748,7 @@
       "sekolah_asal": "Mts ihyaul ulum",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "SMA Assa'adah",
-      "kelas_rombel": "VIII-B",
+      "kelas_rombel": "Sifir Tsani PA",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "NURUDDIN",
@@ -705,7 +765,11 @@
       "pendidikan_ibu": "SLTA / SEDERAJAT",
       "nama_wali": "NURUDDIN",
       "telepon_wali": "085800027490",
-      "email_wali": "nizarfazari13@gmail.com"
+      "email_wali": "nizarfazari13@gmail.com",
+      "kelas_madin": "Sifir Tsani PA",
+      "kelompok_belajar": "Halaqah Tahfidz Al-Qur'an Juz 1-5",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Al-Ghazali / Kamar B.02"
     },
     {
       "id": "bi-1017",
@@ -732,7 +796,7 @@
       "sekolah_asal": "MI NURUL HUDA",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah I",
-      "kelas_rombel": "IX-A",
+      "kelas_rombel": "1 Ula A PA",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "SHOLIKHUN AKHWAN",
@@ -749,7 +813,11 @@
       "pendidikan_ibu": "DIPLOMA IV/ STRATA I",
       "nama_wali": "SHOLIKHUN AKHWAN",
       "telepon_wali": "085755733554",
-      "email_wali": "misnafajarsari28@gmail.com"
+      "email_wali": "misnafajarsari28@gmail.com",
+      "kelas_madin": "1 Ula A PA",
+      "kelompok_belajar": "Kelompok Sifir Awal (Tahsin & Pegon)",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Ibnu Rusyd / Kamar C.01"
     },
     {
       "id": "bi-1018",
@@ -776,7 +844,7 @@
       "sekolah_asal": "SDIT -ALQOMAR BANYUWANGI",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah I",
-      "kelas_rombel": "IX-B",
+      "kelas_rombel": "2 Ula PA",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "AGUNG SUWARDOYO",
@@ -793,7 +861,11 @@
       "pendidikan_ibu": "DIPLOMA I / II",
       "nama_wali": "AGUNG SUWARDOYO",
       "telepon_wali": "082244087541",
-      "email_wali": "yantikmaslukha@gmail.com"
+      "email_wali": "yantikmaslukha@gmail.com",
+      "kelas_madin": "2 Ula PA",
+      "kelompok_belajar": "Kelompok Sifir Tsani (I'dadiyah)",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Ibnu Sina / Kamar C.02"
     },
     {
       "id": "bi-1019",
@@ -820,7 +892,7 @@
       "sekolah_asal": "MI Nurul Huda Wadeng",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah II",
-      "kelas_rombel": "X-IPA",
+      "kelas_rombel": "1 Wustho PI",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "YUNUS",
@@ -837,7 +909,11 @@
       "pendidikan_ibu": "SLTP/SEDERAJAT",
       "nama_wali": "YUNUS",
       "telepon_wali": "081232158439",
-      "email_wali": "akilarwa00@gmail.com"
+      "email_wali": "akilarwa00@gmail.com",
+      "kelas_madin": "1 Wustho PI",
+      "kelompok_belajar": "Halaqah Kitab Safinatun Najah",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Khadijah / Kamar D.01"
     },
     {
       "id": "bi-1020",
@@ -864,7 +940,7 @@
       "sekolah_asal": "UPT SD NEGERI 257 GRESIK",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah I",
-      "kelas_rombel": "X-IPS",
+      "kelas_rombel": "2 Wustho PA",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "FAKHRUR ARIF",
@@ -881,7 +957,11 @@
       "pendidikan_ibu": "SLTA / SEDERAJAT",
       "nama_wali": "FAKHRUR ARIF",
       "telepon_wali": "085732813254",
-      "email_wali": "daffa4193@gmail.com"
+      "email_wali": "daffa4193@gmail.com",
+      "kelas_madin": "2 Wustho PA",
+      "kelompok_belajar": "Halaqah Kitab Fathul Qorib",
+      "status_mondok": "Non-Mondok (Santri Kalong)",
+      "kamar_pondok": "- (Santri Kalong)"
     },
     {
       "id": "bi-1021",
@@ -908,7 +988,7 @@
       "sekolah_asal": "MI NURUL HUDA",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah I",
-      "kelas_rombel": "XI-IPA",
+      "kelas_rombel": "1 Ulya PA",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "MUSTAZI'UN",
@@ -925,7 +1005,11 @@
       "pendidikan_ibu": "SLTP/SEDERAJAT",
       "nama_wali": "MUSTAZI'UN",
       "telepon_wali": "085257139222",
-      "email_wali": "Fatanbrian898@gmail.com"
+      "email_wali": "Fatanbrian898@gmail.com",
+      "kelas_madin": "1 Ulya PA",
+      "kelompok_belajar": "Halaqah Kitab Jurumiyah",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Al-Ghazali / Kamar B.01"
     },
     {
       "id": "bi-1022",
@@ -952,7 +1036,7 @@
       "sekolah_asal": "SDN 271 GRESIK",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah II",
-      "kelas_rombel": "XI-IPS",
+      "kelas_rombel": "Sifir Awal B PI",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "MUSPIIN",
@@ -969,7 +1053,11 @@
       "pendidikan_ibu": "SLTA / SEDERAJAT",
       "nama_wali": "MUSPIIN",
       "telepon_wali": "085713330669",
-      "email_wali": "pnia9408@gmail.com"
+      "email_wali": "pnia9408@gmail.com",
+      "kelas_madin": "Sifir Awal B PI",
+      "kelompok_belajar": "Halaqah Kitab Al-Imrithi",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Aisyah / Kamar E.02"
     },
     {
       "id": "bi-1023",
@@ -996,7 +1084,7 @@
       "sekolah_asal": "MTS AL-MUKARROMIN",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "SMK Assa'adah",
-      "kelas_rombel": "XII-IPA",
+      "kelas_rombel": "Sifir Tsani PI",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "MUHAMMAD FADLAN",
@@ -1013,7 +1101,11 @@
       "pendidikan_ibu": "TAMAT SD / SEDERAJAT",
       "nama_wali": "MUHAMMAD FADLAN",
       "telepon_wali": "081330587533",
-      "email_wali": "fitriyahdifadifa@gmail.com"
+      "email_wali": "fitriyahdifadifa@gmail.com",
+      "kelas_madin": "Sifir Tsani PI",
+      "kelompok_belajar": "Halaqah Kitab Ta'limul Muta'allim",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Fatimah / Kamar F.01"
     },
     {
       "id": "bi-1024",
@@ -1040,7 +1132,7 @@
       "sekolah_asal": "SDN 2 BAKALANPULE",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah II",
-      "kelas_rombel": "XII-IPS",
+      "kelas_rombel": "1 Ula B PI",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "KARMUJI",
@@ -1057,7 +1149,11 @@
       "pendidikan_ibu": "TAMAT SD / SEDERAJAT",
       "nama_wali": "KARMUJI",
       "telepon_wali": "082143703870",
-      "email_wali": "ririnendrawati23@gmail.com"
+      "email_wali": "ririnendrawati23@gmail.com",
+      "kelas_madin": "1 Ula B PI",
+      "kelompok_belajar": "Halaqah Tahfidz Al-Qur'an Juz 1-5",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Maryam / Kamar F.02"
     },
     {
       "id": "bi-1025",
@@ -1084,7 +1180,7 @@
       "sekolah_asal": "MI NURUL HUDA WADENG",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah I",
-      "kelas_rombel": "VII-A",
+      "kelas_rombel": "2 Ula PA",
       "tahun_masuk": "2026",
       "status": "AKTIF",
       "nama_ayah": "SLAMET RIYADI",
@@ -1101,7 +1197,11 @@
       "pendidikan_ibu": "SLTA / SEDERAJAT",
       "nama_wali": "SLAMET RIYADI",
       "telepon_wali": "085806442220",
-      "email_wali": "anbattahu@gmail.com"
+      "email_wali": "anbattahu@gmail.com",
+      "kelas_madin": "2 Ula PA",
+      "kelompok_belajar": "Kelompok Sifir Awal (Tahsin & Pegon)",
+      "status_mondok": "Non-Mondok (Santri Kalong)",
+      "kamar_pondok": "- (Santri Kalong)"
     }
   ]
 }

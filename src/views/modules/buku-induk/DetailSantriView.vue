@@ -244,8 +244,12 @@ onMounted(() => {
 
             <div class="mt-4 w-full max-w-[200px] text-xs space-y-1.5 p-3 rounded-lg bg-base-200/50 border border-base-200">
               <div class="flex justify-between text-base-content/70">
-                <span>Rombel</span>
-                <span class="font-bold text-base-content">{{ santri.kelas_rombel || '-' }}</span>
+                <span>Kelas Madin</span>
+                <span class="font-bold text-primary">{{ santri.kelas_madin || santri.kelas_rombel || '-' }}</span>
+              </div>
+              <div class="flex justify-between text-base-content/70">
+                <span>Status</span>
+                <span class="font-bold text-base-content">{{ santri.status_mondok ? (santri.status_mondok.includes('Mukim') ? 'Santri Mukim' : 'Santri Kalong') : 'Mukim' }}</span>
               </div>
               <div class="flex justify-between text-base-content/70">
                 <span>Angkatan</span>
@@ -254,7 +258,7 @@ onMounted(() => {
               <div class="flex justify-between text-base-content/70">
                 <span>Kelamin</span>
                 <span class="font-bold text-base-content">
-                  {{ santri.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}
+                  {{ santri.jenis_kelamin === 'L' ? 'Laki-laki (PA)' : 'Perempuan (PI)' }}
                 </span>
               </div>
             </div>
@@ -456,64 +460,78 @@ onMounted(() => {
               </div>
             </div>
 
-            <!-- SECTION III: AKADEMIK & ASAL SEKOLAH -->
+            <!-- SECTION III: AKADEMIK, MADIN & ASRAMA PONDOK -->
             <div class="space-y-3">
               <div class="border-b border-base-200 pb-1.5">
                 <h3 class="text-base font-bold uppercase tracking-wider text-base-content flex items-center gap-2">
                   <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
-                  III. AKADEMIK & ASAL SEKOLAH
+                  III. KELAS MADIN, KELOMPOK & ASRAMA
                 </h3>
               </div>
 
               <div class="text-sm space-y-2.5 divide-y divide-base-200/50">
-                <!-- 1. Asal Sekolah -->
+                <!-- 1. Kelas Madin -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-2 pt-2 items-baseline">
-                  <div class="sm:col-span-4 text-base-content/75 font-medium">1. Sekolah / Madrasah Asal</div>
+                  <div class="sm:col-span-4 text-base-content/75 font-medium">1. Kelas Madin (Diniyah)</div>
                   <div class="sm:col-span-1 hidden sm:block text-center font-bold text-base-content/50">:</div>
-                  <div class="sm:col-span-7 text-base-content font-semibold">
-                    {{ santri.sekolah_asal || '-' }}
+                  <div class="sm:col-span-7 font-bold text-primary">
+                    {{ santri.kelas_madin || santri.kelas_rombel || '-' }}
                   </div>
                 </div>
 
-                <!-- 2. Tahun Lulus Asal -->
+                <!-- 2. Kelompok Belajar -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-2 pt-2 items-baseline">
-                  <div class="sm:col-span-4 text-base-content/75 font-medium">2. Tahun Lulus Sekolah Asal</div>
+                  <div class="sm:col-span-4 text-base-content/75 font-medium">2. Kelompok Belajar / Halaqah</div>
+                  <div class="sm:col-span-1 hidden sm:block text-center font-bold text-base-content/50">:</div>
+                  <div class="sm:col-span-7 text-base-content font-medium">
+                    {{ santri.kelompok_belajar || 'Kelompok Belajar Reguler' }}
+                  </div>
+                </div>
+
+                <!-- 3. Status Mondok & Asrama -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-2 pt-2 items-baseline">
+                  <div class="sm:col-span-4 text-base-content/75 font-medium">3. Status Mondok & Asrama</div>
+                  <div class="sm:col-span-1 hidden sm:block text-center font-bold text-base-content/50">:</div>
+                  <div class="sm:col-span-7 text-base-content flex flex-wrap items-center gap-2">
+                    <span class="badge badge-sm badge-outline font-semibold">
+                      {{ santri.status_mondok || 'Mondok (Santri Mukim)' }}
+                    </span>
+                    <span v-if="santri.kamar_pondok && !santri.kamar_pondok.includes('Kalong')" class="text-xs text-base-content/70">
+                      • {{ santri.kamar_pondok }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- 4. Sekolah Formal di Pondok -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-2 pt-2 items-baseline">
+                  <div class="sm:col-span-4 text-base-content/75 font-medium">4. Lembaga Sekolah Formal</div>
+                  <div class="sm:col-span-1 hidden sm:block text-center font-bold text-base-content/50">:</div>
+                  <div class="sm:col-span-7 text-base-content font-medium">
+                    {{ santri.sekolah_tujuan || 'MTs Assa\'adah II' }}
+                  </div>
+                </div>
+
+                <!-- 5. Sekolah Asal -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-2 pt-2 items-baseline">
+                  <div class="sm:col-span-4 text-base-content/75 font-medium">5. Sekolah / Madrasah Asal</div>
                   <div class="sm:col-span-1 hidden sm:block text-center font-bold text-base-content/50">:</div>
                   <div class="sm:col-span-7 text-base-content">
-                    {{ santri.tahun_lulus || '-' }}
+                    {{ santri.sekolah_asal || '-' }} <span v-if="santri.tahun_lulus" class="text-xs text-base-content/60">(Lulus: {{ santri.tahun_lulus }})</span>
                   </div>
                 </div>
 
-                <!-- 3. Lembaga Tujuan -->
+                <!-- 6. Tahun Masuk -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-2 pt-2 items-baseline">
-                  <div class="sm:col-span-4 text-base-content/75 font-medium">3. Lembaga Pendidikan Tujuan</div>
-                  <div class="sm:col-span-1 hidden sm:block text-center font-bold text-base-content/50">:</div>
-                  <div class="sm:col-span-7 text-base-content font-medium text-primary">
-                    {{ santri.sekolah_tujuan || 'Pondok Pesantren' }}
-                  </div>
-                </div>
-
-                <!-- 4. Rombongan Belajar -->
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-2 pt-2 items-baseline">
-                  <div class="sm:col-span-4 text-base-content/75 font-medium">4. Kelompok / Rombel Belajar</div>
-                  <div class="sm:col-span-1 hidden sm:block text-center font-bold text-base-content/50">:</div>
-                  <div class="sm:col-span-7 text-base-content">
-                    {{ santri.kelas_rombel || '-' }}
-                  </div>
-                </div>
-
-                <!-- 5. Tahun Masuk -->
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-2 pt-2 items-baseline">
-                  <div class="sm:col-span-4 text-base-content/75 font-medium">5. Tahun Masuk Pondok</div>
+                  <div class="sm:col-span-4 text-base-content/75 font-medium">6. Tahun Masuk Pondok</div>
                   <div class="sm:col-span-1 hidden sm:block text-center font-bold text-base-content/50">:</div>
                   <div class="sm:col-span-7 text-base-content">
                     {{ santri.tahun_masuk || '2026' }}
                   </div>
                 </div>
 
-                <!-- 6. Status Santri -->
+                <!-- 7. Status Santri -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-2 pt-2 items-baseline">
-                  <div class="sm:col-span-4 text-base-content/75 font-medium">6. Status Keaktifan</div>
+                  <div class="sm:col-span-4 text-base-content/75 font-medium">7. Status Buku Induk</div>
                   <div class="sm:col-span-1 hidden sm:block text-center font-bold text-base-content/50">:</div>
                   <div class="sm:col-span-7">
                     <BaseBadge
@@ -558,3 +576,4 @@ onMounted(() => {
     </div>
   </div>
 </template>
+

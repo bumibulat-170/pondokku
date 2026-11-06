@@ -1,4 +1,6 @@
-# Logs
+# Temporary scratch directory
+scratch/
+
 logs
 *.log
 npm-debug.log*

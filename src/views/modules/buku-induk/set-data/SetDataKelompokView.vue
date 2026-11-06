@@ -18,12 +18,13 @@ import {
 } from 'lucide-vue-next'
 
 const kelompokList = ref([
-  { id: 'kp-01', tipe: 'ASRAMA', nama_kelompok: 'Asrama Putra Al-Farabi (Kamar 1-6)', pembina: 'Ustadz Zainal Abidin, S.Ag.', kapasitas: 80, terisi: 75 },
-  { id: 'kp-02', tipe: 'ASRAMA', nama_kelompok: 'Asrama Putra Al-Ghazali (Kamar 7-12)', pembina: 'Ustadz Hasan Basri, Lc.', kapasitas: 80, terisi: 76 },
-  { id: 'kp-03', tipe: 'ASRAMA', nama_kelompok: 'Asrama Putri Khadijah (Kamar 1-6)', pembina: 'Ustadzah Fatimah, M.Pd.', kapasitas: 80, terisi: 74 },
-  { id: 'kp-04', tipe: 'ASRAMA', nama_kelompok: 'Asrama Putri Aisyah (Kamar 7-12)', pembina: 'Ustadzah Aminah, S.Pd.I.', kapasitas: 80, terisi: 76 },
-  { id: 'kp-05', tipe: 'HALAQAH', nama_kelompok: 'Halaqah Tahfidz Juz 1 - 5', pembina: 'Ustadz Muhammad Yusuf', kapasitas: 30, terisi: 28 },
-  { id: 'kp-06', tipe: 'HALAQAH', nama_kelompok: 'Halaqah Tahfidz Juz 6 - 15', pembina: 'Ustadz Dahlan, Lc.', kapasitas: 30, terisi: 26 },
+  { id: 'kp-01', tipe: 'ASRAMA', nama_kelompok: 'Komplek Putra Al-Fattah (Kamar A.01 - A.06)', pembina: 'Ustadz Zainal Abidin, S.Ag.', kapasitas: 80, terisi: 75 },
+  { id: 'kp-02', tipe: 'ASRAMA', nama_kelompok: 'Komplek Putra Al-Ghazali (Kamar B.01 - B.06)', pembina: 'Ustadz Hasan Basri, Lc.', kapasitas: 80, terisi: 76 },
+  { id: 'kp-03', tipe: 'ASRAMA', nama_kelompok: 'Komplek Putri Khadijah (Kamar D.01 - D.06)', pembina: 'Ustadzah Fatimah, M.Pd.', kapasitas: 80, terisi: 74 },
+  { id: 'kp-04', tipe: 'ASRAMA', nama_kelompok: 'Komplek Putri Aisyah (Kamar E.01 - E.06)', pembina: 'Ustadzah Aminah, S.Pd.I.', kapasitas: 80, terisi: 76 },
+  { id: 'kp-05', tipe: 'KELOMPOK_BELAJAR', nama_kelompok: 'Kelompok Sifir Awal (Tahsin & Pegon)', pembina: 'Ustadz Nur Hidayat, S.Pd.', kapasitas: 30, terisi: 28 },
+  { id: 'kp-06', tipe: 'HALAQAH', nama_kelompok: 'Halaqah Kitab Fathul Qorib & Jurumiyah', pembina: 'Ustadz Ahmad Dahlan, Lc.', kapasitas: 30, terisi: 26 },
+  { id: 'kp-07', tipe: 'HALAQAH', nama_kelompok: 'Halaqah Tahfidzul Qur\'an Juz 1 - 10', pembina: 'Ustadz Muhammad Yusuf, S.Th.I.', kapasitas: 30, terisi: 24 },
 ])
 
 const columns = [

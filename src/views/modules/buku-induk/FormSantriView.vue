@@ -80,7 +80,11 @@ const form = reactive({
   sekolah_asal: '',
   tahun_lulus: '2026',
   sekolah_tujuan: 'MTs Assa\'adah II',
-  kelas_rombel: 'VII-A',
+  kelas_madin: 'Sifir Awal A PA',
+  kelas_rombel: 'Sifir Awal A PA',
+  kelompok_belajar: 'Kelompok Sifir Awal (Tahsin & Pegon)',
+  status_mondok: 'Mondok (Santri Mukim)',
+  kamar_pondok: 'Komplek Al-Fattah / Kamar A.01',
   tahun_masuk: '2026',
   status: 'AKTIF',
 })
@@ -97,17 +101,35 @@ const statusOptions = [
   { label: 'Lulus', value: 'LULUS' },
 ]
 
-const kelasOptions = [
-  { label: 'VII-A', value: 'VII-A' },
-  { label: 'VII-B', value: 'VII-B' },
-  { label: 'VIII-A', value: 'VIII-A' },
-  { label: 'VIII-B', value: 'VIII-B' },
-  { label: 'IX-A', value: 'IX-A' },
-  { label: 'IX-B', value: 'IX-B' },
-  { label: 'X-IPA-1', value: 'X-IPA-1' },
-  { label: 'X-IPS-1', value: 'X-IPS-1' },
-  { label: 'XI-IPA-1', value: 'XI-IPA-1' },
-  { label: 'XI-IPS-1', value: 'XI-IPS-1' },
+const kelasMadinOptions = [
+  { label: 'Sifir Awal A PA (Putra)', value: 'Sifir Awal A PA' },
+  { label: 'Sifir Awal B PI (Putri)', value: 'Sifir Awal B PI' },
+  { label: 'Sifir Tsani PA (Putra)', value: 'Sifir Tsani PA' },
+  { label: 'Sifir Tsani PI (Putri)', value: 'Sifir Tsani PI' },
+  { label: '1 Ula A PA (Putra)', value: '1 Ula A PA' },
+  { label: '1 Ula B PI (Putri)', value: '1 Ula B PI' },
+  { label: '2 Ula PA (Putra)', value: '2 Ula PA' },
+  { label: '2 Ula PI (Putri)', value: '2 Ula PI' },
+  { label: '1 Wustho PA (Putra)', value: '1 Wustho PA' },
+  { label: '1 Wustho PI (Putri)', value: '1 Wustho PI' },
+  { label: '2 Wustho PA (Putra)', value: '2 Wustho PA' },
+  { label: '1 Ulya (Aliyah - Campur)', value: '1 Ulya (Aliyah)' },
+]
+
+const statusMondokOptions = [
+  { label: 'Mondok (Santri Mukim)', value: 'Mondok (Santri Mukim)' },
+  { label: 'Non-Mondok (Santri Kalong)', value: 'Non-Mondok (Santri Kalong)' },
+]
+
+const kelompokOptions = [
+  { label: 'Kelompok Sifir Awal (Tahsin & Pegon)', value: 'Kelompok Sifir Awal (Tahsin & Pegon)' },
+  { label: 'Kelompok Sifir Tsani (I\'dadiyah)', value: 'Kelompok Sifir Tsani (I\'dadiyah)' },
+  { label: 'Halaqah Kitab Safinatun Najah', value: 'Halaqah Kitab Safinatun Najah' },
+  { label: 'Halaqah Kitab Fathul Qorib', value: 'Halaqah Kitab Fathul Qorib' },
+  { label: 'Halaqah Kitab Jurumiyah', value: 'Halaqah Kitab Jurumiyah' },
+  { label: 'Halaqah Kitab Al-Imrithi', value: 'Halaqah Kitab Al-Imrithi' },
+  { label: 'Halaqah Kitab Ta\'limul Muta\'allim', value: 'Halaqah Kitab Ta\'limul Muta\'allim' },
+  { label: 'Halaqah Tahfidz Al-Qur\'an Juz 1-5', value: 'Halaqah Tahfidz Al-Qur\'an Juz 1-5' },
 ]
 
 const pekerjaanOptions = [
@@ -648,6 +670,35 @@ onMounted(() => {
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <BaseSelect
+              v-model="form.kelas_madin"
+              label="Kelas Madin (Madrasah Diniyah) *"
+              :options="kelasMadinOptions"
+              required
+              @change="form.kelas_rombel = form.kelas_madin"
+            />
+
+            <BaseSelect
+              v-model="form.kelompok_belajar"
+              label="Kelompok Belajar / Halaqah Kitab *"
+              :options="kelompokOptions"
+              required
+            />
+
+            <BaseSelect
+              v-model="form.status_mondok"
+              label="Status Keberadaan Santri (Mondok / Kalong) *"
+              :options="statusMondokOptions"
+              required
+            />
+
+            <BaseInput
+              v-model="form.kamar_pondok"
+              label="Komplek & Kamar Santri"
+              placeholder="Contoh: Komplek Al-Fattah / Kamar A.02"
+              help-text="Kosongkan jika santri kalong (non-mukim)"
+            />
+
             <BaseInput
               v-model="form.sekolah_asal"
               label="Sekolah / Madrasah Asal"
@@ -663,14 +714,8 @@ onMounted(() => {
 
             <BaseInput
               v-model="form.sekolah_tujuan"
-              label="Lembaga Pendidikan Tujuan di Pondok"
+              label="Lembaga Sekolah Formal di Pondok"
               placeholder="Contoh: MTs Assa'adah II / MA Qomaruddin"
-            />
-
-            <BaseSelect
-              v-model="form.kelas_rombel"
-              label="Kelompok / Rombel Belajar"
-              :options="kelasOptions"
             />
 
             <BaseInput
@@ -679,12 +724,14 @@ onMounted(() => {
               placeholder="2026"
             />
 
-            <BaseSelect
-              v-model="form.status"
-              label="Status Santri di Buku Induk"
-              :options="statusOptions"
-              required
-            />
+            <div class="md:col-span-2">
+              <BaseSelect
+                v-model="form.status"
+                label="Status Santri di Buku Induk"
+                :options="statusOptions"
+                required
+              />
+            </div>
           </div>
         </div>
 
@@ -746,3 +793,4 @@ onMounted(() => {
     </div>
   </div>
 </template>
+

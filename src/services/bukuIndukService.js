@@ -56,7 +56,9 @@ export const bukuIndukService = {
               (item.nik && item.nik.toLowerCase().includes(q)) ||
               (item.desa && item.desa.toLowerCase().includes(q)) ||
               (item.kabupaten && item.kabupaten.toLowerCase().includes(q)) ||
-              (item.sekolah_asal && item.sekolah_asal.toLowerCase().includes(q))
+              (item.sekolah_asal && item.sekolah_asal.toLowerCase().includes(q)) ||
+              (item.kelas_madin && item.kelas_madin.toLowerCase().includes(q)) ||
+              (item.kelompok_belajar && item.kelompok_belajar.toLowerCase().includes(q))
           )
         }
 

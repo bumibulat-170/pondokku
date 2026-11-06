@@ -77,7 +77,7 @@ Struktur data santri telah diselaraskan dengan Google Form Pendaftaran Santri Ba
 1. **Identitas Santri:** `id`, `nomor_induk`, `nik`, `nisn`, `nomor_kk`, `nama_lengkap`, `jenis_kelamin`, `tempat_lahir`, `tanggal_lahir`, `anak_ke`, `riwayat_sakit`, `foto_santri`.
 2. **Alamat Domisili:** `alamat`, `rt`, `rw`, `dusun`, `desa`, `kecamatan`, `kabupaten`, `provinsi`, `kode_pos`.
 3. **Orang Tua & Wali:** `nama_ayah`, `nik_ayah`, `tempat_lahir_ayah`, `tanggal_lahir_ayah`, `pekerjaan_ayah`, `pendidikan_ayah`, `nama_ibu`, `nik_ibu`, `tempat_lahir_ibu`, `tanggal_lahir_ibu`, `pekerjaan_ibu`, `pendidikan_ibu`, `nama_wali`, `telepon_wali`, `email_wali`.
-4. **Akademik & Asal:** `sekolah_asal`, `tahun_lulus`, `sekolah_tujuan`, `kelas_rombel`, `tahun_masuk`, `status` (`AKTIF`, `MUTASI`, `LULUS`).
+4. **Akademik & Asal:** `kelas_madin` (Jenjang Diniyah: Sifir, Ula, Wustho, Ulya), `kelompok_belajar` (Sifir/Halaqah), `status_mondok` (Santri Mukim / Santri Kalong), `kamar_pondok` (Komplek Asrama & Kamar), `sekolah_asal`, `tahun_lulus`, `sekolah_tujuan` (Sekolah Formal di Pondok), `kelas_rombel`, `tahun_masuk`, `status` (`AKTIF`, `MUTASI`, `LULUS`).
 
 ---
 
@@ -124,10 +124,14 @@ Struktur data santri telah diselaraskan dengan Google Form Pendaftaran Santri Ba
       "nama_wali": "Hendra Pratama",
       "telepon_wali": "081234567890",
       "email_wali": "hendra.pratama@gmail.com",
+      "kelas_madin": "Sifir Awal A PA",
+      "kelompok_belajar": "Kelompok Sifir Awal (Tahsin & Pegon)",
+      "status_mondok": "Mondok (Santri Mukim)",
+      "kamar_pondok": "Komplek Al-Fattah / Kamar A.01",
       "sekolah_asal": "MI Assa'adah Bungah",
       "tahun_lulus": "2026",
       "sekolah_tujuan": "MTs Assa'adah II",
-      "kelas_rombel": "VII-A",
+      "kelas_rombel": "Sifir Awal A PA",
       "tahun_masuk": "2026",
       "status": "AKTIF"
     }
