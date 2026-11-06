@@ -70,6 +70,54 @@ const routes = [
             component: () => import('@/views/modules/buku-induk/CetakView.vue'),
             meta: { title: 'Cetak & Ekspor Arsip', requiresAuth: true, module: 'BUKU_INDUK' },
           },
+          // Master Menus
+          {
+            path: 'master',
+            children: [
+              {
+                path: 'user',
+                name: 'buku-induk-master-user',
+                component: () => import('@/views/modules/buku-induk/master/MasterUserView.vue'),
+                meta: { title: 'Master User', requiresAuth: true, module: 'BUKU_INDUK' },
+              },
+              {
+                path: 'guru',
+                name: 'buku-induk-master-guru',
+                component: () => import('@/views/modules/buku-induk/master/MasterGuruView.vue'),
+                meta: { title: 'Master Guru', requiresAuth: true, module: 'BUKU_INDUK' },
+              },
+              {
+                path: 'tahun-ajaran',
+                name: 'buku-induk-master-tahun',
+                component: () => import('@/views/modules/buku-induk/master/MasterTahunAjaranView.vue'),
+                meta: { title: 'Master Tahun Ajaran', requiresAuth: true, module: 'BUKU_INDUK' },
+              },
+              {
+                path: 'kelompok-belajar',
+                name: 'buku-induk-master-rombel',
+                component: () => import('@/views/modules/buku-induk/master/MasterKelompokBelajarView.vue'),
+                meta: { title: 'Master Kelompok Belajar', requiresAuth: true, module: 'BUKU_INDUK' },
+              },
+            ],
+          },
+          // Set Data Menus
+          {
+            path: 'set-data',
+            children: [
+              {
+                path: 'status',
+                name: 'buku-induk-set-status',
+                component: () => import('@/views/modules/buku-induk/set-data/SetDataStatusView.vue'),
+                meta: { title: 'Status Santri', requiresAuth: true, module: 'BUKU_INDUK' },
+              },
+              {
+                path: 'kelompok',
+                name: 'buku-induk-set-kelompok',
+                component: () => import('@/views/modules/buku-induk/set-data/SetDataKelompokView.vue'),
+                meta: { title: 'Kelompok Santri', requiresAuth: true, module: 'BUKU_INDUK' },
+              },
+            ],
+          },
         ],
       },
       {

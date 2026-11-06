@@ -5,32 +5,65 @@
   "data": {
     "BUKU_INDUK": [
       {
-        "id": "bi-01",
-        "title": "Dashboard Ringkasan",
+        "id": "bi-dashboard",
+        "title": "Dashboard",
         "icon": "LayoutDashboard",
         "path": "/modules/buku-induk/dashboard",
         "children": []
       },
       {
-        "id": "bi-02",
-        "title": "Data Pokok Induk",
-        "icon": "Users",
-        "path": "/modules/buku-induk/data-pokok/list",
+        "id": "bi-master",
+        "title": "Master",
+        "icon": "Folder",
+        "path": "/modules/buku-induk/master",
         "children": [
           {
-            "id": "bi-02-1",
-            "title": "Daftar Buku Induk",
+            "id": "bi-master-user",
+            "title": "User",
+            "path": "/modules/buku-induk/master/user"
+          },
+          {
+            "id": "bi-master-santri",
+            "title": "Santri",
             "path": "/modules/buku-induk/data-pokok/list"
           },
           {
-            "id": "bi-02-2",
-            "title": "Riwayat & Mutasi",
-            "path": "/modules/buku-induk/data-pokok/mutasi"
+            "id": "bi-master-guru",
+            "title": "Guru",
+            "path": "/modules/buku-induk/master/guru"
+          },
+          {
+            "id": "bi-master-tahun",
+            "title": "Tahun Ajaran",
+            "path": "/modules/buku-induk/master/tahun-ajaran"
+          },
+          {
+            "id": "bi-master-rombel",
+            "title": "Kelompok Belajar",
+            "path": "/modules/buku-induk/master/kelompok-belajar"
           }
         ]
       },
       {
-        "id": "bi-03",
+        "id": "bi-set-data",
+        "title": "Set Data",
+        "icon": "PenSquare",
+        "path": "/modules/buku-induk/set-data",
+        "children": [
+          {
+            "id": "bi-set-status",
+            "title": "Status Santri",
+            "path": "/modules/buku-induk/set-data/status"
+          },
+          {
+            "id": "bi-set-kelompok",
+            "title": "Kelompok Santri",
+            "path": "/modules/buku-induk/set-data/kelompok"
+          }
+        ]
+      },
+      {
+        "id": "bi-cetak",
         "title": "Cetak & Ekspor Arsip",
         "icon": "Printer",
         "path": "/modules/buku-induk/cetak",
@@ -62,4 +95,3 @@
     ]
   }
 }
-

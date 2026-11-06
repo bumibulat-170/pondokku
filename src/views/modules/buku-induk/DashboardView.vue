@@ -102,9 +102,9 @@ const activeHoveredBar = ref(rombelList.value.find((r) => r.highlighted) || romb
 
 // Donut Chart Segment Breakdown (Total: 301 Aktif + 196 Alumni + 37 Mutasi = 534)
 const donutSegments = [
-  { label: 'Siswa Aktif', count: 301, percentage: 56, color: '#38bdf8', strokeDash: '56 44', strokeOffset: '0' },
+  { label: 'Santri Aktif', count: 301, percentage: 56, color: '#38bdf8', strokeDash: '56 44', strokeOffset: '0' },
   { label: 'Alumni Lulus', count: 196, percentage: 37, color: '#10b981', strokeDash: '37 63', strokeOffset: '-56' },
-  { label: 'Siswa Keluar / Mutasi', count: 37, percentage: 7, color: '#f59e0b', strokeDash: '7 93', strokeOffset: '-93' },
+  { label: 'Santri Keluar / Mutasi', count: 37, percentage: 7, color: '#f59e0b', strokeDash: '7 93', strokeOffset: '-93' },
 ]
 
 const loadDashboardData = async () => {
@@ -234,7 +234,9 @@ onMounted(() => {
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5 sm:gap-4">
       <!-- 1. TAHUN AJARAN (Cyan / Light Blue) -->
       <div
-        class="rounded-2xl p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-info/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5 group cursor-default"
+        class="rounded-2xl p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-info/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5 group cursor-pointer"
+        title="Klik untuk membuka Master Tahun Ajaran"
+        @click="router.push('/modules/buku-induk/master/tahun-ajaran')"
       >
         <div class="w-12 h-12 rounded-xl bg-info/15 text-info border border-info/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
           <CalendarCheck class="w-6 h-6" />
@@ -243,16 +245,16 @@ onMounted(() => {
           <span class="text-[10px] sm:text-[11px] font-bold tracking-wider text-base-content/60 uppercase block truncate">
             TAHUN AJARAN
           </span>
-          <span class="text-xl sm:text-2xl font-black text-base-content tracking-tight block truncate mt-0.5">
+          <span class="text-xl sm:text-2xl font-black text-base-content tracking-tight block truncate mt-0.5 group-hover:text-info transition-colors">
             {{ stats.tahun_ajaran }}
           </span>
         </div>
       </div>
 
-      <!-- 2. SISWA (Red / Coral) -->
+      <!-- 2. SANTRI (Red / Coral) -->
       <div
         class="rounded-2xl p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-rose-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5 group cursor-pointer"
-        title="Klik untuk membuka Data Pokok Siswa"
+        title="Klik untuk membuka Data Pokok Santri"
         @click="router.push('/modules/buku-induk/data-pokok/list')"
       >
         <div class="w-12 h-12 rounded-xl bg-rose-500/15 text-rose-500 border border-rose-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
@@ -260,7 +262,7 @@ onMounted(() => {
         </div>
         <div class="min-w-0 flex-1">
           <span class="text-[10px] sm:text-[11px] font-bold tracking-wider text-base-content/60 uppercase block truncate">
-            SISWA
+            SANTRI
           </span>
           <span class="text-xl sm:text-2xl font-black text-base-content tracking-tight block truncate mt-0.5 group-hover:text-rose-500 transition-colors">
             {{ loadingStats ? '...' : stats.total_siswa }}
@@ -271,8 +273,8 @@ onMounted(() => {
       <!-- 3. GURU (Green / Success) -->
       <div
         class="rounded-2xl p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-emerald-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5 group cursor-pointer"
-        title="Klik untuk melihat Dewan Asatidz & Guru"
-        @click="isGuruModalOpen = true"
+        title="Klik untuk melihat Master Dewan Guru & Asatidz"
+        @click="router.push('/modules/buku-induk/master/guru')"
       >
         <div class="w-12 h-12 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
           <GraduationCap class="w-6 h-6" />
@@ -290,8 +292,8 @@ onMounted(() => {
       <!-- 4. KELAS (Amber / Orange) -->
       <div
         class="rounded-2xl p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-amber-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5 group cursor-pointer"
-        title="Klik untuk melihat grafik distribusi Rombel Kelas"
-        @click="scrollToRombel"
+        title="Klik untuk melihat Master Kelompok Belajar (12 Rombel)"
+        @click="router.push('/modules/buku-induk/master/kelompok-belajar')"
       >
         <div class="w-12 h-12 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
           <BookOpen class="w-6 h-6" />
@@ -325,18 +327,18 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- 6. SISWA KELUAR (Slate / Grey) -->
+      <!-- 6. SANTRI KELUAR (Slate / Grey) -->
       <div
         class="rounded-2xl p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-slate-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5 group cursor-pointer"
-        title="Klik untuk melihat Riwayat Mutasi Keluar"
-        @click="router.push('/modules/buku-induk/data-pokok/mutasi')"
+        title="Klik untuk melihat Status Santri & Riwayat Keluar"
+        @click="router.push('/modules/buku-induk/set-data/status')"
       >
         <div class="w-12 h-12 rounded-xl bg-slate-500/15 text-slate-400 border border-slate-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
           <UserX class="w-6 h-6" />
         </div>
         <div class="min-w-0 flex-1">
           <span class="text-[10px] sm:text-[11px] font-bold tracking-wider text-base-content/60 uppercase block truncate">
-            SISWA KELUAR
+            SANTRI KELUAR
           </span>
           <span class="text-xl sm:text-2xl font-black text-base-content tracking-tight block truncate mt-0.5 group-hover:text-slate-400 transition-colors">
             {{ loadingStats ? '...' : stats.siswa_keluar }}
@@ -437,7 +439,7 @@ onMounted(() => {
             <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-primary to-secondary"></span>
             <span class="text-[11px]">Rombel Terpilih: <strong>{{ activeHoveredBar.label }} ({{ activeHoveredBar.count }} santri)</strong></span>
           </div>
-          <span class="text-[11px] font-semibold text-primary">Total: 301 Siswa</span>
+          <span class="text-[11px] font-semibold text-primary">Total: 301 Santri</span>
         </div>
       </div>
 

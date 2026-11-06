@@ -19,6 +19,8 @@ import {
   ChevronRight,
   ChevronDown,
   X,
+  Folder,
+  PenSquare,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -39,6 +41,8 @@ const iconMap = {
   BookOpen,
   UserPlus,
   Layers,
+  Folder,
+  PenSquare,
 }
 
 // Resolve Lucide icon component dynamically from string name
@@ -218,6 +222,14 @@ watch(
 
       <!-- Center: Navigation Menu Items List -->
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1.5 scrollbar-thin">
+        <!-- Section Header: MENU UTAMA -->
+        <div
+          v-if="!appStore.isSidebarCollapsed || appStore.isMobileDrawerOpen"
+          class="px-3 pt-1 pb-2 text-[10px] font-bold tracking-wider text-base-content/40 uppercase"
+        >
+          MENU UTAMA
+        </div>
+
         <template v-for="menu in appStore.sidebarMenus" :key="menu.id">
           <!-- 1. Menu with Children (Accordion Submenu) -->
           <div v-if="menu.children && menu.children.length > 0" class="space-y-1">
@@ -287,8 +299,8 @@ watch(
               >
                 <span
                   :class="[
-                    'w-1.5 h-1.5 rounded-full flex-shrink-0',
-                    route.path === sub.path ? 'bg-primary-content' : 'bg-base-content/40',
+                    'w-2 h-2 rounded-full border-2 flex-shrink-0 transition-colors',
+                    route.path === sub.path ? 'border-primary-content bg-primary-content' : 'border-base-content/40 bg-transparent',
                   ]"
                 ></span>
                 <span class="truncate">{{ sub.title }}</span>
