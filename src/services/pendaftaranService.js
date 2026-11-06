@@ -171,3 +171,4 @@ export const pendaftaranService = {
 }
 
 export default pendaftaranService
+

@@ -1,10 +1,283 @@
 <script setup>
-// Cetak & Ekspor Arsip placeholder (Stage 1 Setup)
+import { ref, computed, onMounted } from 'vue'
+import { bukuIndukService } from '@/services/bukuIndukService'
+import {
+  BaseCard,
+  BaseButton,
+  BaseSelect,
+  BaseBadge,
+} from '@/components/base'
+import {
+  Printer,
+  FileText,
+  User,
+  Download,
+  CheckCircle2,
+  BookOpen,
+} from 'lucide-vue-next'
+
+const loading = ref(false)
+const students = ref([])
+const selectedStudentId = ref('')
+
+// Load students list
+const loadStudents = async () => {
+  loading.value = true
+  try {
+    const res = await bukuIndukService.getAll()
+    students.value = res.data || []
+    if (students.value.length > 0) {
+      selectedStudentId.value = students.value[0].id
+    }
+  } catch (err) {
+    console.error('Gagal memuat daftar santri untuk cetak:', err)
+  } finally {
+    loading.value = false
+  }
+}
+
+// Student selector options
+const studentOptions = computed(() => {
+  return students.value.map((s) => ({
+    label: `${s.nomor_induk} - ${s.nama_lengkap} (${s.kelas_rombel} - ${s.status})`,
+    value: s.id,
+  }))
+})
+
+// Current selected student details
+const currentStudent = computed(() => {
+  return students.value.find((s) => s.id === selectedStudentId.value) || null
+})
+
+// Print Action
+const handlePrint = () => {
+  window.print()
+}
+
+onMounted(() => {
+  loadStudents()
+})
 </script>
 
 <template>
-  <div class="p-6">
-    <h1 class="text-2xl font-bold">Cetak & Ekspor Arsip</h1>
+  <div class="space-y-6">
+    <!-- Non-print Control Bar -->
+    <div class="print:hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
+            <Printer class="w-6 h-6 text-primary" />
+            Cetak Lembar Buku Induk
+          </h1>
+          <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
+            Pratinjau dan cetak formulir arsip lembar buku induk resmi peserta didik (standar A4 siap cetak).
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <BaseButton
+            variant="primary"
+            size="md"
+            @click="handlePrint"
+          >
+            <template #icon-left>
+              <Printer class="w-4 h-4" />
+            </template>
+            Cetak Lembar Arsip (Print / PDF)
+          </BaseButton>
+        </div>
+      </div>
+
+      <!-- Student Selector Card -->
+      <BaseCard>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="flex-1 max-w-xl">
+            <BaseSelect
+              v-model="selectedStudentId"
+              label="Pilih Santri yang Ingin Dicetak"
+              :options="studentOptions"
+              placeholder="Pilih santri dari Buku Induk..."
+            />
+          </div>
+
+          <div v-if="currentStudent" class="flex items-center gap-2 self-end pb-1 text-xs text-base-content/70">
+            <span>Status:</span>
+            <BaseBadge
+              :variant="currentStudent.status === 'AKTIF' ? 'success' : currentStudent.status === 'MUTASI' ? 'warning' : 'neutral'"
+              size="sm"
+            >
+              {{ currentStudent.status }}
+            </BaseBadge>
+          </div>
+        </div>
+      </BaseCard>
+    </div>
+
+    <!-- Official Printable Sheet (A4 Sheet Container) -->
+    <div
+      v-if="currentStudent"
+      id="printable-sheet"
+      class="bg-white text-slate-900 border border-slate-300 rounded-xl shadow-lg p-8 sm:p-12 max-w-4xl mx-auto print:border-none print:shadow-none print:p-0 print:m-0 print:max-w-none print:text-black"
+    >
+      <!-- Kop Lembaga Resmi -->
+      <div class="border-b-2 border-slate-900 pb-4 mb-6 flex items-center justify-between gap-4">
+        <div class="w-16 h-16 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold flex-shrink-0">
+          <BookOpen class="w-8 h-8" />
+        </div>
+        <div class="text-center flex-1 space-y-0.5">
+          <h2 class="text-xs uppercase tracking-widest font-semibold text-slate-600">YAYASAN PONDOK PESANTREN TERPADU</h2>
+          <h1 class="text-xl sm:text-2xl font-black uppercase text-slate-900 tracking-tight">LEMBAR BUKU INDUK PESERTA DIDIK</h1>
+          <p class="text-[11px] text-slate-600">
+            Izin Operasional No: Kd.10.04/4/PP.00.7/2024 • NSS: 121232040001 • Terakreditasi "A"
+          </p>
+          <p class="text-[10px] text-slate-500">
+            Jl. Pendidikan Pesantren No. 01, Kompleks Kampus Terpadu, Jawa Barat • Telp: (022) 87654321
+          </p>
+        </div>
+        <div class="w-16 flex-shrink-0"></div>
+      </div>
+
+      <!-- Pas Foto & Nomor Induk Box -->
+      <div class="flex items-start justify-between gap-6 mb-6 pb-4 border-b border-slate-200">
+        <div>
+          <span class="text-xs text-slate-500 uppercase tracking-wider block font-semibold">Nomor Induk Santri (NIS):</span>
+          <span class="text-xl font-mono font-bold text-slate-900">{{ currentStudent.nomor_induk }}</span>
+          <span class="text-xs text-slate-500 block mt-1">NISN: <strong class="font-mono text-slate-800">{{ currentStudent.nisn || '-' }}</strong></span>
+        </div>
+
+        <!-- 3x4 Photo Box -->
+        <div class="w-24 h-32 border-2 border-dashed border-slate-400 rounded flex flex-col items-center justify-center text-[10px] text-slate-400 text-center p-2">
+          <User class="w-8 h-8 mb-1 text-slate-300" />
+          <span>Pas Foto</span>
+          <span>3 x 4 cm</span>
+        </div>
+      </div>
+
+      <!-- Bagian Data Santri (Standard Indonesian Format) -->
+      <div class="space-y-6 text-xs sm:text-sm">
+        <!-- A. Keterangan Diri -->
+        <div>
+          <h3 class="font-bold uppercase tracking-wider text-xs bg-slate-100 p-2 border-l-4 border-slate-800 mb-3 text-slate-800">
+            A. Keterangan Tentang Diri Peserta Didik
+          </h3>
+          <table class="w-full text-xs">
+            <tbody>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 w-1/3 text-slate-600 font-medium">1. Nama Lengkap</td>
+                <td class="py-1.5 font-bold uppercase text-slate-900">: {{ currentStudent.nama_lengkap }}</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">2. Jenis Kelamin</td>
+                <td class="py-1.5 font-medium">: {{ currentStudent.jenis_kelamin === 'L' ? 'Laki-laki (L)' : 'Perempuan (P)' }}</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">3. Tempat, Tanggal Lahir</td>
+                <td class="py-1.5 font-medium">: {{ currentStudent.tempat_lahir }}, {{ currentStudent.tanggal_lahir }}</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">4. Agama</td>
+                <td class="py-1.5 font-medium">: Islam</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">5. Kewarganegaraan</td>
+                <td class="py-1.5 font-medium">: Indonesia (WNI)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- B. Keterangan Tempat Tinggal -->
+        <div>
+          <h3 class="font-bold uppercase tracking-wider text-xs bg-slate-100 p-2 border-l-4 border-slate-800 mb-3 text-slate-800">
+            B. Keterangan Tempat Tinggal & Kontak
+          </h3>
+          <table class="w-full text-xs">
+            <tbody>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 w-1/3 text-slate-600 font-medium">1. Alamat Lengkap</td>
+                <td class="py-1.5 font-medium">: {{ currentStudent.alamat }}</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">2. Nomor Telepon / HP Wali</td>
+                <td class="py-1.5 font-medium font-mono">: {{ currentStudent.telepon_wali }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- C. Keterangan Orang Tua / Wali -->
+        <div>
+          <h3 class="font-bold uppercase tracking-wider text-xs bg-slate-100 p-2 border-l-4 border-slate-800 mb-3 text-slate-800">
+            C. Keterangan Orang Tua / Wali
+          </h3>
+          <table class="w-full text-xs">
+            <tbody>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 w-1/3 text-slate-600 font-medium">1. Nama Orang Tua / Wali</td>
+                <td class="py-1.5 font-semibold text-slate-900">: {{ currentStudent.nama_wali }}</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">2. Hubungan Keluarga</td>
+                <td class="py-1.5 font-medium">: Orang Tua Kandung / Wali Sah</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- D. Riwayat Masuk Pendidikan -->
+        <div>
+          <h3 class="font-bold uppercase tracking-wider text-xs bg-slate-100 p-2 border-l-4 border-slate-800 mb-3 text-slate-800">
+            D. Riwayat Masuk & Pendidikan di Pesantren
+          </h3>
+          <table class="w-full text-xs">
+            <tbody>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 w-1/3 text-slate-600 font-medium">1. Diterima pada Tahun Masuk</td>
+                <td class="py-1.5 font-semibold">: Tahun Ajaran {{ currentStudent.tahun_masuk }}</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">2. Kelas / Rombongan Belajar</td>
+                <td class="py-1.5 font-semibold">: {{ currentStudent.kelas_rombel }}</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">3. Status Keaktifan Terkini</td>
+                <td class="py-1.5 font-bold uppercase">: {{ currentStudent.status }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bagian Tanda Tangan & Pengesahan Resmi -->
+      <div class="mt-12 pt-6 border-t border-slate-300 flex items-end justify-between text-xs">
+        <div class="text-center space-y-1">
+          <p class="text-slate-500">Pas Foto & Cap Lembaga</p>
+          <div class="w-24 h-16 border border-dashed border-slate-300 rounded mx-auto"></div>
+        </div>
+
+        <div class="text-center space-y-1">
+          <p class="text-slate-600">Ditetapkan di: Jawa Barat</p>
+          <p class="text-slate-600">Pada tanggal: {{ new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) }}</p>
+          <p class="font-bold pt-10 text-slate-900 underline">K.H. Ahmad Dahlan, M.Pd.I</p>
+          <p class="text-[11px] text-slate-500">Mudir Ma'had / Kepala Satuan Pendidikan</p>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
+<style scoped>
+@media print {
+  body {
+    background-color: white !important;
+    color: black !important;
+  }
+  #printable-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+}
+</style>
