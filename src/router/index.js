@@ -54,7 +54,25 @@ const routes = [
                 path: 'list',
                 name: 'buku-induk-list',
                 component: () => import('@/views/modules/buku-induk/DataPokokListView.vue'),
-                meta: { title: 'Daftar Buku Induk', requiresAuth: true, module: 'BUKU_INDUK' },
+                meta: { title: 'Daftar Buku Induk Santri', requiresAuth: true, module: 'BUKU_INDUK' },
+              },
+              {
+                path: 'detail/:id',
+                name: 'buku-induk-detail',
+                component: () => import('@/views/modules/buku-induk/DetailSantriView.vue'),
+                meta: { title: 'Detail Santri', requiresAuth: true, module: 'BUKU_INDUK' },
+              },
+              {
+                path: 'tambah',
+                name: 'buku-induk-tambah',
+                component: () => import('@/views/modules/buku-induk/FormSantriView.vue'),
+                meta: { title: 'Tambah Santri Baru', requiresAuth: true, module: 'BUKU_INDUK' },
+              },
+              {
+                path: 'edit/:id',
+                name: 'buku-induk-edit',
+                component: () => import('@/views/modules/buku-induk/FormSantriView.vue'),
+                meta: { title: 'Ubah Data Santri', requiresAuth: true, module: 'BUKU_INDUK' },
               },
               {
                 path: 'mutasi',
@@ -79,6 +97,11 @@ const routes = [
                 name: 'buku-induk-master-user',
                 component: () => import('@/views/modules/buku-induk/master/MasterUserView.vue'),
                 meta: { title: 'Master User', requiresAuth: true, module: 'BUKU_INDUK' },
+              },
+              {
+                path: 'santri',
+                name: 'buku-induk-master-santri',
+                redirect: '/modules/buku-induk/data-pokok/list',
               },
               {
                 path: 'guru',

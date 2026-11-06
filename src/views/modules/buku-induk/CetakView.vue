@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { bukuIndukService } from '@/services/bukuIndukService'
 import {
   BaseCard,
@@ -16,6 +17,7 @@ import {
   BookOpen,
 } from 'lucide-vue-next'
 
+const route = useRoute()
 const loading = ref(false)
 const students = ref([])
 const selectedStudentId = ref('')
@@ -26,7 +28,9 @@ const loadStudents = async () => {
   try {
     const res = await bukuIndukService.getAll()
     students.value = res.data || []
-    if (students.value.length > 0) {
+    if (route.query.id && students.value.some((s) => s.id === route.query.id)) {
+      selectedStudentId.value = route.query.id
+    } else if (students.value.length > 0) {
       selectedStudentId.value = students.value[0].id
     }
   } catch (err) {
