@@ -25,7 +25,6 @@ import {
   Clock,
   ArrowUpRight,
   TrendingUp,
-  MoreVertical,
   CheckCircle2,
   AlertCircle,
   ArrowRight,
@@ -41,9 +40,10 @@ const loadingStats = ref(true)
 const stats = ref({
   total_santri: 1248,
   total_aktif: 1180,
+  total_baru: 346,
   total_mutasi: 32,
   total_lulus: 215,
-  kelengkapan_berkas_persen: 98.2,
+  kelengkapan_berkas_persen: 96,
 })
 
 const pendaftaranStats = ref({
@@ -109,8 +109,6 @@ const loadDashboardData = async () => {
       stats.value = {
         ...stats.value,
         ...statsRes.data,
-        total_santri: statsRes.data.total_santri || 1248,
-        total_aktif: statsRes.data.total_aktif || 1180,
       }
     }
 
@@ -216,26 +214,25 @@ onMounted(() => {
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <!-- Left Column: 2x2 Bento Matrix (7 cols) -->
       <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <!-- HERO CARD (Top-Left): Featured Glowing Gradient Card -->
+        <!-- Metric Card 1: Total Santri Terdaftar -->
         <div
-          class="relative overflow-hidden rounded-3xl p-5 border border-primary/40 bg-gradient-to-br from-primary/30 via-primary/10 to-base-200/50 glass-panel shadow-xl shadow-primary/10 flex flex-col justify-between transition-all duration-300 hover:border-primary/60 hover:shadow-primary/20 group"
+          class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-primary/50 hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer group"
+          title="Klik untuk membuka Data Pokok Santri"
+          @click="router.push('/modules/buku-induk/data-pokok/list')"
         >
-          <!-- Ambient Glow Background Blur -->
-          <div class="absolute -right-8 -bottom-8 w-36 h-36 bg-primary/25 rounded-full blur-2xl pointer-events-none transition-all group-hover:scale-125"></div>
-
-          <div class="flex items-center justify-between z-10">
-            <span class="text-xs font-medium text-base-content/75">Total Santri Terdaftar</span>
-            <div class="w-7 h-7 rounded-full bg-base-100/40 backdrop-blur-md border border-base-content/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
-              <ArrowUpRight class="w-3.5 h-3.5" />
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-base-content/70">Total Santri Terdaftar</span>
+            <div class="w-7 h-7 rounded-full bg-base-300/50 flex items-center justify-center text-base-content/60 group-hover:text-primary group-hover:bg-primary/10 transition-colors">
+              <Users class="w-3.5 h-3.5" />
             </div>
           </div>
 
-          <div class="my-4 z-10">
+          <div class="my-4">
             <div class="flex items-baseline justify-between gap-2">
-              <span class="text-3xl sm:text-4xl font-black tracking-tight text-base-content">
+              <span class="text-3xl font-extrabold tracking-tight text-base-content">
                 {{ loadingStats ? '...' : stats.total_santri.toLocaleString('id-ID') }}
               </span>
-              <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary/25 text-primary border border-primary/30">
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/30">
                 <TrendingUp class="w-3 h-3" />
                 +12.4%
               </span>
@@ -245,19 +242,23 @@ onMounted(() => {
             </span>
           </div>
 
-          <div class="pt-3 border-t border-base-content/10 flex items-center justify-between text-[11px] text-base-content/70 z-10">
-            <span>Buku Induk Fisik & Digital</span>
-            <span class="font-semibold text-primary">Tervalidasi 100%</span>
+          <div class="pt-3 border-t border-base-300/60 flex items-center justify-between text-[11px] text-base-content/65">
+            <span>Buku Induk Santri</span>
+            <span class="font-medium text-primary flex items-center gap-0.5 group-hover:underline">
+              Buka Menu <ArrowRight class="w-3 h-3" />
+            </span>
           </div>
         </div>
 
-        <!-- Metric Card 2 (Top-Right): Santri Baru (2026) -->
+        <!-- Metric Card 2: Santri Baru (2026) -->
         <div
-          class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-base-content/20 transition-all group"
+          class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-primary/50 hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer group"
+          title="Klik untuk membuka menu Verifikasi Pendaftar Baru"
+          @click="router.push('/modules/pendaftaran/verifikasi')"
         >
           <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-base-content/70">Santri Baru (2026)</span>
-            <div class="w-7 h-7 rounded-full bg-base-300/50 flex items-center justify-center text-base-content/60 group-hover:text-base-content transition-colors">
+            <div class="w-7 h-7 rounded-full bg-base-300/50 flex items-center justify-center text-base-content/60 group-hover:text-success group-hover:bg-success/10 transition-colors">
               <Sparkles class="w-3.5 h-3.5" />
             </div>
           </div>
@@ -265,7 +266,7 @@ onMounted(() => {
           <div class="my-4">
             <div class="flex items-baseline justify-between gap-2">
               <span class="text-3xl font-extrabold tracking-tight text-base-content">
-                346
+                {{ loadingStats ? '...' : stats.total_baru.toLocaleString('id-ID') }}
               </span>
               <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-success/20 text-success border border-success/30">
                 +8.2%
@@ -277,18 +278,22 @@ onMounted(() => {
           </div>
 
           <div class="pt-3 border-t border-base-300/60 flex items-center justify-between text-[11px] text-base-content/65">
-            <span>Asal Daerah</span>
-            <span class="font-medium text-base-content">14 Provinsi</span>
+            <span>Verifikasi Calon Santri</span>
+            <span class="font-medium text-success flex items-center gap-0.5 group-hover:underline">
+              Buka Menu <ArrowRight class="w-3 h-3" />
+            </span>
           </div>
         </div>
 
-        <!-- Metric Card 3 (Bottom-Left): Santri Aktif Mukim -->
+        <!-- Metric Card 3: Santri Aktif Mukim -->
         <div
-          class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-base-content/20 transition-all group"
+          class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-primary/50 hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer group"
+          title="Klik untuk melihat daftar Santri Aktif"
+          @click="router.push({ path: '/modules/buku-induk/data-pokok/list', query: { status: 'AKTIF' } })"
         >
           <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-base-content/70">Santri Aktif Mukim</span>
-            <div class="w-7 h-7 rounded-full bg-base-300/50 flex items-center justify-center text-base-content/60 group-hover:text-base-content transition-colors">
+            <div class="w-7 h-7 rounded-full bg-base-300/50 flex items-center justify-center text-base-content/60 group-hover:text-info group-hover:bg-info/10 transition-colors">
               <UserCheck class="w-3.5 h-3.5" />
             </div>
           </div>
@@ -308,18 +313,22 @@ onMounted(() => {
           </div>
 
           <div class="pt-3 border-t border-base-300/60 flex items-center justify-between text-[11px] text-base-content/65">
-            <span>Tingkat Kehadiran</span>
-            <span class="font-semibold text-success">98.9% Sangat Baik</span>
+            <span>Filter Status Aktif</span>
+            <span class="font-medium text-info flex items-center gap-0.5 group-hover:underline">
+              Buka Menu <ArrowRight class="w-3 h-3" />
+            </span>
           </div>
         </div>
 
-        <!-- Metric Card 4 (Bottom-Right): Kelengkapan Berkas -->
+        <!-- Metric Card 4: Kelengkapan Berkas -->
         <div
-          class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-base-content/20 transition-all group"
+          class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-primary/50 hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer group"
+          title="Klik untuk membuka menu Cetak & Berkas Arsip"
+          @click="router.push('/modules/buku-induk/cetak')"
         >
           <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-base-content/70">Kelengkapan Berkas</span>
-            <div class="w-7 h-7 rounded-full bg-base-300/50 flex items-center justify-center text-base-content/60 group-hover:text-base-content transition-colors">
+            <div class="w-7 h-7 rounded-full bg-base-300/50 flex items-center justify-center text-base-content/60 group-hover:text-secondary group-hover:bg-secondary/10 transition-colors">
               <FileCheck class="w-3.5 h-3.5" />
             </div>
           </div>
@@ -339,8 +348,10 @@ onMounted(() => {
           </div>
 
           <div class="pt-3 border-t border-base-300/60 flex items-center justify-between text-[11px] text-base-content/65">
-            <span>Status Verifikasi</span>
-            <span class="font-semibold text-secondary">Tersinkronisasi</span>
+            <span>Cetak & Arsip Berkas</span>
+            <span class="font-medium text-secondary flex items-center gap-0.5 group-hover:underline">
+              Buka Menu <ArrowRight class="w-3 h-3" />
+            </span>
           </div>
         </div>
       </div>
@@ -359,13 +370,6 @@ onMounted(() => {
               Statistik kuota kelas MTs & MA tahun 2026
             </p>
           </div>
-          <button
-            type="button"
-            class="btn btn-ghost btn-xs btn-circle text-base-content/50 hover:text-base-content"
-            aria-label="Menu statistik"
-          >
-            <MoreVertical class="w-4 h-4" />
-          </button>
         </div>
 
         <!-- Vertical Bar Chart Area -->
@@ -530,13 +534,6 @@ onMounted(() => {
             <h3 class="font-bold text-sm text-base-content">Komposisi Status Santri</h3>
             <p class="text-[11px] text-base-content/60">Distribusi status arsip</p>
           </div>
-          <button
-            type="button"
-            class="btn btn-ghost btn-xs btn-circle text-base-content/50"
-            aria-label="Opsi komposisi"
-          >
-            <MoreVertical class="w-3.5 h-3.5" />
-          </button>
         </div>
 
         <!-- Donut & Legends Container -->

@@ -115,6 +115,20 @@ watch(
     syncSubmenuState()
   }
 )
+
+watch(
+  () => route.meta.module,
+  async (newModule) => {
+    if (newModule && appStore.activeModule?.code !== newModule) {
+      appStore.activeModule = {
+        code: newModule,
+        name: newModule === 'BUKU_INDUK' ? 'Modul Buku Induk' : 'Modul Pendaftaran',
+      }
+      await appStore.loadMenusForActiveModule()
+    }
+    syncSubmenuState()
+  }
+)
 </script>
 
 <template>
@@ -180,17 +194,6 @@ watch(
           @click="appStore.closeMobileDrawer"
         >
           <X class="w-5 h-5" />
-        </button>
-
-        <!-- Desktop Collapse / Extend Toggle Button -->
-        <button
-          v-if="!appStore.isSidebarCollapsed"
-          type="button"
-          class="hidden lg:flex btn btn-ghost btn-xs btn-circle text-base-content/60 hover:text-base-content"
-          title="Perkecil Sidebar"
-          @click="appStore.toggleSidebarCollapse"
-        >
-          <ChevronLeft class="w-4 h-4" />
         </button>
       </div>
 

@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAppStore } from '@/stores/appStore'
 import { useAuthStore } from '@/stores/authStore'
-import { BaseBreadcrumb, BaseBadge, BaseButton } from '@/components/base'
+import { BaseBadge, BaseButton } from '@/components/base'
 import {
   Menu,
   Sun,
@@ -16,7 +16,6 @@ import {
   User,
   PanelLeftClose,
   PanelLeftOpen,
-  Search,
   Calendar,
 } from 'lucide-vue-next'
 
@@ -49,21 +48,14 @@ const handleGoToPortal = () => {
 const handleGoToDesignSystem = () => {
   router.push('/design-system')
 }
-
-const handleQuickSearch = (e) => {
-  const q = e.target.value
-  if (q && q.trim()) {
-    router.push({ path: '/modules/buku-induk/data-pokok/list', query: { q: q.trim() } })
-  }
-}
 </script>
 
 <template>
   <header
     class="sticky top-0 z-30 h-16 bg-base-100/80 backdrop-blur-xl border-b border-base-300 px-4 sm:px-6 transition-colors flex items-center justify-between gap-4"
   >
-    <!-- Left Section: Sidebar Toggle & Search Bar / Breadcrumbs -->
-    <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+    <!-- Left Section: Single Sidebar Toggle Button -->
+    <div class="flex items-center gap-2 sm:gap-3">
       <!-- Mobile Drawer Hamburger Toggle -->
       <button
         type="button"
@@ -77,7 +69,7 @@ const handleQuickSearch = (e) => {
       <!-- Desktop Sidebar Collapse Toggle -->
       <button
         type="button"
-        class="hidden lg:flex btn btn-ghost btn-sm btn-circle text-base-content/70 hover:text-base-content"
+        class="hidden lg:flex btn btn-ghost btn-sm btn-circle text-base-content/70 hover:text-base-content rounded-xl border border-base-300/60"
         :aria-label="appStore.isSidebarCollapsed ? 'Perlebar sidebar' : 'Perkecil sidebar'"
         :title="appStore.isSidebarCollapsed ? 'Perlebar Sidebar' : 'Perkecil Sidebar'"
         @click="appStore.toggleSidebarCollapse"
@@ -85,24 +77,6 @@ const handleQuickSearch = (e) => {
         <PanelLeftOpen v-if="appStore.isSidebarCollapsed" class="w-5 h-5" />
         <PanelLeftClose v-else class="w-5 h-5" />
       </button>
-
-      <div class="h-5 w-px bg-base-300 hidden sm:block"></div>
-
-      <!-- Sleek Pill Search Bar (Inspired by the Instagram design) -->
-      <div class="relative max-w-xs w-full hidden md:block">
-        <Search class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" />
-        <input
-          type="text"
-          placeholder="Cari santri, NIS, berkas..."
-          class="input input-sm w-full pl-9 pr-4 rounded-full bg-base-200/60 border-base-300 focus:border-primary text-xs transition-all focus:bg-base-100 focus:shadow-xs"
-          @keyup.enter="handleQuickSearch"
-        />
-      </div>
-
-      <!-- Dynamic Breadcrumb on Tablet/Mobile or next to search -->
-      <div class="min-w-0 flex-1 hidden lg:block">
-        <BaseBreadcrumb />
-      </div>
     </div>
 
     <!-- Right Section: Actions (Date Badge, Theme Toggle, Notifications, User Menu) -->

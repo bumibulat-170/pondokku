@@ -1,5 +1,6 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { bukuIndukService } from '@/services/bukuIndukService'
 import {
   BaseCard,
@@ -220,7 +221,15 @@ const handleExportData = () => {
   document.body.removeChild(link)
 }
 
+const route = useRoute()
+
 onMounted(() => {
+  if (route.query.status) {
+    filters.status = route.query.status
+  }
+  if (route.query.q) {
+    filters.search = route.query.q
+  }
   loadData()
 })
 </script>
