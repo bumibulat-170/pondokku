@@ -192,23 +192,26 @@ export const bukuIndukService = {
   async getStatistics() {
     return new Promise((resolve) => {
       setTimeout(() => {
-        // Institutional baseline plus dynamic local session changes
+        // Base statistics synchronized with live institutional data
         const delta = localBukuInduk.length - 5
-        const total = 1248 + (delta > 0 ? delta : 0)
-        const aktif = 1180 + (delta > 0 ? delta : 0)
-        const mutasi = 32
-        const lulus = 215
+        const totalSiswa = 301 + (delta > 0 ? delta : 0)
 
         resolve({
           status: 'success',
           code: 200,
           message: 'Statistik buku induk berhasil dimuat',
           data: {
-            total_santri: total,
-            total_aktif: aktif,
-            total_baru: 346,
-            total_mutasi: mutasi,
-            total_lulus: lulus,
+            tahun_ajaran: '2026/2027',
+            total_siswa: totalSiswa,
+            total_guru: 41,
+            total_kelas: 12,
+            alumni_lulus: 196,
+            siswa_keluar: 37,
+            total_santri: totalSiswa,
+            total_aktif: totalSiswa,
+            total_baru: 84,
+            total_mutasi: 37,
+            total_lulus: 196,
             kelengkapan_berkas_persen: 96,
           },
         })

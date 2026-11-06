@@ -12,37 +12,36 @@ import {
   BaseModal,
 } from '@/components/base'
 import {
+  CalendarCheck,
   Users,
-  UserCheck,
   GraduationCap,
-  FileCheck,
+  BookOpen,
+  School,
+  UserX,
   Plus,
   Printer,
-  ArrowRightLeft,
   Eye,
-  Sparkles,
   Calendar,
-  Clock,
-  ArrowUpRight,
-  TrendingUp,
-  CheckCircle2,
   AlertCircle,
   ArrowRight,
-  School,
-  FileText,
+  Sparkles,
+  Award,
+  Layers,
+  Search,
 } from 'lucide-vue-next'
 
 const router = useRouter()
 const authStore = useAuthStore()
 
-// Dashboard States
+// Dashboard Core States (Matching live system cards)
 const loadingStats = ref(true)
 const stats = ref({
-  total_santri: 1248,
-  total_aktif: 1180,
-  total_baru: 346,
-  total_mutasi: 32,
-  total_lulus: 215,
+  tahun_ajaran: '2026/2027',
+  total_siswa: 301,
+  total_guru: 41,
+  total_kelas: 12,
+  alumni_lulus: 196,
+  siswa_keluar: 37,
   kelengkapan_berkas_persen: 96,
 })
 
@@ -59,9 +58,20 @@ const loadingActivities = ref(true)
 const selectedPeriod = ref('Tahun Ajaran 2026/2027')
 const periodOptions = ['Tahun Ajaran 2026/2027', 'Semester Ganjil 2026', 'Semester Genap 2025']
 
-// Detail Modal state
+// Detail Modals state
 const selectedSantri = ref(null)
 const isDetailModalOpen = ref(false)
+const isGuruModalOpen = ref(false)
+
+// Sample list of Asatidz / Dewan Guru
+const dewanGuruList = [
+  { nama: 'K.H. Abdullah Syukri, M.A.', role: 'Pengasuh & Dewan Pembina', mapel: 'Tafsir Jalalain & Hadits Arbain', status: 'Aktif Mengajar' },
+  { nama: 'Ustadz Ahmad Dahlan, Lc.', role: 'Kepala Madrasah Aliyah', mapel: 'Ushul Fiqih & Fiqih Syafi\'i', status: 'Aktif Mengajar' },
+  { nama: 'Ustadzah Hj. Siti Aminah, S.Pd.I.', role: 'Kepala Madrasah Tsanawiyah', mapel: 'Bahasa Arab & Nahwu Sharaf', status: 'Aktif Mengajar' },
+  { nama: 'Ustadz Muhammad Yusuf, S.Th.I.', role: 'Koordinator Tahfidz', mapel: 'Tahfidzul Qur\'an 30 Juz', status: 'Aktif Mengajar' },
+  { nama: 'Ustadz Ridwan Kamil, S.Kom.', role: 'Kepala Lab & Data Pokok', mapel: 'Teknologi Informasi & EMIS', status: 'Aktif Mengajar' },
+  { nama: 'Ustadzah Fatimah Azzahra, M.Pd.', role: 'Waka Kesiswaan', mapel: 'Aqidah Akhlak & Tarikh Islam', status: 'Aktif Mengajar' },
+]
 
 // Table Columns for BaseTable
 const columns = [
@@ -72,26 +82,29 @@ const columns = [
   { key: 'waktu', label: 'Waktu Update', class: 'text-xs text-base-content/60' },
 ]
 
-// Rombel Vertical Bar Chart Data
+// 12 Rombel Classes (exactly matching total_kelas: 12 and sum: 301 students)
 const rombelList = ref([
-  { id: 'vii-a', label: 'VII-A', count: 180, height: '60%' },
-  { id: 'vii-b', label: 'VII-B', count: 145, height: '48%' },
-  { id: 'viii-a', label: 'VIII-A', count: 248, height: '83%', highlighted: true },
-  { id: 'viii-b', label: 'VIII-B', count: 160, height: '53%' },
-  { id: 'ix-a', label: 'IX-A', count: 195, height: '65%' },
-  { id: 'ix-b', label: 'IX-B', count: 215, height: '72%' },
-  { id: 'x-1', label: 'X-1', count: 175, height: '58%' },
-  { id: 'xi-1', label: 'XI-1', count: 42, height: '18%' },
+  { id: 'vii-a', label: 'VII-A', count: 26, height: '86%' },
+  { id: 'vii-b', label: 'VII-B', count: 25, height: '83%' },
+  { id: 'viii-a', label: 'VIII-A', count: 24, height: '80%' },
+  { id: 'viii-b', label: 'VIII-B', count: 28, height: '93%', highlighted: true },
+  { id: 'ix-a', label: 'IX-A', count: 25, height: '83%' },
+  { id: 'ix-b', label: 'IX-B', count: 26, height: '86%' },
+  { id: 'x-ipa', label: 'X-IPA', count: 25, height: '83%' },
+  { id: 'x-ips', label: 'X-IPS', count: 24, height: '80%' },
+  { id: 'xi-ipa', label: 'XI-IPA', count: 26, height: '86%' },
+  { id: 'xi-ips', label: 'XI-IPS', count: 23, height: '76%' },
+  { id: 'xii-ipa', label: 'XII-IPA', count: 27, height: '90%' },
+  { id: 'xii-ips', label: 'XII-IPS', count: 22, height: '73%' },
 ])
 
-const activeHoveredBar = ref(rombelList.value.find((r) => r.highlighted) || rombelList.value[2])
+const activeHoveredBar = ref(rombelList.value.find((r) => r.highlighted) || rombelList.value[3])
 
-// Donut Chart Segment Breakdown
+// Donut Chart Segment Breakdown (Total: 301 Aktif + 196 Alumni + 37 Mutasi = 534)
 const donutSegments = [
-  { label: 'Santri Aktif Mukim', count: 1180, percentage: 78, color: '#6366f1', strokeDash: '74 26', strokeOffset: '0' },
-  { label: 'Alumni / Lulus', count: 215, percentage: 14, color: '#10b981', strokeDash: '14 86', strokeOffset: '-74' },
-  { label: 'Riwayat Mutasi', count: 32, percentage: 5, color: '#f59e0b', strokeDash: '5 95', strokeOffset: '-88' },
-  { label: 'Menunggu Verifikasi', count: 45, percentage: 3, color: '#ec4899', strokeDash: '3 97', strokeOffset: '-93' },
+  { label: 'Siswa Aktif', count: 301, percentage: 56, color: '#38bdf8', strokeDash: '56 44', strokeOffset: '0' },
+  { label: 'Alumni Lulus', count: 196, percentage: 37, color: '#10b981', strokeDash: '37 63', strokeOffset: '-56' },
+  { label: 'Siswa Keluar / Mutasi', count: 37, percentage: 7, color: '#f59e0b', strokeDash: '7 93', strokeOffset: '-93' },
 ]
 
 const loadDashboardData = async () => {
@@ -136,6 +149,13 @@ const handleOpenDetail = (item) => {
   isDetailModalOpen.value = true
 }
 
+const scrollToRombel = () => {
+  const el = document.getElementById('section-rombel')
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth' })
+  }
+}
+
 onMounted(() => {
   loadDashboardData()
 })
@@ -143,7 +163,7 @@ onMounted(() => {
 
 <template>
   <div class="space-y-6">
-    <!-- Top Greeting Banner & Period Filter -->
+    <!-- Top Greeting Banner & Controls -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
@@ -151,7 +171,7 @@ onMounted(() => {
           <span class="inline-block animate-wave origin-[70%_70%]">👋</span>
         </h1>
         <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-          Selamat datang di Pusat Kendali Informasi Akademik & Arsip Buku Induk Santri.
+          Pusat kendali informasi akademik dan buku induk santri pondok pesantren.
         </p>
       </div>
 
@@ -210,172 +230,145 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- MAIN BENTO GRID (TOP ROW): 2x2 Matrix on Left + Bar Chart on Right -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Left Column: 2x2 Bento Matrix (7 cols) -->
-      <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <!-- Metric Card 1: Total Santri Terdaftar -->
-        <div
-          class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-primary/50 hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer group"
-          title="Klik untuk membuka Data Pokok Santri"
-          @click="router.push('/modules/buku-induk/data-pokok/list')"
-        >
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-base-content/70">Total Santri Terdaftar</span>
-            <div class="w-7 h-7 rounded-full bg-base-300/50 flex items-center justify-center text-base-content/60 group-hover:text-primary group-hover:bg-primary/10 transition-colors">
-              <Users class="w-3.5 h-3.5" />
-            </div>
-          </div>
-
-          <div class="my-4">
-            <div class="flex items-baseline justify-between gap-2">
-              <span class="text-3xl font-extrabold tracking-tight text-base-content">
-                {{ loadingStats ? '...' : stats.total_santri.toLocaleString('id-ID') }}
-              </span>
-              <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/30">
-                <TrendingUp class="w-3 h-3" />
-                +12.4%
-              </span>
-            </div>
-            <span class="text-[11px] text-base-content/60 block mt-1">
-              Tahun ajaran aktif berjalan
-            </span>
-          </div>
-
-          <div class="pt-3 border-t border-base-300/60 flex items-center justify-between text-[11px] text-base-content/65">
-            <span>Buku Induk Santri</span>
-            <span class="font-medium text-primary flex items-center gap-0.5 group-hover:underline">
-              Buka Menu <ArrowRight class="w-3 h-3" />
-            </span>
-          </div>
+    <!-- 6 CORE INSTITUTIONAL METRIC CARDS (MATCHING LIVE APP CONTENT & OUR SLEEK THEME) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5 sm:gap-4">
+      <!-- 1. TAHUN AJARAN (Cyan / Light Blue) -->
+      <div
+        class="rounded-2xl p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-info/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5 group cursor-default"
+      >
+        <div class="w-12 h-12 rounded-xl bg-info/15 text-info border border-info/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <CalendarCheck class="w-6 h-6" />
         </div>
-
-        <!-- Metric Card 2: Santri Baru (2026) -->
-        <div
-          class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-primary/50 hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer group"
-          title="Klik untuk membuka menu Verifikasi Pendaftar Baru"
-          @click="router.push('/modules/pendaftaran/verifikasi')"
-        >
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-base-content/70">Santri Baru (2026)</span>
-            <div class="w-7 h-7 rounded-full bg-base-300/50 flex items-center justify-center text-base-content/60 group-hover:text-success group-hover:bg-success/10 transition-colors">
-              <Sparkles class="w-3.5 h-3.5" />
-            </div>
-          </div>
-
-          <div class="my-4">
-            <div class="flex items-baseline justify-between gap-2">
-              <span class="text-3xl font-extrabold tracking-tight text-base-content">
-                {{ loadingStats ? '...' : stats.total_baru.toLocaleString('id-ID') }}
-              </span>
-              <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-success/20 text-success border border-success/30">
-                +8.2%
-              </span>
-            </div>
-            <span class="text-[11px] text-base-content/60 block mt-1">
-              Pindahan & pendaftar baru
-            </span>
-          </div>
-
-          <div class="pt-3 border-t border-base-300/60 flex items-center justify-between text-[11px] text-base-content/65">
-            <span>Verifikasi Calon Santri</span>
-            <span class="font-medium text-success flex items-center gap-0.5 group-hover:underline">
-              Buka Menu <ArrowRight class="w-3 h-3" />
-            </span>
-          </div>
-        </div>
-
-        <!-- Metric Card 3: Santri Aktif Mukim -->
-        <div
-          class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-primary/50 hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer group"
-          title="Klik untuk melihat daftar Santri Aktif"
-          @click="router.push({ path: '/modules/buku-induk/data-pokok/list', query: { status: 'AKTIF' } })"
-        >
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-base-content/70">Santri Aktif Mukim</span>
-            <div class="w-7 h-7 rounded-full bg-base-300/50 flex items-center justify-center text-base-content/60 group-hover:text-info group-hover:bg-info/10 transition-colors">
-              <UserCheck class="w-3.5 h-3.5" />
-            </div>
-          </div>
-
-          <div class="my-4">
-            <div class="flex items-baseline justify-between gap-2">
-              <span class="text-3xl font-extrabold tracking-tight text-base-content">
-                {{ loadingStats ? '...' : stats.total_aktif.toLocaleString('id-ID') }}
-              </span>
-              <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-info/20 text-info border border-info/30">
-                94.5%
-              </span>
-            </div>
-            <span class="text-[11px] text-base-content/60 block mt-1">
-              Menetap di asrama pondok
-            </span>
-          </div>
-
-          <div class="pt-3 border-t border-base-300/60 flex items-center justify-between text-[11px] text-base-content/65">
-            <span>Filter Status Aktif</span>
-            <span class="font-medium text-info flex items-center gap-0.5 group-hover:underline">
-              Buka Menu <ArrowRight class="w-3 h-3" />
-            </span>
-          </div>
-        </div>
-
-        <!-- Metric Card 4: Kelengkapan Berkas -->
-        <div
-          class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-primary/50 hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer group"
-          title="Klik untuk membuka menu Cetak & Berkas Arsip"
-          @click="router.push('/modules/buku-induk/cetak')"
-        >
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-base-content/70">Kelengkapan Berkas</span>
-            <div class="w-7 h-7 rounded-full bg-base-300/50 flex items-center justify-center text-base-content/60 group-hover:text-secondary group-hover:bg-secondary/10 transition-colors">
-              <FileCheck class="w-3.5 h-3.5" />
-            </div>
-          </div>
-
-          <div class="my-4">
-            <div class="flex items-baseline justify-between gap-2">
-              <span class="text-3xl font-extrabold tracking-tight text-base-content">
-                {{ stats.kelengkapan_berkas_persen }}%
-              </span>
-              <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-secondary/20 text-secondary border border-secondary/30">
-                +3.1%
-              </span>
-            </div>
-            <span class="text-[11px] text-base-content/60 block mt-1">
-              Akta, KK, Ijazah & Raport
-            </span>
-          </div>
-
-          <div class="pt-3 border-t border-base-300/60 flex items-center justify-between text-[11px] text-base-content/65">
-            <span>Cetak & Arsip Berkas</span>
-            <span class="font-medium text-secondary flex items-center gap-0.5 group-hover:underline">
-              Buka Menu <ArrowRight class="w-3 h-3" />
-            </span>
-          </div>
+        <div class="min-w-0 flex-1">
+          <span class="text-[10px] sm:text-[11px] font-bold tracking-wider text-base-content/60 uppercase block truncate">
+            TAHUN AJARAN
+          </span>
+          <span class="text-xl sm:text-2xl font-black text-base-content tracking-tight block truncate mt-0.5">
+            {{ stats.tahun_ajaran }}
+          </span>
         </div>
       </div>
 
-      <!-- Right Column: Vertical Rounded Bar Chart (5 cols) -->
+      <!-- 2. SISWA (Red / Coral) -->
       <div
-        class="lg:col-span-5 rounded-3xl p-5 sm:p-6 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between relative"
+        class="rounded-2xl p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-rose-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5 group cursor-pointer"
+        title="Klik untuk membuka Data Pokok Siswa"
+        @click="router.push('/modules/buku-induk/data-pokok/list')"
+      >
+        <div class="w-12 h-12 rounded-xl bg-rose-500/15 text-rose-500 border border-rose-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <Users class="w-6 h-6" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <span class="text-[10px] sm:text-[11px] font-bold tracking-wider text-base-content/60 uppercase block truncate">
+            SISWA
+          </span>
+          <span class="text-xl sm:text-2xl font-black text-base-content tracking-tight block truncate mt-0.5 group-hover:text-rose-500 transition-colors">
+            {{ loadingStats ? '...' : stats.total_siswa }}
+          </span>
+        </div>
+      </div>
+
+      <!-- 3. GURU (Green / Success) -->
+      <div
+        class="rounded-2xl p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-emerald-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5 group cursor-pointer"
+        title="Klik untuk melihat Dewan Asatidz & Guru"
+        @click="isGuruModalOpen = true"
+      >
+        <div class="w-12 h-12 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <GraduationCap class="w-6 h-6" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <span class="text-[10px] sm:text-[11px] font-bold tracking-wider text-base-content/60 uppercase block truncate">
+            GURU
+          </span>
+          <span class="text-xl sm:text-2xl font-black text-base-content tracking-tight block truncate mt-0.5 group-hover:text-emerald-500 transition-colors">
+            {{ loadingStats ? '...' : stats.total_guru }}
+          </span>
+        </div>
+      </div>
+
+      <!-- 4. KELAS (Amber / Orange) -->
+      <div
+        class="rounded-2xl p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-amber-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5 group cursor-pointer"
+        title="Klik untuk melihat grafik distribusi Rombel Kelas"
+        @click="scrollToRombel"
+      >
+        <div class="w-12 h-12 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <BookOpen class="w-6 h-6" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <span class="text-[10px] sm:text-[11px] font-bold tracking-wider text-base-content/60 uppercase block truncate">
+            KELAS
+          </span>
+          <span class="text-xl sm:text-2xl font-black text-base-content tracking-tight block truncate mt-0.5 group-hover:text-amber-500 transition-colors">
+            {{ loadingStats ? '...' : stats.total_kelas }}
+          </span>
+        </div>
+      </div>
+
+      <!-- 5. ALUMNI LULUS (Dark Blue / Sky) -->
+      <div
+        class="rounded-2xl p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-sky-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5 group cursor-pointer"
+        title="Klik untuk melihat arsip Alumni Lulus"
+        @click="router.push({ path: '/modules/buku-induk/data-pokok/list', query: { status: 'LULUS' } })"
+      >
+        <div class="w-12 h-12 rounded-xl bg-sky-500/15 text-sky-500 border border-sky-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <School class="w-6 h-6" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <span class="text-[10px] sm:text-[11px] font-bold tracking-wider text-base-content/60 uppercase block truncate">
+            ALUMNI LULUS
+          </span>
+          <span class="text-xl sm:text-2xl font-black text-base-content tracking-tight block truncate mt-0.5 group-hover:text-sky-500 transition-colors">
+            {{ loadingStats ? '...' : stats.alumni_lulus }}
+          </span>
+        </div>
+      </div>
+
+      <!-- 6. SISWA KELUAR (Slate / Grey) -->
+      <div
+        class="rounded-2xl p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-slate-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3.5 group cursor-pointer"
+        title="Klik untuk melihat Riwayat Mutasi Keluar"
+        @click="router.push('/modules/buku-induk/data-pokok/mutasi')"
+      >
+        <div class="w-12 h-12 rounded-xl bg-slate-500/15 text-slate-400 border border-slate-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <UserX class="w-6 h-6" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <span class="text-[10px] sm:text-[11px] font-bold tracking-wider text-base-content/60 uppercase block truncate">
+            SISWA KELUAR
+          </span>
+          <span class="text-xl sm:text-2xl font-black text-base-content tracking-tight block truncate mt-0.5 group-hover:text-slate-400 transition-colors">
+            {{ loadingStats ? '...' : stats.siswa_keluar }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN BENTO ANALYTICS: 12 Rombel Bar Chart + Donut Status Chart -->
+    <div id="section-rombel" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left Column: Vertical Rounded Bar Chart (12 Rombel) (7 cols) -->
+      <div
+        class="lg:col-span-7 rounded-3xl p-5 sm:p-6 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between relative"
       >
         <!-- Bar Chart Header -->
         <div class="flex items-center justify-between gap-2 mb-4">
           <div>
             <h3 class="font-bold text-sm sm:text-base text-base-content flex items-center gap-1.5">
-              <span>Distribusi Santri per Rombel</span>
+              <Layers class="w-4 h-4 text-primary" />
+              <span>Distribusi Santri per Rombel (12 Kelas)</span>
             </h3>
             <p class="text-xs text-base-content/60">
-              Statistik kuota kelas MTs & MA tahun 2026
+              Statistik kuota rombongan belajar tingkat MTs & MA tahun 2026/2027
             </p>
           </div>
+          <span class="badge badge-sm badge-outline text-[11px] font-mono">12 Rombel</span>
         </div>
 
         <!-- Vertical Bar Chart Area -->
         <div class="relative pt-6 pb-2">
           <!-- Chart Graph Area with Y-axis guide lines -->
-          <div class="relative h-44 sm:h-52 flex items-end justify-between gap-2 sm:gap-3 px-2 border-b border-base-300/70">
+          <div class="relative h-44 sm:h-52 flex items-end justify-between gap-1.5 sm:gap-2 px-1 border-b border-base-300/70">
             <!-- Background Horizontal Gridlines -->
             <div class="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-20">
               <div class="border-b border-base-content/30 w-full"></div>
@@ -384,7 +377,7 @@ onMounted(() => {
               <div class="border-b border-base-content/30 w-full"></div>
             </div>
 
-            <!-- Bars -->
+            <!-- 12 Bars -->
             <div
               v-for="rombel in rombelList"
               :key="rombel.id"
@@ -405,13 +398,13 @@ onMounted(() => {
                   class="absolute -top-9 z-20 px-2 py-0.5 rounded-full bg-base-100 text-base-content text-[10px] font-bold shadow-lg border border-base-300 flex items-center gap-1 whitespace-nowrap pointer-events-none"
                 >
                   <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                  {{ rombel.count }}
+                  {{ rombel.count }} santri
                 </div>
               </transition>
 
               <!-- Rounded Glowing Bar -->
               <div
-                class="w-full max-w-[28px] rounded-full transition-all duration-300 relative overflow-hidden"
+                class="w-full max-w-[24px] rounded-full transition-all duration-300 relative overflow-hidden"
                 :style="{ height: rombel.height }"
                 :class="[
                   activeHoveredBar.id === rombel.id
@@ -419,14 +412,14 @@ onMounted(() => {
                     : 'bg-primary/35 hover:bg-primary/50'
                 ]"
               >
-                <!-- Glowing highlight effect on top of bar -->
+                <!-- Highlight on top of bar -->
                 <div class="absolute inset-x-0 top-0 h-2 bg-white/40 rounded-full"></div>
               </div>
             </div>
           </div>
 
           <!-- X-Axis Labels -->
-          <div class="flex justify-between gap-2 sm:gap-3 px-2 pt-2 text-[10px] sm:text-xs font-semibold text-base-content/60">
+          <div class="flex justify-between gap-1.5 sm:gap-2 px-1 pt-2 text-[9px] sm:text-[10px] font-semibold text-base-content/60">
             <span
               v-for="rombel in rombelList"
               :key="'label-' + rombel.id"
@@ -442,18 +435,97 @@ onMounted(() => {
         <div class="pt-3 border-t border-base-300/60 flex items-center justify-between text-xs text-base-content/70">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-primary to-secondary"></span>
-            <span class="text-[11px]">Rombel Terbanyak: <strong>{{ activeHoveredBar.label }} ({{ activeHoveredBar.count }} santri)</strong></span>
+            <span class="text-[11px]">Rombel Terpilih: <strong>{{ activeHoveredBar.label }} ({{ activeHoveredBar.count }} santri)</strong></span>
           </div>
-          <span class="text-[11px] font-semibold text-primary">Kapasitas 89%</span>
+          <span class="text-[11px] font-semibold text-primary">Total: 301 Siswa</span>
+        </div>
+      </div>
+
+      <!-- Right Column: Donut Chart Komposisi Status Santri (5 cols) -->
+      <div
+        class="lg:col-span-5 rounded-3xl p-5 sm:p-6 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between"
+      >
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="font-bold text-sm sm:text-base text-base-content flex items-center gap-1.5">
+              <Award class="w-4 h-4 text-secondary" />
+              <span>Komposisi Status Santri</span>
+            </h3>
+            <p class="text-xs text-base-content/60">Rekapitulasi total santri aktif, alumni, dan mutasi</p>
+          </div>
+        </div>
+
+        <!-- Donut & Legends Container -->
+        <div class="flex items-center justify-between gap-4 my-auto py-2">
+          <!-- Circular SVG Donut Chart -->
+          <div class="relative w-32 h-32 flex-shrink-0 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+              <!-- Background Ring -->
+              <circle
+                cx="18"
+                cy="18"
+                r="15.91549430918954"
+                fill="none"
+                class="stroke-base-300/40"
+                stroke-width="3.5"
+              />
+              <!-- Donut Segments -->
+              <circle
+                v-for="(seg, idx) in donutSegments"
+                :key="idx"
+                cx="18"
+                cy="18"
+                r="15.91549430918954"
+                fill="none"
+                :stroke="seg.color"
+                stroke-width="3.8"
+                :stroke-dasharray="seg.strokeDash"
+                :stroke-dashoffset="seg.strokeOffset"
+                class="transition-all duration-500 hover:opacity-85"
+                stroke-linecap="round"
+              />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span class="text-sm font-black text-base-content">534</span>
+              <span class="text-[9px] text-base-content/60">Total Arsip</span>
+            </div>
+          </div>
+
+          <!-- Legend Items -->
+          <div class="space-y-2 flex-1 min-w-0 text-xs">
+            <div
+              v-for="(seg, idx) in donutSegments"
+              :key="'legend-' + idx"
+              class="flex items-center justify-between gap-2 p-1.5 rounded-xl hover:bg-base-200/60 transition-colors"
+            >
+              <div class="flex items-center gap-2 truncate">
+                <span
+                  class="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                  :style="{ backgroundColor: seg.color }"
+                ></span>
+                <span class="truncate text-base-content/75 font-medium">{{ seg.label }}</span>
+              </div>
+              <div class="text-right flex-shrink-0">
+                <span class="font-bold text-base-content">{{ seg.count }}</span>
+                <span class="text-[10px] text-base-content/60 ml-1">({{ seg.percentage }}%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-base-300/60 text-xs text-base-content/60 flex items-center justify-between">
+          <span>Kelengkapan Berkas Fisik:</span>
+          <span class="font-bold text-success">{{ stats.kelengkapan_berkas_persen }}% Terverifikasi</span>
         </div>
       </div>
     </div>
 
-    <!-- MIDDLE BENTO GRID: Operational Highlight Cards + Donut Chart -->
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
-      <!-- Operational Card 1: Santri Baru Diterima (4 cols) -->
+    <!-- MIDDLE OPERATIONAL CARDS: Santri Baru & Pendaftar Seleksi -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <!-- Operational Card 1: Santri Baru Diterima -->
       <div
-        class="md:col-span-4 rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-base-content/20 transition-all cursor-pointer group"
+        class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-primary/50 transition-all cursor-pointer group"
         @click="router.push('/modules/pendaftaran/verifikasi')"
       >
         <div class="flex items-center justify-between">
@@ -467,22 +539,22 @@ onMounted(() => {
 
         <div class="my-3">
           <span class="text-3xl font-extrabold text-base-content">
-            {{ pendaftaranStats.total_pendaftar }} Santri
+            {{ pendaftaranStats.total_pendaftar }} Santri Baru
           </span>
           <p class="text-xs text-base-content/65 mt-1">
-            <strong class="text-warning">15 berkas</strong> menunggu konfirmasi kelengkapan dokumen fisik.
+            <strong class="text-warning">15 berkas pendaftar</strong> sedang menunggu konfirmasi kelengkapan dokumen raport & ijazah.
           </p>
         </div>
 
-        <div class="pt-2 text-[11px] text-primary font-semibold flex items-center gap-1">
-          <span>Verifikasi berkas santri baru</span>
+        <div class="pt-2 text-xs text-primary font-semibold flex items-center gap-1">
+          <span>Buka menu verifikasi santri baru</span>
           <ArrowRight class="w-3 h-3" />
         </div>
       </div>
 
-      <!-- Operational Card 2: Menunggu Seleksi & Wave Sparkline (4 cols) -->
+      <!-- Operational Card 2: Menunggu Seleksi & Wave Sparkline -->
       <div
-        class="md:col-span-4 rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-base-content/20 transition-all cursor-pointer group"
+        class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-secondary/50 transition-all cursor-pointer group"
         @click="router.push('/modules/pendaftaran/verifikasi')"
       >
         <div class="flex items-center justify-between">
@@ -490,7 +562,7 @@ onMounted(() => {
             <AlertCircle class="w-5 h-5" />
           </div>
 
-          <!-- Wave Sparkline SVG (from screenshot design) -->
+          <!-- Wave Sparkline SVG -->
           <svg class="w-24 h-8" viewBox="0 0 100 30" fill="none">
             <path
               d="M0 20 Q 25 5, 50 18 T 100 8"
@@ -511,89 +583,16 @@ onMounted(() => {
 
         <div class="my-3">
           <span class="text-3xl font-extrabold text-base-content">
-            {{ pendaftaranStats.menunggu_verifikasi }} Calon
+            {{ pendaftaranStats.menunggu_verifikasi }} Calon Santri
           </span>
           <p class="text-xs text-base-content/65 mt-1">
-            <strong class="text-secondary">{{ pendaftaranStats.menunggu_verifikasi }} calon santri</strong> dalam antrean wawancara & tes baca Al-Qur'an.
+            <strong class="text-secondary">{{ pendaftaranStats.menunggu_verifikasi }} calon</strong> dalam antrean wawancara & tes baca Al-Qur'an.
           </p>
         </div>
 
-        <div class="pt-2 text-[11px] text-secondary font-semibold flex items-center gap-1">
-          <span>Buka antrean seleksi PSB</span>
+        <div class="pt-2 text-xs text-secondary font-semibold flex items-center gap-1">
+          <span>Proses antrean seleksi masuk</span>
           <ArrowRight class="w-3 h-3" />
-        </div>
-      </div>
-
-      <!-- Donut Chart Card: Komposisi Status Santri (4 cols) -->
-      <div
-        class="md:col-span-4 rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between"
-      >
-        <!-- Header -->
-        <div class="flex items-center justify-between mb-2">
-          <div>
-            <h3 class="font-bold text-sm text-base-content">Komposisi Status Santri</h3>
-            <p class="text-[11px] text-base-content/60">Distribusi status arsip</p>
-          </div>
-        </div>
-
-        <!-- Donut & Legends Container -->
-        <div class="flex items-center justify-between gap-4 my-2">
-          <!-- Circular SVG Donut Chart -->
-          <div class="relative w-28 h-28 flex-shrink-0 flex items-center justify-center">
-            <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
-              <!-- Background Ring -->
-              <circle
-                cx="18"
-                cy="18"
-                r="15.91549430918954"
-                fill="none"
-                class="stroke-base-300/40"
-                stroke-width="3.5"
-              />
-              <!-- Donut Segments with glowing multi-color stroke -->
-              <circle
-                v-for="(seg, idx) in donutSegments"
-                :key="idx"
-                cx="18"
-                cy="18"
-                r="15.91549430918954"
-                fill="none"
-                :stroke="seg.color"
-                stroke-width="3.8"
-                :stroke-dasharray="seg.strokeDash"
-                :stroke-dashoffset="seg.strokeOffset"
-                class="transition-all duration-500 hover:opacity-85"
-                stroke-linecap="round"
-              />
-            </svg>
-            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span class="text-xs font-bold text-base-content">100%</span>
-              <span class="text-[9px] text-base-content/60">Arsip</span>
-            </div>
-          </div>
-
-          <!-- Legend Items -->
-          <div class="space-y-1.5 flex-1 min-w-0 text-[11px]">
-            <div
-              v-for="(seg, idx) in donutSegments"
-              :key="'legend-' + idx"
-              class="flex items-center justify-between gap-2"
-            >
-              <div class="flex items-center gap-1.5 truncate">
-                <span
-                  class="w-2 h-2 rounded-full flex-shrink-0"
-                  :style="{ backgroundColor: seg.color }"
-                ></span>
-                <span class="truncate text-base-content/75">{{ seg.label }}</span>
-              </div>
-              <span class="font-bold text-base-content flex-shrink-0">{{ seg.percentage }}%</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-2 border-t border-base-300/60 text-[11px] text-base-content/60 flex items-center justify-between">
-          <span>Total Database Induk</span>
-          <span class="font-semibold text-base-content">1,472 Arsip</span>
         </div>
       </div>
     </div>
@@ -736,6 +735,46 @@ onMounted(() => {
 
       <template #footer>
         <BaseButton variant="primary" size="sm" @click="isDetailModalOpen = false">
+          Tutup
+        </BaseButton>
+      </template>
+    </BaseModal>
+
+    <!-- DEWAN GURU & ASATIDZ MODAL -->
+    <BaseModal
+      v-model="isGuruModalOpen"
+      title="Daftar Dewan Guru & Asatidz Pengajar"
+      max-width="2xl"
+    >
+      <div class="space-y-3 py-2">
+        <p class="text-xs text-base-content/70">
+          Total <strong>{{ stats.total_guru }} Tenaga Pendidik & Asatidz</strong> aktif membimbing santri di pondok pesantren.
+        </p>
+
+        <div class="divide-y divide-base-300 max-h-80 overflow-y-auto scrollbar-thin pr-1">
+          <div
+            v-for="(guru, idx) in dewanGuruList"
+            :key="idx"
+            class="py-3 flex items-center justify-between gap-3 text-xs"
+          >
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 flex items-center justify-center font-bold">
+                {{ idx + 1 }}
+              </div>
+              <div>
+                <span class="font-bold text-sm text-base-content block">{{ guru.nama }}</span>
+                <span class="text-base-content/60 text-[11px]">{{ guru.role }} • {{ guru.mapel }}</span>
+              </div>
+            </div>
+            <BaseBadge variant="success" size="xs">
+              {{ guru.status }}
+            </BaseBadge>
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <BaseButton variant="primary" size="sm" @click="isGuruModalOpen = false">
           Tutup
         </BaseButton>
       </template>
