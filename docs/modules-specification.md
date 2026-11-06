@@ -71,6 +71,16 @@ Halaman inti untuk mengelola seluruh arsip induk:
 
 ---
 
+## 2.5. Standardisasi Skema Data Buku Induk & PSB (Acuan Riil Google Form PP. Qomaruddin)
+
+Struktur data santri telah diselaraskan dengan Google Form Pendaftaran Santri Baru (PSB) resmi dengan pengelompokan 4 Tab:
+1. **Identitas Santri:** `id`, `nomor_induk`, `nik`, `nisn`, `nomor_kk`, `nama_lengkap`, `jenis_kelamin`, `tempat_lahir`, `tanggal_lahir`, `anak_ke`, `riwayat_sakit`, `foto_santri`.
+2. **Alamat Domisili:** `alamat`, `rt`, `rw`, `dusun`, `desa`, `kecamatan`, `kabupaten`, `provinsi`, `kode_pos`.
+3. **Orang Tua & Wali:** `nama_ayah`, `nik_ayah`, `tempat_lahir_ayah`, `tanggal_lahir_ayah`, `pekerjaan_ayah`, `pendidikan_ayah`, `nama_ibu`, `nik_ibu`, `tempat_lahir_ibu`, `tanggal_lahir_ibu`, `pekerjaan_ibu`, `pendidikan_ibu`, `nama_wali`, `telepon_wali`, `email_wali`.
+4. **Akademik & Asal:** `sekolah_asal`, `tahun_lulus`, `sekolah_tujuan`, `kelas_rombel`, `tahun_masuk`, `status` (`AKTIF`, `MUTASI`, `LULUS`).
+
+---
+
 ## Contoh Struktur Data Dummy Buku Induk (`src/mocks/buku-induk.json`)
 ```json
 {
@@ -81,47 +91,45 @@ Halaman inti untuk mengelola seluruh arsip induk:
     {
       "id": "bi-1001",
       "nomor_induk": "2026001",
+      "nik": "3525011504100001",
       "nisn": "0081234561",
+      "nomor_kk": "3525010101180001",
       "nama_lengkap": "Ahmad Fauzan Pratama",
       "jenis_kelamin": "L",
-      "tempat_lahir": "Bandung",
+      "tempat_lahir": "Gresik",
       "tanggal_lahir": "2010-04-15",
-      "tahun_masuk": "2025",
-      "kelas_rombel": "X-IPA-1",
+      "anak_ke": 1,
+      "riwayat_sakit": "Tidak ada",
+      "alamat": "Jl. Raya Bungah No. 45",
+      "rt": "002",
+      "rw": "001",
+      "dusun": "Bungah Krajan",
+      "desa": "Bungah",
+      "kecamatan": "Bungah",
+      "kabupaten": "Kab. Gresik",
+      "provinsi": "Jawa Timur",
+      "kode_pos": "61152",
+      "nama_ayah": "Hendra Pratama",
+      "nik_ayah": "3525011005750002",
+      "tempat_lahir_ayah": "Gresik",
+      "tanggal_lahir_ayah": "1975-05-10",
+      "pekerjaan_ayah": "Wiraswasta",
+      "pendidikan_ayah": "S1",
+      "nama_ibu": "Siti Aminah",
+      "nik_ibu": "3525015012800003",
+      "tempat_lahir_ibu": "Lamongan",
+      "tanggal_lahir_ibu": "1980-12-10",
+      "pekerjaan_ibu": "Guru",
+      "pendidikan_ibu": "S1",
       "nama_wali": "Hendra Pratama",
       "telepon_wali": "081234567890",
-      "alamat": "Jl. Merdeka No. 45, Kota Bandung",
+      "email_wali": "hendra.pratama@gmail.com",
+      "sekolah_asal": "MI Assa'adah Bungah",
+      "tahun_lulus": "2026",
+      "sekolah_tujuan": "MTs Assa'adah II",
+      "kelas_rombel": "VII-A",
+      "tahun_masuk": "2026",
       "status": "AKTIF"
-    },
-    {
-      "id": "bi-1002",
-      "nomor_induk": "2026002",
-      "nisn": "0081234562",
-      "nama_lengkap": "Siti Nabila Azzahra",
-      "jenis_kelamin": "P",
-      "tempat_lahir": "Jakarta",
-      "tanggal_lahir": "2010-08-22",
-      "tahun_masuk": "2025",
-      "kelas_rombel": "X-IPA-2",
-      "nama_wali": "Rahmat Hidayat",
-      "telepon_wali": "081398765432",
-      "alamat": "Jl. Sudirman Kav. 12, Jakarta Selatan",
-      "status": "AKTIF"
-    },
-    {
-      "id": "bi-1003",
-      "nomor_induk": "2024089",
-      "nisn": "0079876543",
-      "nama_lengkap": "Dimas Aditya Nugroho",
-      "jenis_kelamin": "L",
-      "tempat_lahir": "Surabaya",
-      "tanggal_lahir": "2009-01-10",
-      "tahun_masuk": "2024",
-      "kelas_rombel": "XI-IPS-1",
-      "nama_wali": "Agus Nugroho",
-      "telepon_wali": "085711223344",
-      "alamat": "Jl. Diponegoro No. 88, Surabaya",
-      "status": "MUTASI"
     }
   ]
 }

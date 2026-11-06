@@ -11,6 +11,8 @@
 4. [Alur Komunikasi Data: Dari Mock JSON ke Backend Asli](#4-alur-komunikasi-data-dari-mock-json-ke-backend-asli)
 5. [Struktur Layout, Navigasi Dinamis & Light/Dark Theme](#5-struktur-layout-navigasi-dinamis--lightdark-theme)
 6. [Cheat Sheet Menjawab Pertanyaan Dosen / Tim Backend](#6-cheat-sheet-menjawab-pertanyaan-dosen--tim-backend)
+7. [Standarisasi Skema Real Google Form (PSB PP. Qomaruddin 2026/2027)](#7-standarisasi-skema-real-google-form-psb-pp-qomaruddin-20262027)
+8. [Spesifikasi Kontrak REST API Handover ke Tim Backend](#8-spesifikasi-kontrak-rest-api-handover-ke-tim-backend)
 
 ---
 
@@ -315,4 +317,126 @@ Berikut jawaban siap pakai jika Anda ditanya saat presentasi atau sidang proyek:
 > 1. *Modul Buku Induk: Dashboard statistik, data pokok santri lengkap dengan pencarian, filter, CRUD modal ber-tab, riwayat mutasi masuk/keluar, dan lembar arsip siap cetak (A4 print layout).*
 > 2. *Modul Pendaftaran: Landing page publik dengan fitur cek status pendaftaran instan, form pendaftaran online cepat, dashboard pendaftaran internal, serta verifikasi kelulusan berkas yang dapat otomatis memigrasikan data calon santri ke Buku Induk.*
 > 3. *Prototype Design System di rute `/design-system` sebagai katalog uji interaktif seluruh komponen."*
+
+---
+
+## 7. Standarisasi Skema Real Google Form (PSB PP. Qomaruddin 2026/2027)
+
+Sesuai sumber acuan riil pada Google Sheet PSB PP. Qomaruddin (*Form Responses 1*), struktur data telah distandarisasi ke dalam **4 Kelompok Tab** di Frontend:
+
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│                   ARSIP BUKU INDUK & PSB TERINTEGRASI                  │
+├───────────────────┬───────────────────┬───────────────────┬────────────┤
+│ 1. IDENTITAS      │ 2. ALAMAT         │ 3. ORANG TUA/     │ 4. AKADEMIK│
+│    SANTRI         │    DOMISILI       │    WALI           │    & ASAL  │
+└───────────────────┴───────────────────┴───────────────────┴────────────┘
+```
+
+### Tabel Kamus Data Lengkap (Acuan Tim Frontend & Tim Backend):
+
+| # | Kolom Asli Google Sheet | Key JSON di Frontend | Tipe Data | Rekomendasi Kolom SQL | Keterangan & Validasi |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **TAB 1: IDENTITAS SANTRI** | | | | | |
+| 1 | - (Dibuat sistem) | `id` | `String` | `VARCHAR(36) PK` | UUID v4 / Unique string |
+| 2 | - (Dibuat otomatis/PSB) | `nomor_induk` | `String` | `VARCHAR(20) UNIQUE` | No. Induk Pondok (misal: `2026001`) |
+| 3 | NIK Calon Santri | `nik` | `String` | `VARCHAR(16) UNIQUE` | 16 digit KTP/KIA santri |
+| 4 | NISN Calon Santri | `nisn` | `String` | `VARCHAR(10)` | 10 digit Dapodik/EMIS Kemenag |
+| 5 | Nomor Kartu Keluarga | `nomor_kk` | `String` | `VARCHAR(16)` | 16 digit Kepala Keluarga |
+| 6 | Nama Lengkap Santri | `nama_lengkap` | `String` | `VARCHAR(150)` | Nama lengkap huruf kapital/titlecase |
+| 7 | Jenis Kelamin | `jenis_kelamin` | `Enum('L','P')`| `CHAR(1)` | `L` (Laki-laki) / `P` (Perempuan) |
+| 8 | Tempat Lahir | `tempat_lahir` | `String` | `VARCHAR(80)` | Kota / Kabupaten kelahiran |
+| 9 | Tanggal Lahir | `tanggal_lahir` | `String (YYYY-MM-DD)` | `DATE` | Format standar ISO |
+| 10| Anak Ke- | `anak_ke` | `Number` | `INT` | Urutan anak dalam keluarga |
+| 11| Riwayat Sakit Berat / Alergi | `riwayat_sakit` | `String` | `TEXT NULL` | Catatan riwayat kesehatan santri |
+| 12| Foto Santri (3x4) | `foto_santri` | `String (URL/Base64)` | `VARCHAR(255) NULL` | Tautan file foto santri |
+| **TAB 2: ALAMAT DOMISILI** | | | | | |
+| 13| Alamat Rumah (Jalan / Gang) | `alamat` | `String` | `TEXT` | Nama jalan, nomor rumah, blok |
+| 14| RT | `rt` | `String` | `VARCHAR(5)` | Nomor RT (contoh: `003`) |
+| 15| RW | `rw` | `String` | `VARCHAR(5)` | Nomor RW (contoh: `002`) |
+| 16| Dusun / Lingkungan | `dusun` | `String` | `VARCHAR(80)` | Nama dusun |
+| 17| Desa / Kelurahan | `desa` | `String` | `VARCHAR(80)` | Nama desa / kelurahan |
+| 18| Kecamatan | `kecamatan` | `String` | `VARCHAR(80)` | Nama kecamatan |
+| 19| Kabupaten / Kota | `kabupaten` | `String` | `VARCHAR(80)` | Nama kabupaten/kota asal |
+| 20| Provinsi | `provinsi` | `String` | `VARCHAR(80)` | Nama provinsi asal santri |
+| 21| Kode Pos | `kode_pos` | `String` | `VARCHAR(10)` | Kode pos pos Indonesia |
+| **TAB 3: ORANG TUA & WALI** | | | | | |
+| 22| Nama Ayah Kandung | `nama_ayah` | `String` | `VARCHAR(150)` | Nama lengkap ayah |
+| 23| NIK Ayah | `nik_ayah` | `String` | `VARCHAR(16)` | 16 digit NIK ayah |
+| 24| Tempat Lahir Ayah | `tempat_lahir_ayah`| `String` | `VARCHAR(80)` | Kota lahir ayah |
+| 25| Tanggal Lahir Ayah | `tanggal_lahir_ayah`| `String (YYYY-MM-DD)` | `DATE NULL` | Tanggal lahir ayah |
+| 26| Pekerjaan Ayah | `pekerjaan_ayah` | `String` | `VARCHAR(100)` | Wiraswasta/PNS/Petani/dll |
+| 27| Pendidikan Terakhir Ayah | `pendidikan_ayah`| `String` | `VARCHAR(50)` | SD/SMP/SMA/S1/S2/Pesantren |
+| 28| Nama Ibu Kandung | `nama_ibu` | `String` | `VARCHAR(150)` | Nama lengkap ibu kandung |
+| 29| NIK Ibu | `nik_ibu` | `String` | `VARCHAR(16)` | 16 digit NIK ibu |
+| 30| Tempat Lahir Ibu | `tempat_lahir_ibu` | `String` | `VARCHAR(80)` | Kota lahir ibu |
+| 31| Tanggal Lahir Ibu | `tanggal_lahir_ibu` | `String (YYYY-MM-DD)` | `DATE NULL` | Tanggal lahir ibu |
+| 32| Pekerjaan Ibu | `pekerjaan_ibu` | `String` | `VARCHAR(100)` | Ibu Rumah Tangga/Guru/dll |
+| 33| Pendidikan Terakhir Ibu | `pendidikan_ibu` | `String` | `VARCHAR(50)` | SD/SMP/SMA/S1/S2/Pesantren |
+| 34| Nama Wali (Bila Ada) | `nama_wali` | `String` | `VARCHAR(150) NULL` | Jika ikut wali/bukan orang tua |
+| 35| Nomor Telepon / WA Wali | `telepon_wali` | `String` | `VARCHAR(20)` | No. WhatsApp aktif darurat |
+| 36| Email Orang Tua / Wali | `email_wali` | `String` | `VARCHAR(100) NULL` | Email notifikasi |
+| **TAB 4: AKADEMIK & ASAL** | | | | | |
+| 37| Sekolah / Madrasah Asal | `sekolah_asal` | `String` | `VARCHAR(150)` | MI/SD/SMP/MTs sebelumnya |
+| 38| Tahun Lulus Sekolah Asal | `tahun_lulus` | `String` | `VARCHAR(4)` | Contoh: `2026` |
+| 39| Lembaga Pendidikan Tujuan | `sekolah_tujuan` | `String` | `VARCHAR(100)` | MTs / MA / SMK / Asrama Pondok |
+| 40| Kelas / Rombongan Belajar | `kelas_rombel` | `String` | `VARCHAR(50)` | Contoh: `VII-A`, `X-IPA-1` |
+| 41| Tahun Masuk Pondok | `tahun_masuk` | `String` | `VARCHAR(4)` | Contoh: `2026` |
+| 42| Status Santri di Pondok | `status` | `Enum('AKTIF','MUTASI','LULUS')` | `VARCHAR(20)` | Default: `AKTIF` |
+
+---
+
+## 8. Spesifikasi Kontrak REST API Handover ke Tim Backend
+
+Ketika teman satu tim Anda membuat Backend (menggunakan Laravel, Express, NestJS, Go, FastAPI, atau Supabase), mereka cukup mengimplementasikan endpoint berikut dengan struktur response standar JSON:
+
+### A. Format Standar Wrapper Response
+Setiap response endpoint backend **WAJIB** membungkus output ke dalam format:
+```json
+{
+  "status": "success",
+  "code": 200,
+  "message": "Operasi berhasil",
+  "data": { ... }
+}
+```
+
+### B. Daftar Endpoint Kunci:
+
+#### 1. Modul Buku Induk (Master Santri)
+- **`GET /api/v1/buku-induk/santri`**
+  - **Query Params**: `?q=ahmad&status=AKTIF&tahun_masuk=2026&page=1&per_page=10`
+  - **Fungsi**: Mengembalikan daftar santri dengan fitur multi-field search (mencakup `nama_lengkap`, `nomor_induk`, `nisn`, `nik`, `desa`, `kabupaten`, `sekolah_asal`).
+- **`GET /api/v1/buku-induk/santri/:id`**
+  - **Fungsi**: Mengambil profil lengkap satu santri (untuk tampilan modal detail & lembar cetak arsip A4).
+- **`POST /api/v1/buku-induk/santri`**
+  - **Payload**: Seluruh 42 field data santri dari form 4-tab.
+  - **Fungsi**: Menambahkan santri baru secara manual oleh staf tata usaha.
+- **`PUT /api/v1/buku-induk/santri/:id`**
+  - **Fungsi**: Memperbarui biodata santri.
+- **`DELETE /api/v1/buku-induk/santri/:id`**
+  - **Fungsi**: Menghapus santri dari buku induk.
+- **`GET /api/v1/buku-induk/statistik`**
+  - **Response**: `{ tahun_ajaran: "2026/2027", total_siswa: 301, total_guru: 41, total_kelas: 12, alumni_lulus: 196, siswa_keluar: 37 }`
+
+#### 2. Modul Pendaftaran (PSB)
+- **`POST /api/v1/pendaftaran/register`**
+  - **Fungsi**: Pendaftaran mandiri dari Landing Page publik oleh wali santri.
+  - **Otomasi**: Backend meng-generate `no_registrasi` unik (misal: `PSB-2026-0045`).
+- **`GET /api/v1/pendaftaran/cek-status?q=PSB-2026-0001`**
+  - **Fungsi**: Pengecekan status pendaftaran publik instan tanpa login.
+- **`GET /api/v1/pendaftaran/list`**
+  - **Fungsi**: Menampilkan daftar seluruh calon santri di panel verifikasi admin.
+- **`POST /api/v1/pendaftaran/:id/approve`**
+  - **Fungsi**: Panitia PSB mengklik tombol *"Setujui & Migrasikan ke Buku Induk"*.
+  - **Otomasi Backend**: Backend mengubah status pendaftaran menjadi `DITERIMA`, meng-generate `nomor_induk` resmi santri, dan menyalin seluruh 42 field ke tabel `buku_induk_santri`.
+
+### C. Alur Pengalihan Dari Mock ke Backend Nyata:
+Hanya perlu mengedit file `src/services/api.js`:
+```javascript
+// Aktifkan URL Backend nyata:
+baseURL: 'https://api.pondok-qomaruddin.sch.id/api/v1'
+```
+Semua tampilan Vue, modal, validasi input, tabel pagination, dan print preview akan langsung beroperasi 100% tanpa ada kode visual yang perlu ditulis ulang!
+
 

@@ -163,7 +163,7 @@ onMounted(() => {
           <table class="w-full text-xs">
             <tbody>
               <tr class="border-b border-slate-100">
-                <td class="py-1.5 w-1/3 text-slate-600 font-medium">1. Nama Lengkap</td>
+                <td class="py-1.5 w-1/3 text-slate-600 font-medium">1. Nama Lengkap Santri</td>
                 <td class="py-1.5 font-bold uppercase text-slate-900">: {{ currentStudent.nama_lengkap }}</td>
               </tr>
               <tr class="border-b border-slate-100">
@@ -171,16 +171,20 @@ onMounted(() => {
                 <td class="py-1.5 font-medium">: {{ currentStudent.jenis_kelamin === 'L' ? 'Laki-laki (L)' : 'Perempuan (P)' }}</td>
               </tr>
               <tr class="border-b border-slate-100">
-                <td class="py-1.5 text-slate-600 font-medium">3. Tempat, Tanggal Lahir</td>
+                <td class="py-1.5 text-slate-600 font-medium">3. NIK (KTP / Santri)</td>
+                <td class="py-1.5 font-mono font-medium">: {{ currentStudent.nik || '-' }}</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">4. Nomor Kartu Keluarga (KK)</td>
+                <td class="py-1.5 font-mono font-medium">: {{ currentStudent.nomor_kk || '-' }}</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">5. Tempat, Tanggal Lahir</td>
                 <td class="py-1.5 font-medium">: {{ currentStudent.tempat_lahir }}, {{ currentStudent.tanggal_lahir }}</td>
               </tr>
               <tr class="border-b border-slate-100">
-                <td class="py-1.5 text-slate-600 font-medium">4. Agama</td>
-                <td class="py-1.5 font-medium">: Islam</td>
-              </tr>
-              <tr class="border-b border-slate-100">
-                <td class="py-1.5 text-slate-600 font-medium">5. Kewarganegaraan</td>
-                <td class="py-1.5 font-medium">: Indonesia (WNI)</td>
+                <td class="py-1.5 text-slate-600 font-medium">6. Anak Ke- / Riwayat Sakit</td>
+                <td class="py-1.5 font-medium">: Anak ke-{{ currentStudent.anak_ke || 1 }} / {{ currentStudent.riwayat_sakit || 'Tidak ada riwayat sakit' }}</td>
               </tr>
             </tbody>
           </table>
@@ -189,16 +193,24 @@ onMounted(() => {
         <!-- B. Keterangan Tempat Tinggal -->
         <div>
           <h3 class="font-bold uppercase tracking-wider text-xs bg-slate-100 p-2 border-l-4 border-slate-800 mb-3 text-slate-800">
-            B. Keterangan Tempat Tinggal & Kontak
+            B. Keterangan Tempat Tinggal & Domisili
           </h3>
           <table class="w-full text-xs">
             <tbody>
               <tr class="border-b border-slate-100">
-                <td class="py-1.5 w-1/3 text-slate-600 font-medium">1. Alamat Lengkap</td>
-                <td class="py-1.5 font-medium">: {{ currentStudent.alamat }}</td>
+                <td class="py-1.5 w-1/3 text-slate-600 font-medium">1. Alamat Jalan / Blok</td>
+                <td class="py-1.5 font-medium">: {{ currentStudent.alamat }} (RT {{ currentStudent.rt || '001' }} / RW {{ currentStudent.rw || '001' }})</td>
               </tr>
               <tr class="border-b border-slate-100">
-                <td class="py-1.5 text-slate-600 font-medium">2. Nomor Telepon / HP Wali</td>
+                <td class="py-1.5 text-slate-600 font-medium">2. Dusun / Desa / Kelurahan</td>
+                <td class="py-1.5 font-medium">: {{ currentStudent.dusun ? currentStudent.dusun + ', ' : '' }}{{ currentStudent.desa || '-' }}</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">3. Kecamatan & Kabupaten</td>
+                <td class="py-1.5 font-medium">: Kec. {{ currentStudent.kecamatan || '-' }}, Kab. {{ currentStudent.kabupaten || 'Gresik' }} - {{ currentStudent.provinsi || 'Jawa Timur' }} ({{ currentStudent.kode_pos || '61162' }})</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">4. Nomor Telepon / HP Wali</td>
                 <td class="py-1.5 font-medium font-mono">: {{ currentStudent.telepon_wali }}</td>
               </tr>
             </tbody>
@@ -208,17 +220,25 @@ onMounted(() => {
         <!-- C. Keterangan Orang Tua / Wali -->
         <div>
           <h3 class="font-bold uppercase tracking-wider text-xs bg-slate-100 p-2 border-l-4 border-slate-800 mb-3 text-slate-800">
-            C. Keterangan Orang Tua / Wali
+            C. Keterangan Orang Tua Kandung & Wali
           </h3>
           <table class="w-full text-xs">
             <tbody>
               <tr class="border-b border-slate-100">
-                <td class="py-1.5 w-1/3 text-slate-600 font-medium">1. Nama Orang Tua / Wali</td>
-                <td class="py-1.5 font-semibold text-slate-900">: {{ currentStudent.nama_wali }}</td>
+                <td class="py-1.5 w-1/3 text-slate-600 font-medium">1. Nama Ayah Kandung</td>
+                <td class="py-1.5 font-semibold text-slate-900">: {{ currentStudent.nama_ayah || currentStudent.nama_wali }} (NIK: {{ currentStudent.nik_ayah || '-' }})</td>
               </tr>
               <tr class="border-b border-slate-100">
-                <td class="py-1.5 text-slate-600 font-medium">2. Hubungan Keluarga</td>
-                <td class="py-1.5 font-medium">: Orang Tua Kandung / Wali Sah</td>
+                <td class="py-1.5 text-slate-600 font-medium">2. Pekerjaan & Pend. Ayah</td>
+                <td class="py-1.5 font-medium">: {{ currentStudent.pekerjaan_ayah || 'Swasta' }} / {{ currentStudent.pendidikan_ayah || 'SLTA' }}</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">3. Nama Ibu Kandung</td>
+                <td class="py-1.5 font-semibold text-slate-900">: {{ currentStudent.nama_ibu || '-' }} (NIK: {{ currentStudent.nik_ibu || '-' }})</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">4. Pekerjaan & Pend. Ibu</td>
+                <td class="py-1.5 font-medium">: {{ currentStudent.pekerjaan_ibu || 'Ibu Rumah Tangga' }} / {{ currentStudent.pendidikan_ibu || 'SLTA' }}</td>
               </tr>
             </tbody>
           </table>
@@ -232,15 +252,19 @@ onMounted(() => {
           <table class="w-full text-xs">
             <tbody>
               <tr class="border-b border-slate-100">
-                <td class="py-1.5 w-1/3 text-slate-600 font-medium">1. Diterima pada Tahun Masuk</td>
-                <td class="py-1.5 font-semibold">: Tahun Ajaran {{ currentStudent.tahun_masuk }}</td>
+                <td class="py-1.5 w-1/3 text-slate-600 font-medium">1. Sekolah / Madrasah Asal</td>
+                <td class="py-1.5 font-semibold">: {{ currentStudent.sekolah_asal || '-' }} (Lulus Tahun {{ currentStudent.tahun_lulus || '2026' }})</td>
               </tr>
               <tr class="border-b border-slate-100">
-                <td class="py-1.5 text-slate-600 font-medium">2. Kelas / Rombongan Belajar</td>
-                <td class="py-1.5 font-semibold">: {{ currentStudent.kelas_rombel }}</td>
+                <td class="py-1.5 text-slate-600 font-medium">2. Satuan Pendidikan Tujuan</td>
+                <td class="py-1.5 font-semibold text-primary">: {{ currentStudent.sekolah_tujuan || 'Madrasah Pondok Pesantren' }}</td>
               </tr>
               <tr class="border-b border-slate-100">
-                <td class="py-1.5 text-slate-600 font-medium">3. Status Keaktifan Terkini</td>
+                <td class="py-1.5 text-slate-600 font-medium">3. Rombongan Belajar (Rombel)</td>
+                <td class="py-1.5 font-semibold">: {{ currentStudent.kelas_rombel }} (Tahun Masuk: {{ currentStudent.tahun_masuk }})</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">4. Status Keaktifan Terkini</td>
                 <td class="py-1.5 font-bold uppercase">: {{ currentStudent.status }}</td>
               </tr>
             </tbody>

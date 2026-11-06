@@ -52,7 +52,11 @@ export const bukuIndukService = {
             (item) =>
               item.nama_lengkap.toLowerCase().includes(q) ||
               item.nomor_induk.toLowerCase().includes(q) ||
-              (item.nisn && item.nisn.toLowerCase().includes(q))
+              (item.nisn && item.nisn.toLowerCase().includes(q)) ||
+              (item.nik && item.nik.toLowerCase().includes(q)) ||
+              (item.desa && item.desa.toLowerCase().includes(q)) ||
+              (item.kabupaten && item.kabupaten.toLowerCase().includes(q)) ||
+              (item.sekolah_asal && item.sekolah_asal.toLowerCase().includes(q))
           )
         }
 

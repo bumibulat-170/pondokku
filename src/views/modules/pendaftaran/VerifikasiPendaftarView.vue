@@ -89,18 +89,40 @@ const handleApproveAndMigrate = async () => {
     // 1. Update status in Pendaftaran
     await pendaftaranService.updateStatus(selectedApplicant.value.id, 'TERVERIFIKASI')
 
-    // 2. Automatically create master entry in Buku Induk!
+    // 2. Automatically create master entry in Buku Induk matching Google Sheet schema!
     await bukuIndukService.create({
       nama_lengkap: selectedApplicant.value.nama_lengkap,
-      nisn: selectedApplicant.value.nik.substring(0, 10), // mock nisn
+      nisn: selectedApplicant.value.nisn || selectedApplicant.value.nik.substring(0, 10),
       nik: selectedApplicant.value.nik,
+      nomor_kk: selectedApplicant.value.nomor_kk || '',
       jenis_kelamin: selectedApplicant.value.jenis_kelamin,
-      tempat_lahir: selectedApplicant.value.tempat_lahir || 'Bandung',
+      tempat_lahir: selectedApplicant.value.tempat_lahir || 'Gresik',
       tanggal_lahir: selectedApplicant.value.tanggal_lahir || '2011-05-12',
+      anak_ke: selectedApplicant.value.anak_ke || 1,
+      riwayat_sakit: selectedApplicant.value.riwayat_sakit || 'Tidak ada',
+      foto_santri: selectedApplicant.value.foto_santri || '',
+      alamat: selectedApplicant.value.alamat || 'Sesuai berkas pendaftaran',
+      rt: selectedApplicant.value.rt || '001',
+      rw: selectedApplicant.value.rw || '001',
+      dusun: selectedApplicant.value.dusun || '',
+      desa: selectedApplicant.value.desa || '',
+      kecamatan: selectedApplicant.value.kecamatan || '',
+      kabupaten: selectedApplicant.value.kabupaten || 'Gresik',
+      provinsi: selectedApplicant.value.provinsi || 'Jawa Timur',
+      kode_pos: selectedApplicant.value.kode_pos || '61162',
+      sekolah_asal: selectedApplicant.value.sekolah_asal || 'MI Nurul Huda',
+      tahun_lulus: selectedApplicant.value.tahun_lulus || '2026',
+      sekolah_tujuan: selectedApplicant.value.sekolah_tujuan || 'MTs Assa\'adah',
+      nama_ayah: selectedApplicant.value.nama_ayah || selectedApplicant.value.nama_wali,
+      nik_ayah: selectedApplicant.value.nik_ayah || '',
+      pekerjaan_ayah: selectedApplicant.value.pekerjaan_ayah || 'Swasta',
+      nama_ibu: selectedApplicant.value.nama_ibu || '',
+      nik_ibu: selectedApplicant.value.nik_ibu || '',
+      pekerjaan_ibu: selectedApplicant.value.pekerjaan_ibu || 'Ibu Rumah Tangga',
       nama_wali: selectedApplicant.value.nama_wali,
       telepon_wali: selectedApplicant.value.telepon_wali,
-      alamat: 'Sesuai berkas pendaftaran',
-      kelas_rombel: 'X-IPA-1',
+      email_wali: selectedApplicant.value.email_wali || '',
+      kelas_rombel: 'VII-A',
       tahun_masuk: '2026',
       status: 'AKTIF',
     })

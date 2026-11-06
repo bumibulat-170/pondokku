@@ -66,22 +66,51 @@ const isModalOpen = ref(false)
 const modalMode = ref('create') // 'create' | 'edit' | 'detail'
 const isSubmitting = ref(false)
 const modalError = ref('')
-const activeTab = ref('identitas') // 'identitas' | 'wali' | 'akademik'
+const activeTab = ref('identitas') // 'identitas' | 'alamat' | 'wali' | 'akademik'
 
 const emptyForm = () => ({
   id: '',
   nomor_induk: '',
   nisn: '',
   nik: '',
+  nomor_kk: '',
   nama_lengkap: '',
   jenis_kelamin: 'L',
-  tempat_lahir: '',
+  tempat_lahir: 'Gresik',
   tanggal_lahir: '',
+  anak_ke: 1,
+  riwayat_sakit: 'Tidak ada',
+  foto_santri: '',
+
+  // Alamat Lengkap
   alamat: '',
+  rt: '001',
+  rw: '001',
+  dusun: '',
+  desa: '',
+  kecamatan: '',
+  kabupaten: 'Gresik',
+  provinsi: 'Jawa Timur',
+  kode_pos: '61162',
+
+  // Data Orang Tua / Wali
+  nama_ayah: '',
+  nik_ayah: '',
+  pekerjaan_ayah: 'Swasta',
+  pendidikan_ayah: 'SLTA / Sederajat',
+  nama_ibu: '',
+  nik_ibu: '',
+  pekerjaan_ibu: 'Ibu Rumah Tangga',
+  pendidikan_ibu: 'SLTA / Sederajat',
   nama_wali: '',
   telepon_wali: '',
-  pekerjaan_wali: '',
-  kelas_rombel: 'X-IPA-1',
+  email_wali: '',
+
+  // Data Pendidikan & Pondok
+  sekolah_asal: '',
+  tahun_lulus: '2026',
+  sekolah_tujuan: 'MTs Assa\'adah',
+  kelas_rombel: 'VII-A',
   tahun_masuk: '2026',
   status: 'AKTIF',
 })
@@ -198,24 +227,45 @@ const handleConfirmDelete = async () => {
   }
 }
 
-// Export CSV simulation
+// Export CSV matching Google Sheet Form Response schema
 const handleExportData = () => {
-  const headers = ['Nomor Induk', 'NISN', 'Nama Lengkap', 'Jenis Kelamin', 'Kelas', 'Tahun', 'Status']
+  const headers = [
+    'Nomor Induk', 'Nama Santri', 'Jenis Kelamin', 'NISN', 'NIK', 'Nomor KK',
+    'Tempat Lahir', 'Tanggal Lahir', 'Anak Ke', 'Alamat', 'RT', 'RW', 'Desa',
+    'Kecamatan', 'Kabupaten', 'Provinsi', 'Sekolah Asal', 'Sekolah Tujuan',
+    'Kelas Rombel', 'Nama Ayah', 'Nama Ibu', 'No HP Wali', 'Status'
+  ]
   const rows = items.value.map((i) => [
     i.nomor_induk,
-    i.nisn || '',
     `"${i.nama_lengkap}"`,
-    i.jenis_kelamin,
-    i.kelas_rombel,
-    i.tahun_masuk,
+    i.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan',
+    i.nisn || '',
+    i.nik || '',
+    i.nomor_kk || '',
+    `"${i.tempat_lahir || ''}"`,
+    i.tanggal_lahir || '',
+    i.anak_ke || 1,
+    `"${i.alamat || ''}"`,
+    i.rt || '',
+    i.rw || '',
+    `"${i.desa || ''}"`,
+    `"${i.kecamatan || ''}"`,
+    `"${i.kabupaten || ''}"`,
+    `"${i.provinsi || ''}"`,
+    `"${i.sekolah_asal || ''}"`,
+    `"${i.sekolah_tujuan || ''}"`,
+    i.kelas_rombel || '',
+    `"${i.nama_ayah || i.nama_wali || ''}"`,
+    `"${i.nama_ibu || ''}"`,
+    i.telepon_wali || '',
     i.status,
   ])
 
-  const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n')
+  const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n')
   const encodedUri = encodeURI(csvContent)
   const link = document.createElement('a')
   link.setAttribute('href', encodedUri)
-  link.setAttribute('download', `buku_induk_pondok_${new Date().toISOString().split('T')[0]}.csv`)
+  link.setAttribute('download', `buku_induk_santri_${new Date().toISOString().split('T')[0]}.csv`)
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)
@@ -434,7 +484,7 @@ onMounted(() => {
       max-width="3xl"
     >
       <!-- Navigation Tabs -->
-      <div class="tabs tabs-boxed bg-base-200 mb-4 p-1">
+      <div class="tabs tabs-boxed bg-base-200 mb-4 p-1 flex-wrap">
         <button
           type="button"
           :class="['tab tab-sm font-medium transition-all', activeTab === 'identitas' ? 'tab-active bg-primary text-primary-content' : '']"
@@ -444,17 +494,24 @@ onMounted(() => {
         </button>
         <button
           type="button"
+          :class="['tab tab-sm font-medium transition-all', activeTab === 'alamat' ? 'tab-active bg-primary text-primary-content' : '']"
+          @click="activeTab = 'alamat'"
+        >
+          2. Alamat Domisili
+        </button>
+        <button
+          type="button"
           :class="['tab tab-sm font-medium transition-all', activeTab === 'wali' ? 'tab-active bg-primary text-primary-content' : '']"
           @click="activeTab = 'wali'"
         >
-          2. Orang Tua / Wali
+          3. Orang Tua / Wali
         </button>
         <button
           type="button"
           :class="['tab tab-sm font-medium transition-all', activeTab === 'akademik' ? 'tab-active bg-primary text-primary-content' : '']"
           @click="activeTab = 'akademik'"
         >
-          3. Data Akademik & Status
+          4. Akademik & Asal
         </button>
       </div>
 
@@ -472,15 +529,30 @@ onMounted(() => {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <BaseInput
             v-model="form.nama_lengkap"
-            label="Nama Lengkap"
-            placeholder="Sesuai akta kelahiran"
+            label="Nama Lengkap Santri *"
+            placeholder="Sesuai akta kelahiran / ijazah"
             :disabled="modalMode === 'detail'"
             required
           />
           <BaseInput
             v-model="form.nomor_induk"
             label="Nomor Induk Santri (NIS)"
-            placeholder="Otomatis jika dikosongkan"
+            placeholder="Otomatis jika baru"
+            :disabled="modalMode === 'detail'"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <BaseInput
+            v-model="form.nik"
+            label="NIK (Nomor Induk Kependudukan)"
+            placeholder="16 digit NIK santri"
+            :disabled="modalMode === 'detail'"
+          />
+          <BaseInput
+            v-model="form.nomor_kk"
+            label="Nomor Kartu Keluarga (KK)"
+            placeholder="16 digit No. KK"
             :disabled="modalMode === 'detail'"
           />
         </div>
@@ -494,7 +566,7 @@ onMounted(() => {
           />
           <BaseSelect
             v-model="form.jenis_kelamin"
-            label="Jenis Kelamin"
+            label="Jenis Kelamin *"
             :options="[
               { label: 'Laki-laki', value: 'L' },
               { label: 'Perempuan', value: 'P' },
@@ -508,69 +580,234 @@ onMounted(() => {
           <BaseInput
             v-model="form.tempat_lahir"
             label="Tempat Lahir"
-            placeholder="Kota lahir"
+            placeholder="Kabupaten / Kota lahir"
             :disabled="modalMode === 'detail'"
           />
           <BaseInput
             v-model="form.tanggal_lahir"
-            type="date"
             label="Tanggal Lahir"
+            placeholder="DD/MM/YYYY atau YYYY-MM-DD"
+            :disabled="modalMode === 'detail'"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <BaseInput
+            v-model.number="form.anak_ke"
+            type="number"
+            label="Anak Ke-"
+            placeholder="1"
+            :disabled="modalMode === 'detail'"
+          />
+          <BaseInput
+            v-model="form.riwayat_sakit"
+            label="Riwayat Sakit / Alergi"
+            placeholder="Tulis 'Tidak ada' jika sehat"
+            :disabled="modalMode === 'detail'"
+          />
+        </div>
+      </div>
+
+      <!-- Tab 2: Alamat Domisili -->
+      <div v-show="activeTab === 'alamat'" class="space-y-3">
+        <BaseInput
+          v-model="form.alamat"
+          label="Alamat Jalan / Blok *"
+          placeholder="Jl. Raya Desa No..."
+          :disabled="modalMode === 'detail'"
+          required
+        />
+
+        <div class="grid grid-cols-3 gap-3">
+          <BaseInput
+            v-model="form.rt"
+            label="RT"
+            placeholder="001"
+            :disabled="modalMode === 'detail'"
+          />
+          <BaseInput
+            v-model="form.rw"
+            label="RW"
+            placeholder="001"
+            :disabled="modalMode === 'detail'"
+          />
+          <BaseInput
+            v-model="form.dusun"
+            label="Dusun"
+            placeholder="Nama Dusun"
+            :disabled="modalMode === 'detail'"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <BaseInput
+            v-model="form.desa"
+            label="Desa / Kelurahan"
+            placeholder="Nama Desa"
+            :disabled="modalMode === 'detail'"
+          />
+          <BaseInput
+            v-model="form.kecamatan"
+            label="Kecamatan"
+            placeholder="Nama Kecamatan"
+            :disabled="modalMode === 'detail'"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <BaseInput
+            v-model="form.kabupaten"
+            label="Kabupaten / Kota"
+            placeholder="Contoh: Gresik"
+            :disabled="modalMode === 'detail'"
+          />
+          <BaseInput
+            v-model="form.provinsi"
+            label="Provinsi"
+            placeholder="Jawa Timur"
+            :disabled="modalMode === 'detail'"
+          />
+          <BaseInput
+            v-model="form.kode_pos"
+            label="Kode Pos"
+            placeholder="61162"
+            :disabled="modalMode === 'detail'"
+          />
+        </div>
+      </div>
+
+      <!-- Tab 3: Orang Tua / Wali -->
+      <div v-show="activeTab === 'wali'" class="space-y-4">
+        <!-- Ayah -->
+        <div class="p-3 bg-base-200/50 rounded-2xl border border-base-300 space-y-3">
+          <span class="text-xs font-bold text-primary block uppercase tracking-wider">Data Ayah Kandung</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <BaseInput
+              v-model="form.nama_ayah"
+              label="Nama Lengkap Ayah"
+              placeholder="Nama Ayah sesuai KK"
+              :disabled="modalMode === 'detail'"
+            />
+            <BaseInput
+              v-model="form.nik_ayah"
+              label="NIK Ayah"
+              placeholder="16 digit NIK Ayah"
+              :disabled="modalMode === 'detail'"
+            />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <BaseInput
+              v-model="form.pekerjaan_ayah"
+              label="Pekerjaan Ayah"
+              placeholder="PNS / Swasta / Petani / Wiraswasta"
+              :disabled="modalMode === 'detail'"
+            />
+            <BaseInput
+              v-model="form.pendidikan_ayah"
+              label="Pendidikan Terakhir Ayah"
+              placeholder="SLTA / S1 / SLTP"
+              :disabled="modalMode === 'detail'"
+            />
+          </div>
+        </div>
+
+        <!-- Ibu -->
+        <div class="p-3 bg-base-200/50 rounded-2xl border border-base-300 space-y-3">
+          <span class="text-xs font-bold text-secondary block uppercase tracking-wider">Data Ibu Kandung</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <BaseInput
+              v-model="form.nama_ibu"
+              label="Nama Lengkap Ibu"
+              placeholder="Nama Ibu sesuai KK"
+              :disabled="modalMode === 'detail'"
+            />
+            <BaseInput
+              v-model="form.nik_ibu"
+              label="NIK Ibu"
+              placeholder="16 digit NIK Ibu"
+              :disabled="modalMode === 'detail'"
+            />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <BaseInput
+              v-model="form.pekerjaan_ibu"
+              label="Pekerjaan Ibu"
+              placeholder="Ibu Rumah Tangga / Guru / Swasta"
+              :disabled="modalMode === 'detail'"
+            />
+            <BaseInput
+              v-model="form.pendidikan_ibu"
+              label="Pendidikan Terakhir Ibu"
+              placeholder="SLTA / S1 / SLTP"
+              :disabled="modalMode === 'detail'"
+            />
+          </div>
+        </div>
+
+        <!-- Kontak Wali -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <BaseInput
+            v-model="form.telepon_wali"
+            label="Nomor HP / WhatsApp Wali *"
+            placeholder="081234567890"
+            :disabled="modalMode === 'detail'"
+            required
+          />
+          <BaseInput
+            v-model="form.email_wali"
+            label="Alamat Email Aktif"
+            placeholder="email@gmail.com"
+            :disabled="modalMode === 'detail'"
+          />
+        </div>
+      </div>
+
+      <!-- Tab 4: Data Akademik & Status -->
+      <div v-show="activeTab === 'akademik'" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <BaseInput
+            v-model="form.sekolah_asal"
+            label="Sekolah / Madrasah Asal"
+            placeholder="Contoh: MTS NURUL HUDA / MI..."
+            :disabled="modalMode === 'detail'"
+          />
+          <BaseInput
+            v-model="form.tahun_lulus"
+            label="Tahun Lulus Sekolah Asal"
+            placeholder="2026"
             :disabled="modalMode === 'detail'"
           />
         </div>
 
         <BaseInput
-          v-model="form.alamat"
-          label="Alamat Lengkap Domisili"
-          placeholder="Jl. ..., RT/RW, Kelurahan, Kecamatan, Kota"
+          v-model="form.sekolah_tujuan"
+          label="Sekolah / Madrasah Tujuan di Pondok"
+          placeholder="Contoh: MTs Assa'adah / SMK Assa'adah / MA Assa'adah"
           :disabled="modalMode === 'detail'"
         />
-      </div>
 
-      <!-- Tab 2: Orang Tua / Wali -->
-      <div v-show="activeTab === 'wali'" class="space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <BaseInput
-            v-model="form.nama_wali"
-            label="Nama Orang Tua / Wali"
-            placeholder="Nama lengkap wali"
-            :disabled="modalMode === 'detail'"
-            required
-          />
-          <BaseInput
-            v-model="form.telepon_wali"
-            label="Nomor Telepon / WhatsApp"
-            placeholder="081234567890"
-            :disabled="modalMode === 'detail'"
-            required
-          />
-        </div>
-      </div>
-
-      <!-- Tab 3: Data Akademik & Status -->
-      <div v-show="activeTab === 'akademik'" class="space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <BaseInput
             v-model="form.kelas_rombel"
-            label="Kelas / Rombongan Belajar"
-            placeholder="Contoh: X-IPA-1"
+            label="Rombel Penempatan *"
+            placeholder="Contoh: VII-A / X-IPA"
             :disabled="modalMode === 'detail'"
             required
           />
           <BaseInput
             v-model="form.tahun_masuk"
-            label="Tahun Masuk"
+            label="Tahun Masuk *"
             placeholder="2026"
             :disabled="modalMode === 'detail'"
             required
           />
           <BaseSelect
             v-model="form.status"
-            label="Status Keaktifan"
+            label="Status Keaktifan *"
             :options="[
-              { label: 'Aktif', value: 'AKTIF' },
-              { label: 'Mutasi', value: 'MUTASI' },
-              { label: 'Lulus', value: 'LULUS' },
+              { label: 'Aktif Belajar', value: 'AKTIF' },
+              { label: 'Mutasi Keluar', value: 'MUTASI' },
+              { label: 'Alumni Lulus', value: 'LULUS' },
             ]"
             :disabled="modalMode === 'detail'"
             required
