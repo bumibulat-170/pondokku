@@ -315,3 +315,4 @@ Berikut jawaban siap pakai jika Anda ditanya saat presentasi atau sidang proyek:
 > 1. *Modul Buku Induk: Dashboard statistik, data pokok santri lengkap dengan pencarian, filter, CRUD modal ber-tab, riwayat mutasi masuk/keluar, dan lembar arsip siap cetak (A4 print layout).*
 > 2. *Modul Pendaftaran: Landing page publik dengan fitur cek status pendaftaran instan, form pendaftaran online cepat, dashboard pendaftaran internal, serta verifikasi kelulusan berkas yang dapat otomatis memigrasikan data calon santri ke Buku Induk.*
 > 3. *Prototype Design System di rute `/design-system` sebagai katalog uji interaktif seluruh komponen."*
+
