@@ -3,7 +3,6 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { bukuIndukService } from '@/services/bukuIndukService'
-import { pendaftaranService } from '@/services/pendaftaranService'
 import {
   BaseCard,
   BaseButton,
@@ -21,7 +20,6 @@ import {
   Printer,
   Eye,
   Calendar,
-  AlertCircle,
   ArrowRight,
   Sparkles,
   Award,
@@ -42,12 +40,6 @@ const stats = ref({
   alumni_lulus: 196,
   siswa_keluar: 37,
   kelengkapan_berkas_persen: 96,
-})
-
-const pendaftaranStats = ref({
-  total_pendaftar: 98,
-  menunggu_verifikasi: 17,
-  terverifikasi: 81,
 })
 
 const recentActivities = ref([])
@@ -111,9 +103,8 @@ const loadDashboardData = async () => {
   loadingActivities.value = true
 
   try {
-    const [statsRes, pendaftaranRes, activitiesRes] = await Promise.all([
+    const [statsRes, activitiesRes] = await Promise.all([
       bukuIndukService.getStatistics(),
-      pendaftaranService.getStatistics(),
       bukuIndukService.getRecentActivities(),
     ])
 
@@ -121,14 +112,6 @@ const loadDashboardData = async () => {
       stats.value = {
         ...stats.value,
         ...statsRes.data,
-      }
-    }
-
-    if (pendaftaranRes?.data) {
-      pendaftaranStats.value = {
-        total_pendaftar: pendaftaranRes.data.total_pendaftar || 98,
-        menunggu_verifikasi: pendaftaranRes.data.menunggu_verifikasi || 17,
-        terverifikasi: pendaftaranRes.data.terverifikasi || 81,
       }
     }
 
@@ -527,82 +510,6 @@ onMounted(() => {
         <div class="pt-3 border-t border-base-300/60 text-xs text-base-content/60 flex items-center justify-between">
           <span>Kelengkapan Berkas Fisik:</span>
           <span class="font-bold text-success">{{ stats.kelengkapan_berkas_persen }}% Terverifikasi</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- MIDDLE OPERATIONAL CARDS: Santri Baru & Pendaftar Seleksi -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      <!-- Operational Card 1: Santri Baru Diterima -->
-      <div
-        class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-primary/50 transition-all cursor-pointer group"
-        @click="router.push('/modules/pendaftaran/verifikasi')"
-      >
-        <div class="flex items-center justify-between">
-          <div class="w-10 h-10 rounded-2xl bg-primary/15 text-primary flex items-center justify-center">
-            <Users class="w-5 h-5" />
-          </div>
-          <div class="w-7 h-7 rounded-full bg-base-300/50 flex items-center justify-center text-base-content/60 group-hover:text-primary transition-colors">
-            <ArrowRight class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-          </div>
-        </div>
-
-        <div class="my-3">
-          <span class="text-3xl font-extrabold text-base-content">
-            {{ pendaftaranStats.total_pendaftar }} Santri Baru
-          </span>
-          <p class="text-xs text-base-content/65 mt-1">
-            <strong class="text-warning">15 berkas pendaftar</strong> sedang menunggu konfirmasi kelengkapan dokumen raport & ijazah.
-          </p>
-        </div>
-
-        <div class="pt-2 text-xs text-primary font-semibold flex items-center gap-1">
-          <span>Buka menu verifikasi santri baru</span>
-          <ArrowRight class="w-3 h-3" />
-        </div>
-      </div>
-
-      <!-- Operational Card 2: Menunggu Seleksi & Wave Sparkline -->
-      <div
-        class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between hover:border-secondary/50 transition-all cursor-pointer group"
-        @click="router.push('/modules/pendaftaran/verifikasi')"
-      >
-        <div class="flex items-center justify-between">
-          <div class="w-10 h-10 rounded-2xl bg-secondary/15 text-secondary flex items-center justify-center">
-            <AlertCircle class="w-5 h-5" />
-          </div>
-
-          <!-- Wave Sparkline SVG -->
-          <svg class="w-24 h-8" viewBox="0 0 100 30" fill="none">
-            <path
-              d="M0 20 Q 25 5, 50 18 T 100 8"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              class="text-secondary/70"
-            />
-            <path
-              d="M0 25 Q 30 15, 60 22 T 100 12"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              class="text-primary/40"
-            />
-          </svg>
-        </div>
-
-        <div class="my-3">
-          <span class="text-3xl font-extrabold text-base-content">
-            {{ pendaftaranStats.menunggu_verifikasi }} Calon Santri
-          </span>
-          <p class="text-xs text-base-content/65 mt-1">
-            <strong class="text-secondary">{{ pendaftaranStats.menunggu_verifikasi }} calon</strong> dalam antrean wawancara & tes baca Al-Qur'an.
-          </p>
-        </div>
-
-        <div class="pt-2 text-xs text-secondary font-semibold flex items-center gap-1">
-          <span>Proses antrean seleksi masuk</span>
-          <ArrowRight class="w-3 h-3" />
         </div>
       </div>
     </div>
