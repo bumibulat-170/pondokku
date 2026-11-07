@@ -9,7 +9,6 @@ import {
   BaseSelect,
   BaseTable,
   BaseBadge,
-  BaseModal,
 } from '@/components/base'
 import {
   Users,
@@ -404,38 +403,26 @@ onMounted(() => {
       </div>
     </BaseCard>
 
-    <!-- Delete Confirmation Modal (Small & lightweight confirm dialog) -->
-    <BaseModal
-      v-model="isDeleteModalOpen"
-      title="Konfirmasi Penghapusan Data"
-      max-width="md"
+    <!-- Delete Confirmation Banner (Inline, No Popup) -->
+    <div
+      v-if="itemToDelete && isDeleteModalOpen"
+      class="p-4 bg-error/15 border-2 border-error/40 text-base-content rounded-2xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in"
     >
-      <div class="py-2 space-y-3 text-sm">
-        <p class="text-base-content/80">
-          Apakah Anda yakin ingin menghapus data santri:
-        </p>
-        <div v-if="itemToDelete" class="p-3 bg-error/10 border border-error/20 rounded-xl text-xs space-y-1">
-          <p class="font-bold text-error">{{ itemToDelete.nama_lengkap }}</p>
-          <p class="text-base-content/70">Nomor Induk: {{ itemToDelete.nomor_induk }}</p>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-error/20 text-error flex items-center justify-center shrink-0">
+          <Trash2 class="w-5 h-5" />
         </div>
-        <p class="text-xs text-error font-medium">
-          Tindakan ini akan menghapus data santri dari Buku Induk.
-        </p>
+        <div>
+          <h4 class="font-bold text-sm text-base-content">Konfirmasi Hapus Data Santri</h4>
+          <p class="text-xs text-base-content/70">
+            Apakah Anda yakin ingin menghapus data <strong>{{ itemToDelete.nama_lengkap }}</strong> (NIS: {{ itemToDelete.nomor_induk }}) dari Buku Induk?
+          </p>
+        </div>
       </div>
-
-      <template #footer>
-        <BaseButton variant="ghost" size="sm" @click="isDeleteModalOpen = false">
-          Batal
-        </BaseButton>
-        <BaseButton
-          variant="error"
-          size="sm"
-          :loading="isDeleting"
-          @click="handleConfirmDelete"
-        >
-          Hapus Permanen
-        </BaseButton>
-      </template>
-    </BaseModal>
+      <div class="flex items-center gap-2 self-end sm:self-auto">
+        <BaseButton variant="ghost" size="sm" @click="isDeleteModalOpen = false; itemToDelete = null">Batal</BaseButton>
+        <BaseButton variant="error" size="sm" :loading="isDeleting" @click="handleConfirmDelete">Ya, Hapus Santri</BaseButton>
+      </div>
+    </div>
   </div>
 </template>

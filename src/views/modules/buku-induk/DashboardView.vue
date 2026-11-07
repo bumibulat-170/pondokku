@@ -9,7 +9,6 @@ import {
   BaseButton,
   BaseBadge,
   BaseTable,
-  BaseModal,
 } from '@/components/base'
 import {
   CalendarCheck,
@@ -148,8 +147,7 @@ const handleOpenDetail = (item) => {
   if (item?.id) {
     router.push(`/modules/buku-induk/data-pokok/detail/${item.id}`)
   } else {
-    selectedSantri.value = item
-    isDetailModalOpen.value = true
+    router.push('/modules/buku-induk/data-pokok/list')
   }
 }
 
@@ -375,9 +373,9 @@ onMounted(() => {
           </div>
         </div>
 
-        <!-- Vertical Bar Chart Area (Scrollable on small mobile to avoid cramped bars) -->
-        <div class="overflow-x-auto scrollbar-thin pb-2 -mx-1 px-1">
-          <div class="min-w-[460px] sm:min-w-0 relative pt-6 pb-2">
+        <!-- Vertical Bar Chart Area (Scrollable on small mobile to avoid cramped bars with safe top clearance) -->
+        <div class="overflow-x-auto scrollbar-thin pt-2 pb-2 -mx-1 px-1">
+          <div class="min-w-[480px] sm:min-w-0 relative pt-12 sm:pt-14 pb-2">
             <!-- Chart Graph Area with Y-axis guide lines -->
             <div class="relative h-44 sm:h-52 flex items-end justify-between gap-1.5 sm:gap-2 px-1 border-b border-base-300/70">
               <!-- Background Horizontal Gridlines -->
@@ -395,7 +393,7 @@ onMounted(() => {
                 class="relative flex-1 flex flex-col items-center h-full justify-end group cursor-pointer z-10"
                 @mouseenter="activeHoveredBar = rombel"
               >
-                <!-- Floating Tooltip Pill for active/hovered bar -->
+                <!-- Floating Tooltip Pill for active/hovered bar (With safe clearance, never clipped) -->
                 <transition
                   enter-active-class="transition duration-150 ease-out"
                   enter-from-class="opacity-0 translate-y-1 scale-95"
@@ -406,7 +404,7 @@ onMounted(() => {
                 >
                   <div
                     v-if="activeHoveredBar.id === rombel.id"
-                    class="absolute -top-9 z-20 px-2 py-0.5 rounded-full bg-base-100 text-base-content text-[10px] font-bold shadow-lg border border-base-300 flex items-center gap-1 whitespace-nowrap pointer-events-none"
+                    class="absolute -top-8 z-30 px-2 py-0.5 rounded-full bg-base-100 text-base-content text-[10px] font-bold shadow-lg border border-base-300 flex items-center gap-1 whitespace-nowrap pointer-events-none"
                   >
                     <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
                     {{ rombel.count }} santri
@@ -429,12 +427,12 @@ onMounted(() => {
               </div>
             </div>
 
-            <!-- X-Axis Labels -->
-            <div class="flex justify-between gap-1.5 sm:gap-2 px-1 pt-2 text-[9px] sm:text-[10px] font-semibold text-base-content/60">
+            <!-- X-Axis Labels (No awkward truncation with ...) -->
+            <div class="flex justify-between gap-1 sm:gap-1.5 px-0.5 pt-2 text-[8px] sm:text-[10px] font-semibold text-base-content/70">
               <span
                 v-for="rombel in rombelList"
                 :key="'label-' + rombel.id"
-                class="flex-1 text-center transition-colors truncate"
+                class="flex-1 text-center transition-colors leading-tight"
                 :class="{ 'text-primary font-bold': activeHoveredBar.id === rombel.id }"
               >
                 {{ rombel.label }}
@@ -689,107 +687,5 @@ onMounted(() => {
         </template>
       </BaseTable>
     </BaseCard>
-
-    <!-- DETAIL SANTRI MODAL -->
-    <BaseModal
-      v-model="isDetailModalOpen"
-      title="Detail Data Santri Buku Induk"
-      max-width="lg"
-    >
-      <div v-if="selectedSantri" class="space-y-4 py-2">
-        <div class="flex items-center justify-between p-3 bg-base-200 rounded-2xl border border-base-300">
-          <div>
-            <span class="text-xs text-base-content/60 block">Nomor Induk Santri (NIS):</span>
-            <span class="font-mono font-bold text-base text-primary">{{ selectedSantri.nomor_induk }}</span>
-          </div>
-          <BaseBadge
-            :variant="selectedSantri.status === 'AKTIF' ? 'success' : selectedSantri.status === 'MUTASI' ? 'warning' : 'neutral'"
-            size="md"
-          >
-            {{ selectedSantri.status }}
-          </BaseBadge>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 text-xs">
-          <div>
-            <span class="text-base-content/60">Nama Lengkap:</span>
-            <p class="font-bold text-sm text-base-content">{{ selectedSantri.nama_lengkap }}</p>
-          </div>
-          <div>
-            <span class="text-base-content/60">NISN:</span>
-            <p class="font-mono font-semibold text-base-content">{{ selectedSantri.nisn || '-' }}</p>
-          </div>
-          <div>
-            <span class="text-base-content/60">Jenis Kelamin:</span>
-            <p class="font-medium text-base-content">{{ selectedSantri.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</p>
-          </div>
-          <div>
-            <span class="text-base-content/60">Kelas / Rombel:</span>
-            <p class="font-medium text-base-content">{{ selectedSantri.kelas_rombel }}</p>
-          </div>
-          <div>
-            <span class="text-base-content/60">Tahun Masuk:</span>
-            <p class="font-medium text-base-content">{{ selectedSantri.tahun_masuk }}</p>
-          </div>
-          <div>
-            <span class="text-base-content/60">Tempat, Tanggal Lahir:</span>
-            <p class="font-medium text-base-content">{{ selectedSantri.tempat_lahir }}, {{ selectedSantri.tanggal_lahir }}</p>
-          </div>
-        </div>
-
-        <div class="pt-3 border-t border-base-200 text-xs space-y-1">
-          <span class="text-base-content/60">Nama Orang Tua / Wali:</span>
-          <p class="font-medium text-base-content">{{ selectedSantri.nama_wali }} ({{ selectedSantri.telepon_wali }})</p>
-          <span class="text-base-content/60 block pt-1">Alamat Tempat Tinggal:</span>
-          <p class="font-medium text-base-content">{{ selectedSantri.alamat }}</p>
-        </div>
-      </div>
-
-      <template #footer>
-        <BaseButton variant="primary" size="sm" @click="isDetailModalOpen = false">
-          Tutup
-        </BaseButton>
-      </template>
-    </BaseModal>
-
-    <!-- DEWAN GURU & ASATIDZ MODAL -->
-    <BaseModal
-      v-model="isGuruModalOpen"
-      title="Daftar Dewan Guru & Asatidz Pengajar"
-      max-width="2xl"
-    >
-      <div class="space-y-3 py-2">
-        <p class="text-xs text-base-content/70">
-          Total <strong>{{ stats.total_guru }} Tenaga Pendidik & Asatidz</strong> aktif membimbing santri di pondok pesantren.
-        </p>
-
-        <div class="divide-y divide-base-300 max-h-80 overflow-y-auto scrollbar-thin pr-1">
-          <div
-            v-for="(guru, idx) in dewanGuruList"
-            :key="idx"
-            class="py-3 flex items-center justify-between gap-3 text-xs"
-          >
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 flex items-center justify-center font-bold">
-                {{ idx + 1 }}
-              </div>
-              <div>
-                <span class="font-bold text-sm text-base-content block">{{ guru.nama }}</span>
-                <span class="text-base-content/60 text-[11px]">{{ guru.role }} • {{ guru.mapel }}</span>
-              </div>
-            </div>
-            <BaseBadge variant="success" size="xs">
-              {{ guru.status }}
-            </BaseBadge>
-          </div>
-        </div>
-      </div>
-
-      <template #footer>
-        <BaseButton variant="primary" size="sm" @click="isGuruModalOpen = false">
-          Tutup
-        </BaseButton>
-      </template>
-    </BaseModal>
   </div>
 </template>

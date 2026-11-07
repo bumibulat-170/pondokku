@@ -9,7 +9,6 @@ import {
   BaseSelect,
   BaseTable,
   BaseBadge,
-  BaseModal,
 } from '@/components/base'
 import {
   FileCheck2,
@@ -21,6 +20,11 @@ import {
   UserCheck,
   AlertCircle,
   ArrowRight,
+  ArrowLeft,
+  User,
+  GraduationCap,
+  Calendar,
+  Phone,
 } from 'lucide-vue-next'
 
 const filters = reactive({
@@ -29,7 +33,7 @@ const filters = reactive({
 })
 
 const statusOptions = [
-  { label: 'Semua Status', value: 'SEMUA' },
+  { label: 'Semua Status Pendaftar', value: 'SEMUA' },
   { label: 'Menunggu Verifikasi', value: 'MENUNGGU' },
   { label: 'Terverifikasi (Disetujui)', value: 'TERVERIFIKASI' },
   { label: 'Ditolak', value: 'DITOLAK' },
@@ -38,124 +42,110 @@ const statusOptions = [
 const loading = ref(false)
 const items = ref([])
 
+// View Mode: 'list' | 'detail' (No Popups)
+const viewMode = ref('list')
+const selectedApplicant = ref(null)
+const isProcessing = ref(false)
+const actionNotification = ref('')
+
+const showNotification = (msg) => {
+  actionNotification.value = msg
+  setTimeout(() => {
+    actionNotification.value = ''
+  }, 3500)
+}
+
 const columns = [
   { key: 'no_registrasi', label: 'No. Registrasi', class: 'font-mono text-xs font-bold' },
-  { key: 'nama_lengkap', label: 'Nama Calon Santri' },
+  { key: 'nama_lengkap', label: 'Nama Calon Santri', class: 'font-bold' },
   { key: 'jenis_kelamin', label: 'L/P', class: 'text-center' },
   { key: 'sekolah_asal', label: 'Asal Sekolah' },
   { key: 'telepon_wali', label: 'No. Kontak Wali', class: 'font-mono text-xs' },
   { key: 'status_verifikasi', label: 'Status Verifikasi' },
 ]
 
-// Modal & Verification state
-const isModalOpen = ref(false)
-const selectedApplicant = ref(null)
-const isProcessing = ref(false)
-const notificationMessage = ref('')
-
-const showNotification = (msg) => {
-  notificationMessage.value = msg
-  setTimeout(() => {
-    notificationMessage.value = ''
-  }, 4000)
-}
-
-const loadData = async () => {
+const loadApplicants = async () => {
   loading.value = true
   try {
     const res = await pendaftaranService.getAll({
+      status: filters.status,
       search: filters.search,
-      status: filters.status !== 'SEMUA' ? filters.status : null,
     })
     items.value = res.data || []
   } catch (err) {
-    console.error('Gagal memuat data verifikasi:', err)
+    console.error('Gagal memuat data pendaftar:', err)
   } finally {
     loading.value = false
   }
 }
 
-const handleOpenDetail = (item) => {
-  selectedApplicant.value = item
-  isModalOpen.value = true
+const handleOpenDetail = (applicant) => {
+  selectedApplicant.value = applicant
+  viewMode.value = 'detail'
+  window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-// Approve and Migrate into Buku Induk
+const handleBackToList = () => {
+  viewMode.value = 'list'
+  selectedApplicant.value = null
+}
+
 const handleApproveAndMigrate = async () => {
   if (!selectedApplicant.value) return
 
   isProcessing.value = true
   try {
-    // 1. Update status in Pendaftaran
-    await pendaftaranService.updateStatus(selectedApplicant.value.id, 'TERVERIFIKASI')
+    await pendaftaranService.verifyApplicant(selectedApplicant.value.id, 'TERVERIFIKASI')
 
-    // 2. Automatically create master entry in Buku Induk matching Google Sheet schema!
     await bukuIndukService.create({
-      nama_lengkap: selectedApplicant.value.nama_lengkap,
-      nisn: selectedApplicant.value.nisn || selectedApplicant.value.nik.substring(0, 10),
+      nomor_induk: `2026${String(Math.floor(100 + Math.random() * 900))}`,
+      nisn: selectedApplicant.value.nisn || `00${Math.floor(10000000 + Math.random() * 90000000)}`,
       nik: selectedApplicant.value.nik,
-      nomor_kk: selectedApplicant.value.nomor_kk || '',
+      nama_lengkap: selectedApplicant.value.nama_lengkap,
       jenis_kelamin: selectedApplicant.value.jenis_kelamin,
-      tempat_lahir: selectedApplicant.value.tempat_lahir || 'Gresik',
-      tanggal_lahir: selectedApplicant.value.tanggal_lahir || '2011-05-12',
-      anak_ke: selectedApplicant.value.anak_ke || 1,
-      riwayat_sakit: selectedApplicant.value.riwayat_sakit || 'Tidak ada',
-      foto_santri: selectedApplicant.value.foto_santri || '',
-      alamat: selectedApplicant.value.alamat || 'Sesuai berkas pendaftaran',
-      rt: selectedApplicant.value.rt || '001',
-      rw: selectedApplicant.value.rw || '001',
-      dusun: selectedApplicant.value.dusun || '',
-      desa: selectedApplicant.value.desa || '',
-      kecamatan: selectedApplicant.value.kecamatan || '',
-      kabupaten: selectedApplicant.value.kabupaten || 'Gresik',
+      tempat_lahir: selectedApplicant.value.tempat_lahir || 'Lamongan',
+      tanggal_lahir: selectedApplicant.value.tanggal_lahir || '2012-05-10',
+      alamat: selectedApplicant.value.alamat || 'Jl. Raya Pondok Pesantren',
+      desa: selectedApplicant.value.desa || 'Drajat',
+      kecamatan: selectedApplicant.value.kecamatan || 'Paciran',
+      kabupaten: selectedApplicant.value.kabupaten || 'Lamongan',
       provinsi: selectedApplicant.value.provinsi || 'Jawa Timur',
-      kode_pos: selectedApplicant.value.kode_pos || '61162',
-      sekolah_asal: selectedApplicant.value.sekolah_asal || 'MI Nurul Huda',
-      tahun_lulus: selectedApplicant.value.tahun_lulus || '2026',
-      sekolah_tujuan: selectedApplicant.value.sekolah_tujuan || 'MTs Assa\'adah',
-      nama_ayah: selectedApplicant.value.nama_ayah || selectedApplicant.value.nama_wali,
-      nik_ayah: selectedApplicant.value.nik_ayah || '',
-      pekerjaan_ayah: selectedApplicant.value.pekerjaan_ayah || 'Swasta',
-      nama_ibu: selectedApplicant.value.nama_ibu || '',
-      nik_ibu: selectedApplicant.value.nik_ibu || '',
-      pekerjaan_ibu: selectedApplicant.value.pekerjaan_ibu || 'Ibu Rumah Tangga',
       nama_wali: selectedApplicant.value.nama_wali,
       telepon_wali: selectedApplicant.value.telepon_wali,
-      email_wali: selectedApplicant.value.email_wali || '',
-      kelas_rombel: 'VII-A',
-      tahun_masuk: '2026',
+      kelas_rombel: 'Sifir Awal A PA',
+      kelas_madin: 'Sifir Awal A PA',
       status: 'AKTIF',
+      tahun_masuk: 2026,
     })
 
-    showNotification(`Calon santri ${selectedApplicant.value.nama_lengkap} berhasil disetujui & dimigrasikan ke Buku Induk!`)
-    isModalOpen.value = false
-    await loadData()
+    showNotification(`Calon santri ${selectedApplicant.value.nama_lengkap} BERHASIL diverifikasi dan dimigrasikan ke Buku Induk Santri.`)
+    viewMode.value = 'list'
+    await loadApplicants()
   } catch (err) {
-    alert(err.message || 'Gagal menyetujui pendaftaran')
+    alert(err.message || 'Gagal memverifikasi calon santri')
   } finally {
     isProcessing.value = false
   }
 }
 
-// Reject applicant
 const handleReject = async () => {
   if (!selectedApplicant.value) return
 
   isProcessing.value = true
   try {
-    await pendaftaranService.updateStatus(selectedApplicant.value.id, 'DITOLAK')
-    showNotification(`Berkas pendaftaran ${selectedApplicant.value.nama_lengkap} telah ditolak.`)
-    isModalOpen.value = false
-    await loadData()
+    await pendaftaranService.verifyApplicant(selectedApplicant.value.id, 'DITOLAK')
+    showNotification(`Berkas ${selectedApplicant.value.nama_lengkap} telah ditandai DITOLAK.`)
+    viewMode.value = 'list'
+    await loadApplicants()
   } catch (err) {
-    alert(err.message || 'Gagal menolak pendaftaran')
+    alert(err.message || 'Gagal menolak berkas')
   } finally {
     isProcessing.value = false
   }
 }
 
 onMounted(() => {
-  loadData()
+  loadApplicants()
 })
 </script>
 
@@ -171,174 +161,153 @@ onMounted(() => {
       leave-to-class="opacity-0 -translate-y-2"
     >
       <div
-        v-if="notificationMessage"
+        v-if="actionNotification"
         class="p-4 bg-success text-success-content rounded-xl shadow-lg flex items-center justify-between text-sm font-medium"
       >
         <div class="flex items-center gap-2">
           <CheckCircle2 class="w-5 h-5 flex-shrink-0" />
-          <span>{{ notificationMessage }}</span>
+          <span>{{ actionNotification }}</span>
         </div>
       </div>
     </transition>
 
-    <!-- Header Section -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
-          <FileCheck2 class="w-6 h-6 text-primary" />
-          Verifikasi Calon Pendaftar
-        </h1>
-        <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-          Tinjau kelengkapan berkas, validasi data santri, dan masukkan ke Buku Induk resmi.
-        </p>
-      </div>
-    </div>
-
-    <!-- Search & Filter Card -->
-    <BaseCard>
-      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-        <div class="sm:col-span-8">
-          <BaseInput
-            v-model="filters.search"
-            label="Pencarian Calon Santri"
-            placeholder="Cari nama, no. registrasi, NIK, atau asal sekolah..."
-            @keyup.enter="loadData"
-          >
-            <template #icon-left>
-              <Search class="w-4 h-4" />
-            </template>
-          </BaseInput>
-        </div>
-
-        <div class="sm:col-span-4">
-          <BaseSelect
-            v-model="filters.status"
-            label="Filter Status Verifikasi"
-            :options="statusOptions"
-            @change="loadData"
-          />
+    <!-- ==================== VIEW 1: LIST MODE ==================== -->
+    <template v-if="viewMode === 'list'">
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
+            <FileCheck2 class="w-6 h-6 text-primary" />
+            Verifikasi Pendaftaran & Seleksi Berkas
+          </h1>
+          <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
+            Tinjau kelengkapan dokumen pendaftar PSB sebelum disetujui masuk Buku Induk Santri.
+          </p>
         </div>
       </div>
-    </BaseCard>
 
-    <!-- Table of Applicants -->
-    <BaseCard no-padding>
-      <div class="p-5">
-        <BaseTable
-          :columns="columns"
-          :items="items"
-          :loading="loading"
-          paginated
-          :page-size="5"
-          :page-size-options="[5, 10, 20]"
-          empty-text="Tidak ada data pendaftar yang cocok dengan filter."
-        >
-          <!-- Gender Cell -->
-          <template #cell-jenis_kelamin="{ value }">
-            <span class="badge badge-sm badge-ghost font-mono">
-              {{ value === 'L' ? 'L' : 'P' }}
-            </span>
-          </template>
+      <!-- Quick Metrics Summary -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300">
+          <span class="text-xs text-base-content/60 font-semibold block uppercase">Total Pendaftar Masuk</span>
+          <span class="text-2xl font-black text-base-content mt-1">{{ items.length }} Berkas</span>
+        </div>
+        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300">
+          <span class="text-xs text-base-content/60 font-semibold block uppercase">Menunggu Verifikasi</span>
+          <span class="text-2xl font-black text-warning mt-1">
+            {{ items.filter((i) => i.status_verifikasi === 'MENUNGGU').length }} Santri
+          </span>
+        </div>
+        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300">
+          <span class="text-xs text-base-content/60 font-semibold block uppercase">Telah Dimigrasi ke Buku Induk</span>
+          <span class="text-2xl font-black text-success mt-1">
+            {{ items.filter((i) => i.status_verifikasi === 'TERVERIFIKASI').length }} Santri
+          </span>
+        </div>
+      </div>
 
-          <!-- Status Cell -->
-          <template #cell-status_verifikasi="{ value }">
-            <BaseBadge
-              :variant="value === 'TERVERIFIKASI' ? 'success' : value === 'DITOLAK' ? 'error' : 'warning'"
-              size="xs"
-            >
-              {{ value }}
-            </BaseBadge>
-          </template>
-
-          <!-- Action Slot -->
-          <template #actions="{ item }">
-            <BaseButton
-              variant="primary"
-              size="xs"
-              @click="handleOpenDetail(item)"
+      <!-- Search & Filter Card -->
+      <BaseCard>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-8">
+            <BaseInput
+              v-model="filters.search"
+              label="Pencarian Calon Santri"
+              placeholder="Cari nama, no. registrasi, NIK, atau asal sekolah..."
+              @keyup.enter="loadApplicants"
             >
               <template #icon-left>
-                <Eye class="w-3.5 h-3.5" />
+                <Search class="w-4 h-4" />
               </template>
-              Periksa Berkas
-            </BaseButton>
-          </template>
-        </BaseTable>
-      </div>
-    </BaseCard>
-
-    <!-- Verification Detail Modal -->
-    <BaseModal
-      v-model="isModalOpen"
-      title="Verifikasi Berkas Calon Santri"
-      max-width="2xl"
-    >
-      <div v-if="selectedApplicant" class="space-y-4 py-2">
-        <!-- Top Status Banner -->
-        <div class="flex items-center justify-between p-3.5 bg-base-200 rounded-xl">
-          <div>
-            <span class="text-xs text-base-content/60 block">Nomor Registrasi:</span>
-            <span class="font-mono font-bold text-base text-primary">{{ selectedApplicant.no_registrasi }}</span>
+            </BaseInput>
           </div>
-          <BaseBadge
-            :variant="selectedApplicant.status_verifikasi === 'TERVERIFIKASI' ? 'success' : selectedApplicant.status_verifikasi === 'DITOLAK' ? 'error' : 'warning'"
-            size="md"
+
+          <div class="sm:col-span-4">
+            <BaseSelect
+              v-model="filters.status"
+              label="Filter Status Verifikasi"
+              :options="statusOptions"
+              @change="loadApplicants"
+            />
+          </div>
+        </div>
+      </BaseCard>
+
+      <!-- Table Card -->
+      <BaseCard no-padding>
+        <div class="p-4 sm:p-5">
+          <BaseTable
+            :columns="columns"
+            :items="items"
+            :loading="loading"
+            paginated
+            :page-size="10"
+            :page-size-options="[5, 10, 20]"
           >
-            {{ selectedApplicant.status_verifikasi }}
-          </BaseBadge>
+            <!-- Custom Cell Status -->
+            <template #cell-status_verifikasi="{ value }">
+              <BaseBadge
+                :variant="value === 'TERVERIFIKASI' ? 'success' : value === 'DITOLAK' ? 'error' : 'warning'"
+                size="xs"
+              >
+                {{ value === 'TERVERIFIKASI' ? 'Terverifikasi' : value === 'DITOLAK' ? 'Ditolak' : 'Menunggu' }}
+              </BaseBadge>
+            </template>
+
+            <!-- Custom Cell Gender -->
+            <template #cell-jenis_kelamin="{ value }">
+              <span class="badge badge-sm badge-ghost font-mono">
+                {{ value }}
+              </span>
+            </template>
+
+            <!-- Actions Slot -->
+            <template #actions="{ item }">
+              <BaseButton
+                variant="ghost"
+                size="xs"
+                title="Buka Lembar Verifikasi Berkas"
+                @click="handleOpenDetail(item)"
+              >
+                <template #icon-left>
+                  <Eye class="w-3.5 h-3.5 text-primary" />
+                </template>
+                Verifikasi
+              </BaseButton>
+            </template>
+          </BaseTable>
+        </div>
+      </BaseCard>
+    </template>
+
+    <!-- ==================== VIEW 2: DEDICATED DETAIL VERIFIKASI MODE (NO POPUP) ==================== -->
+    <template v-else-if="viewMode === 'detail' && selectedApplicant">
+      <!-- Top Toolbar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
+        <div>
+          <div class="breadcrumbs text-xs text-base-content/60">
+            <ul>
+              <li><router-link to="/modules/buku-induk/dashboard">Dashboard</router-link></li>
+              <li><a class="cursor-pointer" @click="handleBackToList">Verifikasi Berkas</a></li>
+              <li class="font-semibold text-primary">Detail Calon Santri</li>
+            </ul>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2 mt-1">
+            <FileCheck2 class="w-6 h-6 text-primary" />
+            Lembar Verifikasi: {{ selectedApplicant.nama_lengkap }}
+          </h1>
         </div>
 
-        <!-- Detail Information Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div>
-            <span class="text-base-content/60">Nama Lengkap Santri:</span>
-            <p class="font-bold text-sm text-base-content">{{ selectedApplicant.nama_lengkap }}</p>
-          </div>
-          <div>
-            <span class="text-base-content/60">NIK (Nomor Induk Kependudukan):</span>
-            <p class="font-mono font-semibold text-base-content">{{ selectedApplicant.nik }}</p>
-          </div>
-          <div>
-            <span class="text-base-content/60">Jenis Kelamin:</span>
-            <p class="font-medium text-base-content">{{ selectedApplicant.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</p>
-          </div>
-          <div>
-            <span class="text-base-content/60">Tempat, Tanggal Lahir:</span>
-            <p class="font-medium text-base-content">{{ selectedApplicant.tempat_lahir || '-' }}, {{ selectedApplicant.tanggal_lahir || '-' }}</p>
-          </div>
-          <div>
-            <span class="text-base-content/60">Asal Sekolah:</span>
-            <p class="font-medium text-base-content">{{ selectedApplicant.sekolah_asal || '-' }}</p>
-          </div>
-          <div>
-            <span class="text-base-content/60">Tanggal Mendaftar:</span>
-            <p class="font-medium text-base-content">{{ selectedApplicant.tanggal_daftar }}</p>
-          </div>
-        </div>
-
-        <!-- Parent/Guardian info -->
-        <div class="p-3 border border-base-200 rounded-xl text-xs space-y-1">
-          <span class="text-base-content/60 font-medium">Informasi Wali:</span>
-          <p class="font-semibold text-base-content">{{ selectedApplicant.nama_wali }} (Telp/WA: {{ selectedApplicant.telepon_wali }})</p>
-        </div>
-
-        <!-- Status notice -->
-        <div
-          v-if="selectedApplicant.status_verifikasi === 'TERVERIFIKASI'"
-          class="p-3 bg-success/10 text-success rounded-xl text-xs flex items-center gap-2 font-medium"
-        >
-          <CheckCircle2 class="w-4 h-4 flex-shrink-0" />
-          <span>Calon santri ini telah terverifikasi dan tercatat resmi di Modul Buku Induk.</span>
-        </div>
-      </div>
-
-      <template #footer>
-        <div class="flex items-center justify-between w-full">
-          <BaseButton variant="ghost" size="sm" @click="isModalOpen = false">
-            Tutup
+        <div class="flex items-center gap-2">
+          <BaseButton variant="ghost" size="sm" @click="handleBackToList">
+            <template #icon-left>
+              <ArrowLeft class="w-4 h-4" />
+            </template>
+            Kembali ke Daftar
           </BaseButton>
 
-          <div v-if="selectedApplicant && selectedApplicant.status_verifikasi === 'MENUNGGU'" class="flex items-center gap-2">
+          <!-- Action Buttons for Pending State -->
+          <template v-if="selectedApplicant.status_verifikasi === 'MENUNGGU'">
             <BaseButton
               variant="error"
               size="sm"
@@ -362,9 +331,111 @@ onMounted(() => {
               </template>
               Setujui & Migrasi ke Buku Induk
             </BaseButton>
+          </template>
+        </div>
+      </div>
+
+      <!-- Main Verification Card -->
+      <div class="card bg-base-100 border-t-4 border-t-primary border-x border-b border-base-200 shadow-sm rounded-2xl overflow-hidden">
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- Top Registration & Status Header -->
+          <div class="p-4 bg-base-200/50 rounded-2xl border border-base-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs text-base-content/60 font-medium block">Nomor Registrasi PSB:</span>
+              <span class="font-mono font-bold text-base text-primary">{{ selectedApplicant.no_registrasi }}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-base-content/60">Status Verifikasi:</span>
+              <BaseBadge
+                :variant="selectedApplicant.status_verifikasi === 'TERVERIFIKASI' ? 'success' : selectedApplicant.status_verifikasi === 'DITOLAK' ? 'error' : 'warning'"
+                size="md"
+              >
+                {{ selectedApplicant.status_verifikasi }}
+              </BaseBadge>
+            </div>
+          </div>
+
+          <!-- Applicant Information Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+            <div>
+              <span class="text-xs text-base-content/60 block">Nama Lengkap Santri:</span>
+              <p class="font-bold text-base text-base-content mt-0.5">{{ selectedApplicant.nama_lengkap }}</p>
+            </div>
+
+            <div>
+              <span class="text-xs text-base-content/60 block">NIK (Nomor Induk Kependudukan):</span>
+              <p class="font-mono font-semibold text-base-content mt-0.5">{{ selectedApplicant.nik }}</p>
+            </div>
+
+            <div>
+              <span class="text-xs text-base-content/60 block">Jenis Kelamin:</span>
+              <p class="font-medium text-base-content mt-0.5">
+                {{ selectedApplicant.jenis_kelamin === 'L' ? 'Laki-laki (Putra)' : 'Perempuan (Putri)' }}
+              </p>
+            </div>
+
+            <div>
+              <span class="text-xs text-base-content/60 block">Tempat, Tanggal Lahir:</span>
+              <p class="font-medium text-base-content mt-0.5">
+                {{ selectedApplicant.tempat_lahir || '-' }}, {{ selectedApplicant.tanggal_lahir || '-' }}
+              </p>
+            </div>
+
+            <div>
+              <span class="text-xs text-base-content/60 block">Asal Sekolah:</span>
+              <p class="font-medium text-base-content mt-0.5">{{ selectedApplicant.sekolah_asal || '-' }}</p>
+            </div>
+
+            <div>
+              <span class="text-xs text-base-content/60 block">Tanggal Mendaftar:</span>
+              <p class="font-mono text-base-content mt-0.5">{{ selectedApplicant.tanggal_daftar }}</p>
+            </div>
+
+            <div class="md:col-span-2 pt-2 border-t border-base-200">
+              <span class="text-xs text-base-content/60 block">Informasi Orang Tua / Wali:</span>
+              <p class="font-semibold text-base-content mt-0.5">
+                {{ selectedApplicant.nama_wali }} (Telp/WA: {{ selectedApplicant.telepon_wali }})
+              </p>
+            </div>
+          </div>
+
+          <!-- Success Alert when verified -->
+          <div
+            v-if="selectedApplicant.status_verifikasi === 'TERVERIFIKASI'"
+            class="p-4 bg-success/10 border border-success/30 text-success rounded-xl text-xs flex items-center gap-2 font-medium"
+          >
+            <CheckCircle2 class="w-5 h-5 flex-shrink-0" />
+            <span>Calon santri ini telah terverifikasi resmi dan terdaftar di Modul Buku Induk Santri Pondok.</span>
+          </div>
+
+          <!-- Bottom Action Buttons if still pending -->
+          <div v-if="selectedApplicant.status_verifikasi === 'MENUNGGU'" class="pt-6 border-t border-base-200 flex items-center justify-end gap-3">
+            <BaseButton
+              variant="error"
+              size="sm"
+              :loading="isProcessing"
+              @click="handleReject"
+            >
+              <template #icon-left>
+                <XCircle class="w-4 h-4" />
+              </template>
+              Tolak Berkas Pendaftar
+            </BaseButton>
+
+            <BaseButton
+              variant="success"
+              size="sm"
+              :loading="isProcessing"
+              @click="handleApproveAndMigrate"
+            >
+              <template #icon-left>
+                <CheckCircle2 class="w-4 h-4" />
+              </template>
+              Setujui & Migrasi ke Buku Induk
+            </BaseButton>
           </div>
         </div>
-      </template>
-    </BaseModal>
+      </div>
+    </template>
   </div>
 </template>

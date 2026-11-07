@@ -13,6 +13,7 @@
 6. [Cheat Sheet Menjawab Pertanyaan Dosen / Tim Backend](#6-cheat-sheet-menjawab-pertanyaan-dosen--tim-backend)
 7. [Standarisasi Skema Real Google Form (PSB PP. Qomaruddin 2026/2027)](#7-standarisasi-skema-real-google-form-psb-pp-qomaruddin-20262027)
 8. [Spesifikasi Kontrak REST API Handover ke Tim Backend](#8-spesifikasi-kontrak-rest-api-handover-ke-tim-backend)
+9. [Standar Desain Bebas-Popup, Responsivitas Multi-Device & CRUD Master Data](#9-standar-desain-bebas-popup-responsivitas-multi-device--crud-master-data)
 
 ---
 
@@ -438,5 +439,37 @@ Hanya perlu mengedit file `src/services/api.js`:
 baseURL: 'https://api.pondok-qomaruddin.sch.id/api/v1'
 ```
 Semua tampilan Vue, modal, validasi input, tabel pagination, dan print preview akan langsung beroperasi 100% tanpa ada kode visual yang perlu ditulis ulang!
+
+---
+
+## 9. Standar Desain Bebas-Popup, Responsivitas Multi-Device & CRUD Master Data
+
+Untuk menjaga tampilan tetap **elegan, profesional, dan konsisten (tidak amburadul)** di seluruh device, arsitektur UI kita menerapkan 4 pilar standar:
+
+### A. Mengapa Menggunakan Tampilan Penuh / Dedikasi (Bukan Popup Modal)?
+1. **Masalah Popup Tradisional di Perangkat Nyata:**
+   - Di smartphone/tablet, popup sering terpotong oleh keyboard virtual.
+   - Sering terjadi bug *"double-scroll"* (halaman di belakang ikut tergeser saat form di-scroll).
+   - Form kompleks dengan 10+ field terasa sangat sesak dan tidak nyaman di dalam kotak modal kecil.
+2. **Keunggulan Dedicated View Mode (`viewMode = ref('list' | 'form' | 'detail')`):**
+   - Area pengisian formulir luas dan lega (full-width card responsif).
+   - Dilengkapi *Breadcrumb Navigation* (`Dashboard > Master > [Nama Menu] > Ubah Data`) dan tombol **Batal / Kembali** yang jelas.
+   - Tetap berada dalam satu rute komponen tanpa reload, sangat cepat dan mulus.
+
+### B. Penyederhanaan Master Kelas Madin (Bebas dari Kode Kelas)
+- **Keputusan:** Field `kode` dihilangkan sepenuhnya dari tabel dan formulir Kelas Madin.
+- **Alasan Teknis Backend:** Tim backend tidak perlu lagi memikirkan regex/validasi kode unik (misal: `1_ula_a_pa`). Cukup simpan nama resmi (`Sifir Awal A PA`, `1 Ula B PI`), tingkatan marhalah (`Sifir`, `Ula`, `Wustho`, `Ulya`), kelompok gender (`PA` / `PI`), nama wali kelas, dan ruang belajar.
+
+### C. Standarisasi Tombol Aksi Lengkap (Edit & Hapus Fleksibel)
+Setiap menu pengelolaan data (Master User, Master Guru, Master Kelas Madin, Master Tahun Ajaran, Set Data Status, Set Data Kelompok, dan Riwayat Mutasi) kini memiliki kontrol lengkap:
+1. **Tombol Ubah (`Edit`):** Mengaktifkan mode formulir dengan nilai lama yang sudah terisi otomatis (*prefilled*).
+2. **Tombol Hapus (`Trash2`):** Menampilkan banner konfirmasi penghapusan inline yang elegan (bukan popup alert bawaan browser yang kaku). Pengguna dapat membatalkan atau mengeksekusi penghapusan dengan aman.
+3. **Banner Notifikasi Toast:** Otomatis muncul saat operasi berhasil dan hilang secara otomatis dalam 3,5 detik.
+
+### D. Formula Responsivitas Anti-Terpotong
+1. **Grid Metrik:** `grid-cols-2 sm:grid-cols-3 2xl:grid-cols-6` memberikan lebar minimal 300px per kartu di laptop, sehingga teks dan tahun ajaran `2026/2027` tidak pernah terpotong elipsis (`...`).
+2. **Grafik Batang Madin:** Menggunakan kontainer `overflow-x-auto` dengan safe clearance overhead (`pt-12 sm:pt-14`), sehingga tooltip pill angka santri tidak akan pernah terpotong garis tepi atas wadah.
+3. **Sidebar Collapse:** Mulus dengan transisi CSS `duration-300 ease-in-out` dan lebar maksimum `max-w-[1600px]`, sehingga saat menu ditutup dashboard langsung melebar secara optimal tanpa memicu horizontal scrollbar.
+
 
 

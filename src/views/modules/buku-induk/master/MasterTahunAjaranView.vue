@@ -5,8 +5,8 @@ import {
   BaseButton,
   BaseBadge,
   BaseTable,
-  BaseModal,
   BaseInput,
+  BaseSelect,
 } from '@/components/base'
 import {
   CalendarCheck,
@@ -15,6 +15,10 @@ import {
   Calendar,
   Clock,
   Sparkles,
+  Edit,
+  Trash2,
+  ArrowLeft,
+  Save,
 } from 'lucide-vue-next'
 
 const tahunList = ref([
@@ -24,6 +28,22 @@ const tahunList = ref([
   { id: 'th-04', tahun: '2024/2025', semester: 'Genap', tanggal_mulai: '06 Januari 2025', tanggal_selesai: '24 Juni 2025', status: 'SELESAI' },
 ])
 
+// View Mode: 'list' | 'form'
+const viewMode = ref('list')
+const isEdit = ref(false)
+const currentEditId = ref(null)
+
+// Toast & Delete States
+const notificationMessage = ref('')
+const itemToDelete = ref(null)
+
+const showNotification = (msg) => {
+  notificationMessage.value = msg
+  setTimeout(() => {
+    notificationMessage.value = ''
+  }, 3500)
+}
+
 const columns = [
   { key: 'tahun', label: 'Tahun Ajaran', class: 'font-bold' },
   { key: 'semester', label: 'Semester' },
@@ -32,141 +52,391 @@ const columns = [
   { key: 'status', label: 'Status Periode' },
 ]
 
-const isModalOpen = ref(false)
+// Form State
 const form = ref({
   tahun: '',
   semester: 'Ganjil',
   tanggal_mulai: '',
   tanggal_selesai: '',
+  status: 'MENDATANG',
 })
 
+const semesterOptions = [
+  { label: 'Semester Ganjil (Gasal)', value: 'Ganjil' },
+  { label: 'Semester Genap', value: 'Genap' },
+]
+
+const statusOptions = [
+  { label: 'Sedang Berjalan (Aktif)', value: 'AKTIF' },
+  { label: 'Periode Mendatang', value: 'MENDATANG' },
+  { label: 'Telah Selesai (Arsip)', value: 'SELESAI' },
+]
+
+// Open Add Mode
 const handleOpenCreate = () => {
+  isEdit.value = false
+  currentEditId.value = null
   form.value = {
     tahun: '2027/2028',
     semester: 'Ganjil',
-    tanggal_mulai: 'Juli 2027',
-    tanggal_selesai: 'Desember 2027',
+    tanggal_mulai: '15 Juli 2027',
+    tanggal_selesai: '20 Desember 2027',
+    status: 'MENDATANG',
   }
-  isModalOpen.value = true
+  viewMode.value = 'form'
+  window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
+// Open Edit Mode
+const handleOpenEdit = (item) => {
+  isEdit.value = true
+  currentEditId.value = item.id
+  form.value = {
+    tahun: item.tahun,
+    semester: item.semester,
+    tanggal_mulai: item.tanggal_mulai,
+    tanggal_selesai: item.tanggal_selesai,
+    status: item.status,
+  }
+  viewMode.value = 'form'
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+const handleCancel = () => {
+  viewMode.value = 'list'
+  isEdit.value = false
+  currentEditId.value = null
+}
+
+const isSubmitting = ref(false)
 const handleSaveTahun = () => {
   if (!form.value.tahun) return
-  tahunList.value.unshift({
-    id: `th-${Date.now()}`,
-    ...form.value,
-    status: 'MENDATANG',
-  })
-  isModalOpen.value = false
+  isSubmitting.value = true
+
+  setTimeout(() => {
+    if (isEdit.value && currentEditId.value) {
+      const idx = tahunList.value.findIndex((t) => t.id === currentEditId.value)
+      if (idx !== -1) {
+        tahunList.value[idx] = {
+          ...tahunList.value[idx],
+          ...form.value,
+        }
+        showNotification(`Tahun ajaran "${form.value.tahun}" berhasil diperbarui.`)
+      }
+    } else {
+      tahunList.value.unshift({
+        id: `th-${Date.now()}`,
+        ...form.value,
+      })
+      showNotification(`Tahun ajaran "${form.value.tahun}" berhasil ditambahkan.`)
+    }
+    isSubmitting.value = false
+    viewMode.value = 'list'
+  }, 250)
 }
 
 const setActiveTahun = (item) => {
   tahunList.value.forEach((t) => {
     t.status = t.id === item.id ? 'AKTIF' : 'SELESAI'
   })
+  showNotification(`Tahun ajaran "${item.tahun}" ditetapkan sebagai periode aktif berjalan.`)
+}
+
+// Delete Confirmation
+const promptDelete = (item) => {
+  itemToDelete.value = item
+}
+
+const cancelDelete = () => {
+  itemToDelete.value = null
+}
+
+const confirmDelete = () => {
+  if (!itemToDelete.value) return
+  const deletedYear = itemToDelete.value.tahun
+  tahunList.value = tahunList.value.filter((t) => t.id !== itemToDelete.value.id)
+  showNotification(`Periode "${deletedYear}" berhasil dihapus.`)
+  itemToDelete.value = null
 }
 </script>
 
 <template>
   <div class="space-y-6">
-    <!-- Top Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
-          <CalendarCheck class="w-6 h-6 text-info" />
-          Master Tahun Ajaran
-        </h1>
-        <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-          Pengaturan periode akademik aktif pesantren. Tahun ajaran aktif: <strong>2026/2027</strong>.
-        </p>
+    <!-- Notification Banner -->
+    <transition
+      enter-active-class="transition duration-300 ease-out"
+      enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0"
+      leave-active-class="transition duration-200 ease-in"
+      leave-from-class="opacity-100 translate-y-0"
+      leave-to-class="opacity-0 -translate-y-2"
+    >
+      <div
+        v-if="notificationMessage"
+        class="p-4 bg-success text-success-content rounded-xl shadow-lg flex items-center justify-between text-sm font-medium"
+      >
+        <div class="flex items-center gap-2">
+          <CheckCircle2 class="w-5 h-5 flex-shrink-0" />
+          <span>{{ notificationMessage }}</span>
+        </div>
       </div>
+    </transition>
 
-      <BaseButton variant="primary" size="sm" @click="handleOpenCreate">
-        <template #icon-left>
-          <Plus class="w-4 h-4" />
-        </template>
-        Tambah Tahun Ajaran
-      </BaseButton>
-    </div>
-
-    <!-- Active Banner Card -->
-    <div class="p-5 rounded-3xl glass-panel bg-info/10 border border-info/30 flex items-center justify-between">
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-2xl bg-info text-info-content flex items-center justify-center font-bold">
-          <CalendarCheck class="w-6 h-6" />
+    <!-- Delete Confirmation Banner (Inline, No Popup) -->
+    <div
+      v-if="itemToDelete"
+      class="p-4 bg-error/15 border-2 border-error/40 text-base-content rounded-2xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in"
+    >
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-error/20 text-error flex items-center justify-center shrink-0">
+          <Trash2 class="w-5 h-5" />
         </div>
         <div>
-          <span class="text-xs text-base-content/60 font-semibold block uppercase tracking-wider">Periode Aktif Saat Ini</span>
-          <span class="text-xl sm:text-2xl font-black text-base-content">Tahun Ajaran 2026/2027 (Semester Ganjil)</span>
+          <h4 class="font-bold text-sm text-base-content">Konfirmasi Hapus Tahun Ajaran</h4>
+          <p class="text-xs text-base-content/70">
+            Apakah Anda yakin ingin menghapus periode <strong>{{ itemToDelete.tahun }} ({{ itemToDelete.semester }})</strong>?
+          </p>
         </div>
       </div>
-      <BaseBadge variant="info" size="md">SEDANG BERJALAN</BaseBadge>
+      <div class="flex items-center gap-2 self-end sm:self-auto">
+        <BaseButton variant="ghost" size="sm" @click="cancelDelete">Batal</BaseButton>
+        <BaseButton variant="error" size="sm" @click="confirmDelete">Ya, Hapus Periode</BaseButton>
+      </div>
     </div>
 
-    <!-- Table Card -->
-    <BaseCard>
-      <BaseTable
-        :columns="columns"
-        :items="tahunList"
-      >
-        <template #cell-status="{ value }">
-          <BaseBadge
-            :variant="value === 'AKTIF' ? 'success' : value === 'MENDATANG' ? 'info' : 'neutral'"
-            size="xs"
-          >
-            {{ value }}
-          </BaseBadge>
-        </template>
-
-        <template #actions="{ item }">
-          <BaseButton
-            v-if="item.status !== 'AKTIF'"
-            variant="outline"
-            size="xs"
-            @click="setActiveTahun(item)"
-          >
-            Jadikan Aktif
-          </BaseButton>
-          <span v-else class="text-xs font-semibold text-success flex items-center gap-1">
-            <CheckCircle2 class="w-3.5 h-3.5" />
-            Aktif
-          </span>
-        </template>
-      </BaseTable>
-    </BaseCard>
-
-    <!-- Create Modal -->
-    <BaseModal
-      v-model="isModalOpen"
-      title="Tambah Periode Tahun Ajaran"
-      max-width="md"
-    >
-      <form class="space-y-4 py-2" @submit.prevent="handleSaveTahun">
-        <BaseInput
-          v-model="form.tahun"
-          label="Tahun Ajaran *"
-          placeholder="Contoh: 2027/2028"
-          required
-        />
-        <div class="grid grid-cols-2 gap-3">
-          <BaseInput
-            v-model="form.tanggal_mulai"
-            label="Tanggal Mulai"
-            placeholder="Juli 2027"
-          />
-          <BaseInput
-            v-model="form.tanggal_selesai"
-            label="Tanggal Selesai"
-            placeholder="Desember 2027"
-          />
+    <!-- ==================== VIEW 1: LIST TABLE MODE ==================== -->
+    <template v-if="viewMode === 'list'">
+      <!-- Top Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
+            <CalendarCheck class="w-6 h-6 text-info" />
+            Master Tahun Ajaran
+          </h1>
+          <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
+            Pengaturan periode akademik aktif pesantren. Tahun ajaran aktif: <strong>2026/2027</strong>.
+          </p>
         </div>
-      </form>
 
-      <template #footer>
-        <BaseButton variant="ghost" size="sm" @click="isModalOpen = false">Batal</BaseButton>
-        <BaseButton variant="primary" size="sm" @click="handleSaveTahun">Simpan</BaseButton>
-      </template>
-    </BaseModal>
+        <div class="flex items-center gap-2">
+          <BaseButton variant="primary" size="sm" @click="handleOpenCreate">
+            <template #icon-left>
+              <Plus class="w-4 h-4" />
+            </template>
+            Tambah Tahun Ajaran
+          </BaseButton>
+        </div>
+      </div>
+
+      <!-- Active Banner Card -->
+      <div class="p-5 rounded-3xl glass-panel bg-info/10 border border-info/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-info text-info-content flex items-center justify-center font-bold shrink-0">
+            <CalendarCheck class="w-6 h-6" />
+          </div>
+          <div>
+            <span class="text-xs text-base-content/60 font-semibold block uppercase tracking-wider">Periode Aktif Saat Ini</span>
+            <span class="text-xl sm:text-2xl font-black text-base-content">Tahun Ajaran 2026/2027 (Semester Ganjil)</span>
+          </div>
+        </div>
+        <BaseBadge variant="info" size="md">SEDANG BERJALAN</BaseBadge>
+      </div>
+
+      <!-- Table Card -->
+      <BaseCard no-padding>
+        <div class="p-4 sm:p-5">
+          <BaseTable
+            :columns="columns"
+            :items="tahunList"
+          >
+            <template #cell-status="{ value }">
+              <BaseBadge
+                :variant="value === 'AKTIF' ? 'success' : value === 'MENDATANG' ? 'info' : 'neutral'"
+                size="xs"
+              >
+                {{ value }}
+              </BaseBadge>
+            </template>
+
+            <!-- Actions Slot: Jadikan Aktif, Ubah, Hapus -->
+            <template #actions="{ item }">
+              <div class="flex items-center justify-end gap-1">
+                <BaseButton
+                  v-if="item.status !== 'AKTIF'"
+                  variant="outline"
+                  size="xs"
+                  title="Tetapkan sebagai periode berjalan"
+                  @click="setActiveTahun(item)"
+                >
+                  Jadikan Aktif
+                </BaseButton>
+                <span v-else class="text-xs font-semibold text-success flex items-center gap-1 px-2">
+                  <CheckCircle2 class="w-3.5 h-3.5" />
+                  Aktif
+                </span>
+
+                <!-- Edit Button -->
+                <BaseButton
+                  variant="ghost"
+                  size="xs"
+                  title="Ubah Periode"
+                  @click="handleOpenEdit(item)"
+                >
+                  <template #icon-left>
+                    <Edit class="w-3.5 h-3.5 text-warning" />
+                  </template>
+                  Ubah
+                </BaseButton>
+
+                <!-- Delete Button -->
+                <BaseButton
+                  v-if="item.status !== 'AKTIF'"
+                  variant="ghost"
+                  size="xs"
+                  title="Hapus Periode Ini"
+                  class="text-error hover:bg-error/15"
+                  @click="promptDelete(item)"
+                >
+                  <template #icon-left>
+                    <Trash2 class="w-3.5 h-3.5" />
+                  </template>
+                </BaseButton>
+              </div>
+            </template>
+          </BaseTable>
+        </div>
+      </BaseCard>
+    </template>
+
+    <!-- ==================== VIEW 2: DEDICATED FORM VIEW MODE (NO POPUP) ==================== -->
+    <template v-else-if="viewMode === 'form'">
+      <!-- Form Navigation Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
+        <div>
+          <!-- Breadcrumb Navigation -->
+          <div class="breadcrumbs text-xs text-base-content/60">
+            <ul>
+              <li><router-link to="/modules/buku-induk/dashboard">Dashboard</router-link></li>
+              <li><span>Master</span></li>
+              <li><a class="cursor-pointer" @click="handleCancel">Tahun Ajaran</a></li>
+              <li class="font-semibold text-primary">
+                {{ isEdit ? 'Ubah Periode' : 'Tambah Periode Baru' }}
+              </li>
+            </ul>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2 mt-1">
+            <CalendarCheck class="w-6 h-6 text-info" />
+            {{ isEdit ? `Ubah Periode: ${form.tahun} (${form.semester})` : 'Tambah Periode Akademik Baru' }}
+          </h1>
+          <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
+            Tentukan kalender masa studi dan rentang waktu aktif semester pesantren.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <BaseButton variant="ghost" size="sm" @click="handleCancel">
+            <template #icon-left>
+              <ArrowLeft class="w-4 h-4" />
+            </template>
+            Batal
+          </BaseButton>
+
+          <BaseButton
+            variant="primary"
+            size="sm"
+            :loading="isSubmitting"
+            @click="handleSaveTahun"
+          >
+            <template #icon-left>
+              <Save class="w-4 h-4" />
+            </template>
+            {{ isEdit ? 'Simpan Perubahan' : 'Simpan Tahun Ajaran' }}
+          </BaseButton>
+        </div>
+      </div>
+
+      <!-- Main Form Card (Full-width, Consistent) -->
+      <div class="card bg-base-100 border-t-4 border-t-primary border-x border-b border-base-200 shadow-sm rounded-2xl overflow-hidden">
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="border-b border-base-200 pb-3">
+            <h3 class="font-bold text-base text-base-content flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+              Jadwal & Penetapan Periode
+            </h3>
+            <p class="text-xs text-base-content/60 mt-0.5">
+              Tentukan nama tahun ajaran dan batas awal serta akhir semester.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Tahun Ajaran -->
+            <div>
+              <BaseInput
+                v-model="form.tahun"
+                label="Format Tahun Ajaran *"
+                placeholder="Contoh: 2027/2028"
+                required
+              />
+            </div>
+
+            <!-- Semester -->
+            <div>
+              <BaseSelect
+                v-model="form.semester"
+                label="Semester *"
+                :options="semesterOptions"
+                required
+              />
+            </div>
+
+            <!-- Tanggal Mulai -->
+            <div>
+              <BaseInput
+                v-model="form.tanggal_mulai"
+                label="Tanggal / Bulan Mulai"
+                placeholder="Contoh: 15 Juli 2027"
+              />
+            </div>
+
+            <!-- Tanggal Selesai -->
+            <div>
+              <BaseInput
+                v-model="form.tanggal_selesai"
+                label="Tanggal / Bulan Selesai"
+                placeholder="Contoh: 20 Desember 2027"
+              />
+            </div>
+
+            <!-- Status Periode -->
+            <div class="md:col-span-2">
+              <BaseSelect
+                v-model="form.status"
+                label="Status Periode *"
+                :options="statusOptions"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Bottom Actions -->
+          <div class="pt-6 border-t border-base-200 flex items-center justify-end gap-3">
+            <BaseButton variant="ghost" size="sm" @click="handleCancel">
+              Batal
+            </BaseButton>
+            <BaseButton
+              variant="primary"
+              size="sm"
+              :loading="isSubmitting"
+              @click="handleSaveTahun"
+            >
+              <template #icon-left>
+                <Save class="w-4 h-4" />
+              </template>
+              {{ isEdit ? 'Simpan Perubahan' : 'Simpan Tahun Ajaran' }}
+            </BaseButton>
+          </div>
+        </div>
+      </div>
+    </template>
   </div>
 </template>
-
