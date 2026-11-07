@@ -304,10 +304,10 @@ watch(
               />
             </button>
 
-            <!-- Submenu Items (Extended mode only) -->
+            <!-- Submenu Items (Extended mode with vertical guide divider) -->
             <div
               v-if="(!appStore.isSidebarCollapsed || appStore.isMobileDrawerOpen) && openSubmenus[menu.id]"
-              class="pl-9 pr-1 py-1 space-y-1 transition-all"
+              class="ml-[22px] pl-3 py-1 my-0.5 space-y-1 border-l-2 border-base-300 dark:border-base-content/20 transition-all"
             >
               <router-link
                 v-for="sub in menu.children"
