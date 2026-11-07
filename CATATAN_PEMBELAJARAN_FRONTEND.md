@@ -16,6 +16,7 @@
 9. [Standar Desain Bebas-Popup, Responsivitas Multi-Device & CRUD Master Data](#9-standar-desain-bebas-popup-responsivitas-multi-device--crud-master-data)
 10. [Standar Tombol Tunggal Simpan & Isolasi Total Dialog Hapus (Zero-Leakage UX)](#10-standar-tombol-tunggal-simpan--isolasi-total-dialog-hapus-zero-leakage-ux)
 11. [Upload Foto Galeri/Kamera, Anti-Tabrakan Kolom Tabel & Integrasi Master Santri ke Rombel](#11-upload-foto-galerikamera-anti-tabrakan-kolom-tabel--integrasi-master-santri-ke-rombel)
+12. [Master Kamar Asrama & Kelompok Kamar (Roster Hunian Santri Terpadu)](#12-master-kamar-asrama--kelompok-kamar-roster-hunian-santri-terpadu)
 
 ---
 
@@ -536,6 +537,34 @@ Untuk menjamin standar aplikasi siap pakai di lapangan (*production-ready*), ter
   4. Pemilihan santri (multi-select checklist) dan klik simpan akan langsung memperbarui atribut `kelas_madin` santri terkait di Master Data Buku Induk via `bukuIndukService.update(id, { kelas_madin, kelas_rombel })`.
   5. Fitur **"Keluarkan"** melepaskan santri dari rombel tersebut dan mengembalikan status penempatan kelasnya menjadi kosong di Master Data.
   6. Angka kuota terisi (`terisi / kapasitas`) pada daftar kelompok belajar dihitung secara dinamis dari jumlah santri aktif riil di Master Data.
+
+---
+
+## 12. Master Kamar Asrama & Kelompok Kamar (Roster Hunian Santri Terpadu)
+
+Untuk pengelolaan tempat tinggal dan hunian asrama santri mukim yang rapi dan terukur:
+
+### A. Penamaan & Restrukturisasi Menu
+- Menu lama *"Kelompok Santri"* pada sub-menu **Set Data** telah diperbarui secara resmi menjadi **"Kelompok Kamar"** ([`SetDataKelompokView.vue`](file:///d:/Projek/PROJEK%20REAL/Projek%20pondok/Buku%20Induk%20Pondok/src/views/modules/buku-induk/set-data/SetDataKelompokView.vue)).
+- Ditambahkan menu master baru di bawah sub-menu **Master**: **"Kamar Asrama"** ([`MasterKamarAsramaView.vue`](file:///d:/Projek/PROJEK%20REAL/Projek%20pondok/Buku%20Induk%20Pondok/src/views/modules/buku-induk/master/MasterKamarAsramaView.vue)) dengan tautan rute `/modules/buku-induk/master/kamar-asrama`.
+
+### B. Arsitektur Relasi Kamar ke Master Data Santri
+- **Atribut Terpusat:**
+  Atribut kamar santri disimpan dalam satu sumber data resmi (*Single Source of Truth*): field `kamar_pondok` dan `status_mondok` pada data Master Santri (`src/mocks/buku-induk.json`).
+- **Kapasitas & Kuota Dinamis:**
+  Jumlah penghuni (`terisi / kuota`) dihitung secara otomatis saat halaman dibuka dari jumlah santri yang memiliki `kamar_pondok` sesuai nama kamar tersebut. Tidak ada lagi data kuota statis palsu.
+
+### C. Alur Kerja Roster Kamar (Tambah & Keluarkan Santri)
+1. **Buka Roster:** Mengklik tombol `[Santri]` atau mengklik nama kamar pada tabel akan membuka halaman dedikasi **Roster Santri Penghuni Kamar**.
+2. **Tambah Santri dari Master Data:**
+   - Menekan tombol `+ Tambah Santri dari Master` memunculkan modal daftar santri resmi.
+   - Dilengkapi filter cerdas: santri yang berjenis kelamin sesuai (PA untuk Asrama Putra, PI untuk Asrama Putri), filter santri yang belum menempati kamar tersebut, dan pencarian instan (nama/NIS).
+   - Admin dapat mencentang banyak santri (*multi-select*) lalu menekan `Tempatkan Santri ke Kamar`.
+   - Sistem memperbarui field `kamar_pondok` dan menyetel `status_mondok: 'Mondok (Santri Mukim)'` di `bukuIndukService`.
+3. **Keluarkan Santri dari Kamar:**
+   - Tombol `[Keluarkan]` pada tabel roster akan melepas penempatan kamar santri tersebut dan menyetelnya kembali menjadi santri kalong/non-mukim di Master Data.
+   - Angka hunian kamar langsung berkurang secara dinamis.
+
 
 
 

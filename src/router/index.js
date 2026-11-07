@@ -121,6 +121,12 @@ const routes = [
                 component: () => import('@/views/modules/buku-induk/master/MasterKelompokBelajarView.vue'),
                 meta: { title: 'Master Kelompok Belajar', requiresAuth: true, module: 'BUKU_INDUK' },
               },
+              {
+                path: 'kamar-asrama',
+                name: 'buku-induk-master-kamar',
+                component: () => import('@/views/modules/buku-induk/master/MasterKamarAsramaView.vue'),
+                meta: { title: 'Master Kamar Asrama', requiresAuth: true, module: 'BUKU_INDUK' },
+              },
             ],
           },
           // Set Data Menus
@@ -137,7 +143,7 @@ const routes = [
                 path: 'kelompok',
                 name: 'buku-induk-set-kelompok',
                 component: () => import('@/views/modules/buku-induk/set-data/SetDataKelompokView.vue'),
-                meta: { title: 'Kelompok Santri', requiresAuth: true, module: 'BUKU_INDUK' },
+                meta: { title: 'Kelompok Kamar Santri', requiresAuth: true, module: 'BUKU_INDUK' },
               },
             ],
           },

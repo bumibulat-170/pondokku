@@ -41,6 +41,11 @@
             "id": "bi-master-rombel",
             "title": "Kelas Madin",
             "path": "/modules/buku-induk/master/kelompok-belajar"
+          },
+          {
+            "id": "bi-master-kamar",
+            "title": "Kamar Asrama",
+            "path": "/modules/buku-induk/master/kamar-asrama"
           }
         ]
       },
@@ -57,7 +62,7 @@
           },
           {
             "id": "bi-set-kelompok",
-            "title": "Kelompok Santri",
+            "title": "Kelompok Kamar",
             "path": "/modules/buku-induk/set-data/kelompok"
           }
         ]
