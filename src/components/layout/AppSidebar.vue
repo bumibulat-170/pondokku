@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAppStore } from '@/stores/appStore'
 import {
@@ -98,8 +98,16 @@ const handleNavClick = () => {
   }
 }
 
+// Handle window resize to auto-close mobile drawer on larger screens
+const handleResize = () => {
+  if (window.innerWidth >= 1024 && appStore.isMobileDrawerOpen) {
+    appStore.closeMobileDrawer()
+  }
+}
+
 // Ensure active menus are loaded if direct URL visit occurs
 onMounted(async () => {
+  window.addEventListener('resize', handleResize)
   if (appStore.sidebarMenus.length === 0) {
     const currentModuleCode = route.meta.module || (route.path.includes('pendaftaran') ? 'PENDAFTARAN' : 'BUKU_INDUK')
     if (!appStore.activeModule) {
@@ -111,6 +119,10 @@ onMounted(async () => {
     await appStore.loadMenusForActiveModule()
   }
   syncSubmenuState()
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
 })
 
 watch(
@@ -354,21 +366,6 @@ watch(
           </div>
         </template>
       </nav>
-
-      <!-- Bottom Footer: Collapse Toggle (when collapsed) -->
-      <div
-        v-if="appStore.isSidebarCollapsed && !appStore.isMobileDrawerOpen"
-        class="p-3 border-t border-base-300 flex items-center justify-center flex-shrink-0"
-      >
-        <button
-          type="button"
-          class="btn btn-ghost btn-sm btn-circle text-base-content/60 hover:text-base-content"
-          title="Perlebar Sidebar"
-          @click="appStore.toggleSidebarCollapse"
-        >
-          <ChevronRight class="w-4 h-4" />
-        </button>
-      </div>
     </aside>
   </div>
 </template>
