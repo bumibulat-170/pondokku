@@ -123,7 +123,7 @@ const goToPage = (page) => {
 
     <!-- Table Container -->
     <div class="overflow-x-auto rounded-xl border border-base-300 bg-base-100 shadow-xs">
-      <table class="table table-zebra w-full text-sm">
+      <table class="table table-zebra w-full min-w-max text-sm">
         <!-- Table Header -->
         <thead class="bg-base-200/70 text-base-content text-xs uppercase tracking-wider font-semibold border-b border-base-300">
           <tr>
@@ -134,8 +134,8 @@ const goToPage = (page) => {
             >
               {{ col.label }}
             </th>
-            <th v-if="$slots.actions" class="py-3.5 px-4 text-right whitespace-nowrap min-w-[200px]">
-              Aksi
+            <th v-if="$slots.actions" class="py-3.5 px-4 text-right whitespace-nowrap w-[260px] min-w-[260px]">
+              <div class="text-right w-full min-w-[240px]">Aksi</div>
             </th>
           </tr>
         </thead>
@@ -181,7 +181,7 @@ const goToPage = (page) => {
               <td
                 v-for="col in columns"
                 :key="col.key"
-                :class="['py-3 px-4 align-middle', col.class || '']"
+                :class="['py-3 px-4 align-middle whitespace-nowrap', col.class || '']"
               >
                 <!-- Custom column slot or fallback -->
                 <slot
@@ -195,8 +195,8 @@ const goToPage = (page) => {
               </td>
 
               <!-- Actions column slot -->
-              <td v-if="$slots.actions" class="py-3 px-4 text-right align-middle whitespace-nowrap min-w-[200px]">
-                <div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+              <td v-if="$slots.actions" class="py-3 px-4 text-right align-middle whitespace-nowrap w-[260px] min-w-[260px]">
+                <div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap min-w-[240px]">
                   <slot name="actions" :item="item" :index="index" />
                 </div>
               </td>

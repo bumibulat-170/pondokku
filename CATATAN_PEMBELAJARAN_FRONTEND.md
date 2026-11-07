@@ -510,12 +510,21 @@ Untuk menjamin standar aplikasi siap pakai di lapangan (*production-ready*), ter
   5. Jika foto belum diunggah atau tautan rusak, sistem secara anggun merender siluet avatar profesional (*fallback silhouette*) bertuliskan *"Foto 3x4 - Arsip Resmi"*.
 
 ### B. Arsitektur Tabel Anti-Tabrakan Kolom (*No Column Collision Layout*)
-- **Penyebab Tabrakan:**
-  Pada tata letak tabel HTML murni, jika kontainer baris tombol aksi tidak memiliki `min-width` dan `whitespace-nowrap`, algoritma rendering tabel akan mempersempit kolom tersebut ketika viewport mengecil, menyebabkan tombol aksi bertumpuk dan menabrak teks kolom di sebelah kirinya (misal: kolom "Ruang Belajar" atau "Status Aktif Mengajar").
-- **Solusi DaisyUI + Tailwind:**
-  1. `BaseTable.vue` membungkus tabel dalam `<div class="overflow-x-auto">` dengan `whitespace-nowrap` di setiap baris dan sel.
-  2. Seluruh kolom master data (`MasterKelompokBelajarView`, `MasterGuruView`, `MasterUserView`, dll.) didefinisikan dengan lebar minimal eksplisit (misal: `min-w-[140px]`, `min-w-[180px]`).
-  3. Kolom Aksi (`header-actions` & `actions`) diatur permanen dengan `min-w-[200px] text-right` dan kontainer fleksibel `inline-flex items-center justify-end gap-1.5`. Hasilnya, tabel dapat digeser (*horizontal scroll*) dengan mulus di layar sempit tanpa ada satupun tombol atau teks yang bertabrakan.
+- **Penyebab Tabrakan Mendalam (CSS Table Layout Engine):**
+  1. Standar CSS W3C (CSS 2.1 Section 17.5.2) menyatakan bahwa efek `min-width` pada elemen `display: table-cell` (`<th>` dan `<td>`) adalah *undefined* (tidak distandardisasi).
+  2. Ketika `<table>` diberi kelas `w-full` (`width: 100%`), peramban (Chromium / Firefox / Safari) akan berusaha memampatkan (*squeeze*) seluruh kolom agar muat di dalam lebar kartu kontainer.
+  3. Ketika kolom Aksi termampatkan (misal hanya tersisa 160px padahal 3 tombol aksi membutuhkan 240px), kontainer flexbox dengan aturan `justify-content: flex-end` secara spesifikasi CSS akan membuang kelebihan lebar ke arah **kiri** (*overflow to start side*).
+  4. Akibatnya, tombol sebelah kiri (`Detail` atau `Santri`) melompat keluar dari selnya dan menimpa teks kolom di sebelahnya (`Ruang Belajar` atau `Status Aktif Mengajar`).
+- **Solusi Tuntas & Permanen:**
+  1. **Tabel Wajib Memiliki `min-w-max`:**
+     `<table class="table table-zebra w-full min-w-max text-sm">`
+     Dengan `min-width: max-content`, peramban **dilarang keras** memampatkan kolom tabel di bawah lebar intrinsik aslinya. Jika kontainer layar lebih sempit, pembungkus `.overflow-x-auto` langsung mengaktifkan scrollbar horizontal tanpa ada satu pun sel yang terhimpit.
+  2. **Kolom Aksi Diberi Lebar Dedikasi `w-[260px] min-w-[260px]`:**
+     Header dan sel aksi diberikan lebar definitif 260px, dan elemen `div` pembungkus di dalamnya dikunci dengan `min-w-[240px] whitespace-nowrap`, sehingga layout engine DOM memperlakukan konten sebagai balok lebar tetap yang tidak dapat ditekan.
+  3. **Penyesuaian Batas Lebar Kolom Data Lapang:**
+     - `Ruang Belajar`: Diberi `min-w-[240px]` (menampung teks panjang seperti *"Gedung Madin Putra Lt. 1"* dengan ruang tersisa).
+     - `Status Asatidz`: Diberi `min-w-[170px]` (menampung badge *"Aktif Mengajar"* dengan jarak aman >50px dari kolom aksi).
+     - Seluruh sel `td` otomatis mewarisi `whitespace-nowrap`, menjaga kerapian baris di semua resolusi gawai.
 
 ### C. Integrasi Penuh Master Kelas Madin ke Master Data Santri (Single Source of Truth)
 - **Konsep Arsitektur Data:**

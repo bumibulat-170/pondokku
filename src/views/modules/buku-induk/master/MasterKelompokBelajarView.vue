@@ -202,12 +202,12 @@ const piCount = computed(() => kelasMadinList.value.filter((k) => k.gender_group
 
 // Columns (No 'kode' column as requested)
 const columns = [
-  { key: 'nama', label: 'Nama Kelas Madin', class: 'font-bold whitespace-nowrap min-w-[150px]' },
-  { key: 'tingkat', label: 'Tingkat / Marhalah', class: 'whitespace-nowrap min-w-[140px]' },
-  { key: 'gender_group', label: 'Kelompok Santri', class: 'whitespace-nowrap min-w-[130px]' },
-  { key: 'wali_kelas', label: 'Wali Kelas / Ustadz', class: 'whitespace-nowrap min-w-[180px]' },
-  { key: 'terisi', label: 'Jumlah Santri', class: 'font-bold whitespace-nowrap min-w-[120px]' },
-  { key: 'ruangan', label: 'Ruang Belajar', class: 'whitespace-nowrap min-w-[180px]' },
+  { key: 'nama', label: 'Nama Kelas Madin', class: 'font-bold whitespace-nowrap min-w-[160px]' },
+  { key: 'tingkat', label: 'Tingkat / Marhalah', class: 'whitespace-nowrap min-w-[160px]' },
+  { key: 'gender_group', label: 'Kelompok Santri', class: 'whitespace-nowrap min-w-[140px]' },
+  { key: 'wali_kelas', label: 'Wali Kelas / Ustadz', class: 'whitespace-nowrap min-w-[200px]' },
+  { key: 'terisi', label: 'Jumlah Santri', class: 'font-bold whitespace-nowrap min-w-[130px]' },
+  { key: 'ruangan', label: 'Ruang Belajar', class: 'whitespace-nowrap min-w-[240px]' },
 ]
 
 // Form State (No 'kode' field)
@@ -682,7 +682,7 @@ onMounted(async () => {
 
             <!-- Actions Slot: Detail Santri, Ubah, Hapus -->
             <template #actions="{ item }">
-              <div class="flex items-center justify-end gap-1">
+              <div class="flex items-center justify-end gap-1.5 whitespace-nowrap">
                 <!-- View & Manage Santri in Class -->
                 <BaseButton
                   variant="ghost"

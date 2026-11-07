@@ -61,12 +61,12 @@ const showNotification = (msg) => {
 }
 
 const columns = [
-  { key: 'nip', label: 'NIP / NIY', class: 'font-mono text-xs font-bold whitespace-nowrap min-w-[130px]' },
-  { key: 'nama', label: 'Nama Lengkap Asatidz', class: 'font-bold whitespace-nowrap min-w-[200px]' },
-  { key: 'jabatan', label: 'Jabatan / Tugas', class: 'whitespace-nowrap min-w-[160px]' },
-  { key: 'mapel', label: 'Bidang Studi / Kitab', class: 'whitespace-nowrap min-w-[180px]' },
-  { key: 'telepon', label: 'Kontak WhatsApp', class: 'font-mono whitespace-nowrap min-w-[130px]' },
-  { key: 'status', label: 'Status', class: 'whitespace-nowrap min-w-[140px]' },
+  { key: 'nip', label: 'NIP / NIY', class: 'font-mono text-xs font-bold whitespace-nowrap min-w-[140px]' },
+  { key: 'nama', label: 'Nama Lengkap Asatidz', class: 'font-bold whitespace-nowrap min-w-[220px]' },
+  { key: 'jabatan', label: 'Jabatan / Tugas', class: 'whitespace-nowrap min-w-[180px]' },
+  { key: 'mapel', label: 'Bidang Studi / Kitab', class: 'whitespace-nowrap min-w-[200px]' },
+  { key: 'telepon', label: 'Kontak WhatsApp', class: 'font-mono whitespace-nowrap min-w-[140px]' },
+  { key: 'status', label: 'Status', class: 'whitespace-nowrap min-w-[170px]' },
 ]
 
 const filteredGuru = computed(() => {
@@ -369,7 +369,7 @@ const confirmDelete = () => {
 
             <!-- Actions Slot: Detail, Ubah, Hapus -->
             <template #actions="{ item }">
-              <div class="flex items-center justify-end gap-1">
+              <div class="flex items-center justify-end gap-1.5 whitespace-nowrap">
                 <!-- Detail Button -->
                 <BaseButton
                   variant="ghost"
