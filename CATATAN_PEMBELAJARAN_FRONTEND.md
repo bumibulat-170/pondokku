@@ -565,8 +565,33 @@ Untuk pengelolaan tempat tinggal dan hunian asrama santri mukim yang rapi dan te
    - Tombol `[Keluarkan]` pada tabel roster akan melepas penempatan kamar santri tersebut dan menyetelnya kembali menjadi santri kalong/non-mukim di Master Data.
    - Angka hunian kamar langsung berkurang secara dinamis.
 
+---
 
+## 13. Visual Hierarchy Sidebar: Submenu Icons & Vertical Guide Divider
 
+Untuk memperjelas hierarki navigasi dan meningkatkan estetika antarmuka:
 
+### A. Ikon Lucide untuk Setiap Submenu
+- Titik bulat (*dot/bullet*) bawaan diganti dengan ikon kontekstual dari Lucide Vue Next sesuai peruntukan menu:
+  - **Master User:** `ShieldCheck`
+  - **Master Santri:** `GraduationCap`
+  - **Master Guru:** `Award`
+  - **Master Tahun Ajaran:** `CalendarCheck`
+  - **Master Kelas Madin:** `BookOpen`
+  - **Master Kamar Asrama:** `Home`
+  - **Set Data Status Santri:** `CheckCircle2`
+  - **Set Data Kelompok Kamar:** `Layers`
+- Semua ikon dirender secara dinamis melalui helper `resolveIcon` di [`AppSidebar.vue`](file:///d:/Projek/PROJEK%20REAL/Projek%20pondok/Buku%20Induk%20Pondok/src/components/layout/AppSidebar.vue).
 
-
+### B. Garis Pembatas Vertikal (Vertical Tree Guideline)
+- Menambahkan garis vertikal penuntun (*tree guide divider*) pada kontainer submenu:
+  ```html
+  <div
+    v-if="(!appStore.isSidebarCollapsed || appStore.isMobileDrawerOpen) && openSubmenus[menu.id]"
+    class="ml-[22px] pl-3 py-1 my-0.5 space-y-1 border-l-2 border-base-300 dark:border-base-content/20 transition-all"
+  >
+  ```
+- **Kalkulasi Presisi Titik Sumbu (`ml-[22px]`):**
+  - Padding tombol induk adalah `px-3` (12px).
+  - Ikon induk berdimensi `w-5 h-5` (20px lebar, titik tengah = 10px).
+  - Posisi garis vertikal diatur tepat pada `12px + 10px = 22px`, sehingga garis pembatas jatuh lurus sempurna di bawah sumbu ikon menu induk seperti hierarki pohon (*tree view*) IDE modern.
