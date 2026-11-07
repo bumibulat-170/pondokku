@@ -251,22 +251,22 @@ onMounted(() => {
 <template>
   <div class="space-y-6">
     <!-- Header Page with Breadcrumb & Action Toolbar -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-base-200">
       <div>
         <div class="flex items-center gap-2">
-          <h1 class="text-2xl font-bold tracking-tight text-base-content">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-base-content">
             {{ isEdit ? 'Ubah Data' : 'Tambah' }}
           </h1>
-          <span class="text-primary font-semibold text-xl">Santri</span>
+          <span class="text-primary font-semibold text-xl sm:text-2xl">Santri</span>
         </div>
-        <p class="text-xs text-base-content/70 mt-0.5">
+        <p class="text-xs sm:text-sm text-base-content/70 mt-0.5">
           Formulir isian biodata lengkap santri sesuai standar kementerian dan buku induk
         </p>
       </div>
 
-      <!-- Breadcrumbs & Quick Action -->
-      <div class="flex flex-wrap items-center gap-3">
-        <div class="text-xs breadcrumbs py-0 text-base-content/70 hidden sm:block">
+      <!-- Breadcrumbs & Batal Action -->
+      <div class="flex items-center justify-between sm:justify-end gap-3 flex-wrap">
+        <div class="text-xs breadcrumbs py-0 text-base-content/70 hidden md:block">
           <ul>
             <li><router-link to="/modules/buku-induk/dashboard">Dashboard</router-link></li>
             <li><span>Master</span></li>
@@ -277,26 +277,12 @@ onMounted(() => {
           </ul>
         </div>
 
-        <div class="flex items-center gap-2">
-          <BaseButton variant="ghost" size="sm" @click="handleCancel">
-            <template #icon-left>
-              <ArrowLeft class="w-4 h-4" />
-            </template>
-            Batal
-          </BaseButton>
-
-          <BaseButton
-            variant="primary"
-            size="sm"
-            :loading="isSubmitting"
-            @click="handleSubmit"
-          >
-            <template #icon-left>
-              <Save class="w-4 h-4" />
-            </template>
-            Simpan Santri
-          </BaseButton>
-        </div>
+        <BaseButton variant="ghost" size="sm" @click="handleCancel">
+          <template #icon-left>
+            <ArrowLeft class="w-4 h-4" />
+          </template>
+          Batal
+        </BaseButton>
       </div>
     </div>
 

@@ -9,6 +9,7 @@ import {
   BaseSelect,
   BaseTable,
   BaseBadge,
+  BaseModal,
 } from '@/components/base'
 import {
   Users,
@@ -105,6 +106,8 @@ const handleOpenDetail = (item) => {
 }
 
 const handleOpenEdit = (item) => {
+  itemToDelete.value = null
+  isDeleteModalOpen.value = false
   router.push(`/modules/buku-induk/data-pokok/edit/${item.id}`)
 }
 
@@ -403,26 +406,41 @@ onMounted(() => {
       </div>
     </BaseCard>
 
-    <!-- Delete Confirmation Banner (Inline, No Popup) -->
-    <div
-      v-if="itemToDelete && isDeleteModalOpen"
-      class="p-4 bg-error/15 border-2 border-error/40 text-base-content rounded-2xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in"
+    <!-- Delete Confirmation Modal (Focused & Clean) -->
+    <BaseModal
+      v-model="isDeleteModalOpen"
+      title="Konfirmasi Hapus Santri"
+      max-width="md"
+      @close="isDeleteModalOpen = false; itemToDelete = null"
     >
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-error/20 text-error flex items-center justify-center shrink-0">
-          <Trash2 class="w-5 h-5" />
+      <div v-if="itemToDelete" class="space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-error/15 text-error flex items-center justify-center shrink-0">
+            <Trash2 class="w-6 h-6" />
+          </div>
+          <div>
+            <h4 class="font-bold text-base text-base-content">Hapus Data Santri?</h4>
+            <p class="text-sm text-base-content/70 mt-1">
+              Apakah Anda yakin ingin menghapus data <strong>{{ itemToDelete.nama_lengkap }}</strong> (NIS: {{ itemToDelete.nomor_induk }}) dari Buku Induk?
+            </p>
+            <p class="text-xs text-error/90 font-medium mt-1">
+              Tindakan ini bersifat permanen dan data santri akan dihapus dari buku induk.
+            </p>
+          </div>
         </div>
-        <div>
-          <h4 class="font-bold text-sm text-base-content">Konfirmasi Hapus Data Santri</h4>
-          <p class="text-xs text-base-content/70">
-            Apakah Anda yakin ingin menghapus data <strong>{{ itemToDelete.nama_lengkap }}</strong> (NIS: {{ itemToDelete.nomor_induk }}) dari Buku Induk?
-          </p>
+
+        <div class="modal-action border-t border-base-200 pt-3">
+          <BaseButton variant="ghost" size="sm" @click="isDeleteModalOpen = false; itemToDelete = null">
+            Batal
+          </BaseButton>
+          <BaseButton variant="error" size="sm" :loading="isDeleting" @click="handleConfirmDelete">
+            <template #icon-left>
+              <Trash2 class="w-4 h-4" />
+            </template>
+            Ya, Hapus Santri
+          </BaseButton>
         </div>
       </div>
-      <div class="flex items-center gap-2 self-end sm:self-auto">
-        <BaseButton variant="ghost" size="sm" @click="isDeleteModalOpen = false; itemToDelete = null">Batal</BaseButton>
-        <BaseButton variant="error" size="sm" :loading="isDeleting" @click="handleConfirmDelete">Ya, Hapus Santri</BaseButton>
-      </div>
-    </div>
+    </BaseModal>
   </div>
 </template>

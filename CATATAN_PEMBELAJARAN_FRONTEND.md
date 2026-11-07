@@ -463,13 +463,34 @@ Untuk menjaga tampilan tetap **elegan, profesional, dan konsisten (tidak amburad
 ### C. Standarisasi Tombol Aksi Lengkap (Edit & Hapus Fleksibel)
 Setiap menu pengelolaan data (Master User, Master Guru, Master Kelas Madin, Master Tahun Ajaran, Set Data Status, Set Data Kelompok, dan Riwayat Mutasi) kini memiliki kontrol lengkap:
 1. **Tombol Ubah (`Edit`):** Mengaktifkan mode formulir dengan nilai lama yang sudah terisi otomatis (*prefilled*).
-2. **Tombol Hapus (`Trash2`):** Menampilkan banner konfirmasi penghapusan inline yang elegan (bukan popup alert bawaan browser yang kaku). Pengguna dapat membatalkan atau mengeksekusi penghapusan dengan aman.
+2. **Tombol Hapus (`Trash2`):** Membuka dialog konfirmasi yang terpusat dan aman.
 3. **Banner Notifikasi Toast:** Otomatis muncul saat operasi berhasil dan hilang secara otomatis dalam 3,5 detik.
 
 ### D. Formula Responsivitas Anti-Terpotong
 1. **Grid Metrik:** `grid-cols-2 sm:grid-cols-3 2xl:grid-cols-6` memberikan lebar minimal 300px per kartu di laptop, sehingga teks dan tahun ajaran `2026/2027` tidak pernah terpotong elipsis (`...`).
 2. **Grafik Batang Madin:** Menggunakan kontainer `overflow-x-auto` dengan safe clearance overhead (`pt-12 sm:pt-14`), sehingga tooltip pill angka santri tidak akan pernah terpotong garis tepi atas wadah.
 3. **Sidebar Collapse:** Mulus dengan transisi CSS `duration-300 ease-in-out` dan lebar maksimum `max-w-[1600px]`, sehingga saat menu ditutup dashboard langsung melebar secara optimal tanpa memicu horizontal scrollbar.
+
+---
+
+## 10. Standar Tombol Tunggal Simpan & Isolasi Total Dialog Hapus (Zero-Leakage UX)
+
+Untuk memastikan pengalaman pengguna selalu konsisten, bersih, dan bebas bug tata letak:
+
+### A. Aturan Tombol Tunggal Simpan (Anti Tombol Ganda)
+- **Problem**: Menaruh tombol simpan ganda (satu di header atas dan satu di bawah kartu) membingungkan pengguna dan membuat header sempit/berantakan di layar smartphone/tablet.
+- **Standar**:
+  1. **Header Formulir**: Hanya berisi judul mode (`Tambah` / `Ubah`), deskripsi singkat, *breadcrumbs*, dan **satu tombol `Batal`** untuk kembali ke daftar.
+  2. **Bawah Formulir**: Menjadi **satu-satunya tempat** bagi tombol aksi utama `Simpan Data` / `Simpan Perubahan`. Pengguna mengisi form dari atas ke bawah, lalu menyimpan saat tiba di akhir form.
+
+### B. Isolasi Dialog Konfirmasi Hapus (`BaseModal`)
+- **Problem**: Jika konfirmasi hapus dirender secara inline dalam alur dokumen dan `itemToDelete` tidak di-reset saat pindah ke mode ubah/tambah, banner konfirmasi hapus akan tertinggal dan muncul di atas formulir edit!
+- **Standar**:
+  1. Konfirmasi hapus selalu menggunakan `<BaseModal max-width="md">` yang di-teleport ke `body` dengan backdrop fokus.
+  2. Klik tombol `Hapus` pada tabel langsung memunculkan dialog konfirmasi di depan layar pengguna tanpa memengaruhi tata letak halaman.
+  3. Setiap fungsi pembuka mode formulir (`handleOpenCreate`, `handleOpenEdit`, `handleCancelForm`) **wajib mereset** `itemToDelete.value = null` dan `isDeleteModalOpen.value = false`.
+  4. Tombol aksi tabel menampilkan teks dan icon yang proporsional (`Ubah` dan `Hapus`) dengan `@click.stop="promptDelete(item)"` agar target klik selalu responsif di semua perangkat.
+
 
 
 

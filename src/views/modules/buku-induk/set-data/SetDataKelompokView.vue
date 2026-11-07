@@ -7,6 +7,7 @@ import {
   BaseTable,
   BaseInput,
   BaseSelect,
+  BaseModal,
 } from '@/components/base'
 import {
   Layers,
@@ -71,6 +72,8 @@ const tipeOptions = [
 
 // Open Add Mode
 const handleOpenCreate = () => {
+  itemToDelete.value = null
+  isDeleteModalOpen.value = false
   isEdit.value = false
   currentEditId.value = null
   form.value = {
@@ -85,6 +88,8 @@ const handleOpenCreate = () => {
 
 // Open Edit Mode
 const handleOpenEdit = (item) => {
+  itemToDelete.value = null
+  isDeleteModalOpen.value = false
   isEdit.value = true
   currentEditId.value = item.id
   form.value = {
@@ -98,6 +103,8 @@ const handleOpenEdit = (item) => {
 }
 
 const handleCancel = () => {
+  itemToDelete.value = null
+  isDeleteModalOpen.value = false
   viewMode.value = 'list'
   isEdit.value = false
   currentEditId.value = null
@@ -131,13 +138,16 @@ const handleSaveKelompok = () => {
   }, 250)
 }
 
-// Delete Confirmation
+// Delete Confirmation Modal
+const isDeleteModalOpen = ref(false)
 const promptDelete = (item) => {
   itemToDelete.value = item
+  isDeleteModalOpen.value = true
 }
 
 const cancelDelete = () => {
   itemToDelete.value = null
+  isDeleteModalOpen.value = false
 }
 
 const confirmDelete = () => {
@@ -146,6 +156,7 @@ const confirmDelete = () => {
   kelompokList.value = kelompokList.value.filter((k) => k.id !== itemToDelete.value.id)
   showNotification(`Kelompok "${deletedName}" berhasil dihapus.`)
   itemToDelete.value = null
+  isDeleteModalOpen.value = false
 }
 </script>
 
@@ -170,28 +181,6 @@ const confirmDelete = () => {
         </div>
       </div>
     </transition>
-
-    <!-- Delete Confirmation Banner (Inline, No Popup) -->
-    <div
-      v-if="itemToDelete"
-      class="p-4 bg-error/15 border-2 border-error/40 text-base-content rounded-2xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in"
-    >
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-error/20 text-error flex items-center justify-center shrink-0">
-          <Trash2 class="w-5 h-5" />
-        </div>
-        <div>
-          <h4 class="font-bold text-sm text-base-content">Konfirmasi Hapus Kelompok / Asrama</h4>
-          <p class="text-xs text-base-content/70">
-            Apakah Anda yakin ingin menghapus <strong>{{ itemToDelete.nama_kelompok }}</strong>?
-          </p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2 self-end sm:self-auto">
-        <BaseButton variant="ghost" size="sm" @click="cancelDelete">Batal</BaseButton>
-        <BaseButton variant="error" size="sm" @click="confirmDelete">Ya, Hapus Kelompok</BaseButton>
-      </div>
-    </div>
 
     <!-- ==================== VIEW 1: LIST TABLE MODE ==================== -->
     <template v-if="viewMode === 'list'">
@@ -289,11 +278,12 @@ const confirmDelete = () => {
                   size="xs"
                   title="Hapus Kelompok Ini"
                   class="text-error hover:bg-error/15"
-                  @click="promptDelete(item)"
+                  @click.stop="promptDelete(item)"
                 >
                   <template #icon-left>
                     <Trash2 class="w-3.5 h-3.5" />
                   </template>
+                  Hapus
                 </BaseButton>
               </div>
             </template>
@@ -333,18 +323,6 @@ const confirmDelete = () => {
               <ArrowLeft class="w-4 h-4" />
             </template>
             Batal
-          </BaseButton>
-
-          <BaseButton
-            variant="primary"
-            size="sm"
-            :loading="isSubmitting"
-            @click="handleSaveKelompok"
-          >
-            <template #icon-left>
-              <Save class="w-4 h-4" />
-            </template>
-            {{ isEdit ? 'Simpan Perubahan' : 'Simpan Kelompok' }}
           </BaseButton>
         </div>
       </div>
@@ -424,5 +402,42 @@ const confirmDelete = () => {
         </div>
       </div>
     </template>
+
+    <!-- Delete Confirmation Modal (Focused & Clean) -->
+    <BaseModal
+      v-model="isDeleteModalOpen"
+      title="Konfirmasi Hapus Kelompok / Asrama"
+      max-width="md"
+      @close="cancelDelete"
+    >
+      <div v-if="itemToDelete" class="space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-error/15 text-error flex items-center justify-center shrink-0">
+            <Trash2 class="w-6 h-6" />
+          </div>
+          <div>
+            <h4 class="font-bold text-base text-base-content">Hapus Kelompok / Asrama?</h4>
+            <p class="text-sm text-base-content/70 mt-1">
+              Apakah Anda yakin ingin menghapus <strong>{{ itemToDelete.nama_kelompok }}</strong>?
+            </p>
+            <p class="text-xs text-error/90 font-medium mt-1">
+              Data penetapan kamar/kelompok santri pada unit ini akan dicabut.
+            </p>
+          </div>
+        </div>
+
+        <div class="modal-action border-t border-base-200 pt-3">
+          <BaseButton variant="ghost" size="sm" @click="cancelDelete">
+            Batal
+          </BaseButton>
+          <BaseButton variant="error" size="sm" @click="confirmDelete">
+            <template #icon-left>
+              <Trash2 class="w-4 h-4" />
+            </template>
+            Ya, Hapus Kelompok
+          </BaseButton>
+        </div>
+      </div>
+    </BaseModal>
   </div>
 </template>
