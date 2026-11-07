@@ -595,3 +595,19 @@ Untuk memperjelas hierarki navigasi dan meningkatkan estetika antarmuka:
   - Padding tombol induk adalah `px-3` (12px).
   - Ikon induk berdimensi `w-5 h-5` (20px lebar, titik tengah = 10px).
   - Posisi garis vertikal diatur tepat pada `12px + 10px = 22px`, sehingga garis pembatas jatuh lurus sempurna di bawah sumbu ikon menu induk seperti hierarki pohon (*tree view*) IDE modern.
+
+---
+
+## 14. Pemurnian Domain Scope Dashboard Buku Induk (Pemisahan Alur PSB & Buku Induk)
+
+Untuk menjaga batas tanggung jawab domain (*Domain Boundary Decoupling*) yang ketat:
+
+### A. Prinsip Domain Buku Induk vs PSB
+- **PSB (Penerimaan Santri Baru):** Menangani pendaftaran mentah, seleksi masuk, wawancara, tes baca Qur'an, serta verifikasi kelengkapan berkas fisik (raport & ijazah).
+- **Buku Induk (Sistem Arsip Resmi):** Hanya menaungi santri yang telah dinyatakan **LOLOS/DITERIMA secara resmi di PSB (acc & valid)** dan telah tercatat resmi di buku induk pesantren.
+
+### B. Penghapusan Kartu Operasional Pendaftaran pada Dashboard
+- Menghilangkan 2 kartu operasional pendaftaran dari [`DashboardView.vue`](file:///d:/Projek/PROJEK%20REAL/Projek%20pondok/Buku%20Induk%20Pondok/src/views/modules/buku-induk/DashboardView.vue):
+  1. *Card "20 Santri Baru - 15 berkas pendaftar menunggu konfirmasi kelengkapan dokumen"*
+  2. *Card "3 Calon Santri - dalam antrean wawancara & tes baca Al-Qur'an"*
+- Menghapus dependency service yang tidak relevan (`pendaftaranService`) dari Dashboard Buku Induk, sehingga beban request jaringan dashboard lebih ringan dan terfokus murni pada statistik santri aktif, alumni lulus, rombel madin, dan hunian kamar asrama.
