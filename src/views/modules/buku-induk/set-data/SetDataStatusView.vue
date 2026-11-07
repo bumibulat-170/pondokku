@@ -60,13 +60,13 @@ const showNotification = (msg) => {
 }
 
 const columns = [
-  { key: 'nis', label: 'No. Induk (NIS)', class: 'font-mono font-bold' },
-  { key: 'nama', label: 'Nama Santri', class: 'font-bold' },
-  { key: 'rombel', label: 'Kelas / Jenjang' },
-  { key: 'status_awal', label: 'Status Awal' },
-  { key: 'status_sekarang', label: 'Status Sekarang' },
-  { key: 'tanggal', label: 'Tanggal SK / Mutasi' },
-  { key: 'nomor_sk', label: 'No. Surat Keputusan' },
+  { key: 'nis', label: 'No. Induk (NIS)', class: 'font-mono font-bold whitespace-nowrap min-w-[120px]' },
+  { key: 'nama', label: 'Nama Santri', class: 'font-bold whitespace-nowrap min-w-[180px]' },
+  { key: 'rombel', label: 'Kelas / Jenjang', class: 'whitespace-nowrap min-w-[130px]' },
+  { key: 'status_awal', label: 'Status Awal', class: 'whitespace-nowrap min-w-[110px]' },
+  { key: 'status_sekarang', label: 'Status Sekarang', class: 'whitespace-nowrap min-w-[130px]' },
+  { key: 'tanggal', label: 'Tanggal SK / Mutasi', class: 'whitespace-nowrap min-w-[140px]' },
+  { key: 'nomor_sk', label: 'No. Surat Keputusan', class: 'font-mono whitespace-nowrap min-w-[160px]' },
 ]
 
 // Form State

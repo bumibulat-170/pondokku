@@ -49,11 +49,11 @@ const showNotification = (msg) => {
 }
 
 const columns = [
-  { key: 'nama_kelompok', label: 'Nama Kelompok / Asrama', class: 'font-bold' },
-  { key: 'tipe', label: 'Jenis Kelompok' },
-  { key: 'pembina', label: 'Ustadz Pembina / Musyrif' },
-  { key: 'terisi', label: 'Jumlah Santri Terdaftar' },
-  { key: 'status', label: 'Kondisi Kuota' },
+  { key: 'nama_kelompok', label: 'Nama Kelompok / Asrama', class: 'font-bold whitespace-nowrap min-w-[200px]' },
+  { key: 'tipe', label: 'Jenis Kelompok', class: 'whitespace-nowrap min-w-[130px]' },
+  { key: 'pembina', label: 'Ustadz Pembina / Musyrif', class: 'whitespace-nowrap min-w-[180px]' },
+  { key: 'terisi', label: 'Jumlah Santri Terdaftar', class: 'whitespace-nowrap min-w-[150px]' },
+  { key: 'status', label: 'Kondisi Kuota', class: 'whitespace-nowrap min-w-[130px]' },
 ]
 
 // Form State

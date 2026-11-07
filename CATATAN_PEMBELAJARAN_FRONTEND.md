@@ -14,6 +14,8 @@
 7. [Standarisasi Skema Real Google Form (PSB PP. Qomaruddin 2026/2027)](#7-standarisasi-skema-real-google-form-psb-pp-qomaruddin-20262027)
 8. [Spesifikasi Kontrak REST API Handover ke Tim Backend](#8-spesifikasi-kontrak-rest-api-handover-ke-tim-backend)
 9. [Standar Desain Bebas-Popup, Responsivitas Multi-Device & CRUD Master Data](#9-standar-desain-bebas-popup-responsivitas-multi-device--crud-master-data)
+10. [Standar Tombol Tunggal Simpan & Isolasi Total Dialog Hapus (Zero-Leakage UX)](#10-standar-tombol-tunggal-simpan--isolasi-total-dialog-hapus-zero-leakage-ux)
+11. [Upload Foto Galeri/Kamera, Anti-Tabrakan Kolom Tabel & Integrasi Master Santri ke Rombel](#11-upload-foto-galerikamera-anti-tabrakan-kolom-tabel--integrasi-master-santri-ke-rombel)
 
 ---
 
@@ -490,6 +492,42 @@ Untuk memastikan pengalaman pengguna selalu konsisten, bersih, dan bebas bug tat
   2. Klik tombol `Hapus` pada tabel langsung memunculkan dialog konfirmasi di depan layar pengguna tanpa memengaruhi tata letak halaman.
   3. Setiap fungsi pembuka mode formulir (`handleOpenCreate`, `handleOpenEdit`, `handleCancelForm`) **wajib mereset** `itemToDelete.value = null` dan `isDeleteModalOpen.value = false`.
   4. Tombol aksi tabel menampilkan teks dan icon yang proporsional (`Ubah` dan `Hapus`) dengan `@click.stop="promptDelete(item)"` agar target klik selalu responsif di semua perangkat.
+
+---
+
+## 11. Upload Foto Galeri/Kamera, Anti-Tabrakan Kolom Tabel & Integrasi Master Santri ke Rombel
+
+Untuk menjamin standar aplikasi siap pakai di lapangan (*production-ready*), terdapat 3 penyempurnaan utama:
+
+### A. Upload Foto Langsung (File Picker PC & Galeri/Kamera HP)
+- **Eliminasi Google Drive Link:**
+  Link Google Drive tidak dapat dirender secara konsisten di tag `<img>` browser web akibat aturan CORS (*Cross-Origin Resource Sharing*) dan otentikasi Google, menyebabkan icon gambar rusak (*broken image icon*).
+- **Implementasi Native Input & Base64 Data URL:**
+  1. Menggunakan input berkas tersembunyi `<input ref="fileInputRef" type="file" accept="image/*" class="hidden" />` yang dipicu tombol cantik daisyUI `[Pilih Berkas Foto]`.
+  2. Mendukung pembukaan file explorer di komputer/laptop serta pemilihan dari **Galeri Foto** atau **Kamera Langsung** di smartphone (Android & iOS).
+  3. Konversi otomatis ke format **Base64 Data URL** (`data:image/jpeg;base64,...`) menggunakan JavaScript `FileReader`. Foto langsung tersimpan di *state* dan dummy JSON tanpa bergantung pada cloud storage eksternal.
+  4. Dilengkapi kotak pratinjau pasfoto rasio standar **3x4** dengan badge resmi, tombol ganti foto, dan tombol hapus foto.
+  5. Jika foto belum diunggah atau tautan rusak, sistem secara anggun merender siluet avatar profesional (*fallback silhouette*) bertuliskan *"Foto 3x4 - Arsip Resmi"*.
+
+### B. Arsitektur Tabel Anti-Tabrakan Kolom (*No Column Collision Layout*)
+- **Penyebab Tabrakan:**
+  Pada tata letak tabel HTML murni, jika kontainer baris tombol aksi tidak memiliki `min-width` dan `whitespace-nowrap`, algoritma rendering tabel akan mempersempit kolom tersebut ketika viewport mengecil, menyebabkan tombol aksi bertumpuk dan menabrak teks kolom di sebelah kirinya (misal: kolom "Ruang Belajar" atau "Status Aktif Mengajar").
+- **Solusi DaisyUI + Tailwind:**
+  1. `BaseTable.vue` membungkus tabel dalam `<div class="overflow-x-auto">` dengan `whitespace-nowrap` di setiap baris dan sel.
+  2. Seluruh kolom master data (`MasterKelompokBelajarView`, `MasterGuruView`, `MasterUserView`, dll.) didefinisikan dengan lebar minimal eksplisit (misal: `min-w-[140px]`, `min-w-[180px]`).
+  3. Kolom Aksi (`header-actions` & `actions`) diatur permanen dengan `min-w-[200px] text-right` dan kontainer fleksibel `inline-flex items-center justify-end gap-1.5`. Hasilnya, tabel dapat digeser (*horizontal scroll*) dengan mulus di layar sempit tanpa ada satupun tombol atau teks yang bertabrakan.
+
+### C. Integrasi Penuh Master Kelas Madin ke Master Data Santri (Single Source of Truth)
+- **Konsep Arsitektur Data:**
+  Data rombel/kelompok belajar tidak boleh menyimpan duplikasi array data santri terpisah yang rentan inkonsistensi (*data drift*).
+- **Implementasi Terpadu:**
+  1. Di `MasterKelompokBelajarView.vue`, klik tombol `[Santri]` membuka tampilan dedikasi **Roster Santri Rombel** (`viewMode = 'roster'`).
+  2. Roster ini membaca langsung santri yang terdaftar pada kelas tersebut dari `bukuIndukService.getAll()` berdasarkan field `kelas_madin`.
+  3. Fitur **"+ Tambah Santri dari Master Data"** menampilkan modal pencarian live dengan filter status santri (menampilkan santri yang belum memiliki kelas atau santri aktif lainnya).
+  4. Pemilihan santri (multi-select checklist) dan klik simpan akan langsung memperbarui atribut `kelas_madin` santri terkait di Master Data Buku Induk via `bukuIndukService.update(id, { kelas_madin, kelas_rombel })`.
+  5. Fitur **"Keluarkan"** melepaskan santri dari rombel tersebut dan mengembalikan status penempatan kelasnya menjadi kosong di Master Data.
+  6. Angka kuota terisi (`terisi / kapasitas`) pada daftar kelompok belajar dihitung secara dinamis dari jumlah santri aktif riil di Master Data.
+
 
 
 

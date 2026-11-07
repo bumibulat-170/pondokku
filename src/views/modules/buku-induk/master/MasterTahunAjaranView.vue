@@ -46,11 +46,11 @@ const showNotification = (msg) => {
 }
 
 const columns = [
-  { key: 'tahun', label: 'Tahun Ajaran', class: 'font-bold' },
-  { key: 'semester', label: 'Semester' },
-  { key: 'tanggal_mulai', label: 'Mulai' },
-  { key: 'tanggal_selesai', label: 'Selesai' },
-  { key: 'status', label: 'Status Periode' },
+  { key: 'tahun', label: 'Tahun Ajaran', class: 'font-bold whitespace-nowrap min-w-[130px]' },
+  { key: 'semester', label: 'Semester', class: 'whitespace-nowrap min-w-[110px]' },
+  { key: 'tanggal_mulai', label: 'Mulai', class: 'whitespace-nowrap min-w-[130px]' },
+  { key: 'tanggal_selesai', label: 'Selesai', class: 'whitespace-nowrap min-w-[130px]' },
+  { key: 'status', label: 'Status Periode', class: 'whitespace-nowrap min-w-[130px]' },
 ]
 
 // Form State

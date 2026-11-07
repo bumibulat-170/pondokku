@@ -130,11 +130,11 @@ const goToPage = (page) => {
             <th
               v-for="col in columns"
               :key="col.key"
-              :class="['py-3.5 px-4', col.class || '']"
+              :class="['py-3.5 px-4 whitespace-nowrap', col.class || '']"
             >
               {{ col.label }}
             </th>
-            <th v-if="$slots.actions" class="py-3.5 px-4 text-right">
+            <th v-if="$slots.actions" class="py-3.5 px-4 text-right whitespace-nowrap min-w-[200px]">
               Aksi
             </th>
           </tr>
@@ -195,8 +195,10 @@ const goToPage = (page) => {
               </td>
 
               <!-- Actions column slot -->
-              <td v-if="$slots.actions" class="py-3 px-4 text-right align-middle">
-                <slot name="actions" :item="item" :index="index" />
+              <td v-if="$slots.actions" class="py-3 px-4 text-right align-middle whitespace-nowrap min-w-[200px]">
+                <div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                  <slot name="actions" :item="item" :index="index" />
+                </div>
               </td>
             </tr>
           </template>

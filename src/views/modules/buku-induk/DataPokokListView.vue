@@ -55,13 +55,13 @@ const loading = ref(false)
 const items = ref([])
 
 const columns = [
-  { key: 'nomor_induk', label: 'No. Induk', class: 'font-mono text-xs font-bold' },
-  { key: 'nama_lengkap', label: 'Nama Lengkap' },
-  { key: 'jenis_kelamin', label: 'L/P', class: 'text-center' },
-  { key: 'tempat_tanggal_lahir', label: 'Tempat, Tgl Lahir' },
-  { key: 'kelas_rombel', label: 'Kelas' },
-  { key: 'tahun_masuk', label: 'Tahun' },
-  { key: 'status', label: 'Status' },
+  { key: 'nomor_induk', label: 'No. Induk', class: 'font-mono text-xs font-bold whitespace-nowrap min-w-[100px]' },
+  { key: 'nama_lengkap', label: 'Nama Lengkap', class: 'font-bold whitespace-nowrap min-w-[200px]' },
+  { key: 'jenis_kelamin', label: 'L/P', class: 'text-center whitespace-nowrap min-w-[60px]' },
+  { key: 'tempat_tanggal_lahir', label: 'Tempat, Tgl Lahir', class: 'whitespace-nowrap min-w-[160px]' },
+  { key: 'kelas_rombel', label: 'Kelas', class: 'whitespace-nowrap min-w-[130px]' },
+  { key: 'tahun_masuk', label: 'Tahun', class: 'text-center whitespace-nowrap min-w-[80px]' },
+  { key: 'status', label: 'Status', class: 'whitespace-nowrap min-w-[100px]' },
 ]
 
 // Delete confirmation modal state

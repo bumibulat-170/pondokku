@@ -20,6 +20,9 @@ import {
   Users,
   GraduationCap,
   FileText,
+  Upload,
+  Camera,
+  Trash2,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -88,6 +91,45 @@ const form = reactive({
   tahun_masuk: '2026',
   status: 'AKTIF',
 })
+
+// File Upload Handling (Native Camera / Gallery on HP or File Browser on PC)
+const fileInputRef = ref(null)
+const uploadError = ref('')
+
+const triggerFileInput = () => {
+  if (fileInputRef.value) {
+    fileInputRef.value.click()
+  }
+}
+
+const handleFileChange = (event) => {
+  const file = event.target.files?.[0]
+  if (!file) return
+
+  // Validation: Max 5MB, image only
+  if (!file.type.startsWith('image/')) {
+    uploadError.value = 'File harus berupa gambar (JPG, PNG, atau WEBP).'
+    return
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    uploadError.value = 'Ukuran file foto maksimal 5 MB.'
+    return
+  }
+
+  uploadError.value = ''
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    form.foto_santri = e.target.result // Base64 Data URL
+  }
+  reader.readAsDataURL(file)
+}
+
+const handleRemovePhoto = () => {
+  form.foto_santri = ''
+  if (fileInputRef.value) {
+    fileInputRef.value.value = ''
+  }
+}
 
 // Options
 const genderOptions = [
@@ -415,13 +457,96 @@ onMounted(() => {
               placeholder="Contoh: Tidak ada / Asma ringan"
             />
 
+            <!-- Upload Pasfoto Santri (Direct from Mobile Gallery or PC File) -->
             <div class="md:col-span-2">
-              <BaseInput
-                v-model="form.foto_santri"
-                label="URL Foto Santri (Format 3x4)"
-                placeholder="Contoh: https://images.unsplash.com/... atau path file"
-                help-text="Tautan foto profil santri yang akan dicetak di kartu arsip"
+              <label class="label pb-1.5">
+                <span class="label-text font-semibold text-xs text-base-content/85 flex items-center gap-1.5">
+                  <Camera class="w-4 h-4 text-primary" />
+                  Foto Resmi Santri (Format Pasfoto 3x4)
+                </span>
+                <span class="label-text-alt text-[11px] text-base-content/60">
+                  Langsung dari Galeri HP / File Komputer
+                </span>
+              </label>
+
+              <!-- Hidden native file input (accepts camera/gallery on mobile) -->
+              <input
+                ref="fileInputRef"
+                type="file"
+                accept="image/*"
+                class="hidden"
+                @change="handleFileChange"
               />
+
+              <!-- Upload Container -->
+              <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 p-4 rounded-2xl bg-base-200/50 border-2 border-dashed border-base-300">
+                <!-- 3x4 Preview Box -->
+                <div class="relative w-28 h-36 sm:w-32 sm:h-44 rounded-xl border-2 border-base-300 bg-base-100 p-1 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+                  <img
+                    v-if="form.foto_santri && !form.foto_santri.includes('drive.google.com')"
+                    :src="form.foto_santri"
+                    alt="Foto Profil Santri"
+                    class="w-full h-full object-cover rounded-lg"
+                  />
+                  <div v-else class="flex flex-col items-center justify-center text-center p-2 text-base-content/40">
+                    <User class="w-12 h-12 text-base-content/30 mb-1" />
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-base-content/50">Foto 3x4</span>
+                    <span class="text-[9px] text-base-content/40">Belum ada foto</span>
+                  </div>
+
+                  <!-- Format Badge -->
+                  <span class="absolute top-1.5 right-1.5 badge badge-xs badge-neutral bg-base-content/80 text-base-100 font-mono text-[9px]">
+                    3x4
+                  </span>
+                </div>
+
+                <!-- Action & Upload Controls -->
+                <div class="flex-1 space-y-2 text-center sm:text-left">
+                  <div>
+                    <h4 class="font-bold text-sm text-base-content">Unggah Pasfoto Santri</h4>
+                    <p class="text-xs text-base-content/65 mt-0.5 leading-relaxed">
+                      Pilih foto dari galeri HP atau komputer. Foto ini digunakan untuk kartu santri, cetak buku induk, dan berkas pendaftaran.
+                    </p>
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+                    <BaseButton
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      @click="triggerFileInput"
+                    >
+                      <template #icon-left>
+                        <Upload class="w-4 h-4" />
+                      </template>
+                      {{ form.foto_santri && !form.foto_santri.includes('drive.google.com') ? 'Ganti Foto dari Galeri' : 'Pilih Foto dari Galeri / File' }}
+                    </BaseButton>
+
+                    <BaseButton
+                      v-if="form.foto_santri"
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      class="text-error hover:bg-error/15"
+                      @click="handleRemovePhoto"
+                    >
+                      <template #icon-left>
+                        <Trash2 class="w-4 h-4" />
+                      </template>
+                      Hapus Foto
+                    </BaseButton>
+                  </div>
+
+                  <div v-if="uploadError" class="text-xs text-error font-medium flex items-center gap-1 justify-center sm:justify-start">
+                    <AlertCircle class="w-3.5 h-3.5" />
+                    <span>{{ uploadError }}</span>
+                  </div>
+
+                  <div class="text-[11px] text-base-content/50">
+                    Format file didukung: <strong>JPG, PNG, JPEG, WEBP</strong> (Maks. 5 MB)
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -51,12 +51,12 @@ const showNotification = (msg) => {
 }
 
 const columns = [
-  { key: 'nomor_surat', label: 'No. Surat Mutasi', class: 'font-mono text-xs font-bold' },
-  { key: 'tanggal_mutasi', label: 'Tgl. Mutasi', class: 'text-xs' },
-  { key: 'nama_santri', label: 'Nama Santri', class: 'font-bold' },
-  { key: 'jenis_mutasi', label: 'Jenis Mutasi' },
-  { key: 'sekolah_info', label: 'Asal / Tujuan Lembaga' },
-  { key: 'alasan', label: 'Alasan Kepindahan' },
+  { key: 'nomor_surat', label: 'No. Surat Mutasi', class: 'font-mono text-xs font-bold whitespace-nowrap min-w-[170px]' },
+  { key: 'tanggal_mutasi', label: 'Tgl. Mutasi', class: 'text-xs whitespace-nowrap min-w-[100px]' },
+  { key: 'nama_santri', label: 'Nama Santri', class: 'font-bold whitespace-nowrap min-w-[180px]' },
+  { key: 'jenis_mutasi', label: 'Jenis Mutasi', class: 'whitespace-nowrap min-w-[130px]' },
+  { key: 'sekolah_info', label: 'Asal / Tujuan Lembaga', class: 'whitespace-nowrap min-w-[190px]' },
+  { key: 'alasan', label: 'Alasan Kepindahan', class: 'whitespace-nowrap min-w-[190px]' },
 ]
 
 const mutasiForm = ref({

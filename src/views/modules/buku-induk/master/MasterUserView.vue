@@ -98,12 +98,12 @@ const filteredUserList = computed(() => {
 })
 
 const columns = [
-  { key: 'username', label: 'Username', class: 'font-mono font-bold' },
-  { key: 'nama', label: 'Nama Lengkap Pengguna' },
-  { key: 'email', label: 'Email Resmi' },
-  { key: 'role_label', label: 'Hak Akses / Peran' },
-  { key: 'last_login', label: 'Login Terakhir' },
-  { key: 'status', label: 'Status Akun' },
+  { key: 'username', label: 'Username', class: 'font-mono font-bold whitespace-nowrap min-w-[120px]' },
+  { key: 'nama', label: 'Nama Lengkap Pengguna', class: 'whitespace-nowrap min-w-[180px]' },
+  { key: 'email', label: 'Email Resmi', class: 'whitespace-nowrap min-w-[180px]' },
+  { key: 'role_label', label: 'Hak Akses / Peran', class: 'whitespace-nowrap min-w-[160px]' },
+  { key: 'last_login', label: 'Login Terakhir', class: 'whitespace-nowrap min-w-[130px]' },
+  { key: 'status', label: 'Status Akun', class: 'whitespace-nowrap min-w-[120px]' },
 ]
 
 // Form State

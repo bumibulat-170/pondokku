@@ -61,12 +61,12 @@ const showNotification = (msg) => {
 }
 
 const columns = [
-  { key: 'nip', label: 'NIP / NIY', class: 'font-mono text-xs font-bold' },
-  { key: 'nama', label: 'Nama Lengkap Asatidz', class: 'font-bold' },
-  { key: 'jabatan', label: 'Jabatan / Tugas' },
-  { key: 'mapel', label: 'Bidang Studi / Kitab' },
-  { key: 'telepon', label: 'Kontak WhatsApp' },
-  { key: 'status', label: 'Status' },
+  { key: 'nip', label: 'NIP / NIY', class: 'font-mono text-xs font-bold whitespace-nowrap min-w-[130px]' },
+  { key: 'nama', label: 'Nama Lengkap Asatidz', class: 'font-bold whitespace-nowrap min-w-[200px]' },
+  { key: 'jabatan', label: 'Jabatan / Tugas', class: 'whitespace-nowrap min-w-[160px]' },
+  { key: 'mapel', label: 'Bidang Studi / Kitab', class: 'whitespace-nowrap min-w-[180px]' },
+  { key: 'telepon', label: 'Kontak WhatsApp', class: 'font-mono whitespace-nowrap min-w-[130px]' },
+  { key: 'status', label: 'Status', class: 'whitespace-nowrap min-w-[140px]' },
 ]
 
 const filteredGuru = computed(() => {

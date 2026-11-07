@@ -24,6 +24,7 @@ const router = useRouter()
 const loading = ref(true)
 const error = ref('')
 const santri = ref(null)
+const imageLoadError = ref(false)
 
 // Format ISO date YYYY-MM-DD to Indonesian readable format (e.g. 15 April 2010)
 const formatDateIndo = (dateStr) => {
@@ -52,6 +53,7 @@ const formatDateIndo = (dateStr) => {
 const loadSantri = async () => {
   loading.value = true
   error.value = ''
+  imageLoadError.value = false
   try {
     const santriId = route.params.id
     if (!santriId) {
@@ -226,19 +228,21 @@ onMounted(() => {
           <!-- Left Column: Photo Silhouette & Quick Metadata -->
           <div class="lg:col-span-3 flex flex-col items-center text-center">
             <div class="relative w-44 h-56 rounded-xl border-2 border-dashed border-base-300 bg-base-200/70 p-1 flex items-center justify-center shadow-inner overflow-hidden group">
-              <!-- Real Photo if Available -->
+              <!-- Real Photo if Available and not broken -->
               <img
-                v-if="santri.foto_santri"
+                v-if="santri.foto_santri && !imageLoadError && !santri.foto_santri.includes('drive.google.com')"
                 :src="santri.foto_santri"
                 :alt="santri.nama_lengkap"
                 class="w-full h-full object-cover rounded-lg"
+                @error="imageLoadError = true"
               />
               <!-- Default Silhouette Placeholder as in screenshot -->
               <div v-else class="flex flex-col items-center justify-center text-base-content/40">
                 <div class="w-24 h-24 rounded-full bg-base-300/80 flex items-center justify-center mb-2">
                   <User class="w-16 h-16 text-base-content/30" />
                 </div>
-                <span class="text-[11px] font-medium uppercase tracking-wider text-base-content/50">Foto 3 x 4</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-base-content/50">Foto 3 x 4</span>
+                <span class="text-[9px] text-base-content/40">Arsip Resmi</span>
               </div>
             </div>
 
