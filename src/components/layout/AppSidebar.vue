@@ -21,6 +21,12 @@ import {
   X,
   Folder,
   PenSquare,
+  ShieldCheck,
+  GraduationCap,
+  Award,
+  CalendarCheck,
+  Home,
+  CheckCircle2,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -43,6 +49,12 @@ const iconMap = {
   Layers,
   Folder,
   PenSquare,
+  ShieldCheck,
+  GraduationCap,
+  Award,
+  CalendarCheck,
+  Home,
+  CheckCircle2,
 }
 
 // Resolve Lucide icon component dynamically from string name
@@ -302,19 +314,20 @@ watch(
                 :key="sub.id"
                 :to="sub.path"
                 :class="[
-                  'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors',
+                  'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors group',
                   route.path === sub.path
                     ? 'bg-primary text-primary-content font-semibold shadow-xs'
-                    : 'text-base-content/70 hover:bg-base-200 hover:text-base-content',
+                    : 'text-base-content/75 hover:bg-base-200 hover:text-base-content',
                 ]"
                 @click="handleNavClick"
               >
-                <span
+                <component
+                  :is="resolveIcon(sub.icon)"
                   :class="[
-                    'w-2 h-2 rounded-full border-2 flex-shrink-0 transition-colors',
-                    route.path === sub.path ? 'border-primary-content bg-primary-content' : 'border-base-content/40 bg-transparent',
+                    'w-4 h-4 flex-shrink-0 transition-colors',
+                    route.path === sub.path ? 'text-primary-content' : 'text-primary/75 group-hover:text-primary',
                   ]"
-                ></span>
+                />
                 <span class="truncate">{{ sub.title }}</span>
               </router-link>
             </div>

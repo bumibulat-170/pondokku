@@ -20,31 +20,37 @@
           {
             "id": "bi-master-user",
             "title": "User",
+            "icon": "ShieldCheck",
             "path": "/modules/buku-induk/master/user"
           },
           {
             "id": "bi-master-santri",
             "title": "Santri",
+            "icon": "GraduationCap",
             "path": "/modules/buku-induk/data-pokok/list"
           },
           {
             "id": "bi-master-guru",
             "title": "Guru",
+            "icon": "Award",
             "path": "/modules/buku-induk/master/guru"
           },
           {
             "id": "bi-master-tahun",
             "title": "Tahun Ajaran",
+            "icon": "CalendarCheck",
             "path": "/modules/buku-induk/master/tahun-ajaran"
           },
           {
             "id": "bi-master-rombel",
             "title": "Kelas Madin",
+            "icon": "BookOpen",
             "path": "/modules/buku-induk/master/kelompok-belajar"
           },
           {
             "id": "bi-master-kamar",
             "title": "Kamar Asrama",
+            "icon": "Home",
             "path": "/modules/buku-induk/master/kamar-asrama"
           }
         ]
@@ -58,11 +64,13 @@
           {
             "id": "bi-set-status",
             "title": "Status Santri",
+            "icon": "CheckCircle2",
             "path": "/modules/buku-induk/set-data/status"
           },
           {
             "id": "bi-set-kelompok",
             "title": "Kelompok Kamar",
+            "icon": "Layers",
             "path": "/modules/buku-induk/set-data/kelompok"
           }
         ]
