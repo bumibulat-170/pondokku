@@ -722,3 +722,39 @@ Untuk menyelesaikan bug mode malam (*dark mode*) yang sempat mengalami ketidakko
 3. **Head Script Initialization (`index.html`)**:
    - Menambahkan skrip inisialisasi awal di `<head>` untuk membaca `localStorage.getItem('app_theme')` dan menyematkan kelas `.dark` serta `data-theme` sebelum browser merender DOM pertama kali.
 
+---
+
+## 18. Pembaruan Identitas Institusi Resmi: Pondok Pesantren Qomaruddin (Profil, Visi, Misi & Ekosistem Terpadu YPPQ)
+
+Berdasarkan penetapan identitas entitas utama sistem aplikasi untuk **Pondok Pesantren Qomaruddin** (Sampurnan, Bungah, Gresik):
+
+### A. Latar Belakang & Sejarah Kelembagaan
+1. **Pondok Pesantren Qomaruddin**:
+   - Salah satu pondok pesantren tertua di pulau Jawa (khususnya kawasan pesisir utara Jawa Timur), didirikan oleh **Kiai Qomaruddin (Mbah Qomaruddin)** pada kisaran tahun **1753–1775 M** (berusia lebih dari 270 tahun).
+   - Merupakan penerus estafet dakwah Islam dari **Pesantren Giri (Giri Kedhaton / Sunan Giri)** dalam mencetak ulama dan memberdayakan masyarakat.
+   - Menaungi **Yayasan Pondok Pesantren Qomaruddin (YPPQ)** dengan ekosistem pendidikan formal terpadu: MI Assa'adah, MTs Assa'adah I & II, SMP Assa'adah, MA Assa'adah, SMA Assa'adah, SMK Assa'adah, hingga Universitas Qomaruddin (UNQ).
+
+### B. Visi dan Misi Resmi yang Diintegrasikan
+- **Visi Utama**:
+  > *"Pusat Pembentukan Generasi Ulul Albab yang Berwawasan Pesantren, Berakhlaqul Karimah dan Peduli Terhadap Pemberdayaan Masyarakat."*
+- **6 Butir Misi Utama**:
+  1. **Kemantapan Aqidah & Keluhuran Akhlaq**: Mengantarkan santri memiliki kemantapan aqidah, kedalaman spiritual, dan keluhuran akhlaq karimah berlandaskan nilai-nilai salafush sholih.
+  2. **Adab ad-Diin wa ad-Dunya**: Mendorong santri agar memiliki keahlian dalam bidang pemikiran keagamaan serta kemasyarakatan yang membawa kemaslahatan.
+  3. **Iptek & Kesenian Islami**: Mengembangkan ilmu pengetahuan, teknologi, keterampilan, dan kesenian yang Islami melalui pengkajian dan penelitian ilmiah.
+  4. **Keteladanan Ahlussunnah wal Jama'ah**: Memberikan keteladanan nyata atas dasar nilai-nilai Islam *Ahlussunnah wal Jama'ah an-Nahdliyyah* dan budaya luhur bangsa.
+  5. **Kemandirian & Wawasan Global**: Mendidik santri berpikir kritis, mandiri, peduli lingkungan hidup dan sosial, serta berwawasan peradaban global.
+  6. **Pelayanan & Pemberdayaan Umat**: Memberikan pelayanan dakwah dan bimbingan aktif berkelanjutan kepada masyarakat luas.
+
+### C. Pembaruan Komponen & Modul Sistem
+1. **Landing Page PSB Publik (`LandingPageView.vue`)**:
+   - Header & Navbar: Memuat nama resmi **Pondok Pesantren Qomaruddin** (*Sampurnan, Bungah, Gresik — Berdiri Sejak 1775 M*).
+   - Dedicated Section Visi & Misi: Menampilkan kartu kutipan visi agung bersanding dengan 6 butir misi kelembagaan.
+   - Program Kepesantrenan: Madrasah Diniyah Salafiyah (Sifir, Ula, Wustho, Ulya), Halaqah Tahfidzul Qur'an 30 Juz, Kajian Wetonan/Sorogan/Bahtsul Masail, dan Pendidikan Formal Terpadu YPPQ.
+   - Fasilitas & Keseharian Santri: Masjid Jami' Qomaruddin, Kompleks Asrama Putra & Putri, Perpustakaan Kitab Salaf, CBT & Lab TI, Poskestren, serta Kopontren.
+   - Formulir Registrasi: Menambahkan pilihan unit sekolah formal / takhasus pondok (`MTs Assa'adah I/II, SMP, MA, SMA, SMK Assa'adah, Takhasus`).
+2. **Kop Dokumen Resmi Cetak Arsip (`CetakView.vue`)**:
+   - Mengganti kop surat placeholder menjadi: **YAYASAN PONDOK PESANTREN QOMARUDDIN (YPPQ)**, Dusun Sampurnan, Desa Bungah, Kec. Bungah, Gresik.
+3. **Portal & Layout Global (`PortalView.vue`, `MainLayout.vue`, `index.html`)**:
+   - Menyelaraskan seluruh branding footer, metadata HTML, dan title browser ke Pondok Pesantren Qomaruddin.
+
+
