@@ -659,3 +659,37 @@ Sesuai rancangan referensi tim di lapangan, telah dibangun tampilan luar (*publi
     - Kartu ajakan bergabung dengan tombol pendaftaran dan tautan konsultasi langsung ke WhatsApp panitia.
 14. **Footer Penutup & Legalitas:**
     - Salam penutup resmi, semboyan madrasah, navigasi cepat kaki halaman, dan hak cipta.
+
+---
+
+## 16. Penanganan Kontras Light Mode & Optimalisasi Tampilan Mobile Android
+
+Untuk mengatasi masalah teks tidak terlihat pada mode terang (*light mode*) dan tampilan yang kurang rapi di layar ponsel Android:
+
+### A. Solusi Sinkronisasi Tema & Kontras Teks (Zero White-on-White)
+1. **Konfigurasi `darkMode` Tailwind CSS:**
+   - Menambahkan konfigurasi eksplisit pada `tailwind.config.js`:
+     ```javascript
+     darkMode: ['selector', '[data-theme="dark"], [data-theme="night"], .dark'],
+     ```
+   - Hal ini mencegah Tailwind mengaktifkan kelas `dark:text-white` secara otomatis hanya karena sistem operasi pengguna (Windows/Android) berada dalam tema gelap, sementara tema aplikasi disetel `light`.
+2. **Sinkronisasi Kelas `.dark` di Pinia Store (`appStore.js`):**
+   - `initTheme()`, `toggleTheme()`, dan `setTheme()` kini secara otomatis menambahkan atau menghapus kelas `.dark` pada `document.documentElement`.
+3. **Penggunaan Token Semantik DaisyUI (`LandingPageView.vue`):**
+   - Menghilangkan warna *hardcoded* `text-stone-900 dark:text-white` dan menggantinya dengan `text-base-content`, `text-base-content/75`, serta `text-emerald-700 dark:text-emerald-400`.
+   - Menggunakan `bg-white dark:bg-base-100` pada seluruh kartu konten sehingga teks selalu memiliki rasio kontras tinggi (>7:1) di atas latar belakang kertas krem lembut `#faf8f5`.
+
+### B. Optimalisasi Khusus Perangkat Mobile Android (360px - 480px)
+1. **Header Kompak & Responsif:**
+   - Ketinggian navbar disesuaikan menjadi `h-16 sm:h-20` dengan tombol aksi `btn-xs sm:btn-sm` sehingga tidak berdesakan di layar sempit.
+   - Judul madrasah menggunakan pemotongan teks rapi (`truncate`).
+2. **Hero Section & Tombol Penuh (Full-Width Touch Targets):**
+   - Tombol pendaftaran dan informasi tersusun rapi secara vertikal penuh (`w-full sm:w-auto`) yang ergonomis untuk jangkauan jempol di smartphone.
+   - Ukuran judul responsif `text-2xl sm:text-4xl lg:text-5xl` agar tidak terjadi pemenggalan kata yang canggung.
+3. **Grid Fasilitas & Aktivitas 2 Kolom (App-Like Grid):**
+   - Pada layar Android, fasilitas dan aktivitas tampil rapi dalam 2 kolom (`grid-cols-2`) dengan tinggi kartu `h-36 sm:h-48` dan gradasi label yang proporsional.
+4. **Jadwal Responsif (Dual-Mode View):**
+   - Layar besar (>= 640px): Tabel resmi yang luas.
+   - Layar ponsel Android (< 640px): Ditampilkan sebagai *stacked card list* rapi, menghilangkan keharusan *scroll* horizontal yang sering memotong teks di HP.
+5. **Formulir Cek Status & CTA:**
+   - Input dan tombol aksi terbentang penuh (`w-full`) di Android, mempermudah pengisian dan pengecekan nomor registrasi.
