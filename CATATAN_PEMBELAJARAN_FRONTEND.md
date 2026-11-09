@@ -757,4 +757,29 @@ Berdasarkan penetapan identitas entitas utama sistem aplikasi untuk **Pondok Pes
 3. **Portal & Layout Global (`PortalView.vue`, `MainLayout.vue`, `index.html`)**:
    - Menyelaraskan seluruh branding footer, metadata HTML, dan title browser ke Pondok Pesantren Qomaruddin.
 
+---
+
+## 19. Standardisasi Tipografi Framework: Penghapusan Total `font-serif` & Konsistensi Plus Jakarta Sans
+
+Untuk mengatasi inkonsistensi tipografi (di mana font tiba-tiba berubah menjadi serif bergaya koran/buku lama di halaman Landing Page):
+
+### A. Evaluasi Masalah Tipografi
+- **Standar Desain Framework Antigravity**:
+  - Font resmi sistem aplikasi yang terpasang di `index.html` dan `tailwind.config.js` adalah **Plus Jakarta Sans** (`font-sans`).
+  - Font ini memberikan impresi modern, bersih, profesional, berkarakter tegas, serta sangat nyaman dibaca di layar monitor desktop maupun ponsel smartphone.
+- **Penyebab Inkonsistensi**:
+  - Pada pembuatan Landing Page sebelumnya, terdapat 43 instansiasi kelas `font-serif` yang disematkan pada judul, angka metrik, dan kartu konten.
+  - Kelas `font-serif` memaksa browser merender font serif default (seperti *Times New Roman* atau *Georgia*), yang terasa sangat kontras dan tidak harmonis (*mencla-mencle*) dengan modul Dashboard, Portal, Formulir, dan Komponen Baku `@/components/base`.
+
+### B. Solusi Standardisasi yang Diterapkan
+1. **Penghapusan Total 43 Kelas `font-serif`**:
+   - Seluruh elemen judul (`h1`, `h2`, `h3`, `h4`), angka sorotan statistik, kutipan visi-misi, serta label tombol kini seragam mewarisi **Plus Jakarta Sans** (`font-sans`).
+2. **Harmonisasi Hierarki Tipografi Melalui Font-Weight**:
+   - Judul Hero & Heading Utama: Menggunakan `font-extrabold` / `font-black` dengan `tracking-tight` untuk mempertahankan wibawa dan daya tarik visual modern tanpa harus mengubah jenis font.
+   - Angka Statistik & Badge: Menggunakan `font-extrabold text-2xl sm:text-3xl`.
+   - Subtitle & Teks Penjelas: Menggunakan `font-medium` dan `font-semibold text-xs sm:text-sm`.
+3. **Hasil Akhir**:
+   - Seluruh halaman web (Landing Page PSB, Portal Modul, Dashboard Buku Induk, Master Data, hingga Cetak Arsip) kini memiliki konsistensi desain visual 100% satu tema dan satu identitas tipografi.
+
+
 
