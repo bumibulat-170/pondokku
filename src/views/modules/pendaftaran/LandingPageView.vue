@@ -49,6 +49,7 @@ import {
   HeartHandshake,
   Heart,
   FileCheck,
+  Activity,
 } from 'lucide-vue-next'
 
 const router = useRouter()
