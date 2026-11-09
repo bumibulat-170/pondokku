@@ -693,3 +693,32 @@ Untuk mengatasi masalah teks tidak terlihat pada mode terang (*light mode*) dan 
    - Layar ponsel Android (< 640px): Ditampilkan sebagai *stacked card list* rapi, menghilangkan keharusan *scroll* horizontal yang sering memotong teks di HP.
 5. **Formulir Cek Status & CTA:**
    - Input dan tombol aksi terbentang penuh (`w-full`) di Android, mempermudah pengisian dan pengecekan nomor registrasi.
+
+---
+
+## 17. Standardisasi Dark Mode Bebas-Bug Menggunakan Pure DaisyUI Semantic Tokens & Head Script
+
+Untuk menyelesaikan bug mode malam (*dark mode*) yang sempat mengalami ketidakkonsistenan warna/tampilan:
+
+### A. Evaluasi Akar Masalah (*Root Cause Analysis*)
+1. **Sintaks Selector Tailwind CSS v3**:
+   - Penggunaan array selector majemuk `darkMode: ['selector', '[data-theme="dark"], [data-theme="night"], .dark']` pada Tailwind v3 menghasilkan output selector CSS yang tidak valid secara spesifisitas, sehingga kelas dark mode dapat aktif secara tidak terduga atau sebaliknya.
+2. **Tabrakan Token Warna Hardcoded**:
+   - Pencampuran kelas Tailwind statis (`bg-stone-`, `border-stone-`, `bg-[#faf8f5]`) dengan variabel tema DaisyUI (`--b1`, `--b2`, `--b3`, `--bc`) membuat beberapa elemen mempertahankan warna latar terang saat tema beralih ke mode malam.
+3. **Flash of Unstyled Content (FOUC)**:
+   - Nilai tema pada `<html>` baru diinisialisasi saat Vue `onMounted()` selesai berjalan, menyebabkan loncatan visual sekilas bila user memuat halaman dalam mode malam.
+
+### B. Solusi Arsitektur yang Diterapkan
+1. **Konfigurasi Rock-Solid `darkMode: 'class'`**:
+   - Diatur ke mode standar `darkMode: 'class'` pada `tailwind.config.js`. Sinkronisasi `.dark` dikontrol penuh oleh Pinia Store (`appStore.js`) bersamaan dengan penyesuaian atribut `data-theme`.
+2. **Pembersihan Total ke Token Semantik DaisyUI**:
+   - Semua permukaan komponen Landing Page diubah 100% menggunakan token resmi DaisyUI:
+     - Latar halaman: `bg-base-200/50 text-base-content`
+     - Navbar: `bg-base-100/90 border-b border-base-300`
+     - Kartu statistik, fitur, program, testimoni, FAQ, dan CTA: `bg-base-100 border border-base-300`
+     - Highlight badge: `bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25`
+     - Tabel jadwal & daftar: `divide-base-300/60 bg-base-100`
+   - Dengan ini, DaisyUI secara native dan otomatis memetakan variabel warna latar dan teks saat pengguna menekan tombol tema (Moon/Sun) tanpa konflik visual.
+3. **Head Script Initialization (`index.html`)**:
+   - Menambahkan skrip inisialisasi awal di `<head>` untuk membaca `localStorage.getItem('app_theme')` dan menyematkan kelas `.dark` serta `data-theme` sebelum browser merender DOM pertama kali.
+
