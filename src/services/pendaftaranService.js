@@ -33,7 +33,7 @@ export const pendaftaranService = {
           })
         }
 
-        if (status) {
+        if (status && status !== 'SEMUA') {
           results = results.filter((item) => item?.status_verifikasi === status)
         }
 

@@ -218,6 +218,15 @@ router.beforeEach((to, from, next) => {
       return next({ name: 'login', query: { redirect: to.fullPath } })
     }
 
+    // Check Role-Based Access Control (RBAC) permissions
+    if (to.meta && to.meta.roles && authStore?.isAuthenticated) {
+      const isAllowed = authStore.hasRole(to.meta.roles)
+      if (!isAllowed) {
+        console.warn(`[Router Guard] Access denied to "${to.path}" for role: ${authStore.userRole}`)
+        return next({ name: 'portal' })
+      }
+    }
+
     next()
   } catch (err) {
     console.error('[Router Guard Error]:', err)

@@ -132,3 +132,4 @@ export function safeClearPrefix(prefixes = ['app_', 'user_', 'access_', 'active_
     console.warn('[SafeStorage] Failed to clear keys:', err)
   }
 }
+
