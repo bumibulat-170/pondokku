@@ -20,11 +20,25 @@ export const defaultLandingContent = {
       'Lembaga pendidikan Islam salaf-modern terpadu di bawah naungan Yayasan Pondok Pesantren Qomaruddin (YPPQ). Melestarikan tradisi keilmuan turots dan mencetak generasi Ulul Albab berakhlaqul karimah.',
     cta_primary_text: 'Daftar Santri Baru',
     cta_secondary_text: 'Cek Status Pendaftaran',
+    logo_url: '', // Base64 data URL if custom logo is uploaded from gallery/camera
+    logo_icon: 'School', // Fallback icon name if no custom logo image
+    logo_color: 'emerald', // emerald, amber, sky, teal, indigo, rose
+    hero_image_url: '', // Base64 custom campus / pesantren photo
     marquee_announcement:
       'Pendaftaran Santri Baru Tahun Ajaran 2027/2028 Resmi Dibuka — Kuota Terbatas untuk Asrama Putra & Putri — Pelayanan Kantor PSB Buka Setiap Hari Pukul 07.30 - 15.00 WIB di Kompleks PP. Qomaruddin Sampurnan Bungah Gresik',
   },
 
-  // 2. Metrik Statistik Hero
+  // 2. Bar Pengumuman Top Banner (Modern Sleek Bar)
+  pengumuman: {
+    aktif: true,
+    badge_text: 'INFO RESMI',
+    teks:
+      'Pendaftaran Santri Baru Tahun Ajaran 2027/2028 Resmi Dibuka — Kuota Terbatas untuk Asrama Putra & Putri — Pelayanan Kantor PSB Buka Setiap Hari Pukul 07.30 - 15.00 WIB',
+    style: 'emerald', // 'emerald' | 'amber' | 'sky' | 'dark'
+    animasi: 'marquee', // 'marquee' | 'static'
+  },
+
+  // 3. Metrik Statistik Hero
   stats: {
     tahun_pengabdian: '270+',
     alumni_tersebar: '15.000+',
@@ -33,7 +47,7 @@ export const defaultLandingContent = {
     tahun_ajaran: '2027/2028',
   },
 
-  // 3. Visi & Misi
+  // 4. Visi & Misi
   visi_misi: {
     visi: 'Pusat Pembentukan Generasi Ulul Albab yang Berwawasan Pesantren, Berakhlaqul Karimah dan Peduli Terhadap Pemberdayaan Masyarakat.',
     misi: [
@@ -70,13 +84,14 @@ export const defaultLandingContent = {
     ],
   },
 
-  // 4. Keunggulan Pesantren
+  // 5. Keunggulan Pesantren
   keunggulan: [
     {
       id: 'kg-1',
       judul: 'Sanad Keilmuan Tersambung (Muttashil)',
       desc: "Didirikan oleh Kiai Qomaruddin sejak era 1775 M sebagai penerus estafet dakwah Giri Kedhaton (Sunan Giri), menjaga otentisitas sanad ajaran Islam Ahlussunnah wal Jama'ah.",
       icon: 'Building',
+      color: 'emerald',
       points: [
         'Mata rantai sanad keilmuan jelas & muttashil',
         'Tradisi barakah masyayikh Sampurnan Bungah',
@@ -88,6 +103,7 @@ export const defaultLandingContent = {
       judul: 'Integrasi Salaf & Pendidikan Formal (YPPQ)',
       desc: 'Sinergi kurikulum kepesantrenan madrasah diniyah dengan sekolah formal naungan Yayasan Pondok Pesantren Qomaruddin (MI, MTs, SMP, MA, SMA, SMK, hingga Universitas Qomaruddin).',
       icon: 'GraduationCap',
+      color: 'amber',
       points: [
         'Ijazah formal negeri & ijazah pesantren salaf',
         'Kurikulum kitab kuning berjenjang & terstruktur',
@@ -99,6 +115,7 @@ export const defaultLandingContent = {
       judul: 'Dewan Asatidz & Masyayikh Bersanad',
       desc: 'Diasuh langsung oleh para dzurriyah pendiri pesantren, alumni universitas terkemuka Timur Tengah, Al-Azhar Mesir, serta sarjana lulusan perguruan tinggi unggulan nasional.',
       icon: 'Users',
+      color: 'sky',
       points: [
         'Pengasuh mukim membimbing 24 jam di asrama',
         'Bimbingan personal tahfidz & pengajian sorogan',
@@ -110,6 +127,7 @@ export const defaultLandingContent = {
       judul: 'Karakter Ulul Albab & Kemandirian',
       desc: 'Pembiasaan ibadah istiqamah, shalat berjamaah 5 waktu di Masjid Jami\', riyadhoh malam, ziarah maqbarah pendiri, serta pembinaan kepemimpinan dan organisasi santri.',
       icon: 'ShieldCheck',
+      color: 'teal',
       points: [
         'Disiplin hidup mandiri dan berjiwa sosial tinggi',
         'Klub bahasa Arab & Inggris aktif percakapan',
@@ -118,41 +136,46 @@ export const defaultLandingContent = {
     },
   ],
 
-  // 5. Program Pendidikan Unggulan
+  // 6. Program Pendidikan Unggulan
   program: [
     {
       id: 'prog-1',
       nama: "Madrasah Diniyah (Madin) Wustho & 'Ulya",
       desc: 'Kurikulum salaf berjenjang mempelajari tata bahasa Arab (Nahwu, Sharaf), Fiqih Syafi\'i, Tafsir Jalalain, Hadits Bukhari-Muslim, dan Tasawuf Ihya Ulumuddin.',
       icon: 'BookOpen',
+      color: 'emerald',
     },
     {
       id: 'prog-2',
       nama: "Halaqah Tahfidzul Qur'an 30 Juz",
       desc: "Program bimbingan tahsinul qira'ah, fashahah, dan tahfidz Al-Qur'an 30 juz mutqin dengan metode talaqqi bersanad untuk santri putra maupun putri.",
       icon: 'Sparkles',
+      color: 'amber',
     },
     {
       id: 'prog-3',
       nama: 'Kajian Kitab Kuning & Bahtsul Masail',
       desc: 'Pengajian wetonan dan sorogan kitab induk bersama dewan kiai, serta wadah forum bahtsul masail untuk membedah hukum fiqih kontekstual.',
       icon: 'MessageCircle',
+      color: 'sky',
     },
     {
       id: 'prog-4',
       nama: 'Pendidikan Formal Terpadu (YPPQ)',
       desc: "Fleksibilitas santri mukim untuk menempuh sekolah formal naungan yayasan: MI, MTs I & II, SMP, MA, SMA, SMK Assa'adah hingga Universitas Qomaruddin.",
       icon: 'GraduationCap',
+      color: 'indigo',
     },
   ],
 
-  // 6. Fasilitas Pesantren (Dapat diubah teks, icon, dan diupload foto dari galeri)
+  // 7. Fasilitas Pesantren (Dapat diubah teks, icon, warna icon, dan diupload foto dari galeri)
   fasilitas: [
     {
       id: 'fas-1',
       nama: "Masjid Jami' Qomaruddin",
       desc: 'Pusat ibadah shalat berjamaah 5 waktu, pengajian kitab akbar, wirid & manaqib',
       icon: 'Building',
+      color: 'emerald',
       image: '',
     },
     {
@@ -160,6 +183,7 @@ export const defaultLandingContent = {
       nama: 'Kompleks Asrama Putra & Putri',
       desc: 'Gedung asrama representatif bertingkat dengan ventilasi sejuk & sanitasi bersih',
       icon: 'School',
+      color: 'amber',
       image: '',
     },
     {
@@ -167,6 +191,7 @@ export const defaultLandingContent = {
       nama: 'Perpustakaan Kitab & Digital',
       desc: 'Ribuan naskah kitab kuning klasik, literatur Islam, & referensi sains modern',
       icon: 'BookOpen',
+      color: 'sky',
       image: '',
     },
     {
@@ -174,6 +199,7 @@ export const defaultLandingContent = {
       nama: 'Laboratorium Komputer & TI',
       desc: 'Sarana CBT, multimedia interaktif, dan peningkatan literasi teknologi santri',
       icon: 'Laptop',
+      color: 'indigo',
       image: '',
     },
     {
@@ -181,6 +207,7 @@ export const defaultLandingContent = {
       nama: 'Poskestren (Kesehatan Santri)',
       desc: 'Pos Kesehatan Pesantren dengan tenaga medis dan obat-obatan standar siap siaga',
       icon: 'Heart',
+      color: 'rose',
       image: '',
     },
     {
@@ -188,17 +215,19 @@ export const defaultLandingContent = {
       nama: 'Kopontren & Dapur Higienis',
       desc: 'Koperasi santri YPPQ, kantin halal-sehat, dan penyedia konsumsi bergizi santri',
       icon: 'Trophy',
+      color: 'teal',
       image: '',
     },
   ],
 
-  // 7. Aktivitas & Tradisi Keseharian Santri (Dapat diupload foto dari galeri)
+  // 8. Aktivitas & Tradisi Keseharian Santri (Dapat diupload foto dari galeri)
   aktivitas: [
     {
       id: 'akt-1',
       nama: 'Kajian Kitab Salaf Rutin',
       desc: "Pengajian bandongan & sorogan bersama para kiai ba'da Shubuh & ba'da Maghrib",
       icon: 'BookOpen',
+      color: 'emerald',
       image: '',
     },
     {
@@ -206,6 +235,7 @@ export const defaultLandingContent = {
       nama: 'Ziarah Maqbarah & Shalawat',
       desc: "Tradisi ziarah maqbarah Kiai Qomaruddin, pembacaan Ratib Al-Haddad & Diba'",
       icon: 'Sparkles',
+      color: 'amber',
       image: '',
     },
     {
@@ -213,111 +243,105 @@ export const defaultLandingContent = {
       nama: 'Seni Hadrah Al-Banjari & Khat',
       desc: 'Grup rebana banjari santri, qasidah burdah, dan seni kaligrafi mushaf Islam',
       icon: 'Flame',
+      color: 'rose',
       image: '',
     },
     {
       id: 'akt-4',
       nama: 'Musyawarah & Bahtsul Masail',
-      desc: 'Forum diskusi ilmiah santri dalam memecahkan literatur kutubut turats',
+      desc: 'Membiasakan nalar kritis, rujukan ibarat kutubut turots, dan adab ikhtilaf',
       icon: 'MessageCircle',
-      image: '',
-    },
-    {
-      id: 'akt-5',
-      nama: 'Bela Diri Pagar Nusa & Olahraga',
-      desc: 'Pencak silat Pagar Nusa santri, futsal, bulu tangkis, dan senam kebugaran',
-      icon: 'Activity',
-      image: '',
-    },
-    {
-      id: 'akt-6',
-      nama: 'Khidmah Dakwah & Sosial',
-      desc: 'Bakti sosial kemasyarakatan di wilayah Bungah Gresik & safari Ramadhan',
-      icon: 'HeartHandshake',
+      color: 'sky',
       image: '',
     },
   ],
 
-  // 8. Prestasi Santri & Lembaga
+  // 9. Prestasi Santri & Lembaga
   prestasi: [
     {
       id: 'pres-1',
-      judul: "Juara I Musabaqah Qira'atil Kutub (MQK) Tingkat Provinsi",
-      desc: "Santri Pondok Pesantren Qomaruddin meraih prestasi Juara 1 MQK cabang Kitab Fathul Qorib dan Fathul Mu'in Tingkat Jawa Timur.",
-      icon: 'Trophy',
+      juara: 'Juara 1 MQK Tingkat Nasional',
+      kategori: 'Musabaqah Qira\'atil Kutub Bidang Fathul Qorib',
+      tahun: '2025',
     },
     {
       id: 'pres-2',
-      judul: "Juara I Musabaqah Hifdzil & Tartil Qur'an (MHQ)",
-      desc: "Meraih Juara Umum MHQ kategori 10 Juz & 20 Juz serta Tartil Al-Qur'an pada ajang festival keagamaan se-Jawa Timur.",
-      icon: 'Award',
+      juara: 'Juara 1 MHQ 30 Juz Tingkat Provinsi',
+      kategori: 'Musabaqah Hifdzil Qur\'an Kemenag Jatim',
+      tahun: '2025',
     },
     {
       id: 'pres-3',
-      judul: 'Medali Emas Olimpiade Sains Madrasah (KSM)',
-      desc: 'Santri binaan unit pendidikan YPPQ sukses menyabet medali emas KSM Bidang Matematika dan IPA Terintegrasi Tingkat Wilayah.',
-      icon: 'Trophy',
+      juara: 'Medali Emas Olimpiade Sains & Bahasa Arab',
+      kategori: 'Kompetisi Bahasa Arab & Sains Pesantren Se-Jawa',
+      tahun: '2024',
+    },
+    {
+      id: 'pres-4',
+      juara: 'Juara Umum Festival Hadrah Al-Banjari',
+      kategori: 'Festival Shalawat Nusantara Pesisir Utara',
+      tahun: '2024',
     },
   ],
 
-  // 9. Testimoni Alumni & Wali Santri
+  // 10. Testimoni Santri & Alumni
   testimoni: [
     {
       id: 'testi-1',
-      nama: 'K.H. Zainal Arifin, M.Pd.I.',
-      role: 'Alumni & Pengasuh Pesantren Cabang',
-      text: 'Barakah ilmu dan didikan akhlaq di Pondok Pesantren Qomaruddin Sampurnan Bungah adalah fondasi utama perjuangan dakwah saya di tengah masyarakat. Sanad keilmuan yang tersambung dari Mbah Qomaruddin terasa sangat hidup dan mengakar.',
-      bintang: 5,
+      nama: 'H. Ahmad Muzakki, Lc., M.Hum.',
+      angkatan: 'Alumni 2012 — Dosen & Peneliti',
+      teks: 'Belajar di PP. Qomaruddin membentuk ketajaman memahami teks kitab kuning sekaligus akhlaq tawadhu. Berkah para masyayikh terasa nyata membimbing perjalanan akademik dan hidup saya.',
+      rating: 5,
     },
     {
       id: 'testi-2',
-      nama: 'Bpk. H. Ahmad Masduqi, S.T.',
-      role: 'Wali Santri (Surabaya)',
-      text: "Alhamdulillah, putra kami tidak hanya khatam kitab fiqih dasar dan hafal Al-Qur'an, tetapi juga unggul dalam prestasi akademik di sekolah formal naungan Yayasan Qomaruddin. Pembinaan asramanya sangat disiplin dan penuh kasih sayang.",
-      bintang: 5,
+      nama: 'Ustadzah Siti Fatimah, S.Ag.',
+      angkatan: 'Alumni Tahfidz 2018 — Pembina Ma\'had',
+      teks: 'Metode hafalan Qur\'an talaqqi di asrama putri sangat terarah dan mutqin. Lingkungan yang asri dan santun membuat kami betah berkhidmah dan mendalami kalamullah.',
+      rating: 5,
     },
     {
       id: 'testi-3',
-      nama: 'dr. Muhammad Nurul Falah',
-      role: 'Alumni Santri Mukim (Dokter Spesialis)',
-      text: 'Karakter Ulul Albab dan kemandirian yang ditempa selama mondok di Qomaruddin menjadi kompas hidup saya. Belajar mendahulukan adab di atas ilmu membuat kita senantiasa rendah hati dan berkomitmen berkhidmah bagi umat.',
-      bintang: 5,
+      nama: 'dr. M. Fahmi Reza',
+      angkatan: 'Alumni MTs & MA Assa\'adah — Dokter Spesialis',
+      teks: 'Integrasi sekolah formal dan madrasah diniyah sangat harmonis. Saya bisa meraih cita-cita profesi medis tanpa kehilangan pondasi agama dan hafalan wirid harian.',
+      rating: 5,
     },
   ],
 
-  // 10. Jadwal Penting PSB
+  // 11. Jadwal & Gelombang PSB
   jadwal: [
     {
       id: 'jdw-1',
-      kegiatan: 'Pendaftaran Online & Penyerahan Berkas Gelombang I',
-      periode: '01 Des 2026 – 28 Feb 2027',
-      status: 'Sedang Berlangsung',
+      kegiatan: 'Gelombang I — Jalur Undangan Prestasi & Tahfidz',
+      periode: '01 Januari – 28 Februari 2027',
+      status: 'Sedang Dibuka',
       badgeVariant: 'success',
     },
     {
       id: 'jdw-2',
-      kegiatan: "Tes Observasi Baca Al-Qur'an, Fiqih Dasar & Wawancara Wali",
-      periode: '07 – 08 Maret 2027',
+      kegiatan: 'Gelombang II — Jalur Tes Reguler & Wawancara',
+      periode: '01 Maret – 30 April 2027',
       status: 'Akan Datang',
       badgeVariant: 'warning',
     },
     {
       id: 'jdw-3',
-      kegiatan: 'Pengumuman Resmi Kelulusan Santri Baru & Penempatan Asrama',
-      periode: '15 Maret 2027',
+      kegiatan: 'Pengumuman Resmi Kelulusan & Penempatan Asrama',
+      periode: '10 Mei 2027',
       status: 'Tahap 3',
       badgeVariant: 'neutral',
     },
     {
       id: 'jdw-4',
-      kegiatan: 'Daftar Ulang, Pengukuran Seragam & Masuk Asrama Pondok',
+      kegiatan: 'Daftar Ulang, Pengukuran Seragam & Masuk Asrama',
       periode: '05 – 10 Juli 2027',
       status: 'Tahap 4',
       badgeVariant: 'neutral',
     },
   ],
 
-  // 11. Pertanyaan Umum (FAQ)
+  // 12. Pertanyaan Umum (FAQ)
   faq: [
     {
       id: 'faq-1',
@@ -346,7 +370,7 @@ export const defaultLandingContent = {
     },
   ],
 
-  // 12. Kontak & Footer
+  // 13. Kontak & Footer
   kontak: {
     telepon_whatsapp: '081234567890',
     telepon_kantor: '(031) 3949xxx',
@@ -358,10 +382,16 @@ export const defaultLandingContent = {
     cta_banner_desc: "Daftarkan putra-putri Anda sekarang. Kuota asrama terbatas untuk menjaga kualitas bimbingan ruhiyah, adab, dan keilmuan santri.",
   },
 
-  // 13. Tampilan & Tipografi (Font & Style)
+  // 14. Tampilan, Tema Warna & Tipografi
   tampilan: {
-    font_family: 'Plus Jakarta Sans',
-    theme_accent: 'emerald',
+    font_family: 'Plus Jakarta Sans', // 'Plus Jakarta Sans' | 'Inter' | 'Poppins' | 'Outfit' | 'DM Sans' | 'Amiri'
+    theme_accent: 'emerald', // 'emerald' | 'amber' | 'sky' | 'teal' | 'indigo' | 'rose'
+    show_announcement: true,
+    show_stats: true,
+    show_fasilitas: true,
+    show_aktivitas: true,
+    show_prestasi: true,
+    show_testimoni: true,
   },
 }
 
@@ -374,6 +404,7 @@ export const useLandingPageCmsStore = defineStore('landingPageCms', {
           ...JSON.parse(JSON.stringify(defaultLandingContent)),
           ...stored,
           identitas: { ...defaultLandingContent.identitas, ...(stored.identitas || {}) },
+          pengumuman: { ...defaultLandingContent.pengumuman, ...(stored.pengumuman || {}) },
           stats: { ...defaultLandingContent.stats, ...(stored.stats || {}) },
           visi_misi: { ...defaultLandingContent.visi_misi, ...(stored.visi_misi || {}) },
           kontak: { ...defaultLandingContent.kontak, ...(stored.kontak || {}) },

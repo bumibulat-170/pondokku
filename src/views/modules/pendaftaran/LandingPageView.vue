@@ -101,6 +101,129 @@ const faqList = computed(() => cmsStore.content.faq || [])
 const jadwalList = computed(() => cmsStore.content.jadwal || [])
 const kontak = computed(() => cmsStore.content.kontak || {})
 const tampilan = computed(() => cmsStore.content.tampilan || {})
+const pengumuman = computed(() => cmsStore.content.pengumuman || {})
+
+// Announcement dismiss state for visitor session
+const announcementDismissed = ref(false)
+
+// Accent Palette mapping
+const accentPalette = {
+  emerald: {
+    primaryBtn: 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20',
+    primaryBorder: 'border-emerald-600',
+    activeNav: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold',
+    textAccent: 'text-emerald-600 dark:text-emerald-400',
+    badgeAccent: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+    logoBg: 'bg-emerald-600 group-hover:bg-emerald-700',
+    progress: 'from-emerald-500 via-teal-400 to-emerald-600',
+    pingDot: 'bg-emerald-500',
+  },
+  amber: {
+    primaryBtn: 'bg-amber-600 hover:bg-amber-700 text-white shadow-amber-600/20',
+    primaryBorder: 'border-amber-600',
+    activeNav: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 font-bold',
+    textAccent: 'text-amber-600 dark:text-amber-400',
+    badgeAccent: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
+    logoBg: 'bg-amber-600 group-hover:bg-amber-700',
+    progress: 'from-amber-500 via-yellow-400 to-amber-600',
+    pingDot: 'bg-amber-500',
+  },
+  sky: {
+    primaryBtn: 'bg-sky-600 hover:bg-sky-700 text-white shadow-sky-600/20',
+    primaryBorder: 'border-sky-600',
+    activeNav: 'bg-sky-500/15 text-sky-700 dark:text-sky-400 font-bold',
+    textAccent: 'text-sky-600 dark:text-sky-400',
+    badgeAccent: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
+    logoBg: 'bg-sky-600 group-hover:bg-sky-700',
+    progress: 'from-sky-500 via-cyan-400 to-sky-600',
+    pingDot: 'bg-sky-500',
+  },
+  teal: {
+    primaryBtn: 'bg-teal-600 hover:bg-teal-700 text-white shadow-teal-600/20',
+    primaryBorder: 'border-teal-600',
+    activeNav: 'bg-teal-500/15 text-teal-700 dark:text-teal-400 font-bold',
+    textAccent: 'text-teal-600 dark:text-teal-400',
+    badgeAccent: 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30',
+    logoBg: 'bg-teal-600 group-hover:bg-teal-700',
+    progress: 'from-teal-500 via-emerald-400 to-teal-600',
+    pingDot: 'bg-teal-500',
+  },
+  indigo: {
+    primaryBtn: 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/20',
+    primaryBorder: 'border-indigo-600',
+    activeNav: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 font-bold',
+    textAccent: 'text-indigo-600 dark:text-indigo-400',
+    badgeAccent: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
+    logoBg: 'bg-indigo-600 group-hover:bg-indigo-700',
+    progress: 'from-indigo-500 via-purple-400 to-indigo-600',
+    pingDot: 'bg-indigo-500',
+  },
+  rose: {
+    primaryBtn: 'bg-rose-600 hover:bg-rose-700 text-white shadow-rose-600/20',
+    primaryBorder: 'border-rose-600',
+    activeNav: 'bg-rose-500/15 text-rose-700 dark:text-rose-400 font-bold',
+    textAccent: 'text-rose-600 dark:text-rose-400',
+    badgeAccent: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
+    logoBg: 'bg-rose-600 group-hover:bg-rose-700',
+    progress: 'from-rose-500 via-pink-400 to-rose-600',
+    pingDot: 'bg-rose-500',
+  },
+}
+
+const accentClasses = computed(() => {
+  const key = tampilan.value?.theme_accent || 'emerald'
+  return accentPalette[key] || accentPalette.emerald
+})
+
+// Color box for icons
+const colorBoxMap = {
+  emerald: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25',
+  amber: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25',
+  sky: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/25',
+  teal: 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-teal-500/25',
+  indigo: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25',
+  rose: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25',
+}
+
+const resolveColorBox = (colorKey) => {
+  return colorBoxMap[colorKey] || colorBoxMap[tampilan.value?.theme_accent || 'emerald'] || colorBoxMap.emerald
+}
+
+const logoBgMap = {
+  emerald: 'bg-emerald-600 group-hover:bg-emerald-700',
+  amber: 'bg-amber-600 group-hover:bg-amber-700',
+  sky: 'bg-sky-600 group-hover:bg-sky-700',
+  teal: 'bg-teal-600 group-hover:bg-teal-700',
+  indigo: 'bg-indigo-600 group-hover:bg-indigo-700',
+  rose: 'bg-rose-600 group-hover:bg-rose-700',
+}
+
+const resolveLogoBg = (color) => {
+  return logoBgMap[color] || logoBgMap[tampilan.value?.theme_accent || 'emerald'] || logoBgMap.emerald
+}
+
+const announcementStyleMap = {
+  emerald: {
+    bar: 'bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 text-emerald-100 border-b border-emerald-500/25',
+    badge: 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30',
+    dot: 'bg-emerald-400',
+  },
+  amber: {
+    bar: 'bg-gradient-to-r from-amber-950 via-stone-900 to-amber-950 text-amber-100 border-b border-amber-500/25',
+    badge: 'bg-amber-500/20 text-amber-200 border border-amber-400/30',
+    dot: 'bg-amber-400',
+  },
+  sky: {
+    bar: 'bg-gradient-to-r from-sky-950 via-slate-900 to-sky-950 text-sky-100 border-b border-sky-500/25',
+    badge: 'bg-sky-500/20 text-sky-200 border border-sky-400/30',
+    dot: 'bg-sky-400',
+  },
+  dark: {
+    bar: 'bg-gradient-to-r from-neutral-900 via-neutral-950 to-neutral-900 text-neutral-200 border-b border-neutral-700/60',
+    badge: 'bg-neutral-800 text-neutral-200 border border-neutral-600',
+    dot: 'bg-neutral-300',
+  },
+}
 
 // Icon Dictionary to dynamically resolve string icon names or component objects
 const iconMap = {
@@ -320,23 +443,51 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="min-h-screen bg-base-200/50 text-base-content font-sans antialiased selection:bg-emerald-600 selection:text-white transition-colors duration-200"
+    class="min-h-screen bg-base-200/50 text-base-content font-sans antialiased transition-colors duration-200"
     :style="{ fontFamily: tampilan?.font_family ? (tampilan.font_family + ', sans-serif') : undefined }"
   >
-    <!-- Top Announcement Marquee Bar from CMS -->
+    <!-- Sleek Top Announcement Bar from CMS -->
     <div
-      v-if="identitas?.marquee_announcement"
-      class="bg-emerald-700 text-white text-[11px] font-semibold py-1 px-4 overflow-hidden relative shadow-inner z-50 flex items-center gap-2"
+      v-if="!announcementDismissed && (pengumuman?.aktif !== false) && (tampilan?.show_announcement !== false) && (pengumuman?.teks || identitas?.marquee_announcement)"
+      class="text-xs py-1.5 px-4 shadow-sm z-50 flex items-center justify-between gap-3 relative transition-all"
+      :class="(announcementStyleMap[pengumuman?.style || 'emerald'] || announcementStyleMap.emerald).bar"
     >
-      <span class="badge badge-xs bg-white text-emerald-800 font-bold uppercase tracking-wider flex-shrink-0">Pengumuman</span>
-      <div class="whitespace-nowrap overflow-hidden text-ellipsis flex-1">
-        {{ identitas.marquee_announcement }}
+      <div class="flex items-center gap-2.5 overflow-hidden flex-1">
+        <!-- Pulse Live Dot & Sleek Badge -->
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" :class="(announcementStyleMap[pengumuman?.style || 'emerald'] || announcementStyleMap.emerald).dot"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2" :class="(announcementStyleMap[pengumuman?.style || 'emerald'] || announcementStyleMap.emerald).dot"></span>
+          </span>
+          <span
+            class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest border"
+            :class="(announcementStyleMap[pengumuman?.style || 'emerald'] || announcementStyleMap.emerald).badge"
+          >
+            {{ pengumuman?.badge_text || 'INFO RESMI' }}
+          </span>
+        </div>
+
+        <!-- Announcement Content -->
+        <div class="text-[11px] sm:text-xs font-medium overflow-hidden text-ellipsis whitespace-nowrap flex-1">
+          {{ pengumuman?.teks || identitas?.marquee_announcement }}
+        </div>
       </div>
+
+      <!-- Dismiss Button -->
+      <button
+        type="button"
+        class="btn btn-ghost btn-circle btn-xs text-white/70 hover:text-white hover:bg-white/10 flex-shrink-0"
+        aria-label="Tutup Pengumuman"
+        @click="announcementDismissed = true"
+      >
+        <X class="w-3.5 h-3.5" />
+      </button>
     </div>
 
     <!-- 0. TOP SCROLL PROGRESS BAR -->
     <div
-      class="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600 z-50 transition-[width] duration-150 ease-out pointer-events-none"
+      class="fixed top-0 left-0 h-[3px] bg-gradient-to-r z-50 transition-[width] duration-150 ease-out pointer-events-none"
+      :class="accentClasses.progress"
       :style="{ width: `${scrollProgress}%` }"
     />
 
@@ -348,11 +499,27 @@ onUnmounted(() => {
           class="flex items-center gap-2.5 sm:gap-3 flex-shrink-0 cursor-pointer select-none group"
           @click="scrollToSection('hero')"
         >
-          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-emerald-600 group-hover:bg-emerald-700 text-white flex items-center justify-center shadow-md font-bold flex-shrink-0 transition-transform group-hover:scale-105">
-            <School class="w-5 h-5 sm:w-6 sm:h-6" />
+          <!-- Custom Uploaded Logo Image from Device / Camera -->
+          <img
+            v-if="identitas?.logo_url"
+            :src="identitas.logo_url"
+            :alt="identitas?.nama_lembaga || 'Logo'"
+            class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl object-contain shadow-md transition-transform group-hover:scale-105 bg-base-100 p-0.5 border border-base-300"
+          />
+          <!-- Fallback Icon with Selected Color -->
+          <div
+            v-else
+            class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl text-white flex items-center justify-center shadow-md font-bold flex-shrink-0 transition-transform group-hover:scale-105"
+            :class="resolveLogoBg(identitas?.logo_color || tampilan?.theme_accent)"
+          >
+            <component :is="resolveIcon(identitas?.logo_icon || 'School')" class="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
+
           <div class="flex flex-col flex-shrink-0">
-            <span class="font-bold text-sm sm:text-base lg:text-lg 2xl:text-xl tracking-tight leading-tight text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+            <span
+              class="font-bold text-sm sm:text-base lg:text-lg 2xl:text-xl tracking-tight leading-tight whitespace-nowrap"
+              :class="accentClasses.textAccent"
+            >
               {{ identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
             </span>
             <span class="text-[10px] sm:text-xs font-medium tracking-wide text-base-content/65 whitespace-nowrap hidden sm:block">
@@ -367,8 +534,8 @@ onUnmounted(() => {
             type="button"
             class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
             :class="activeSection === 'tentang'
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
-              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+              ? accentClasses.activeNav
+              : 'text-base-content/75 hover:bg-base-200/70'"
             @click="scrollToSection('tentang')"
           >
             Tentang
@@ -377,8 +544,8 @@ onUnmounted(() => {
             type="button"
             class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
             :class="activeSection === 'visi-misi'
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
-              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+              ? accentClasses.activeNav
+              : 'text-base-content/75 hover:bg-base-200/70'"
             @click="scrollToSection('visi-misi')"
           >
             Visi & Misi
@@ -387,8 +554,8 @@ onUnmounted(() => {
             type="button"
             class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
             :class="activeSection === 'program'
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
-              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+              ? accentClasses.activeNav
+              : 'text-base-content/75 hover:bg-base-200/70'"
             @click="scrollToSection('program')"
           >
             Program
@@ -397,8 +564,8 @@ onUnmounted(() => {
             type="button"
             class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
             :class="activeSection === 'fasilitas'
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
-              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+              ? accentClasses.activeNav
+              : 'text-base-content/75 hover:bg-base-200/70'"
             @click="scrollToSection('fasilitas')"
           >
             Fasilitas
@@ -407,8 +574,8 @@ onUnmounted(() => {
             type="button"
             class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
             :class="activeSection === 'prestasi'
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
-              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+              ? accentClasses.activeNav
+              : 'text-base-content/75 hover:bg-base-200/70'"
             @click="scrollToSection('prestasi')"
           >
             Prestasi
@@ -417,8 +584,8 @@ onUnmounted(() => {
             type="button"
             class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
             :class="activeSection === 'cara-daftar'
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
-              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+              ? accentClasses.activeNav
+              : 'text-base-content/75 hover:bg-base-200/70'"
             @click="scrollToSection('cara-daftar')"
           >
             Alur PSB
@@ -427,8 +594,8 @@ onUnmounted(() => {
             type="button"
             class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
             :class="activeSection === 'jadwal'
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
-              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+              ? accentClasses.activeNav
+              : 'text-base-content/75 hover:bg-base-200/70'"
             @click="scrollToSection('jadwal')"
           >
             Jadwal
@@ -437,15 +604,15 @@ onUnmounted(() => {
             type="button"
             class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
             :class="activeSection === 'faq'
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
-              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+              ? accentClasses.activeNav
+              : 'text-base-content/75 hover:bg-base-200/70'"
             @click="scrollToSection('faq')"
           >
             FAQ
           </button>
         </nav>
 
-        <!-- Right Action Buttons -->
+        <!-- Right Action Buttons (CMS is strictly inside admin panel, not exposed outside) -->
         <div class="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
           <!-- Theme Switcher -->
           <button
@@ -458,17 +625,6 @@ onUnmounted(() => {
             <Moon v-else class="w-4 h-4 text-base-content/80" />
           </button>
 
-          <!-- Edit Web CMS Shortcut Button (For Authenticated Admin) -->
-          <router-link
-            v-if="authStore.isAuthenticated"
-            to="/modules/pendaftaran/cms"
-            class="btn btn-xs sm:btn-sm btn-ghost text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/15 rounded-full px-2.5 text-[11px] sm:text-xs font-bold gap-1 whitespace-nowrap hidden lg:inline-flex"
-            title="Kelola Konten & Teks Web (CMS)"
-          >
-            <PenSquare class="w-3.5 h-3.5" />
-            <span>Edit Web (CMS)</span>
-          </router-link>
-
           <!-- Login / Portal Button -->
           <button
             type="button"
@@ -479,10 +635,11 @@ onUnmounted(() => {
             <span>{{ authStore.isAuthenticated ? 'Portal' : 'Login' }}</span>
           </button>
 
-          <!-- Daftar Button (Solid Emerald) -->
+          <!-- Daftar Button (Dynamic Accent Color) -->
           <button
             type="button"
-            class="btn btn-xs sm:btn-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-3.5 sm:px-5 text-[11px] sm:text-xs font-semibold shadow-sm border-none hidden sm:inline-flex whitespace-nowrap transform hover:scale-[1.02] active:scale-95 transition-all"
+            class="btn btn-xs sm:btn-sm text-white rounded-full px-3.5 sm:px-5 text-[11px] sm:text-xs font-semibold shadow-sm border-none hidden sm:inline-flex whitespace-nowrap transform hover:scale-[1.02] active:scale-95 transition-all"
+            :class="accentClasses.primaryBtn"
             @click="goToRegisterPage"
           >
             <UserPlus class="w-3.5 h-3.5 mr-1" />
@@ -614,26 +771,26 @@ onUnmounted(() => {
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <!-- Left Column (Texts & CTA) -->
           <div class="lg:col-span-7 space-y-4 sm:space-y-6">
-            <!-- Pulsing Active Green Badge -->
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+            <!-- Pulsing Active Badge -->
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border" :class="accentClasses.badgeAccent">
               <span class="relative flex h-2 w-2">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" :class="accentClasses.pingDot"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2" :class="accentClasses.pingDot"></span>
               </span>
-              <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
                 {{ identitas?.hero_badge_gelombang || ('TAHUN AJARAN ' + stats.tahun_ajaran + ' • PENERIMAAN SANTRI BARU (PSB)') }}
               </span>
             </div>
 
             <!-- Arabic Greeting -->
-            <div class="italic text-emerald-700 dark:text-emerald-400 text-xs sm:text-base font-semibold leading-relaxed">
+            <div class="italic text-xs sm:text-base font-semibold leading-relaxed" :class="accentClasses.textAccent">
               {{ identitas?.salam_arab || "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ — Assalamu'alaikum Warahmatullahi Wabarakatuh" }}
             </div>
 
             <!-- Big Main Headline -->
             <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-base-content leading-tight tracking-tight">
               {{ identitas?.hero_title_prefix || 'Penerimaan' }}
-              <span class="block text-emerald-600 dark:text-emerald-400 font-black">
+              <span class="block font-black" :class="accentClasses.textAccent">
                 {{ identitas?.hero_title_highlight || identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
               </span>
             </h1>
@@ -647,7 +804,8 @@ onUnmounted(() => {
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
               <button
                 type="button"
-                class="btn bg-emerald-600 hover:bg-emerald-700 text-white border-none rounded-xl px-6 py-3 font-semibold shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm transform hover:scale-[1.02] active:scale-95 transition-all"
+                class="btn text-white border-none rounded-xl px-6 py-3 font-semibold shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm transform hover:scale-[1.02] active:scale-95 transition-all"
+                :class="accentClasses.primaryBtn"
                 @click="goToRegisterPage"
               >
                 <FileCheck class="w-4 h-4" />
@@ -659,20 +817,56 @@ onUnmounted(() => {
                 class="btn btn-outline border-base-300 text-base-content rounded-xl px-6 py-3 font-semibold hover:bg-base-200 flex items-center justify-center gap-2 text-xs sm:text-sm transition-all"
                 @click="scrollToSection('cara-daftar')"
               >
-                <Compass class="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <Compass class="w-4 h-4" :class="accentClasses.textAccent" />
                 <span>{{ identitas?.cta_secondary_text || 'Alur & Informasi Pendaftaran' }}</span>
               </button>
             </div>
           </div>
 
-          <!-- Right Column: Hero Highlight Stats Card with Counter Animation -->
+          <!-- Right Column: Hero Highlight (Custom Pesantren Photo or 2x2 Stats Card) -->
           <div class="lg:col-span-5">
-            <div class="bg-base-100 border border-base-300 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
+            <!-- If custom Hero Photo uploaded by Admin in CMS -->
+            <div
+              v-if="identitas?.hero_image_url"
+              class="relative group rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-base-300"
+            >
+              <img
+                :src="identitas.hero_image_url"
+                :alt="identitas?.nama_lembaga || 'Foto Pesantren'"
+                class="w-full h-80 sm:h-96 object-cover object-center transform transition-transform duration-700 group-hover:scale-105"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col justify-end p-5 sm:p-6 text-white">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold bg-white/20 backdrop-blur-md border border-white/30 text-white w-max mb-2">
+                  <span class="w-2 h-2 rounded-full" :class="accentClasses.pingDot"></span>
+                  <span>{{ identitas?.badge_akreditasi || 'Pondok Pesantren Qomaruddin' }}</span>
+                </div>
+                <h3 class="text-base sm:text-xl font-extrabold leading-tight text-white">{{ identitas?.nama_lembaga }}</h3>
+                <p class="text-xs text-white/85 line-clamp-2 mt-1">{{ identitas?.subtitle }}</p>
+
+                <!-- Floating Mini Stats Strip -->
+                <div class="grid grid-cols-2 gap-2 pt-3 mt-3 border-t border-white/20 text-center">
+                  <div class="bg-white/10 backdrop-blur-sm rounded-xl py-1.5 px-2">
+                    <span class="text-base sm:text-lg font-black block text-white">{{ displayStats.tahun_pengabdian }}+</span>
+                    <span class="text-[10px] text-white/75 block">Tahun Berdiri</span>
+                  </div>
+                  <div class="bg-white/10 backdrop-blur-sm rounded-xl py-1.5 px-2">
+                    <span class="text-base sm:text-lg font-black block text-white">{{ Number(displayStats.alumni_tersebar).toLocaleString('id-ID') }}+</span>
+                    <span class="text-[10px] text-white/75 block">Alumni & Santri</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Standard 2x2 Stats Card if no Hero Photo uploaded -->
+            <div
+              v-else
+              class="bg-base-100 border border-base-300 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-sm space-y-5"
+            >
               <!-- 2x2 Grid of Highlights -->
               <div class="grid grid-cols-2 gap-4 sm:gap-6">
                 <!-- Stat 1: Tahun Pengabdian -->
                 <div class="text-center space-y-1">
-                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto transition-transform hover:scale-110">
+                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center mx-auto transition-transform hover:scale-110" :class="resolveColorBox('emerald')">
                     <Calendar class="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5 tabular-nums">
@@ -683,7 +877,7 @@ onUnmounted(() => {
 
                 <!-- Stat 2: Alumni Tersebar -->
                 <div class="text-center space-y-1">
-                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto transition-transform hover:scale-110">
+                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center mx-auto transition-transform hover:scale-110" :class="resolveColorBox('amber')">
                     <GraduationCap class="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5 tabular-nums">
@@ -694,7 +888,7 @@ onUnmounted(() => {
 
                 <!-- Stat 3: Dewan Asatidz -->
                 <div class="text-center space-y-1">
-                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto transition-transform hover:scale-110">
+                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center mx-auto transition-transform hover:scale-110" :class="resolveColorBox('sky')">
                     <Users class="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5 tabular-nums">
@@ -705,7 +899,7 @@ onUnmounted(() => {
 
                 <!-- Stat 4: Unit Lembaga Pendidikan -->
                 <div class="text-center space-y-1">
-                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto transition-transform hover:scale-110">
+                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center mx-auto transition-transform hover:scale-110" :class="resolveColorBox('teal')">
                     <Layers class="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5 tabular-nums">
@@ -717,8 +911,8 @@ onUnmounted(() => {
 
               <!-- Identity Pill -->
               <div class="pt-2 text-center border-t border-base-300/60">
-                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
-                  <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold" :class="accentClasses.badgeAccent">
+                  <span class="w-2 h-2 rounded-full" :class="accentClasses.pingDot"></span>
                   <span>Pusat Kaderisasi Ulama & Santri Ulul Albab — Bungah, Gresik</span>
                 </span>
               </div>
@@ -813,7 +1007,7 @@ onUnmounted(() => {
             class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 space-y-3.5 hover:border-emerald-500/50 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
           >
             <div class="space-y-3">
-              <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" :class="resolveColorBox(card.color)">
                 <component :is="resolveIcon(card.icon)" class="w-5 h-5" />
               </div>
               <h3 class="font-bold text-base text-base-content">{{ card.judul }}</h3>
@@ -824,7 +1018,7 @@ onUnmounted(() => {
 
             <ul class="text-xs text-base-content/75 space-y-1.5 pt-3 border-t border-base-300/50">
               <li v-for="(p, pIdx) in card.points" :key="pIdx" class="flex items-center gap-2">
-                <Check class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                <Check class="w-3.5 h-3.5 flex-shrink-0" :class="accentClasses.textAccent" />
                 <span>{{ p }}</span>
               </li>
             </ul>
@@ -855,7 +1049,7 @@ onUnmounted(() => {
             class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 text-center space-y-3.5 hover:border-emerald-500/50 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
           >
             <div class="space-y-3">
-              <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center mx-auto" :class="resolveColorBox(item.color)">
                 <component :is="resolveIcon(item.icon)" class="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <h3 class="font-bold text-base sm:text-lg text-base-content">{{ item.nama }}</h3>
@@ -868,7 +1062,11 @@ onUnmounted(() => {
       </section>
 
       <!-- 6. SECTION: FASILITAS PESANTREN -->
-      <section id="fasilitas" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
+      <section
+        v-if="tampilan?.show_fasilitas !== false"
+        id="fasilitas"
+        class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll"
+      >
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-14 space-y-2.5">
           <div class="inline-flex items-center gap-2">
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
@@ -889,7 +1087,7 @@ onUnmounted(() => {
             :key="item.id || idx"
             class="relative overflow-hidden bg-base-100 border border-base-300 rounded-xl sm:rounded-2xl h-36 sm:h-48 flex flex-col justify-between p-3.5 sm:p-6 group hover:shadow-md transition-all"
           >
-            <!-- Background Image from Gallery or Center Icon -->
+            <!-- Background Image from Gallery or Center Icon with Custom Color -->
             <img
               v-if="item.image"
               :src="item.image"
@@ -897,10 +1095,12 @@ onUnmounted(() => {
               class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
             />
             <div v-else class="flex-1 flex items-center justify-center">
-              <component
-                :is="resolveIcon(item.icon)"
-                class="w-8 h-8 sm:w-12 sm:h-12 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-all duration-300"
-              />
+              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center shadow-xs group-hover:scale-110 transition-all duration-300" :class="resolveColorBox(item.color)">
+                <component
+                  :is="resolveIcon(item.icon)"
+                  class="w-7 h-7 sm:w-9 sm:h-9"
+                />
+              </div>
             </div>
 
             <!-- Bottom Gradient Dark Label Bar -->
@@ -913,7 +1113,11 @@ onUnmounted(() => {
       </section>
 
       <!-- 7. SECTION: AKTIVITAS & KESEHARIAN SANTRI -->
-      <section id="kegiatan" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
+      <section
+        v-if="tampilan?.show_aktivitas !== false"
+        id="kegiatan"
+        class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll"
+      >
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-14 space-y-2.5">
           <div class="inline-flex items-center gap-2">
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
@@ -934,7 +1138,7 @@ onUnmounted(() => {
             :key="item.id || idx"
             class="relative overflow-hidden bg-base-100 border border-base-300 rounded-xl sm:rounded-2xl h-36 sm:h-48 flex flex-col justify-between p-3.5 sm:p-6 group hover:shadow-md hover:border-emerald-500/50 transition-all duration-300"
           >
-            <!-- Background Image from Gallery or Center Icon -->
+            <!-- Background Image from Gallery or Center Icon with Custom Color -->
             <img
               v-if="item.image"
               :src="item.image"
@@ -942,10 +1146,12 @@ onUnmounted(() => {
               class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
             />
             <div v-else class="flex-1 flex items-center justify-center">
-              <component
-                :is="resolveIcon(item.icon)"
-                class="w-8 h-8 sm:w-12 sm:h-12 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-all duration-300"
-              />
+              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center shadow-xs group-hover:scale-110 transition-all duration-300" :class="resolveColorBox(item.color)">
+                <component
+                  :is="resolveIcon(item.icon)"
+                  class="w-7 h-7 sm:w-9 sm:h-9"
+                />
+              </div>
             </div>
 
             <!-- Bottom Gradient Dark Label Bar -->
@@ -958,7 +1164,11 @@ onUnmounted(() => {
       </section>
 
       <!-- 8. SECTION: PRESTASI SANTRI -->
-      <section id="prestasi" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
+      <section
+        v-if="tampilan?.show_prestasi !== false"
+        id="prestasi"
+        class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll"
+      >
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-14 space-y-2.5">
           <div class="inline-flex items-center gap-2">
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
@@ -966,7 +1176,7 @@ onUnmounted(() => {
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
           </div>
           <h2 class="text-xl sm:text-3xl lg:text-4xl font-extrabold text-base-content tracking-tight">
-            Prestasi <span class="text-emerald-600 dark:text-emerald-400">Pondok Pesantren Qomaruddin</span>
+            Prestasi <span :class="accentClasses.textAccent">Pondok Pesantren Qomaruddin</span>
           </h2>
           <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
             Dedikasi santri dalam menjuarai berbagai ajang Musabaqah Qira'atil Kutub, tahfidz Al-Qur'an, dan olimpiade sains.
@@ -979,15 +1189,15 @@ onUnmounted(() => {
             :key="pIdx"
             class="bg-base-100 border border-base-300 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4 hover:border-emerald-500/50 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
           >
-            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
-              <component :is="resolveIcon(pItem.icon)" class="w-4 h-4 sm:w-5 sm:h-5" />
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center flex-shrink-0" :class="resolveColorBox('amber')">
+              <Trophy class="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
               <h4 class="font-bold text-sm sm:text-base text-base-content">
-                {{ pItem.judul }}
+                {{ pItem.juara || pItem.judul }}
               </h4>
               <p class="text-xs sm:text-sm text-base-content/75 mt-1 leading-relaxed">
-                {{ pItem.desc }}
+                {{ pItem.kategori || pItem.desc }} <span v-if="pItem.tahun" class="font-semibold text-xs opacity-75">({{ pItem.tahun }})</span>
               </p>
             </div>
           </div>
@@ -995,7 +1205,11 @@ onUnmounted(() => {
       </section>
 
       <!-- 9. SECTION: TESTIMONI ALUMNI & WALI SANTRI -->
-      <section id="testimoni" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
+      <section
+        v-if="tampilan?.show_testimoni !== false"
+        id="testimoni"
+        class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll"
+      >
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-14 space-y-2.5">
           <div class="inline-flex items-center gap-2">
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
@@ -1003,7 +1217,7 @@ onUnmounted(() => {
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
           </div>
           <h2 class="text-xl sm:text-3xl lg:text-4xl font-extrabold text-base-content tracking-tight">
-            Apa Kata <span class="text-emerald-600 dark:text-emerald-400">Mereka</span>?
+            Apa Kata <span :class="accentClasses.textAccent">Mereka</span>?
           </h2>
           <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
             Pengalaman nyata para wali santri dan alumni tentang barakah pendidikan di Pondok Pesantren Qomaruddin.
@@ -1019,7 +1233,7 @@ onUnmounted(() => {
             <div class="space-y-2.5">
               <!-- 5 Stars -->
               <div class="flex items-center gap-1 text-amber-500">
-                <Star v-for="s in item.bintang" :key="s" class="w-3.5 h-3.5 fill-amber-400" />
+                <Star v-for="s in (item.bintang || item.rating || 5)" :key="s" class="w-3.5 h-3.5 fill-amber-400" />
               </div>
               <p class="text-xs sm:text-sm text-base-content/80 leading-relaxed italic">
                 "{{ item.text }}"
@@ -1379,7 +1593,8 @@ onUnmounted(() => {
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
             <button
               type="button"
-              class="btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-6 py-2.5 text-xs sm:text-sm font-semibold shadow-md inline-flex items-center justify-center gap-2 border-none transform hover:scale-[1.02] active:scale-95 transition-all"
+              class="btn text-white rounded-xl px-6 py-2.5 text-xs sm:text-sm font-semibold shadow-md inline-flex items-center justify-center gap-2 border-none transform hover:scale-[1.02] active:scale-95 transition-all"
+              :class="accentClasses.primaryBtn"
               @click="goToRegisterPage"
             >
               <FileCheck class="w-4 h-4" />
@@ -1477,17 +1692,6 @@ onUnmounted(() => {
         <ArrowUp class="w-5 h-5 group-hover:-translate-y-0.5 transition-transform" />
       </button>
     </transition>
-
-    <!-- Floating Admin CMS Quick Edit Pill -->
-    <router-link
-      v-if="authStore.isAuthenticated"
-      to="/modules/pendaftaran/cms"
-      class="fixed bottom-6 left-6 z-40 btn btn-sm bg-base-100 hover:bg-base-200 border border-base-300 text-emerald-700 dark:text-emerald-400 shadow-xl rounded-full gap-2 font-bold px-4 transition-transform hover:scale-105"
-      title="Buka Pengaturan Konten Web (CMS)"
-    >
-      <PenSquare class="w-4 h-4 text-emerald-600" />
-      <span class="hidden sm:inline">Kelola Konten (CMS)</span>
-    </router-link>
   </div>
 </template>
 

@@ -40,6 +40,16 @@ import {
   BookOpen,
   Laptop,
   Trophy,
+  MessageCircle,
+  Flame,
+  GraduationCap,
+  ShieldCheck,
+  HeartHandshake,
+  Scroll,
+  MapPin,
+  Bell,
+  Sliders,
+  Layers,
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -48,6 +58,11 @@ const cmsStore = useLandingPageCmsStore()
 // Local editable copy of CMS state
 const form = reactive(JSON.parse(JSON.stringify(cmsStore.content)))
 
+// Ensure new sub-objects exist safely
+if (!form.identitas) form.identitas = {}
+if (!form.pengumuman) form.pengumuman = {}
+if (!form.tampilan) form.tampilan = {}
+
 // Active Tab navigation
 const activeTab = ref('hero')
 const isSaving = ref(false)
@@ -55,43 +70,104 @@ const saveSuccess = ref(false)
 const saveMessage = ref('')
 
 const tabs = [
-  { id: 'hero', label: 'Identitas & Hero', icon: Building },
-  { id: 'stats', label: 'Statistik', icon: Trophy },
+  { id: 'hero', label: 'Identitas & Logo', icon: Building },
+  { id: 'pengumuman', label: 'Bar Pengumuman', icon: Bell },
+  { id: 'stats', label: 'Statistik Kilat', icon: Trophy },
   { id: 'visi_misi', label: 'Visi & Misi', icon: Sparkles },
   { id: 'program', label: 'Program & Keunggulan', icon: BookOpen },
-  { id: 'fasilitas', label: 'Fasilitas (Upload Foto)', icon: School },
-  { id: 'aktivitas', label: 'Aktivitas (Upload Foto)', icon: Activity },
+  { id: 'fasilitas', label: 'Fasilitas (+Foto)', icon: School },
+  { id: 'aktivitas', label: 'Aktivitas (+Foto)', icon: Activity },
   { id: 'prestasi_testimoni', label: 'Prestasi & Testimoni', icon: Award },
-  { id: 'jadwal', label: 'Jadwal PSB', icon: Calendar },
-  { id: 'faq_kontak', label: 'FAQ & Kontak', icon: HelpCircle },
-  { id: 'tampilan', label: 'Tipografi & Font', icon: Palette },
+  { id: 'jadwal', label: 'Jadwal Gelombang', icon: Calendar },
+  { id: 'faq_kontak', label: 'Kontak & FAQ', icon: HelpCircle },
+  { id: 'tampilan', label: 'Warna, Font & Tampilan', icon: Palette },
 ]
 
 // Common Lucide Icon Options for pickers
 const iconOptions = [
-  { label: 'Gedung / Masjid (Building)', value: 'Building' },
-  { label: 'Madrasah / Asrama (School)', value: 'School' },
-  { label: 'Kitab / Literasi (BookOpen)', value: 'BookOpen' },
-  { label: 'Komputer / Lab (Laptop)', value: 'Laptop' },
+  { label: 'Masjid / Gedung (Building)', value: 'Building' },
+  { label: 'Madrasah / Pesantren (School)', value: 'School' },
+  { label: 'Kitab Kuning / Buku (BookOpen)', value: 'BookOpen' },
+  { label: 'Komputer / TI (Laptop)', value: 'Laptop' },
   { label: 'Piala / Prestasi (Trophy)', value: 'Trophy' },
   { label: 'Medali / Juara (Award)', value: 'Award' },
-  { label: 'Kesehatan (Heart)', value: 'Heart' },
+  { label: 'Poskestren / Peduli (Heart)', value: 'Heart' },
   { label: 'Aktivitas / Olahraga (Activity)', value: 'Activity' },
-  { label: 'Berkah / Shalawat (Sparkles)', value: 'Sparkles' },
-  { label: 'Umat / Dzurriyah (Users)', value: 'Users' },
-  { label: 'Keamanan / Karakter (ShieldCheck)', value: 'ShieldCheck' },
-  { label: 'Akademik (GraduationCap)', value: 'GraduationCap' },
+  { label: 'Shalawat / Berkah (Sparkles)', value: 'Sparkles' },
+  { label: 'Dzurriyah / Santri (Users)', value: 'Users' },
+  { label: 'Karakter / Keamanan (ShieldCheck)', value: 'ShieldCheck' },
+  { label: 'Akademik / Sarjana (GraduationCap)', value: 'GraduationCap' },
+  { label: 'Musyawarah / Diskusi (MessageCircle)', value: 'MessageCircle' },
+  { label: 'Seni Hadrah / Semangat (Flame)', value: 'Flame' },
+  { label: 'Gotong Royong (HeartHandshake)', value: 'HeartHandshake' },
+  { label: 'Piagam / Ijazah (Scroll)', value: 'Scroll' },
+  { label: 'Kalender / Jadwal (Calendar)', value: 'Calendar' },
+  { label: 'Lokasi Pesantren (MapPin)', value: 'MapPin' },
+]
+
+// Color options for icons and cards
+const colorOptions = [
+  { label: 'Hijau Zamrud (Emerald)', value: 'emerald', bgClass: 'bg-emerald-500' },
+  { label: 'Emas Berkah (Amber)', value: 'amber', bgClass: 'bg-amber-500' },
+  { label: 'Biru Samudra (Sky)', value: 'sky', bgClass: 'bg-sky-500' },
+  { label: 'Teal Nusantara (Teal)', value: 'teal', bgClass: 'bg-teal-500' },
+  { label: 'Ungu Mulia (Indigo)', value: 'indigo', bgClass: 'bg-indigo-500' },
+  { label: 'Merah Maroon (Rose)', value: 'rose', bgClass: 'bg-rose-500' },
 ]
 
 // Font Family Options
 const fontOptions = [
-  { label: 'Plus Jakarta Sans (Modern Clean — Rekomendasi)', value: 'Plus Jakarta Sans' },
-  { label: 'Inter (Sleek Tech)', value: 'Inter' },
-  { label: 'Poppins (Geometric & Friendly)', value: 'Poppins' },
-  { label: 'Outfit (Trendy Display)', value: 'Outfit' },
+  { label: 'Plus Jakarta Sans (Modern Clean — Standar Sistem)', value: 'Plus Jakarta Sans' },
+  { label: 'Inter (Sleek Tech & Profesional)', value: 'Inter' },
+  { label: 'Poppins (Geometris & Ramah)', value: 'Poppins' },
+  { label: 'Outfit (Trendy & Display)', value: 'Outfit' },
+  { label: 'DM Sans (Kontemporer Elegan)', value: 'DM Sans' },
+  { label: 'Amiri (Klasik Arab & Pesantren Berwibawa)', value: 'Amiri' },
+]
+
+// Announcement Styles
+const announcementStyles = [
+  { label: 'Hijau Zamrud Islami (Emerald Glow)', value: 'emerald' },
+  { label: 'Emas Berkah (Amber Elegan)', value: 'amber' },
+  { label: 'Biru Samudra (Navy Sky)', value: 'sky' },
+  { label: 'Slate Gelap (Minimalis Modern)', value: 'dark' },
 ]
 
 // ----------------- IMAGE UPLOAD HANDLERS -----------------
+
+// Upload for Logo
+const handleLogoUpload = async (event) => {
+  const file = event.target.files?.[0]
+  if (!file) return
+
+  try {
+    const compressed = await compressImage(file, 400, 400, 0.9)
+    form.identitas.logo_url = compressed
+  } catch (err) {
+    alert(err.message || 'Gagal memproses unggahan gambar logo.')
+  }
+}
+
+const removeLogo = () => {
+  form.identitas.logo_url = ''
+}
+
+// Upload for Hero Image
+const handleHeroImageUpload = async (event) => {
+  const file = event.target.files?.[0]
+  if (!file) return
+
+  try {
+    const compressed = await compressImage(file, 1200, 800, 0.8)
+    form.identitas.hero_image_url = compressed
+  } catch (err) {
+    alert(err.message || 'Gagal memproses unggahan foto utama hero.')
+  }
+}
+
+const removeHeroImage = () => {
+  form.identitas.hero_image_url = ''
+}
 
 // Upload for Fasilitas
 const handleFacilityImageUpload = async (event, index) => {
@@ -117,6 +193,7 @@ const addFacility = () => {
     nama: 'Fasilitas Baru',
     desc: 'Deskripsi fasilitas pondok pesantren',
     icon: 'School',
+    color: 'emerald',
     image: '',
   })
 }
@@ -151,6 +228,7 @@ const addActivity = () => {
     nama: 'Aktivitas Santri Baru',
     desc: 'Deskripsi kegiatan ekstrakurikuler santri',
     icon: 'Activity',
+    color: 'amber',
     image: '',
   })
 }
@@ -161,7 +239,42 @@ const removeActivity = (index) => {
   }
 }
 
-// ----------------- FAQ HANDLERS -----------------
+// Add / Remove Program
+const addProgram = () => {
+  form.program.push({
+    id: `prog-${Date.now()}`,
+    nama: 'Program Baru',
+    desc: 'Deskripsi kurikulum dan sasaran program',
+    icon: 'BookOpen',
+    color: 'emerald',
+  })
+}
+
+const removeProgram = (index) => {
+  if (confirm('Apakah Anda yakin ingin menghapus program ini?')) {
+    form.program.splice(index, 1)
+  }
+}
+
+// Add / Remove Keunggulan
+const addKeunggulan = () => {
+  form.keunggulan.push({
+    id: `kg-${Date.now()}`,
+    judul: 'Keunggulan Baru',
+    desc: 'Deskripsi keunggulan pondok pesantren',
+    icon: 'Building',
+    color: 'emerald',
+    points: ['Poin keunggulan 1', 'Poin keunggulan 2'],
+  })
+}
+
+const removeKeunggulan = (index) => {
+  if (confirm('Apakah Anda yakin ingin menghapus keunggulan ini?')) {
+    form.keunggulan.splice(index, 1)
+  }
+}
+
+// Add / Remove FAQ
 const addFaq = () => {
   form.faq.push({
     id: `faq-${Date.now()}`,
@@ -174,14 +287,14 @@ const removeFaq = (index) => {
   form.faq.splice(index, 1)
 }
 
-// ----------------- TESTIMONI HANDLERS -----------------
+// Add / Remove Testimoni
 const addTestimoni = () => {
   form.testimoni.push({
     id: `testi-${Date.now()}`,
     nama: 'Nama Lengkap Wali / Alumni',
-    role: 'Wali Santri Baru',
-    text: 'Tuliskan kesan dan testimoni positif selama menimba ilmu di pesantren...',
-    bintang: 5,
+    angkatan: 'Alumni 2020 — Mahasiswa',
+    teks: 'Tuliskan kesan dan testimoni positif selama menimba ilmu di pesantren...',
+    rating: 5,
   })
 }
 
@@ -189,7 +302,7 @@ const removeTestimoni = (index) => {
   form.testimoni.splice(index, 1)
 }
 
-// ----------------- JADWAL HANDLERS -----------------
+// Add / Remove Jadwal
 const addJadwal = () => {
   form.jadwal.push({
     id: `jdw-${Date.now()}`,
@@ -202,6 +315,20 @@ const addJadwal = () => {
 
 const removeJadwal = (index) => {
   form.jadwal.splice(index, 1)
+}
+
+// Add / Remove Misi
+const addMisi = () => {
+  const nextNum = String(form.visi_misi.misi.length + 1).padStart(2, '0')
+  form.visi_misi.misi.push({
+    nomor: nextNum,
+    judul: 'Misi Baru',
+    desc: 'Penjelasan misi pesantren...',
+  })
+}
+
+const removeMisi = (index) => {
+  form.visi_misi.misi.splice(index, 1)
 }
 
 // ----------------- SAVE & RESET ACTIONS -----------------
@@ -226,7 +353,7 @@ const handleSaveAll = () => {
 const handleResetDefault = () => {
   if (
     confirm(
-      'Apakah Anda yakin ingin mengembalikan seluruh konten Landing Page ke teks asli default Pondok Pesantren Qomaruddin? Perubahan yang belum disimpan akan hilang.'
+      'Apakah Anda yakin ingin mengembalikan seluruh konten Landing Page ke teks asli default Pondok Pesantren Qomaruddin? Perubahan kustom yang belum disimpan akan hilang.'
     )
   ) {
     cmsStore.resetToDefault()
@@ -245,7 +372,7 @@ const openPublicLandingPage = () => {
 </script>
 
 <template>
-  <div class="space-y-6 pb-16">
+  <div class="space-y-6 pb-20">
     <!-- Header Section with Actions -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
@@ -260,7 +387,7 @@ const openPublicLandingPage = () => {
           Pengaturan Konten Web Landing Page (CMS)
         </h1>
         <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-          Kelola seluruh teks, fasilitas (upload foto galeri), aktivitas, statistik, jadwal, dan kontak langsung dari panel admin.
+          Kelola logo, foto utama hero, teks, fasilitas (upload foto galeri), aktivitas, warna ikon, dan font langsung dari panel admin tanpa ubah kode sumber.
         </p>
       </div>
 
@@ -349,9 +476,122 @@ const openPublicLandingPage = () => {
       </button>
     </div>
 
-    <!-- ==================== TAB 1: IDENTITAS & HERO ==================== -->
+    <!-- ==================== TAB 1: IDENTITAS, LOGO & HERO ==================== -->
     <div v-show="activeTab === 'hero'" class="space-y-6">
-      <BaseCard title="Identitas Lembaga & Branding">
+      <!-- Card Upload Logo Resmi Pesantren -->
+      <BaseCard title="Logo Resmi Lembaga / Pesantren">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+          <!-- Logo Preview Box -->
+          <div class="w-24 h-24 rounded-2xl border-2 border-dashed border-base-300 bg-base-200/50 flex items-center justify-center overflow-hidden flex-shrink-0 relative group">
+            <img
+              v-if="form.identitas.logo_url"
+              :src="form.identitas.logo_url"
+              alt="Logo Preview"
+              class="w-full h-full object-contain p-2"
+            />
+            <div v-else class="text-center p-2 text-base-content/40">
+              <School class="w-8 h-8 mx-auto mb-1 text-emerald-600" />
+              <span class="text-[10px] font-bold block">Ikon Bawaan</span>
+            </div>
+          </div>
+
+          <!-- Logo Upload Controls -->
+          <div class="space-y-3 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl gap-2 cursor-pointer shadow-sm">
+                <Upload class="w-4 h-4" />
+                <span>Pilih Logo dari Galeri / Kamera</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  class="hidden"
+                  @change="handleLogoUpload"
+                />
+              </label>
+
+              <button
+                v-if="form.identitas.logo_url"
+                type="button"
+                class="btn btn-sm btn-ghost text-error hover:bg-error/10 rounded-xl gap-1"
+                @click="removeLogo"
+              >
+                <Trash2 class="w-4 h-4" />
+                <span>Hapus Logo (Gunakan Ikon)</span>
+              </button>
+            </div>
+            <p class="text-xs text-base-content/60">
+              Format didukung: PNG transparan, JPG, WebP. Otomatis dikompresi agar ringan dan tidak membebani memori.
+            </p>
+
+            <!-- Fallback Icon Picker & Color if no custom logo uploaded -->
+            <div v-if="!form.identitas.logo_url" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <BaseSelect
+                v-model="form.identitas.logo_icon"
+                label="Pilihan Ikon Logo Bawaan"
+                :options="iconOptions"
+              />
+              <BaseSelect
+                v-model="form.identitas.logo_color"
+                label="Warna Latar Ikon Logo"
+                :options="colorOptions"
+              />
+            </div>
+          </div>
+        </div>
+      </BaseCard>
+
+      <!-- Card Upload Foto Hero / Kampus Pesantren -->
+      <BaseCard title="Foto Utama Kampus Pesantren (Hero Showcase)">
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+            <!-- Hero Photo Preview -->
+            <div class="w-full sm:w-60 h-36 rounded-2xl border-2 border-dashed border-base-300 bg-base-200/50 flex items-center justify-center overflow-hidden flex-shrink-0 relative group">
+              <img
+                v-if="form.identitas.hero_image_url"
+                :src="form.identitas.hero_image_url"
+                alt="Hero Photo Preview"
+                class="w-full h-full object-cover"
+              />
+              <div v-else class="text-center p-3 text-base-content/40">
+                <ImageIcon class="w-8 h-8 mx-auto mb-1 text-base-content/30" />
+                <span class="text-xs font-semibold block">Kartu Statistik Bawaan</span>
+              </div>
+            </div>
+
+            <!-- Hero Photo Controls -->
+            <div class="space-y-3 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <label class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl gap-2 cursor-pointer shadow-sm">
+                  <Upload class="w-4 h-4" />
+                  <span>Upload Foto Gedung / Santri</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    class="hidden"
+                    @change="handleHeroImageUpload"
+                  />
+                </label>
+
+                <button
+                  v-if="form.identitas.hero_image_url"
+                  type="button"
+                  class="btn btn-sm btn-ghost text-error hover:bg-error/10 rounded-xl gap-1"
+                  @click="removeHeroImage"
+                >
+                  <Trash2 class="w-4 h-4" />
+                  <span>Gunakan Kartu Statistik Standar</span>
+                </button>
+              </div>
+              <p class="text-xs text-base-content/60">
+                Jika diunggah, foto kampus/gerbang pondok akan tampil gagah di sebelah kanan judul utama dengan efek gradasi dan badge identitas.
+              </p>
+            </div>
+          </div>
+        </div>
+      </BaseCard>
+
+      <!-- Identitas Lembaga & Teks Hero -->
+      <BaseCard title="Teks Identitas Lembaga & Hero Banner">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <BaseInput
             v-model="form.identitas.nama_lembaga"
@@ -380,612 +620,675 @@ const openPublicLandingPage = () => {
               placeholder="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ — Assalamu'alaikum Warahmatullahi Wabarakatuh"
             />
           </div>
-        </div>
-      </BaseCard>
-
-      <BaseCard title="Hero Banner Utama (Bagian Atas Landing Page)">
-        <div class="space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <BaseInput
-              v-model="form.identitas.hero_title_prefix"
-              label="Awalan Judul Hero"
-              placeholder="Sistem Penerimaan"
-            />
-            <BaseInput
-              v-model="form.identitas.hero_title_highlight"
-              label="Judul Sorotan Hijau"
-              placeholder="Santri Baru (PSB)"
-            />
-          </div>
-
+          <BaseInput
+            v-model="form.identitas.hero_title_prefix"
+            label="Awalan Judul Hero"
+            placeholder="Sistem Penerimaan"
+          />
+          <BaseInput
+            v-model="form.identitas.hero_title_highlight"
+            label="Judul Sorotan Aksen"
+            placeholder="Santri Baru (PSB)"
+          />
           <BaseInput
             v-model="form.identitas.hero_badge_gelombang"
-            label="Teks Label Gelombang / Status Pendaftaran"
+            label="Lencana Gelombang di Atas Judul"
             placeholder="TELAH DIBUKA PENDAFTARAN TAHUN AJARAN 2027/2028"
           />
-
-          <div>
-            <label class="block text-xs font-semibold text-base-content/80 mb-1.5">
-              Deskripsi Singkat Sambutan Hero
-            </label>
+          <BaseInput
+            v-model="form.identitas.cta_primary_text"
+            label="Teks Tombol Utama (CTA)"
+            placeholder="Daftar Santri Baru"
+          />
+          <div class="md:col-span-2">
+            <label class="label text-xs font-semibold text-base-content/70">Deskripsi Pengantar Hero</label>
             <textarea
               v-model="form.identitas.hero_desc"
               rows="3"
-              class="textarea textarea-bordered w-full rounded-xl text-sm focus:outline-primary bg-base-100"
-              placeholder="Deskripsi sambutan pesantren..."
-            ></textarea>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <BaseInput
-              v-model="form.identitas.cta_primary_text"
-              label="Teks Tombol Aksi Utama"
-              placeholder="Daftar Santri Baru"
-            />
-            <BaseInput
-              v-model="form.identitas.cta_secondary_text"
-              label="Teks Tombol Kedua"
-              placeholder="Cek Status Pendaftaran"
-            />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-base-content/80 mb-1.5">
-              Teks Pengumuman Berjalan (Marquee Banner)
-            </label>
-            <input
-              v-model="form.identitas.marquee_announcement"
-              type="text"
-              class="input input-bordered w-full rounded-xl text-sm focus:outline-primary bg-base-100"
-              placeholder="Teks pengumuman penting yang berjalan di atas layar..."
+              class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
+              placeholder="Tuliskan gambaran umum pesantren..."
             />
           </div>
         </div>
       </BaseCard>
     </div>
 
-    <!-- ==================== TAB 2: STATISTIK ==================== -->
+    <!-- ==================== TAB 2: BAR PENGUMUMAN ==================== -->
+    <div v-show="activeTab === 'pengumuman'" class="space-y-6">
+      <BaseCard title="Pengaturan Bar Pengumuman (Top Banner)">
+        <div class="space-y-5">
+          <div class="flex items-center justify-between p-4 bg-base-200/50 rounded-2xl border border-base-300">
+            <div>
+              <p class="font-bold text-sm text-base-content">Tampilkan Bar Pengumuman di Atas Navbar</p>
+              <p class="text-xs text-base-content/65">Jika aktif, bar pengumuman elegan akan muncul di posisi teratas landing page.</p>
+            </div>
+            <input
+              v-model="form.pengumuman.aktif"
+              type="checkbox"
+              class="toggle toggle-primary"
+            />
+          </div>
+
+          <div v-if="form.pengumuman.aktif" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <BaseSelect
+              v-model="form.pengumuman.style"
+              label="Tema & Warna Bar Pengumuman"
+              :options="announcementStyles"
+            />
+            <BaseInput
+              v-model="form.pengumuman.badge_text"
+              label="Teks Lencana (Badge)"
+              placeholder="INFO RESMI"
+            />
+            <div class="md:col-span-2">
+              <label class="label text-xs font-semibold text-base-content/70">Isi Pengumuman / Pesan Berjalan</label>
+              <textarea
+                v-model="form.pengumuman.teks"
+                rows="3"
+                class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
+                placeholder="Tuliskan pengumuman resmi pendaftaran santri baru..."
+              />
+            </div>
+          </div>
+        </div>
+      </BaseCard>
+    </div>
+
+    <!-- ==================== TAB 3: STATISTIK ==================== -->
     <div v-show="activeTab === 'stats'" class="space-y-6">
-      <BaseCard
-        title="4 Kartu Angka Statistik Metrik (Hero Counter)"
-        subtitle="Angka ini akan dianimasikan naik secara otomatis saat halaman dibuka"
-      >
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+      <BaseCard title="Angka Metrik & Statistik Utama">
+        <p class="text-xs text-base-content/65 mb-4">
+          Statistik ini ditampilkan di kartu sorotan Hero dengan animasi penghitung angka otomatis.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <BaseInput
             v-model="form.stats.tahun_pengabdian"
-            label="Tahun Pengabdian (Teks/Angka)"
+            label="Tahun Pengabdian"
             placeholder="270+"
           />
           <BaseInput
             v-model="form.stats.alumni_tersebar"
-            label="Jumlah Alumni Tersebar"
+            label="Alumni & Santri Tersebar"
             placeholder="15.000+"
           />
           <BaseInput
             v-model="form.stats.dewan_asatidz"
-            label="Dewan Guru & Masyayikh"
+            label="Jumlah Dewan Asatidz / Kiai"
             placeholder="120+"
           />
           <BaseInput
             v-model="form.stats.unit_pendidikan"
-            label="Unit Lembaga Pendidikan"
+            label="Jumlah Unit Pendidikan Terpadu"
             placeholder="8 Lembaga"
+          />
+          <BaseInput
+            v-model="form.stats.tahun_ajaran"
+            label="Tahun Ajaran Aktif PSB"
+            placeholder="2027/2028"
           />
         </div>
       </BaseCard>
     </div>
 
-    <!-- ==================== TAB 3: VISI & MISI ==================== -->
+    <!-- ==================== TAB 4: VISI & MISI ==================== -->
     <div v-show="activeTab === 'visi_misi'" class="space-y-6">
-      <BaseCard title="Visi Resmi Pesantren">
-        <div>
-          <label class="block text-xs font-semibold text-base-content/80 mb-1.5">
-            Pernyataan Visi Utama
-          </label>
-          <textarea
-            v-model="form.visi_misi.visi"
-            rows="3"
-            class="textarea textarea-bordered w-full rounded-xl text-sm focus:outline-primary bg-base-100 font-medium"
-            placeholder="Visi pesantren..."
-          ></textarea>
-        </div>
+      <BaseCard title="Visi Pesantren">
+        <label class="label text-xs font-semibold text-base-content/70">Rumusan Visi Pondok Pesantren Qomaruddin</label>
+        <textarea
+          v-model="form.visi_misi.visi"
+          rows="3"
+          class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
+        />
       </BaseCard>
 
-      <BaseCard title="Daftar 6 Butir Misi Pesantren">
+      <BaseCard title="Daftar Butir Misi Pesantren">
         <div class="space-y-4">
           <div
-            v-for="(m, idx) in form.visi_misi.misi"
+            v-for="(misi, idx) in form.visi_misi.misi"
             :key="idx"
-            class="p-4 rounded-2xl bg-base-200/50 border border-base-300 space-y-3"
+            class="p-4 bg-base-200/50 rounded-2xl border border-base-300 relative space-y-3"
           >
-            <div class="flex items-center justify-between gap-3">
-              <span class="badge badge-primary font-bold font-mono">Misi {{ m.nomor }}</span>
-              <BaseInput
-                v-model="m.judul"
-                class="flex-1"
-                placeholder="Judul Misi"
+            <div class="flex items-center justify-between">
+              <span class="badge bg-emerald-600 text-white font-bold text-xs">Misi {{ misi.nomor || (idx + 1) }}</span>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs text-error"
+                @click="removeMisi(idx)"
+              >
+                <Trash2 class="w-3.5 h-3.5" />
+                <span>Hapus</span>
+              </button>
+            </div>
+            <BaseInput
+              v-model="misi.judul"
+              label="Judul Pokok Misi"
+            />
+            <div>
+              <label class="label text-xs font-semibold text-base-content/70">Uraian Misi</label>
+              <textarea
+                v-model="misi.desc"
+                rows="2"
+                class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
               />
             </div>
-            <div>
-              <textarea
-                v-model="m.desc"
-                rows="2"
-                class="textarea textarea-bordered w-full rounded-xl text-xs focus:outline-primary bg-base-100"
-                placeholder="Penjelasan misi..."
-              ></textarea>
-            </div>
           </div>
+
+          <BaseButton variant="outline" size="sm" @click="addMisi">
+            <template #icon-left><Plus class="w-4 h-4" /></template>
+            Tambah Butir Misi
+          </BaseButton>
         </div>
       </BaseCard>
     </div>
 
-    <!-- ==================== TAB 4: PROGRAM PENDIDIKAN ==================== -->
+    <!-- ==================== TAB 5: PROGRAM & KEUNGGULAN ==================== -->
     <div v-show="activeTab === 'program'" class="space-y-6">
-      <BaseCard
-        title="Program Pendidikan Unggulan Pesantren"
-        subtitle="Program unggulan yang ditampilkan pada kartu-kartu berbingkai di landing page"
-      >
+      <!-- Program Unggulan -->
+      <BaseCard title="Program Pendidikan Unggulan">
+        <div class="space-y-4">
+          <div
+            v-for="(prog, idx) in form.program"
+            :key="prog.id"
+            class="p-4 bg-base-200/50 rounded-2xl border border-base-300 space-y-3"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-base-content">Program #{{ idx + 1 }}</span>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs text-error"
+                @click="removeProgram(idx)"
+              >
+                <Trash2 class="w-3.5 h-3.5" />
+                <span>Hapus</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <BaseInput
+                v-model="prog.nama"
+                label="Nama Program"
+                class="sm:col-span-1"
+              />
+              <BaseSelect
+                v-model="prog.icon"
+                label="Ikon Lucide"
+                :options="iconOptions"
+              />
+              <BaseSelect
+                v-model="prog.color"
+                label="Warna Aksen Ikon"
+                :options="colorOptions"
+              />
+            </div>
+            <div>
+              <label class="label text-xs font-semibold text-base-content/70">Deskripsi Program</label>
+              <textarea
+                v-model="prog.desc"
+                rows="2"
+                class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
+              />
+            </div>
+          </div>
+
+          <BaseButton variant="outline" size="sm" @click="addProgram">
+            <template #icon-left><Plus class="w-4 h-4" /></template>
+            Tambah Program Baru
+          </BaseButton>
+        </div>
+      </BaseCard>
+
+      <!-- Keunggulan Pesantren -->
+      <BaseCard title="Keunggulan & Karakter Pesantren">
+        <div class="space-y-4">
+          <div
+            v-for="(kg, idx) in form.keunggulan"
+            :key="kg.id"
+            class="p-4 bg-base-200/50 rounded-2xl border border-base-300 space-y-3"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-base-content">Keunggulan #{{ idx + 1 }}</span>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs text-error"
+                @click="removeKeunggulan(idx)"
+              >
+                <Trash2 class="w-3.5 h-3.5" />
+                <span>Hapus</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <BaseInput
+                v-model="kg.judul"
+                label="Judul Keunggulan"
+                class="sm:col-span-1"
+              />
+              <BaseSelect
+                v-model="kg.icon"
+                label="Pilihan Ikon"
+                :options="iconOptions"
+              />
+              <BaseSelect
+                v-model="kg.color"
+                label="Warna Ikon"
+                :options="colorOptions"
+              />
+            </div>
+            <div>
+              <label class="label text-xs font-semibold text-base-content/70">Deskripsi Ringkas</label>
+              <textarea
+                v-model="kg.desc"
+                rows="2"
+                class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
+              />
+            </div>
+          </div>
+
+          <BaseButton variant="outline" size="sm" @click="addKeunggulan">
+            <template #icon-left><Plus class="w-4 h-4" /></template>
+            Tambah Keunggulan Baru
+          </BaseButton>
+        </div>
+      </BaseCard>
+    </div>
+
+    <!-- ==================== TAB 6: FASILITAS (+UPLOAD FOTO GALERI) ==================== -->
+    <div v-show="activeTab === 'fasilitas'" class="space-y-6">
+      <BaseCard title="Fasilitas Pondok Pesantren (Bisa Upload Foto dari Galeri)">
+        <p class="text-xs text-base-content/65 mb-4">
+          Anda dapat memilih foto asli fasilitas dari galeri laptop atau kamera smartphone. Gambar otomatis dikompresi agar ringan dan tampil estetik. Jika foto tidak diunggah, sistem otomatis menampilkan ikon vektor yang Anda pilih.
+        </p>
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div
-            v-for="(p, idx) in form.program"
-            :key="p.id"
-            class="p-4 rounded-2xl bg-base-200/50 border border-base-300 space-y-3"
+            v-for="(fas, idx) in form.fasilitas"
+            :key="fas.id"
+            class="p-4 bg-base-200/50 rounded-2xl border border-base-300 space-y-4 flex flex-col justify-between"
           >
-            <div class="flex items-center gap-2">
-              <span class="badge badge-neutral font-bold font-mono">0{{ idx + 1 }}</span>
-              <BaseInput
-                v-model="p.nama"
-                class="flex-1"
-                label="Nama Program"
-                placeholder="Nama Program"
-              />
+            <!-- Header Card Fasilitas -->
+            <div class="flex items-center justify-between border-b border-base-300 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="badge badge-primary font-bold text-xs">#{{ idx + 1 }}</span>
+                <span class="font-bold text-sm text-base-content">{{ fas.nama || 'Fasilitas' }}</span>
+              </div>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs text-error"
+                @click="removeFacility(idx)"
+              >
+                <Trash2 class="w-3.5 h-3.5" />
+                <span>Hapus</span>
+              </button>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-base-content/80 mb-1">
-                Deskripsi Program
+
+            <!-- Preview Foto / Ikon -->
+            <div class="relative w-full h-40 bg-base-300/40 rounded-xl overflow-hidden flex items-center justify-center border border-base-300">
+              <img
+                v-if="fas.image"
+                :src="fas.image"
+                :alt="fas.nama"
+                class="w-full h-full object-cover"
+              />
+              <div v-else class="text-center p-4 text-base-content/40">
+                <School class="w-10 h-10 mx-auto mb-1 text-emerald-600" />
+                <span class="text-xs font-semibold block">Belum ada foto galeri</span>
+                <span class="text-[10px] block text-base-content/50">Menampilkan ikon fallback</span>
+              </div>
+
+              <!-- Overlay Badge Foto Aktif -->
+              <span
+                v-if="fas.image"
+                class="absolute top-2 right-2 badge badge-success text-[10px] font-bold shadow-md"
+              >
+                Foto Galeri Terpasang
+              </span>
+            </div>
+
+            <!-- Upload Photo Control -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="btn btn-xs sm:btn-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl gap-1.5 cursor-pointer shadow-sm">
+                <Upload class="w-3.5 h-3.5" />
+                <span>{{ fas.image ? 'Ganti Foto' : 'Pilih Foto Galeri' }}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  class="hidden"
+                  @change="(e) => handleFacilityImageUpload(e, idx)"
+                />
               </label>
-              <textarea
-                v-model="p.desc"
-                rows="3"
-                class="textarea textarea-bordered w-full rounded-xl text-xs focus:outline-primary bg-base-100"
-                placeholder="Deskripsi program..."
-              ></textarea>
+
+              <button
+                v-if="fas.image"
+                type="button"
+                class="btn btn-xs sm:btn-sm btn-ghost text-error hover:bg-error/10 rounded-xl gap-1"
+                @click="removeFacilityImage(idx)"
+              >
+                <Trash2 class="w-3.5 h-3.5" />
+                <span>Hapus Foto</span>
+              </button>
+            </div>
+
+            <!-- Form Inputs -->
+            <div class="space-y-3">
+              <BaseInput
+                v-model="fas.nama"
+                label="Nama Fasilitas"
+                placeholder="Masjid Jami' Qomaruddin"
+              />
+              <div class="grid grid-cols-2 gap-2">
+                <BaseSelect
+                  v-model="fas.icon"
+                  label="Ikon Alternatif"
+                  :options="iconOptions"
+                />
+                <BaseSelect
+                  v-model="fas.color"
+                  label="Warna Ikon"
+                  :options="colorOptions"
+                />
+              </div>
+              <div>
+                <label class="label text-xs font-semibold text-base-content/70">Deskripsi Fasilitas</label>
+                <textarea
+                  v-model="fas.desc"
+                  rows="2"
+                  class="textarea textarea-bordered w-full rounded-xl text-xs bg-base-100"
+                  placeholder="Deskripsi singkat fasilitas..."
+                />
+              </div>
             </div>
           </div>
+        </div>
+
+        <div class="pt-4">
+          <BaseButton variant="outline" size="sm" @click="addFacility">
+            <template #icon-left><Plus class="w-4 h-4" /></template>
+            Tambah Fasilitas Baru
+          </BaseButton>
         </div>
       </BaseCard>
     </div>
 
-    <!-- ==================== TAB 5: FASILITAS (UPLOAD FOTO DARI GALERI) ==================== -->
-    <div v-show="activeTab === 'fasilitas'" class="space-y-6">
-      <div class="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold text-base-content">
-            Fasilitas Pesantren (Dapat Upload Foto dari Galeri)
-          </h2>
-          <p class="text-xs text-base-content/65">
-            Unggah foto gedung, asrama, masjid, atau lab dari galeri Anda. Foto akan otomatis menjadi latar belakang kartu fasilitas.
-          </p>
-        </div>
-        <BaseButton variant="primary" size="sm" @click="addFacility">
-          <template #icon-left>
-            <Plus class="w-4 h-4" />
-          </template>
-          Tambah Fasilitas
-        </BaseButton>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div
-          v-for="(f, idx) in form.fasilitas"
-          :key="f.id || idx"
-          class="card bg-base-100 border border-base-300 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between"
-        >
-          <!-- Photo Preview Container -->
-          <div class="relative h-44 bg-base-200 border-b border-base-300 flex items-center justify-center overflow-hidden group">
-            <!-- If Image is Uploaded -->
-            <img
-              v-if="f.image"
-              :src="f.image"
-              :alt="f.nama"
-              class="w-full h-full object-cover group-hover:scale-105 transition-all duration-300"
-            />
-            <!-- If No Image (Default Icon Placeholder) -->
-            <div v-else class="flex flex-col items-center justify-center text-base-content/50 p-4 text-center">
-              <ImageIcon class="w-10 h-10 mb-1 opacity-40 text-emerald-600" />
-              <span class="text-xs font-semibold">Belum ada foto galeri</span>
-              <span class="text-[10px] text-base-content/60">Klik tombol di bawah untuk unggah foto</span>
-            </div>
-
-            <!-- Remove Photo Pill Button if image exists -->
-            <button
-              v-if="f.image"
-              type="button"
-              class="absolute top-2 right-2 btn btn-xs btn-circle btn-error text-white shadow-md"
-              title="Hapus foto ini"
-              @click="removeFacilityImage(idx)"
-            >
-              <Trash2 class="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <!-- Card Inputs -->
-          <div class="p-4 space-y-3 flex-1">
-            <BaseInput
-              v-model="f.nama"
-              label="Nama Fasilitas"
-              placeholder="Contoh: Masjid Jami' Qomaruddin"
-            />
-            <div>
-              <label class="block text-xs font-semibold text-base-content/80 mb-1">
-                Keterangan Singkat
-              </label>
-              <textarea
-                v-model="f.desc"
-                rows="2"
-                class="textarea textarea-bordered w-full rounded-xl text-xs focus:outline-primary bg-base-100"
-                placeholder="Keterangan fasilitas..."
-              ></textarea>
-            </div>
-
-            <!-- Upload from Gallery Trigger -->
-            <div>
-              <label class="block text-xs font-semibold text-base-content/80 mb-1">
-                Foto Galeri (JPG / PNG)
-              </label>
-              <label
-                class="cursor-pointer border-2 border-dashed border-base-300 hover:border-emerald-500 rounded-xl p-2.5 flex items-center justify-center gap-2 text-xs font-semibold text-base-content/70 hover:text-emerald-600 transition-colors bg-base-200/50"
-              >
-                <Upload class="w-4 h-4" />
-                <span>{{ f.image ? 'Ganti Foto dari Galeri' : 'Pilih Foto dari Galeri' }}</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  class="hidden"
-                  @change="handleFacilityImageUpload($event, idx)"
-                />
-              </label>
-            </div>
-          </div>
-
-          <!-- Bottom Footer Delete Button -->
-          <div class="p-3 bg-base-200/40 border-t border-base-300 flex items-center justify-between">
-            <span class="text-[11px] font-mono text-base-content/60">Fasilitas #{{ idx + 1 }}</span>
-            <button
-              type="button"
-              class="btn btn-ghost btn-xs text-error gap-1 hover:bg-error/10"
-              @click="removeFacility(idx)"
-            >
-              <Trash2 class="w-3.5 h-3.5" />
-              <span>Hapus</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== TAB 6: AKTIVITAS (UPLOAD FOTO DARI GALERI) ==================== -->
+    <!-- ==================== TAB 7: AKTIVITAS (+UPLOAD FOTO GALERI) ==================== -->
     <div v-show="activeTab === 'aktivitas'" class="space-y-6">
-      <div class="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold text-base-content">
-            Aktivitas & Tradisi Santri (Dapat Upload Foto dari Galeri)
-          </h2>
-          <p class="text-xs text-base-content/65">
-            Unggah foto dokumentasi pengajian, ziarah, seni hadrah, atau olahraga santri langsung dari galeri HP / laptop.
-          </p>
-        </div>
-        <BaseButton variant="primary" size="sm" @click="addActivity">
-          <template #icon-left>
-            <Plus class="w-4 h-4" />
-          </template>
-          Tambah Aktivitas
-        </BaseButton>
-      </div>
+      <BaseCard title="Aktivitas & Tradisi Keseharian Santri (Bisa Upload Foto dari Galeri)">
+        <p class="text-xs text-base-content/65 mb-4">
+          Unggah dokumentasi nyata pengajian kitab, ziarah, seni hadrah, atau kegiatan santri lainnya dari memori perangkat.
+        </p>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div
-          v-for="(a, idx) in form.aktivitas"
-          :key="a.id || idx"
-          class="card bg-base-100 border border-base-300 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between"
-        >
-          <!-- Photo Preview Container -->
-          <div class="relative h-44 bg-base-200 border-b border-base-300 flex items-center justify-center overflow-hidden group">
-            <!-- If Image is Uploaded -->
-            <img
-              v-if="a.image"
-              :src="a.image"
-              :alt="a.nama"
-              class="w-full h-full object-cover group-hover:scale-105 transition-all duration-300"
-            />
-            <!-- If No Image -->
-            <div v-else class="flex flex-col items-center justify-center text-base-content/50 p-4 text-center">
-              <ImageIcon class="w-10 h-10 mb-1 opacity-40 text-emerald-600" />
-              <span class="text-xs font-semibold">Belum ada foto galeri</span>
-              <span class="text-[10px] text-base-content/60">Klik tombol di bawah untuk unggah foto</span>
-            </div>
-
-            <!-- Remove Photo Pill Button if image exists -->
-            <button
-              v-if="a.image"
-              type="button"
-              class="absolute top-2 right-2 btn btn-xs btn-circle btn-error text-white shadow-md"
-              title="Hapus foto ini"
-              @click="removeActivityImage(idx)"
-            >
-              <Trash2 class="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <!-- Card Inputs -->
-          <div class="p-4 space-y-3 flex-1">
-            <BaseInput
-              v-model="a.nama"
-              label="Nama Aktivitas / Kegiatan"
-              placeholder="Contoh: Kajian Kitab Salaf Rutin"
-            />
-            <div>
-              <label class="block text-xs font-semibold text-base-content/80 mb-1">
-                Keterangan Singkat Kegiatan
-              </label>
-              <textarea
-                v-model="a.desc"
-                rows="2"
-                class="textarea textarea-bordered w-full rounded-xl text-xs focus:outline-primary bg-base-100"
-                placeholder="Keterangan aktivitas santri..."
-              ></textarea>
-            </div>
-
-            <!-- Upload from Gallery Trigger -->
-            <div>
-              <label class="block text-xs font-semibold text-base-content/80 mb-1">
-                Foto Dokumentasi Galeri
-              </label>
-              <label
-                class="cursor-pointer border-2 border-dashed border-base-300 hover:border-emerald-500 rounded-xl p-2.5 flex items-center justify-center gap-2 text-xs font-semibold text-base-content/70 hover:text-emerald-600 transition-colors bg-base-200/50"
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div
+            v-for="(akt, idx) in form.aktivitas"
+            :key="akt.id"
+            class="p-4 bg-base-200/50 rounded-2xl border border-base-300 space-y-4 flex flex-col justify-between"
+          >
+            <!-- Header Card Aktivitas -->
+            <div class="flex items-center justify-between border-b border-base-300 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="badge badge-primary font-bold text-xs">#{{ idx + 1 }}</span>
+                <span class="font-bold text-sm text-base-content">{{ akt.nama || 'Aktivitas' }}</span>
+              </div>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs text-error"
+                @click="removeActivity(idx)"
               >
-                <Upload class="w-4 h-4" />
-                <span>{{ a.image ? 'Ganti Foto dari Galeri' : 'Pilih Foto dari Galeri' }}</span>
+                <Trash2 class="w-3.5 h-3.5" />
+                <span>Hapus</span>
+              </button>
+            </div>
+
+            <!-- Preview Foto / Ikon -->
+            <div class="relative w-full h-40 bg-base-300/40 rounded-xl overflow-hidden flex items-center justify-center border border-base-300">
+              <img
+                v-if="akt.image"
+                :src="akt.image"
+                :alt="akt.nama"
+                class="w-full h-full object-cover"
+              />
+              <div v-else class="text-center p-4 text-base-content/40">
+                <Activity class="w-10 h-10 mx-auto mb-1 text-emerald-600" />
+                <span class="text-xs font-semibold block">Belum ada foto kegiatan</span>
+                <span class="text-[10px] block text-base-content/50">Menampilkan ikon fallback</span>
+              </div>
+
+              <!-- Overlay Badge Foto Aktif -->
+              <span
+                v-if="akt.image"
+                class="absolute top-2 right-2 badge badge-success text-[10px] font-bold shadow-md"
+              >
+                Foto Kegiatan Terpasang
+              </span>
+            </div>
+
+            <!-- Upload Photo Control -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="btn btn-xs sm:btn-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl gap-1.5 cursor-pointer shadow-sm">
+                <Upload class="w-3.5 h-3.5" />
+                <span>{{ akt.image ? 'Ganti Foto' : 'Pilih Foto Galeri' }}</span>
                 <input
                   type="file"
                   accept="image/*"
                   class="hidden"
-                  @change="handleActivityImageUpload($event, idx)"
+                  @change="(e) => handleActivityImageUpload(e, idx)"
                 />
               </label>
+
+              <button
+                v-if="akt.image"
+                type="button"
+                class="btn btn-xs sm:btn-sm btn-ghost text-error hover:bg-error/10 rounded-xl gap-1"
+                @click="removeActivityImage(idx)"
+              >
+                <Trash2 class="w-3.5 h-3.5" />
+                <span>Hapus Foto</span>
+              </button>
+            </div>
+
+            <!-- Form Inputs -->
+            <div class="space-y-3">
+              <BaseInput
+                v-model="akt.nama"
+                label="Nama Aktivitas / Tradisi"
+                placeholder="Kajian Kitab Salaf Rutin"
+              />
+              <div class="grid grid-cols-2 gap-2">
+                <BaseSelect
+                  v-model="akt.icon"
+                  label="Ikon Alternatif"
+                  :options="iconOptions"
+                />
+                <BaseSelect
+                  v-model="akt.color"
+                  label="Warna Ikon"
+                  :options="colorOptions"
+                />
+              </div>
+              <div>
+                <label class="label text-xs font-semibold text-base-content/70">Deskripsi Aktivitas</label>
+                <textarea
+                  v-model="akt.desc"
+                  rows="2"
+                  class="textarea textarea-bordered w-full rounded-xl text-xs bg-base-100"
+                  placeholder="Deskripsi kegiatan santri..."
+                />
+              </div>
             </div>
           </div>
-
-          <!-- Bottom Footer Delete Button -->
-          <div class="p-3 bg-base-200/40 border-t border-base-300 flex items-center justify-between">
-            <span class="text-[11px] font-mono text-base-content/60">Kegiatan #{{ idx + 1 }}</span>
-            <button
-              type="button"
-              class="btn btn-ghost btn-xs text-error gap-1 hover:bg-error/10"
-              @click="removeActivity(idx)"
-            >
-              <Trash2 class="w-3.5 h-3.5" />
-              <span>Hapus</span>
-            </button>
-          </div>
         </div>
-      </div>
+
+        <div class="pt-4">
+          <BaseButton variant="outline" size="sm" @click="addActivity">
+            <template #icon-left><Plus class="w-4 h-4" /></template>
+            Tambah Aktivitas Baru
+          </BaseButton>
+        </div>
+      </BaseCard>
     </div>
 
-    <!-- ==================== TAB 7: PRESTASI & TESTIMONI ==================== -->
+    <!-- ==================== TAB 8: PRESTASI & TESTIMONI ==================== -->
     <div v-show="activeTab === 'prestasi_testimoni'" class="space-y-6">
-      <!-- Prestasi -->
-      <BaseCard title="Prestasi Santri & Lembaga">
+      <BaseCard title="Prestasi Santri & Ma'had">
         <div class="space-y-4">
           <div
             v-for="(pres, idx) in form.prestasi"
-            :key="pres.id || idx"
-            class="p-4 rounded-2xl bg-base-200/50 border border-base-300 space-y-3"
+            :key="pres.id"
+            class="p-4 bg-base-200/50 rounded-2xl border border-base-300 space-y-3"
           >
-            <BaseInput
-              v-model="pres.judul"
-              label="Judul Prestasi / Kejuaraan"
-              placeholder="Contoh: Juara 1 MQK Tingkat Jawa Timur"
-            />
-            <div>
-              <label class="block text-xs font-semibold text-base-content/80 mb-1">
-                Keterangan Singkat Prestasi
-              </label>
-              <textarea
-                v-model="pres.desc"
-                rows="2"
-                class="textarea textarea-bordered w-full rounded-xl text-xs focus:outline-primary bg-base-100"
-                placeholder="Keterangan prestasi santri..."
-              ></textarea>
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-base-content">Prestasi #{{ idx + 1 }}</span>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs text-error"
+                @click="form.prestasi.splice(idx, 1)"
+              >
+                <Trash2 class="w-3.5 h-3.5" />
+                <span>Hapus</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <BaseInput
+                v-model="pres.juara"
+                label="Gelar / Juara"
+                placeholder="Juara 1 MQK Nasional"
+                class="sm:col-span-1"
+              />
+              <BaseInput
+                v-model="pres.kategori"
+                label="Bidang / Lomba"
+                placeholder="Fathul Qorib Kemenag RI"
+                class="sm:col-span-1"
+              />
+              <BaseInput
+                v-model="pres.tahun"
+                label="Tahun"
+                placeholder="2025"
+                class="sm:col-span-1"
+              />
             </div>
           </div>
+
+          <BaseButton
+            variant="outline"
+            size="sm"
+            @click="form.prestasi.push({ id: `pres-${Date.now()}`, juara: 'Juara Baru', kategori: 'Bidang Lomba', tahun: '2026' })"
+          >
+            <template #icon-left><Plus class="w-4 h-4" /></template>
+            Tambah Prestasi
+          </BaseButton>
         </div>
       </BaseCard>
 
-      <!-- Testimoni -->
-      <BaseCard
-        title="Ulasan & Testimoni Alumni / Wali Santri"
-        subtitle="Tampilkan pengalaman nyata orang tua dan alumni pondok"
-      >
-        <div class="flex justify-end mb-4">
-          <BaseButton variant="primary" size="xs" @click="addTestimoni">
-            <template #icon-left>
-              <Plus class="w-3.5 h-3.5" />
-            </template>
-            Tambah Testimoni
-          </BaseButton>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <BaseCard title="Testimoni Alumni & Wali Santri">
+        <div class="space-y-4">
           <div
-            v-for="(t, idx) in form.testimoni"
-            :key="t.id || idx"
-            class="p-4 rounded-2xl bg-base-200/50 border border-base-300 space-y-3 flex flex-col justify-between"
+            v-for="(testi, idx) in form.testimoni"
+            :key="testi.id"
+            class="p-4 bg-base-200/50 rounded-2xl border border-base-300 space-y-3"
           >
-            <div class="space-y-3">
-              <BaseInput
-                v-model="t.nama"
-                label="Nama Lengkap"
-                placeholder="Nama tokoh / wali"
-              />
-              <BaseInput
-                v-model="t.role"
-                label="Status / Profesi / Kota"
-                placeholder="Contoh: Wali Santri (Surabaya)"
-              />
-              <div>
-                <label class="block text-xs font-semibold text-base-content/80 mb-1">
-                  Isi Testimoni
-                </label>
-                <textarea
-                  v-model="t.text"
-                  rows="3"
-                  class="textarea textarea-bordered w-full rounded-xl text-xs focus:outline-primary bg-base-100"
-                  placeholder="Kesan dan pesan..."
-                ></textarea>
-              </div>
-            </div>
-
-            <div class="pt-2 border-t border-base-300 flex items-center justify-between">
-              <div class="flex items-center gap-1 text-amber-500">
-                <Star class="w-4 h-4 fill-amber-500" />
-                <span class="text-xs font-bold text-base-content">5.0</span>
-              </div>
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-base-content">Testimoni #{{ idx + 1 }}</span>
               <button
                 type="button"
                 class="btn btn-ghost btn-xs text-error"
                 @click="removeTestimoni(idx)"
               >
-                Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      </BaseCard>
-    </div>
-
-    <!-- ==================== TAB 8: JADWAL PSB ==================== -->
-    <div v-show="activeTab === 'jadwal'" class="space-y-6">
-      <BaseCard
-        title="Jadwal Penting & Timeline PSB"
-        subtitle="Tabel tahapan pendaftaran santri baru yang tampil pada landing page"
-      >
-        <div class="flex justify-end mb-4">
-          <BaseButton variant="primary" size="xs" @click="addJadwal">
-            <template #icon-left>
-              <Plus class="w-3.5 h-3.5" />
-            </template>
-            Tambah Tahap Jadwal
-          </BaseButton>
-        </div>
-
-        <div class="space-y-3">
-          <div
-            v-for="(j, idx) in form.jadwal"
-            :key="j.id || idx"
-            class="p-4 rounded-2xl bg-base-200/50 border border-base-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-          >
-            <div class="flex-1 space-y-2">
-              <BaseInput
-                v-model="j.kegiatan"
-                label="Nama Tahapan / Agenda"
-                placeholder="Contoh: Pendaftaran Online Gelombang I"
-              />
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <BaseInput
-                  v-model="j.periode"
-                  label="Rentang Waktu / Tanggal"
-                  placeholder="01 Des 2026 – 28 Feb 2027"
-                />
-                <BaseInput
-                  v-model="j.status"
-                  label="Label Status"
-                  placeholder="Sedang Berlangsung / Akan Datang"
-                />
-              </div>
-            </div>
-
-            <div class="sm:self-end">
-              <button
-                type="button"
-                class="btn btn-ghost btn-sm text-error gap-1 hover:bg-error/10"
-                @click="removeJadwal(idx)"
-              >
-                <Trash2 class="w-4 h-4" />
+                <Trash2 class="w-3.5 h-3.5" />
                 <span>Hapus</span>
               </button>
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <BaseInput
+                v-model="testi.nama"
+                label="Nama Tokoh / Wali / Alumni"
+              />
+              <BaseInput
+                v-model="testi.angkatan"
+                label="Peran / Angkatan / Profesi"
+              />
+            </div>
+            <div>
+              <label class="label text-xs font-semibold text-base-content/70">Kutipan Testimoni</label>
+              <textarea
+                v-model="testi.teks"
+                rows="2"
+                class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
+              />
+            </div>
           </div>
+
+          <BaseButton variant="outline" size="sm" @click="addTestimoni">
+            <template #icon-left><Plus class="w-4 h-4" /></template>
+            Tambah Testimoni Baru
+          </BaseButton>
         </div>
       </BaseCard>
     </div>
 
-    <!-- ==================== TAB 9: FAQ & KONTAK ==================== -->
-    <div v-show="activeTab === 'faq_kontak'" class="space-y-6">
-      <!-- FAQ -->
-      <BaseCard
-        title="Pertanyaan Umum (FAQ) Interaktif"
-        subtitle="Tanya jawab yang sering ditanyakan orang tua / calon santri"
-      >
-        <div class="flex justify-end mb-4">
-          <BaseButton variant="primary" size="xs" @click="addFaq">
-            <template #icon-left>
-              <Plus class="w-3.5 h-3.5" />
-            </template>
-            Tambah FAQ Baru
-          </BaseButton>
-        </div>
-
+    <!-- ==================== TAB 9: JADWAL PSB ==================== -->
+    <div v-show="activeTab === 'jadwal'" class="space-y-6">
+      <BaseCard title="Jadwal & Tahapan Gelombang PSB">
         <div class="space-y-4">
           <div
-            v-for="(item, idx) in form.faq"
-            :key="item.id || idx"
-            class="p-4 rounded-2xl bg-base-200/50 border border-base-300 space-y-3"
+            v-for="(jdw, idx) in form.jadwal"
+            :key="jdw.id"
+            class="p-4 bg-base-200/50 rounded-2xl border border-base-300 space-y-3"
           >
-            <div class="flex items-center justify-between gap-2">
-              <span class="badge badge-primary font-bold">FAQ #{{ idx + 1 }}</span>
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-base-content">Gelombang / Tahap #{{ idx + 1 }}</span>
               <button
                 type="button"
                 class="btn btn-ghost btn-xs text-error"
-                @click="removeFaq(idx)"
+                @click="removeJadwal(idx)"
               >
-                Hapus Pertanyaan Ini
+                <Trash2 class="w-3.5 h-3.5" />
+                <span>Hapus</span>
               </button>
             </div>
-
-            <BaseInput
-              v-model="item.q"
-              label="Pertanyaan"
-              placeholder="Contoh: Bagaimana cara mendaftar santri baru?"
-            />
-
-            <div>
-              <label class="block text-xs font-semibold text-base-content/80 mb-1">
-                Jawaban Lengkap
-              </label>
-              <textarea
-                v-model="item.a"
-                rows="3"
-                class="textarea textarea-bordered w-full rounded-xl text-xs focus:outline-primary bg-base-100"
-                placeholder="Tuliskan jawaban..."
-              ></textarea>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <BaseInput
+                v-model="jdw.kegiatan"
+                label="Nama Tahapan / Gelombang"
+                class="sm:col-span-2"
+              />
+              <BaseInput
+                v-model="jdw.periode"
+                label="Rentang Tanggal"
+              />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <BaseInput
+                v-model="jdw.status"
+                label="Status Teks Badge"
+                placeholder="Sedang Dibuka / Akan Datang"
+              />
+              <BaseSelect
+                v-model="jdw.badgeVariant"
+                label="Warna Status"
+                :options="[
+                  { label: 'Hijau (Success)', value: 'success' },
+                  { label: 'Kuning (Warning)', value: 'warning' },
+                  { label: 'Abu-abu (Neutral)', value: 'neutral' },
+                  { label: 'Biru (Primary)', value: 'primary' },
+                ]"
+              />
             </div>
           </div>
+
+          <BaseButton variant="outline" size="sm" @click="addJadwal">
+            <template #icon-left><Plus class="w-4 h-4" /></template>
+            Tambah Gelombang Baru
+          </BaseButton>
         </div>
       </BaseCard>
+    </div>
 
-      <!-- Informasi Kontak & Footer -->
-      <BaseCard title="Kontak Resmi Panitia PSB & Footer">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <!-- ==================== TAB 10: KONTAK & FAQ ==================== -->
+    <div v-show="activeTab === 'faq_kontak'" class="space-y-6">
+      <BaseCard title="Kontak Sekretariat Panitia PSB">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <BaseInput
             v-model="form.kontak.telepon_whatsapp"
-            label="Nomor WhatsApp Resmi Panitia PSB"
+            label="Nomor WhatsApp Panitia"
             placeholder="081234567890"
-          />
-          <BaseInput
-            v-model="form.kontak.email"
-            label="Email Resmi Panitia"
-            placeholder="psb@qomaruddin.ponpes.id"
           />
           <BaseInput
             v-model="form.kontak.telepon_kantor"
@@ -993,97 +1296,206 @@ const openPublicLandingPage = () => {
             placeholder="(031) 3949xxx"
           />
           <BaseInput
+            v-model="form.kontak.email"
+            label="Email Resmi PSB"
+            placeholder="psb@qomaruddin.ponpes.id"
+          />
+          <BaseInput
             v-model="form.kontak.jam_layanan"
-            label="Jam Layanan Kantor PSB"
+            label="Jam Layanan Kantor"
             placeholder="Setiap Hari (07.30 - 15.00 WIB)"
           />
-          <div class="md:col-span-2">
+          <div class="sm:col-span-2">
             <BaseInput
               v-model="form.kontak.alamat_lengkap"
               label="Alamat Lengkap Pesantren"
               placeholder="Jl. Raya Sampurnan No. 01, Bungah, Gresik"
             />
           </div>
-          <div class="md:col-span-2">
+          <div class="sm:col-span-2">
             <BaseInput
               v-model="form.kontak.link_gmaps"
-              label="Tautan Google Maps Lokasi Pesantren"
+              label="Tautan Google Maps Lokasi Pondok"
               placeholder="https://maps.google.com/..."
             />
           </div>
-          <div class="md:col-span-2">
+        </div>
+      </BaseCard>
+
+      <BaseCard title="Daftar Pertanyaan Umum (FAQ)">
+        <div class="space-y-4">
+          <div
+            v-for="(fq, idx) in form.faq"
+            :key="fq.id"
+            class="p-4 bg-base-200/50 rounded-2xl border border-base-300 space-y-3"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-base-content">Pertanyaan #{{ idx + 1 }}</span>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs text-error"
+                @click="removeFaq(idx)"
+              >
+                <Trash2 class="w-3.5 h-3.5" />
+                <span>Hapus</span>
+              </button>
+            </div>
             <BaseInput
-              v-model="form.kontak.cta_banner_title"
-              label="Judul Kotak Ajakan Bergabung (CTA Box)"
-              placeholder="Siap Menjadi Bagian dari Generasi Ulul Albab...?"
+              v-model="fq.q"
+              label="Pertanyaan"
             />
+            <div>
+              <label class="label text-xs font-semibold text-base-content/70">Jawaban</label>
+              <textarea
+                v-model="fq.a"
+                rows="2"
+                class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
+              />
+            </div>
           </div>
-          <div class="md:col-span-2">
-            <label class="block text-xs font-semibold text-base-content/80 mb-1">
-              Deskripsi Kotak Ajakan Bergabung (CTA Box)
-            </label>
-            <textarea
-              v-model="form.kontak.cta_banner_desc"
-              rows="2"
-              class="textarea textarea-bordered w-full rounded-xl text-xs focus:outline-primary bg-base-100"
-            ></textarea>
-          </div>
+
+          <BaseButton variant="outline" size="sm" @click="addFaq">
+            <template #icon-left><Plus class="w-4 h-4" /></template>
+            Tambah Pertanyaan FAQ
+          </BaseButton>
         </div>
       </BaseCard>
     </div>
 
-    <!-- ==================== TAB 10: TAMPILAN & TIPOGRAFI ==================== -->
+    <!-- ==================== TAB 11: TEMA, WARNA & TIPOGRAFI ==================== -->
     <div v-show="activeTab === 'tampilan'" class="space-y-6">
-      <BaseCard
-        title="Pengaturan Tipografi & Font Landing Page"
-        subtitle="Ubah jenis font keluarga utama website pendaftaran secara dinamis"
-      >
-        <div class="max-w-md space-y-4">
+      <BaseCard title="Tema Warna Aksen Global (Website Landing Page)">
+        <p class="text-xs text-base-content/65 mb-4">
+          Pilih palet warna aksen utama yang selaras dengan nilai-nilai pesantren. Warna ini akan diterapkan otomatis pada tombol utama, lencana, nomor statistik, dan highlight navigasi.
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div
+            v-for="color in colorOptions"
+            :key="color.value"
+            class="p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-center gap-3 select-none"
+            :class="
+              form.tampilan.theme_accent === color.value
+                ? 'border-emerald-600 bg-emerald-500/10 shadow-sm'
+                : 'border-base-300 bg-base-100 hover:border-base-content/30'
+            "
+            @click="form.tampilan.theme_accent = color.value"
+          >
+            <span class="w-6 h-6 rounded-full flex-shrink-0 shadow-sm" :class="color.bgClass" />
+            <div class="flex-1 min-w-0">
+              <span class="font-bold text-xs sm:text-sm text-base-content block truncate">{{ color.label.split('(')[0] }}</span>
+              <span class="text-[10px] text-base-content/60 block">{{ color.value }}</span>
+            </div>
+            <CheckCircle2
+              v-if="form.tampilan.theme_accent === color.value"
+              class="w-5 h-5 text-emerald-600 flex-shrink-0"
+            />
+          </div>
+        </div>
+      </BaseCard>
+
+      <BaseCard title="Tipografi & Jenis Font Landing Page">
+        <div class="space-y-4">
           <BaseSelect
             v-model="form.tampilan.font_family"
-            label="Pilihan Font Keluarga Utama"
+            label="Pilih Jenis Font Utama"
             :options="fontOptions"
           />
 
-          <div class="p-4 rounded-2xl bg-base-200/60 border border-base-300 space-y-2">
-            <span class="text-xs font-semibold text-base-content/70">Pratinjau Font Terpilih:</span>
-            <p
-              class="text-lg font-bold text-base-content"
-              :style="{ fontFamily: form.tampilan.font_family + ', sans-serif' }"
-            >
-              Pondok Pesantren Qomaruddin — Sampurnan Bungah Gresik
+          <!-- Live Font Preview -->
+          <div
+            class="p-5 bg-base-200/50 rounded-2xl border border-base-300 space-y-2"
+            :style="{ fontFamily: form.tampilan.font_family + ', sans-serif' }"
+          >
+            <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest block">Pratinjau Langsung Font: {{ form.tampilan.font_family }}</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-base-content">
+              Pondok Pesantren Qomaruddin — Melestarikan Tradisi Keilmuan Ulul Albab
+            </h2>
+            <p class="text-xs sm:text-sm text-base-content/80 leading-relaxed">
+              Mendidik generasi santri yang berwawasan kebangsaan, berakhlaqul karimah, mandiri dan menguasai kitab salaf serta teknologi modern.
             </p>
-            <p
-              class="text-xs text-base-content/80 leading-relaxed"
-              :style="{ fontFamily: form.tampilan.font_family + ', sans-serif' }"
-            >
-              The quick brown fox jumps over the lazy dog. 1234567890. Menuntut ilmu syar'i dan membina akhlaqul karimah generasi Ulul Albab.
-            </p>
+          </div>
+        </div>
+      </BaseCard>
+
+      <BaseCard title="Saklar Visibilitas Komponen Landing Page">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
+            <div>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Tampilkan Bagian Statistik Kilat</p>
+              <p class="text-[11px] text-base-content/60">Tahun pengabdian, alumni, asatidz, dan lembaga</p>
+            </div>
+            <input
+              v-model="form.tampilan.show_stats"
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+            />
+          </div>
+
+          <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
+            <div>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Tampilkan Bagian Fasilitas Pesantren</p>
+              <p class="text-[11px] text-base-content/60">Kartu masjid, asrama, lab komputer, poskestren</p>
+            </div>
+            <input
+              v-model="form.tampilan.show_fasilitas"
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+            />
+          </div>
+
+          <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
+            <div>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Tampilkan Bagian Aktivitas Santri</p>
+              <p class="text-[11px] text-base-content/60">Kajian salaf, ziarah maqbarah, hadrah banjari</p>
+            </div>
+            <input
+              v-model="form.tampilan.show_aktivitas"
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+            />
+          </div>
+
+          <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
+            <div>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Tampilkan Bagian Prestasi & Testimoni</p>
+              <p class="text-[11px] text-base-content/60">Trofi juara santri dan ulasan wali santri/alumni</p>
+            </div>
+            <input
+              v-model="form.tampilan.show_prestasi"
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+            />
           </div>
         </div>
       </BaseCard>
     </div>
 
-    <!-- Bottom Sticky Save Bar -->
-    <div class="sticky bottom-4 z-20 bg-base-100/90 backdrop-blur-md border border-base-300 rounded-2xl p-4 shadow-xl flex items-center justify-between gap-4">
-      <div class="flex items-center gap-2">
-        <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span class="text-xs sm:text-sm font-semibold text-base-content">
-          Mode CMS Aktif: Simpan perubahan untuk memperbarui tampilan web secara instan.
-        </span>
+    <!-- Sticky Bottom Save Bar -->
+    <div class="sticky bottom-4 z-30 bg-base-100/95 backdrop-blur-md border border-base-300 rounded-2xl p-4 shadow-xl flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2 text-xs text-base-content/70">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="hidden sm:inline">Perubahan siap disimpan ke sistem</span>
       </div>
 
       <div class="flex items-center gap-2">
+        <BaseButton
+          variant="outline"
+          size="sm"
+          @click="openPublicLandingPage"
+        >
+          <template #icon-left><ExternalLink class="w-4 h-4" /></template>
+          Buka Web Publik
+        </BaseButton>
+
         <BaseButton
           variant="primary"
           size="sm"
           :loading="isSaving"
           @click="handleSaveAll"
         >
-          <template #icon-left>
-            <Save class="w-4 h-4" />
-          </template>
-          Simpan Semua
+          <template #icon-left><Save class="w-4 h-4" /></template>
+          Simpan Semua Perubahan
         </BaseButton>
       </div>
     </div>

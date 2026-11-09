@@ -941,15 +941,23 @@ Untuk memenuhi kebutuhan pengelolaan konten publik pendaftaran santri baru secar
    - Saat admin memilih foto dari laptop atau kamera/galeri HP, foto langsung dikompresi dan ditayangkan pada thumbnail kartu sebelum disimpan.
    - Admin dapat menghapus foto kustom dan kembali menggunakan icon bawaan (*vector icon fallback*) dengan satu klik.
 
-### D. Konsumsi Data Dinamis di Landing Page Publik (`src/views/modules/pendaftaran/LandingPageView.vue`)
-1. **Rendering Dinamis Aset Gambar vs Icon**:
-   - Pada kartu Fasilitas dan Aktivitas Santri, kartu memeriksa ketersediaan `item.foto`:
-     - Jika terdapat foto galeri kustom: dirender sebagai gambar kartu berkualitas tinggi dengan badge status dan efek zoom hover halus.
-     - Jika foto belum diunggah: kartu otomatis jatuh (*graceful fallback*) ke render icon Lucide SVG resmi menggunakan kamus dinamis `resolveIcon(item.icon)`.
-2. **Binding Tipografi Global**:
-   - Elemen induk landing page menyematkan atribut `style="{ fontFamily: cmsStore.content.tampilan.font_family }"` sehingga seluruh teks, judul, dan tombol mengikuti preferensi visual yang diatur admin.
-3. **Pintasan Cepat CMS Floating Button**:
-   - Pengguna dengan hak akses panitia/admin yang sedang login akan melihat tombol melayang (*floating pill*) *"Edit di CMS"* di pojok kanan bawah landing page, memungkinkan navigasi kilat bolak-balik antara halaman publik dan panel admin.
+### D. Konsumsi Data Dinamis & Isolasi Total CMS dari Tampilan Publik (`LandingPageView.vue`)
+1. **Isolasi Penuh CMS (Zero Public Leakage)**:
+   - Sesuai standar tata letak profesional, seluruh tautan, tombol navbar, dan *floating button* CMS telah dieliminasi total dari halaman landing page publik.
+   - Panel CMS hanya dapat diakses dari dalam modul admin (`/modules/pendaftaran/cms`), menjaga tampilan publik tetap murni, elegan, dan steril bagi calon santri dan wali santri.
+2. **Redesain Total Bar Pengumuman (Ultra-Clean Sleek Banner)**:
+   - Mengganti tampilan banner lama yang kaku dengan desain modern minimalis:
+     - Efek gradasi halus berpadu palet warna yang dapat dipilih (Emerald Islami, Emas Amber, Biru Pesantren, Slate Gelap).
+     - Indikator beacon berkedip (*pulsing live dot*), lencana dengan kerning elegan, teks berita berjalan dengan jeda saat di-hover, serta tombol silang (*dismiss button*) untuk menutup banner.
+3. **Kustomisasi Logo & Foto Utama Kampus (Hero Showcase)**:
+   - **Logo Lembaga**: Admin dapat mengunggah logo resmi dari memori perangkat (laptop/HP) dengan pratinjau langsung, atau menggunakan ikon vektor bawaan dengan pilihan warna latar.
+   - **Foto Hero Pesantren**: Admin dapat mengunggah foto gerbang/gedung pesantren beresolusi tinggi yang otomatis dikompresi dan ditayangkan berdampingan dengan judul utama lengkap dengan overlay kartu statistik melayang.
+4. **Palet Warna Aksen Dinamis & Warna Ikon Per Komponen**:
+   - Mendukung 6 varian warna aksen global (*Emerald, Amber, Sky, Teal, Indigo, Rose*) yang secara otomatis memengaruhi tombol aksi utama, lencana sorotan, nomor statistik, dan navbar brand.
+   - Setiap kartu Fasilitas, Aktivitas, Program, dan Keunggulan memiliki pemilih warna ikon tersendiri (*per-item icon coloring*) agar tampilan visual tetap kaya dan harmonis.
+5. **Dukungan Tipografi Multi-Font**:
+   - Terintegrasi dengan Google Fonts yang memuat jenis font modern dan berwibawa: *Plus Jakarta Sans*, *Inter*, *Poppins*, *Outfit*, *DM Sans*, dan font kaligrafi pesantren *Amiri*.
+
 
 
 

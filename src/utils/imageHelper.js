@@ -54,3 +54,4 @@ export function compressImage(file, maxWidth = 1000, maxHeight = 750, quality = 
     reader.readAsDataURL(file)
   })
 }
+
