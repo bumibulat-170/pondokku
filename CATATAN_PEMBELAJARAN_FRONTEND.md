@@ -611,3 +611,51 @@ Untuk menjaga batas tanggung jawab domain (*Domain Boundary Decoupling*) yang ke
   1. *Card "20 Santri Baru - 15 berkas pendaftar menunggu konfirmasi kelengkapan dokumen"*
   2. *Card "3 Calon Santri - dalam antrean wawancara & tes baca Al-Qur'an"*
 - Menghapus dependency service yang tidak relevan (`pendaftaranService`) dari Dashboard Buku Induk, sehingga beban request jaringan dashboard lebih ringan dan terfokus murni pada statistik santri aktif, alumni lulus, rombel madin, dan hunian kamar asrama.
+
+---
+
+## 15. Pembangunan Tampilan Publik Modul PSB (SPMB Landing Page Mandiri Terpadu)
+
+Sesuai rancangan referensi tim di lapangan, telah dibangun tampilan luar (*public-facing landing page*) untuk sistem **Penerimaan Santri / Murid Baru (SPMB / PSB)** pada [`LandingPageView.vue`](file:///d:/Projek/PROJEK%20REAL/Projek%20pondok/Buku%20Induk%20Pondok/src/views/modules/pendaftaran/LandingPageView.vue) yang terhubung langsung ke rute `/pendaftaran`:
+
+### A. Keselarasan Tema & Desain (Unified Framework & Components)
+1. **Palet Warna & Tipografi:**
+   - Nuansa warna dasar kertas hangat (*soft warm cream paper tone* `#faf8f5` pada mode terang dan adaptif `base-200` pada mode gelap).
+   - Aksen utama hijau zamrud Islam (*Islamic forest emerald green* `emerald-600` / `emerald-700`).
+   - Tipografi judul bergaya serif agung (*prestige serif typography*) untuk mencerminkan identitas madrasah/pesantren unggulan.
+2. **Komponen Resmi & Desain Sistem:**
+   - Tetap menggunakan komponen baku dari `@/components/base` (`BaseButton`, `BaseInput`, `BaseSelect`, `BaseModal`, `BaseBadge`) serta ikon resmi Lucide.
+   - Mendukung penuh *theme switcher* (Light / Dark mode) secara *seamless*.
+
+### B. Struktur Lengkap 14 Bagian Halaman Publik
+1. **Header & Sticky Navbar:**
+   - Logo madrasah/pesantren, identitas nama lembaga, tautan navigasi mulus (*smooth scrolling* ke masing-masing *section*), tombol Login Petugas, dan tombol Daftar Cepat.
+   - Dilengkapi *mobile hamburger menu* yang responsif di smartphone.
+2. **Hero Section & Highlight Statistik:**
+   - Tag resmi tahun ajaran aktif, salam pembuka Islami (*Basmalah & Assalamu'alaikum*).
+   - Judul utama SPMB dengan penekanan akronim.
+   - Kartu statistik sorotan (*Tahun Pengabdian, Alumni Tersebar, Tenaga Pendidik, Penghargaan*) dan *badge* Terakreditasi A — Unggul.
+3. **Mengapa Memilih Kami (Kenapa Kami):**
+   - 6 pilar keunggulan (Nilai-Nilai Islami, Keunggulan Akademik, Guru Profesional, Pendidikan Karakter, Pembelajaran Modern, Lingkungan Aman) dengan daftar periksa detail.
+4. **Program Pendidikan Kami (Program Unggulan):**
+   - 4 pilar program utama: Tahfidz & Al-Qur'an, Sains & Teknologi, Bahasa Arab & Inggris, serta Ekstrakurikuler.
+5. **Fasilitas Sekolah & Pesantren:**
+   - 6 fasilitas unggulan (Perpustakaan Digital, Lab IPA, Lab Komputer, Musholla & Masjid Jami', Lapangan Olahraga, Kantin Sehat) dengan aksen kartu modern dan *gradient label bar*.
+6. **Kegiatan Siswa / Santri (Aktivitas):**
+   - 6 kegiatan ekstrakurikuler & keorganisasian santri (Pramuka, Seni Kaligrafi/Hadrah, Bakti Sosial, Kompetisi/KSM, Olahraga/Silat, Jurnalistik/Mading).
+7. **Prestasi:**
+   - Portofolio kejuaraan yang diraih para santri di tingkat kabupaten, provinsi, hingga nasional.
+8. **Apa Kata Mereka (Testimoni):**
+   - Ulasan nyata dari wali santri dan alumni sukses lengkap dengan bintang apresiasi.
+9. **Cara Mendaftar (Proses SPMB):**
+   - 4 tahapan alur registrasi mudah: Buat Akun &rarr; Unggah Dokumen &rarr; Verifikasi &rarr; Konfirmasi & Daftar Ulang.
+10. **Tanggal Penting (Jadwal Agenda):**
+    - Tabel kalender jadwal resmi (Pendaftaran Inden, Tes Observasi & Wawancara, Pengumuman, Daftar Ulang).
+11. **Cek Status Pendaftaran Cepat:**
+    - Fitur interaktif pencarian status kelulusan/verifikasi calon santri menggunakan Nomor Registrasi atau NIK dengan umpan balik visual instan.
+12. **Pertanyaan Umum (FAQ Accordion):**
+    - Jawaban atas 5 pertanyaan mendasar seputar pendaftaran yang dapat diklik buka/tutup secara interaktif.
+13. **Call To Action (CTA Card & WhatsApp):**
+    - Kartu ajakan bergabung dengan tombol pendaftaran dan tautan konsultasi langsung ke WhatsApp panitia.
+14. **Footer Penutup & Legalitas:**
+    - Salam penutup resmi, semboyan madrasah, navigasi cepat kaki halaman, dan hak cipta.
