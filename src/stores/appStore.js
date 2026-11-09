@@ -1,23 +1,16 @@
 import { defineStore } from 'pinia'
 import { portalService } from '@/services/portalService'
+import { safeGetItem, safeSetItem, safeGetJSON, safeSetJSON } from '@/utils/storage'
 
 export const useAppStore = defineStore('app', {
   state: () => {
-    let storedModule = null
-    try {
-      const item = localStorage.getItem('active_module')
-      if (item) {
-        storedModule = JSON.parse(item)
-      }
-    } catch {
-      storedModule = null
-    }
-
-    const savedTheme = localStorage.getItem('app_theme') || 'light'
+    const storedModule = safeGetJSON('active_module', null)
+    const savedTheme = safeGetItem('app_theme', 'light') || 'light'
+    const isCollapsed = safeGetItem('sidebar_collapsed', 'false') === 'true'
 
     return {
       theme: savedTheme,
-      isSidebarCollapsed: localStorage.getItem('sidebar_collapsed') === 'true',
+      isSidebarCollapsed: isCollapsed,
       isMobileDrawerOpen: false,
       activeModule: storedModule,
       sidebarMenus: [],
@@ -43,7 +36,7 @@ export const useAppStore = defineStore('app', {
 
   getters: {
     isDark: (state) => state.theme === 'dark' || state.theme === 'night',
-    unreadNotificationsCount: (state) => state.notifications.filter((n) => !n.read).length,
+    unreadNotificationsCount: (state) => (state.notifications || []).filter((n) => !n?.read).length,
   },
 
   actions: {
@@ -51,12 +44,16 @@ export const useAppStore = defineStore('app', {
      * Initialize theme on app mount
      */
     initTheme() {
-      const currentTheme = this.theme || 'light'
-      document.documentElement.setAttribute('data-theme', currentTheme)
-      if (currentTheme === 'dark' || currentTheme === 'night') {
-        document.documentElement.classList.add('dark')
-      } else {
-        document.documentElement.classList.remove('dark')
+      try {
+        const currentTheme = this.theme || 'light'
+        document.documentElement.setAttribute('data-theme', currentTheme)
+        if (currentTheme === 'dark' || currentTheme === 'night') {
+          document.documentElement.classList.add('dark')
+        } else {
+          document.documentElement.classList.remove('dark')
+        }
+      } catch (err) {
+        console.warn('[AppStore] Theme init warning:', err)
       }
     },
 
@@ -64,13 +61,17 @@ export const useAppStore = defineStore('app', {
      * Toggle theme between 'light' and 'dark'
      */
     toggleTheme() {
-      this.theme = this.theme === 'light' ? 'dark' : 'light'
-      localStorage.setItem('app_theme', this.theme)
-      document.documentElement.setAttribute('data-theme', this.theme)
-      if (this.theme === 'dark' || this.theme === 'night') {
-        document.documentElement.classList.add('dark')
-      } else {
-        document.documentElement.classList.remove('dark')
+      try {
+        this.theme = this.theme === 'light' ? 'dark' : 'light'
+        safeSetItem('app_theme', this.theme)
+        document.documentElement.setAttribute('data-theme', this.theme)
+        if (this.theme === 'dark' || this.theme === 'night') {
+          document.documentElement.classList.add('dark')
+        } else {
+          document.documentElement.classList.remove('dark')
+        }
+      } catch (err) {
+        console.warn('[AppStore] Theme toggle warning:', err)
       }
     },
 
@@ -79,13 +80,17 @@ export const useAppStore = defineStore('app', {
      * @param {string} themeName
      */
     setTheme(themeName) {
-      this.theme = themeName
-      localStorage.setItem('app_theme', themeName)
-      document.documentElement.setAttribute('data-theme', themeName)
-      if (themeName === 'dark' || themeName === 'night') {
-        document.documentElement.classList.add('dark')
-      } else {
-        document.documentElement.classList.remove('dark')
+      try {
+        this.theme = themeName || 'light'
+        safeSetItem('app_theme', this.theme)
+        document.documentElement.setAttribute('data-theme', this.theme)
+        if (this.theme === 'dark' || this.theme === 'night') {
+          document.documentElement.classList.add('dark')
+        } else {
+          document.documentElement.classList.remove('dark')
+        }
+      } catch (err) {
+        console.warn('[AppStore] Set theme warning:', err)
       }
     },
 
@@ -94,7 +99,7 @@ export const useAppStore = defineStore('app', {
      */
     toggleSidebarCollapse() {
       this.isSidebarCollapsed = !this.isSidebarCollapsed
-      localStorage.setItem('sidebar_collapsed', String(this.isSidebarCollapsed))
+      safeSetItem('sidebar_collapsed', String(this.isSidebarCollapsed))
     },
 
     /**
@@ -102,8 +107,8 @@ export const useAppStore = defineStore('app', {
      * @param {boolean} collapsed
      */
     setSidebarCollapsed(collapsed) {
-      this.isSidebarCollapsed = collapsed
-      localStorage.setItem('sidebar_collapsed', String(collapsed))
+      this.isSidebarCollapsed = Boolean(collapsed)
+      safeSetItem('sidebar_collapsed', String(this.isSidebarCollapsed))
     },
 
     /**
@@ -125,8 +130,10 @@ export const useAppStore = defineStore('app', {
      * @param {Object} moduleItem
      */
     async selectModule(moduleItem) {
-      this.activeModule = moduleItem
-      localStorage.setItem('active_module', JSON.stringify(moduleItem))
+      this.activeModule = moduleItem || null
+      if (moduleItem) {
+        safeSetJSON('active_module', moduleItem)
+      }
       await this.loadMenusForActiveModule()
     },
 
@@ -139,9 +146,9 @@ export const useAppStore = defineStore('app', {
       this.menusLoading = true
       try {
         const response = await portalService.getModuleMenus(this.activeModule.code)
-        this.sidebarMenus = response.data || []
+        this.sidebarMenus = response?.data || []
       } catch (err) {
-        console.error('Gagal memuat menu modul:', err)
+        console.warn('[AppStore] Gagal memuat menu modul:', err)
         this.sidebarMenus = []
       } finally {
         this.menusLoading = false
@@ -152,10 +159,11 @@ export const useAppStore = defineStore('app', {
      * Mark all notifications as read
      */
     markAllNotificationsRead() {
-      this.notifications.forEach((n) => {
-        n.read = true
-      })
+      if (Array.isArray(this.notifications)) {
+        this.notifications.forEach((n) => {
+          if (n) n.read = true
+        })
+      }
     },
   },
 })
-

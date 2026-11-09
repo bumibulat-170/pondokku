@@ -859,6 +859,52 @@ Berdasarkan evaluasi UX formulir pendaftaran santri baru, penggunaan dialog moda
 4. **Pembaruan Tombol Navigasi Landing Page**:
    - Seluruh tombol pendaftaran di Navbar, Hero, Alur PSB, CTA banner, Drawer mobile, dan Footer kini mengarahkan pengunjung secara mulus ke halaman mandiri via `router.push('/pendaftaran/daftar')`. Dialog modal lama beserta kodenya telah dihapus bersih.
 
+---
+
+## 22. Penguatan Fondasi Frontend & Arsitektur Keamanan Lintas Modul (Zero-Crash & Resilient Architecture)
+
+Berdasarkan investigasi terhadap *uncaught errors* di konsol peramban (`TypeError: Cannot read properties of undefined`, `registerForm was accessed during render`, dan `uncaught error during route navigation`), seluruh modul sistem telah diperkuat dengan arsitektur pertahanan berlapis (*Defense-in-Depth*):
+
+### A. Global Error Boundary & Exception Interception (`main.js` & `App.vue`)
+1. **Vue Global Error Handler (`app.config.errorHandler`)**:
+   - Mencegah error rendering atau watcher komponen menghentikan thread JavaScript utama.
+   - Mengisolasi stack trace ke konsol pengembang tanpa merusak sesi pengguna.
+2. **Global Window Event Interceptors**:
+   - Menangani `window.addEventListener('unhandledrejection')` untuk mencegah peringatan Promise liar (seperti pembatalan navigasi route yang wajar atau pemutusan koneksi jaringan sementara).
+   - Menangani `window.addEventListener('error')` sebagai jaring pengaman terakhir untuk script eksternal atau runtime browser.
+3. **Komponen Error Boundary di `App.vue` (`onErrorCaptured`)**:
+   - Menangkap segala *unhandled lifecycle error* dari komponen anak di dalam `<RouterView>`.
+   - Mengganti *white-screen of death* dengan kartu kendali ramah pengguna bertema DaisyUI yang menyediakan tombol *"Muat Ulang Halaman"* dan *"Kembali ke Beranda"* tanpa menghilangkan state sesi pengguna.
+
+### B. Ketahanan Navigasi & Auto-Recovery Chunk Gagal (`router/index.js`)
+1. **Try-Catch Navigation Guards**:
+   - `router.beforeEach` dibungkus dalam blok proteksi `try ... catch` sehingga jika pembacaan store atau token otentikasi mengalami anomali, navigasi tetap berlanjut dengan aman ke rute fallback tanpa melempar peringatan rute uncaught.
+2. **Chunk Load Failure Auto-Recovery (`router.onError`)**:
+   - Mengintersepsi error `Failed to fetch dynamically imported module` yang biasa terjadi saat pengguna membuka aplikasi tepat di sela-sela pembaruan build (HMR / deployment).
+   - Dilengkapi *anti-loop lock* di `sessionStorage` (maksimal 1x reload per 10 detik) untuk memuat ulang aset bersih secara otomatis.
+
+### C. Keamanan Penyimpanan Lokal (*Safe Storage Layer* - `src/utils/storage.js`)
+1. **Memory Fallback & Quota Protection**:
+   - Mencegah *security quota exception* atau kegagalan mode penyamaran (*Safari Private Browsing / strict cookies*). Jika `window.localStorage` diblokir, sistem otomatis beralih ke cache `Map()` di memori tanpa melempar exception.
+2. **JSON Safe Parsing (`safeGetJSON`, `safeSetJSON`)**:
+   - Nilai JSON korup di storage tidak lagi merusak bootstrapping Pinia Store (`authStore.js` dan `appStore.js`).
+
+### D. Sanitasi Input & Pencegahan Serangan XSS (`src/utils/security.js`)
+1. **Sanitasi String & Payload Objek (`sanitizeString`, `sanitizeObject`)**:
+   - Menghapus tag berbahaya (`<script>`, `javascript:`, `onerror=`) dari seluruh isian formulir pendaftaran sebelum dikirimkan ke layer service atau disimpan.
+2. **Validasi Defensif NIK & NISN**:
+   - Validasi ketat format NIK 16 digit dan NISN 10 digit guna memastikan integritas data calon santri sebelum masuk ke Buku Induk.
+
+### E. Penanganan Akses Objek Defensif (*Optional Chaining Everywhere*)
+1. **Perbaikan Transisi Keluar `searchStatusResult` di `LandingPageView.vue`**:
+   - Selama animasi `<transition leave>`, Vue mengevaluasi ulang elemen yang sedang keluar saat state `searchStatusResult` disetel kembali menjadi `null`.
+   - Penambahan *optional chaining* (`searchStatusResult?.nama_lengkap`, `searchStatusResult?.status_verifikasi`, dsb.) menjamin bahwa elemen yang sedang bertransisi tidak akan pernah melempar `Cannot read properties of undefined`.
+2. **Penyempurnaan Filter Service (`pendaftaranService.js` & `bukuIndukService.js`)**:
+   - Mengubah seluruh operasi pencarian teks menjadi `String(item?.nama_lengkap || '').toLowerCase().includes(q)` sehingga ketiadaan atribut pada satu record data tidak akan mematikan fungsi filter admin.
+3. **Penyelarasan API Method**:
+   - Menambahkan alias method `verifyApplicant(id, status)` di `pendaftaranService.js` yang terhubung langsung ke `updateStatus()` agar aksi verifikasi di `VerifikasiPendaftarView.vue` berjalan mulus dan solid.
+
+
 
 
 

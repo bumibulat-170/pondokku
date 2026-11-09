@@ -443,8 +443,8 @@ onMounted(() => {
                       <div class="sm:col-span-7 font-mono text-base-content flex items-center gap-2">
                         <span>{{ santri.telepon_wali || '-' }}</span>
                         <a
-                          v-if="santri.telepon_wali"
-                          :href="'https://wa.me/' + santri.telepon_wali.replace(/\D/g, '')"
+                          v-if="santri?.telepon_wali"
+                          :href="'https://wa.me/' + String(santri.telepon_wali || '').replace(/\D/g, '')"
                           target="_blank"
                           class="badge badge-sm badge-success gap-1 text-[10px] text-white"
                         >

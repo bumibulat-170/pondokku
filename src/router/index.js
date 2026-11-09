@@ -185,31 +185,69 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
-  scrollBehavior() {
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) {
+      return savedPosition
+    }
+    if (to.hash) {
+      return { el: to.hash, behavior: 'smooth' }
+    }
     return { top: 0 }
   },
 })
 
-// Navigation Guards
+// Defensive Navigation Guards
 router.beforeEach((to, from, next) => {
-  const authStore = useAuthStore()
+  try {
+    const authStore = useAuthStore()
 
-  // Update document title
-  if (to.meta.title) {
-    document.title = `${to.meta.title} - Sistem Informasi Pondok`
+    // Update document title safely
+    if (to.meta && to.meta.title) {
+      document.title = `${to.meta.title} - Sistem Informasi Pondok`
+    } else {
+      document.title = 'Sistem Informasi Pondok Pesantren Qomaruddin'
+    }
+
+    // Check guest-only routes (e.g. login)
+    if (to.meta && to.meta.guestOnly && authStore?.isAuthenticated) {
+      return next({ name: 'portal' })
+    }
+
+    // Check routes that require authentication
+    if (to.meta && to.meta.requiresAuth && !authStore?.isAuthenticated) {
+      return next({ name: 'login', query: { redirect: to.fullPath } })
+    }
+
+    next()
+  } catch (err) {
+    console.error('[Router Guard Error]:', err)
+    // In case of an unexpected store error, allow or route to fallback safely
+    next()
   }
+})
 
-  // Check guest-only routes (e.g. login)
-  if (to.meta.guestOnly && authStore.isAuthenticated) {
-    return next({ name: 'portal' })
+// Global Router Error Recovery
+router.onError((error, to) => {
+  console.error('[Vue Router Caught Navigation Error]:', error)
+
+  // Auto-recover from dynamic module chunk loading failure (e.g., after deployment or cache mismatch)
+  const isChunkLoadFailed =
+    error?.message?.includes('Failed to fetch dynamically imported module') ||
+    error?.message?.includes('Importing a module script failed') ||
+    error?.message?.includes('Loading chunk')
+
+  if (isChunkLoadFailed) {
+    const reloadKey = '__chunk_reload_lock__'
+    const lastReload = sessionStorage.getItem(reloadKey)
+    const now = Date.now()
+
+    // Only reload once within 10 seconds to avoid infinite loop
+    if (!lastReload || now - Number(lastReload) > 10000) {
+      sessionStorage.setItem(reloadKey, String(now))
+      console.warn('[Vue Router] Chunk load failure detected. Reloading page to fetch updated assets...')
+      window.location.assign(to?.fullPath || window.location.href)
+    }
   }
-
-  // Check routes that require authentication
-  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    return next({ name: 'login', query: { redirect: to.fullPath } })
-  }
-
-  next()
 })
 
 export default router

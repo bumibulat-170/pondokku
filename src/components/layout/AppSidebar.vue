@@ -73,10 +73,10 @@ const activeModuleName = computed(() => {
 
 // Auto-expand submenu if current route matches child
 const syncSubmenuState = () => {
-  appStore.sidebarMenus.forEach((menu) => {
-    if (menu.children && menu.children.length > 0) {
-      const hasActiveChild = menu.children.some((child) => route.path === child.path)
-      if (hasActiveChild) {
+  ;(appStore.sidebarMenus || []).forEach((menu) => {
+    if (menu?.children && Array.isArray(menu.children) && menu.children.length > 0) {
+      const hasActiveChild = menu.children.some((child) => route?.path === child?.path)
+      if (hasActiveChild && menu.id) {
         openSubmenus.value[menu.id] = true
       }
     }

@@ -1,21 +1,15 @@
 import { defineStore } from 'pinia'
 import { authService } from '@/services/authService'
 import router from '@/router'
+import { safeGetItem, safeSetItem, safeRemoveItem, safeGetJSON, safeSetJSON } from '@/utils/storage'
 
 export const useAuthStore = defineStore('auth', {
   state: () => {
-    let storedUser = null
-    try {
-      const item = localStorage.getItem('user_profile')
-      if (item) {
-        storedUser = JSON.parse(item)
-      }
-    } catch {
-      storedUser = null
-    }
+    const storedUser = safeGetJSON('user_profile', null)
+    const storedToken = safeGetItem('access_token', null)
 
     return {
-      token: localStorage.getItem('access_token') || null,
+      token: storedToken,
       user: storedUser,
       loading: false,
       error: null,
@@ -43,17 +37,22 @@ export const useAuthStore = defineStore('auth', {
 
       try {
         const response = await authService.login(credentials)
-        const { access_token, user } = response.data
+        const data = response?.data || {}
+        const { access_token, user } = data
 
-        this.token = access_token
-        this.user = user
+        this.token = access_token || null
+        this.user = user || null
 
-        localStorage.setItem('access_token', access_token)
-        localStorage.setItem('user_profile', JSON.stringify(user))
+        if (access_token) {
+          safeSetItem('access_token', access_token)
+        }
+        if (user) {
+          safeSetJSON('user_profile', user)
+        }
 
         return response
       } catch (err) {
-        this.error = err.message || 'Gagal melakukan login'
+        this.error = err?.response?.data?.message || err?.message || 'Gagal melakukan login. Silakan periksa kembali username dan password Anda.'
         throw err
       } finally {
         this.loading = false
@@ -68,14 +67,17 @@ export const useAuthStore = defineStore('auth', {
       this.user = null
       this.error = null
 
-      localStorage.removeItem('access_token')
-      localStorage.removeItem('user_profile')
-      localStorage.removeItem('active_module')
+      safeRemoveItem('access_token')
+      safeRemoveItem('user_profile')
+      safeRemoveItem('active_module')
 
-      if (router.currentRoute.value.name !== 'login') {
-        router.push({ name: 'login' })
+      try {
+        if (router.currentRoute.value.name !== 'login') {
+          router.push({ name: 'login' })
+        }
+      } catch (err) {
+        console.warn('[AuthStore] Router push failed during logout:', err)
       }
     },
   },
 })
-

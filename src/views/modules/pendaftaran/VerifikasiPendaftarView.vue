@@ -294,7 +294,7 @@ onMounted(() => {
           </div>
           <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2 mt-1">
             <FileCheck2 class="w-6 h-6 text-primary" />
-            Lembar Verifikasi: {{ selectedApplicant.nama_lengkap }}
+            Lembar Verifikasi: {{ selectedApplicant?.nama_lengkap || '-' }}
           </h1>
         </div>
 
@@ -307,7 +307,7 @@ onMounted(() => {
           </BaseButton>
 
           <!-- Action Buttons for Pending State -->
-          <template v-if="selectedApplicant.status_verifikasi === 'MENUNGGU'">
+          <template v-if="selectedApplicant?.status_verifikasi === 'MENUNGGU'">
             <BaseButton
               variant="error"
               size="sm"
@@ -342,15 +342,15 @@ onMounted(() => {
           <div class="p-4 bg-base-200/50 rounded-2xl border border-base-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <span class="text-xs text-base-content/60 font-medium block">Nomor Registrasi PSB:</span>
-              <span class="font-mono font-bold text-base text-primary">{{ selectedApplicant.no_registrasi }}</span>
+              <span class="font-mono font-bold text-base text-primary">{{ selectedApplicant?.no_registrasi || '-' }}</span>
             </div>
             <div class="flex items-center gap-3">
               <span class="text-xs text-base-content/60">Status Verifikasi:</span>
               <BaseBadge
-                :variant="selectedApplicant.status_verifikasi === 'TERVERIFIKASI' ? 'success' : selectedApplicant.status_verifikasi === 'DITOLAK' ? 'error' : 'warning'"
+                :variant="selectedApplicant?.status_verifikasi === 'TERVERIFIKASI' ? 'success' : selectedApplicant?.status_verifikasi === 'DITOLAK' ? 'error' : 'warning'"
                 size="md"
               >
-                {{ selectedApplicant.status_verifikasi }}
+                {{ selectedApplicant?.status_verifikasi || 'MENUNGGU' }}
               </BaseBadge>
             </div>
           </div>
@@ -359,49 +359,49 @@ onMounted(() => {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
             <div>
               <span class="text-xs text-base-content/60 block">Nama Lengkap Santri:</span>
-              <p class="font-bold text-base text-base-content mt-0.5">{{ selectedApplicant.nama_lengkap }}</p>
+              <p class="font-bold text-base text-base-content mt-0.5">{{ selectedApplicant?.nama_lengkap || '-' }}</p>
             </div>
 
             <div>
               <span class="text-xs text-base-content/60 block">NIK (Nomor Induk Kependudukan):</span>
-              <p class="font-mono font-semibold text-base-content mt-0.5">{{ selectedApplicant.nik }}</p>
+              <p class="font-mono font-semibold text-base-content mt-0.5">{{ selectedApplicant?.nik || '-' }}</p>
             </div>
 
             <div>
               <span class="text-xs text-base-content/60 block">Jenis Kelamin:</span>
               <p class="font-medium text-base-content mt-0.5">
-                {{ selectedApplicant.jenis_kelamin === 'L' ? 'Laki-laki (Putra)' : 'Perempuan (Putri)' }}
+                {{ selectedApplicant?.jenis_kelamin === 'L' ? 'Laki-laki (Putra)' : 'Perempuan (Putri)' }}
               </p>
             </div>
 
             <div>
               <span class="text-xs text-base-content/60 block">Tempat, Tanggal Lahir:</span>
               <p class="font-medium text-base-content mt-0.5">
-                {{ selectedApplicant.tempat_lahir || '-' }}, {{ selectedApplicant.tanggal_lahir || '-' }}
+                {{ selectedApplicant?.tempat_lahir || '-' }}, {{ selectedApplicant?.tanggal_lahir || '-' }}
               </p>
             </div>
 
             <div>
               <span class="text-xs text-base-content/60 block">Asal Sekolah:</span>
-              <p class="font-medium text-base-content mt-0.5">{{ selectedApplicant.sekolah_asal || '-' }}</p>
+              <p class="font-medium text-base-content mt-0.5">{{ selectedApplicant?.sekolah_asal || '-' }}</p>
             </div>
 
             <div>
               <span class="text-xs text-base-content/60 block">Tanggal Mendaftar:</span>
-              <p class="font-mono text-base-content mt-0.5">{{ selectedApplicant.tanggal_daftar }}</p>
+              <p class="font-mono text-base-content mt-0.5">{{ selectedApplicant?.tanggal_daftar || '-' }}</p>
             </div>
 
             <div class="md:col-span-2 pt-2 border-t border-base-200">
               <span class="text-xs text-base-content/60 block">Informasi Orang Tua / Wali:</span>
               <p class="font-semibold text-base-content mt-0.5">
-                {{ selectedApplicant.nama_wali }} (Telp/WA: {{ selectedApplicant.telepon_wali }})
+                {{ selectedApplicant?.nama_wali || '-' }} (Telp/WA: {{ selectedApplicant?.telepon_wali || '-' }})
               </p>
             </div>
           </div>
 
           <!-- Success Alert when verified -->
           <div
-            v-if="selectedApplicant.status_verifikasi === 'TERVERIFIKASI'"
+            v-if="selectedApplicant?.status_verifikasi === 'TERVERIFIKASI'"
             class="p-4 bg-success/10 border border-success/30 text-success rounded-xl text-xs flex items-center gap-2 font-medium"
           >
             <CheckCircle2 class="w-5 h-5 flex-shrink-0" />
@@ -409,7 +409,7 @@ onMounted(() => {
           </div>
 
           <!-- Bottom Action Buttons if still pending -->
-          <div v-if="selectedApplicant.status_verifikasi === 'MENUNGGU'" class="pt-6 border-t border-base-200 flex items-center justify-end gap-3">
+          <div v-if="selectedApplicant?.status_verifikasi === 'MENUNGGU'" class="pt-6 border-t border-base-200 flex items-center justify-end gap-3">
             <BaseButton
               variant="error"
               size="sm"

@@ -41,10 +41,13 @@ const fetchModules = async () => {
 }
 
 const handleSelectModule = async (mod) => {
+  if (!mod?.id) return
   selectingModuleId.value = mod.id
   try {
     await appStore.selectModule(mod)
-    router.push(mod.route)
+    if (mod.route) {
+      router.push(mod.route)
+    }
   } catch (err) {
     console.error('Gagal mengaktifkan modul:', err)
   } finally {

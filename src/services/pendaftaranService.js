@@ -1,7 +1,7 @@
 import pendaftaranMock from '@/mocks/pendaftaran.json'
 
 // Local state copy for mock sessions
-let localPendaftaran = [...pendaftaranMock.data]
+let localPendaftaran = Array.isArray(pendaftaranMock?.data) ? [...pendaftaranMock.data] : []
 
 export const pendaftaranService = {
   /**
@@ -16,18 +16,25 @@ export const pendaftaranService = {
         const { search, status } = params
 
         if (search) {
-          const q = search.toLowerCase()
-          results = results.filter(
-            (item) =>
-              item.nama_lengkap.toLowerCase().includes(q) ||
-              item.no_registrasi.toLowerCase().includes(q) ||
-              item.nik.toLowerCase().includes(q) ||
-              item.sekolah_asal.toLowerCase().includes(q)
-          )
+          const q = String(search).trim().toLowerCase()
+          results = results.filter((item) => {
+            const nama = String(item?.nama_lengkap || '').toLowerCase()
+            const reg = String(item?.no_registrasi || '').toLowerCase()
+            const nik = String(item?.nik || '').toLowerCase()
+            const asal = String(item?.sekolah_asal || '').toLowerCase()
+            const tujuan = String(item?.sekolah_tujuan || '').toLowerCase()
+            return (
+              nama.includes(q) ||
+              reg.includes(q) ||
+              nik.includes(q) ||
+              asal.includes(q) ||
+              tujuan.includes(q)
+            )
+          })
         }
 
         if (status) {
-          results = results.filter((item) => item.status_verifikasi === status)
+          results = results.filter((item) => item?.status_verifikasi === status)
         }
 
         resolve({
@@ -48,7 +55,7 @@ export const pendaftaranService = {
   async checkStatus(query) {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
-        const q = String(query).trim().toLowerCase()
+        const q = String(query || '').trim().toLowerCase()
         if (!q) {
           reject({
             status: 'error',
@@ -58,11 +65,11 @@ export const pendaftaranService = {
           return
         }
 
-        const match = localPendaftaran.find(
-          (item) =>
-            item.no_registrasi.toLowerCase() === q ||
-            item.nik.toLowerCase() === q
-        )
+        const match = localPendaftaran.find((item) => {
+          const reg = String(item?.no_registrasi || '').toLowerCase()
+          const nik = String(item?.nik || '').toLowerCase()
+          return reg === q || nik === q
+        })
 
         if (!match) {
           reject({
@@ -88,7 +95,7 @@ export const pendaftaranService = {
    * @param {Object} payload
    * @returns {Promise<Object>} API envelope response
    */
-  async submitRegistration(payload) {
+  async submitRegistration(payload = {}) {
     return new Promise((resolve) => {
       setTimeout(() => {
         const regNumber = `REG2026${String(localPendaftaran.length + 1).padStart(3, '0')}`
@@ -120,7 +127,7 @@ export const pendaftaranService = {
   async updateStatus(id, status) {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
-        const index = localPendaftaran.findIndex((item) => item.id === id)
+        const index = localPendaftaran.findIndex((item) => item?.id === id)
         if (index === -1) {
           reject({
             status: 'error',
@@ -142,6 +149,13 @@ export const pendaftaranService = {
   },
 
   /**
+   * Alias for updateStatus to verify applicant
+   */
+  async verifyApplicant(id, status) {
+    return this.updateStatus(id, status)
+  },
+
+  /**
    * Summary stats for Pendaftaran
    * @returns {Promise<Object>}
    */
@@ -149,9 +163,9 @@ export const pendaftaranService = {
     return new Promise((resolve) => {
       setTimeout(() => {
         const total = localPendaftaran.length
-        const menunggu = localPendaftaran.filter((i) => i.status_verifikasi === 'MENUNGGU').length
-        const terverifikasi = localPendaftaran.filter((i) => i.status_verifikasi === 'TERVERIFIKASI').length
-        const ditolak = localPendaftaran.filter((i) => i.status_verifikasi === 'DITOLAK').length
+        const menunggu = localPendaftaran.filter((i) => i?.status_verifikasi === 'MENUNGGU').length
+        const terverifikasi = localPendaftaran.filter((i) => i?.status_verifikasi === 'TERVERIFIKASI').length
+        const ditolak = localPendaftaran.filter((i) => i?.status_verifikasi === 'DITOLAK').length
 
         resolve({
           status: 'success',
@@ -171,4 +185,3 @@ export const pendaftaranService = {
 }
 
 export default pendaftaranService
-

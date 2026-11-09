@@ -1415,6 +1415,9 @@ onUnmounted(() => {
             enter-active-class="transition duration-200 ease-out"
             enter-from-class="opacity-0 -translate-y-2"
             enter-to-class="opacity-100 translate-y-0"
+            leave-active-class="transition duration-150 ease-in"
+            leave-from-class="opacity-100 translate-y-0"
+            leave-to-class="opacity-0 -translate-y-2"
           >
             <div
               v-if="searchStatusResult"
@@ -1426,38 +1429,38 @@ onUnmounted(() => {
                   <span class="font-bold text-xs sm:text-sm text-base-content">Data Pendaftaran Santri Ditemukan</span>
                 </div>
                 <BaseBadge
-                  :variant="searchStatusResult.status_verifikasi === 'TERVERIFIKASI' ? 'success' : searchStatusResult.status_verifikasi === 'DITOLAK' ? 'error' : 'warning'"
+                  :variant="searchStatusResult?.status_verifikasi === 'TERVERIFIKASI' ? 'success' : searchStatusResult?.status_verifikasi === 'DITOLAK' ? 'error' : 'warning'"
                   size="md"
                 >
-                  {{ searchStatusResult.status_verifikasi }}
+                  {{ searchStatusResult?.status_verifikasi || 'MENUNGGU' }}
                 </BaseBadge>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-base-300/60">
                 <div>
                   <span class="text-base-content/65">Nomor Registrasi:</span>
-                  <p class="font-mono font-bold text-base-content">{{ searchStatusResult.no_registrasi }}</p>
+                  <p class="font-mono font-bold text-base-content">{{ searchStatusResult?.no_registrasi || '-' }}</p>
                 </div>
                 <div>
                   <span class="text-base-content/65">Nama Calon Santri:</span>
-                  <p class="font-bold text-base-content">{{ searchStatusResult.nama_lengkap }}</p>
+                  <p class="font-bold text-base-content">{{ searchStatusResult?.nama_lengkap || '-' }}</p>
                 </div>
                 <div>
                   <span class="text-base-content/65">Asal Sekolah:</span>
-                  <p class="font-medium text-base-content">{{ searchStatusResult.sekolah_asal || '-' }}</p>
+                  <p class="font-medium text-base-content">{{ searchStatusResult?.sekolah_asal || '-' }}</p>
                 </div>
                 <div>
                   <span class="text-base-content/65">Pilihan Unit Sekolah / Takhasus:</span>
-                  <p class="font-semibold text-emerald-600 dark:text-emerald-400">{{ searchStatusResult.sekolah_tujuan || 'Takhasus Pondok' }}</p>
+                  <p class="font-semibold text-emerald-600 dark:text-emerald-400">{{ searchStatusResult?.sekolah_tujuan || 'Takhasus Pondok' }}</p>
                 </div>
                 <div>
                   <span class="text-base-content/65">Tanggal Pendaftaran:</span>
-                  <p class="font-medium text-base-content">{{ searchStatusResult.tanggal_daftar }}</p>
+                  <p class="font-medium text-base-content">{{ searchStatusResult?.tanggal_daftar || '-' }}</p>
                 </div>
               </div>
 
               <div
-                v-if="searchStatusResult.status_verifikasi === 'TERVERIFIKASI'"
+                v-if="searchStatusResult?.status_verifikasi === 'TERVERIFIKASI'"
                 class="p-3 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 rounded-xl text-xs flex items-center gap-2 font-medium"
               >
                 <CheckCircle2 class="w-4 h-4 flex-shrink-0" />

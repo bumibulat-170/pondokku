@@ -47,18 +47,18 @@ export const bukuIndukService = {
         const { search, status, tahun_masuk } = params
 
         if (search) {
-          const q = search.toLowerCase()
+          const q = String(search).trim().toLowerCase()
           results = results.filter(
             (item) =>
-              item.nama_lengkap.toLowerCase().includes(q) ||
-              item.nomor_induk.toLowerCase().includes(q) ||
-              (item.nisn && item.nisn.toLowerCase().includes(q)) ||
-              (item.nik && item.nik.toLowerCase().includes(q)) ||
-              (item.desa && item.desa.toLowerCase().includes(q)) ||
-              (item.kabupaten && item.kabupaten.toLowerCase().includes(q)) ||
-              (item.sekolah_asal && item.sekolah_asal.toLowerCase().includes(q)) ||
-              (item.kelas_madin && item.kelas_madin.toLowerCase().includes(q)) ||
-              (item.kelompok_belajar && item.kelompok_belajar.toLowerCase().includes(q))
+              String(item?.nama_lengkap || '').toLowerCase().includes(q) ||
+              String(item?.nomor_induk || '').toLowerCase().includes(q) ||
+              String(item?.nisn || '').toLowerCase().includes(q) ||
+              String(item?.nik || '').toLowerCase().includes(q) ||
+              String(item?.desa || '').toLowerCase().includes(q) ||
+              String(item?.kabupaten || '').toLowerCase().includes(q) ||
+              String(item?.sekolah_asal || '').toLowerCase().includes(q) ||
+              String(item?.kelas_madin || '').toLowerCase().includes(q) ||
+              String(item?.kelompok_belajar || '').toLowerCase().includes(q)
           )
         }
 

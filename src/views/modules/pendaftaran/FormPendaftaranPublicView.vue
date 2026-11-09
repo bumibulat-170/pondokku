@@ -3,6 +3,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAppStore } from '@/stores/appStore'
 import { pendaftaranService } from '@/services/pendaftaranService'
+import { sanitizeObject } from '@/utils/security'
 import {
   BaseButton,
   BaseInput,
@@ -282,13 +283,14 @@ const handleSubmit = async () => {
   stepError.value = ''
 
   try {
-    const payload = {
+    const rawPayload = {
       ...form,
       nama_wali: form.nama_wali || form.nama_ayah,
     }
+    const payload = sanitizeObject(rawPayload)
 
     const res = await pendaftaranService.submitRegistration(payload)
-    registrationResult.value = res.data
+    registrationResult.value = res?.data || null
     currentStep.value = 5 // Success Step
     window.scrollTo({ top: 0, behavior: 'smooth' })
   } catch (err) {
