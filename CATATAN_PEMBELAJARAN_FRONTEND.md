@@ -17,6 +17,14 @@
 10. [Standar Tombol Tunggal Simpan & Isolasi Total Dialog Hapus (Zero-Leakage UX)](#10-standar-tombol-tunggal-simpan--isolasi-total-dialog-hapus-zero-leakage-ux)
 11. [Upload Foto Galeri/Kamera, Anti-Tabrakan Kolom Tabel & Integrasi Master Santri ke Rombel](#11-upload-foto-galerikamera-anti-tabrakan-kolom-tabel--integrasi-master-santri-ke-rombel)
 12. [Master Kamar Asrama & Kelompok Kamar (Roster Hunian Santri Terpadu)](#12-master-kamar-asrama--kelompok-kamar-roster-hunian-santri-terpadu)
+13. [Standarisasi Menu Icons & Separator Garis Pembatas Sidebar](#13-standarisasi-menu-icons--separator-garis-pembatas-sidebar)
+14. [Pemisahan Konseptual: Buku Induk vs Modul PSB Eksternal](#14-pemisahan-konseptual-buku-induk-vs-modul-psb-eksternal)
+15. [Arsitektur Portal Modul & Public Landing Page PSB](#15-arsitektur-portal-modul--public-landing-page-psb)
+16. [Perbaikan Responsivitas Mobile & Penyelarasan Kontras Tema Gelap/Terang](#16-perbaikan-responsivitas-mobile--penyelarasan-kontras-tema-gelapterang)
+17. [Standarisasi Modul Pendaftaran & Isolasi Tema Terang Default](#17-standarisasi-modul-pendaftaran--isolasi-tema-terang-default)
+18. [Pembaruan Profil Lembaga Resmi: Pondok Pesantren Qomaruddin (Berdiri Sejak 1775 M)](#18-pembaruan-profil-lembaga-resmi-pondok-pesantren-qomaruddin-berdiri-sejak-1775-m)
+19. [Standardisasi Tipografi Framework: Penghapusan Total font-serif & Konsistensi Plus Jakarta Sans](#19-standardisasi-tipografi-framework-penghapusan-total-font-serif--konsistensi-plus-jakarta-sans)
+20. [Arsitektur Navbar Anti-Truncation, Scrollspy Pills & Native Scroll Animations](#20-arsitektur-navbar-anti-truncation-scrollspy-pills--native-scroll-animations)
 
 ---
 
@@ -780,6 +788,48 @@ Untuk mengatasi inkonsistensi tipografi (di mana font tiba-tiba berubah menjadi 
    - Subtitle & Teks Penjelas: Menggunakan `font-medium` dan `font-semibold text-xs sm:text-sm`.
 3. **Hasil Akhir**:
    - Seluruh halaman web (Landing Page PSB, Portal Modul, Dashboard Buku Induk, Master Data, hingga Cetak Arsip) kini memiliki konsistensi desain visual 100% satu tema dan satu identitas tipografi.
+
+---
+
+## 20. Arsitektur Navbar Anti-Truncation, Scrollspy Pills & Native Scroll Animations
+
+Menjawab kebutuhan penyempurnaan kerapian navbar desktop (bebas pemotongan teks judul & bebas pemenggalan kata tombol navigasi) serta pengayaan animasi interaktif modern berkelas profesional tanpa merusak framework dasar:
+
+### A. Evaluasi Masalah Navbar Desktop
+1. **Pemotongan Teks Branding (*Truncation*)**:
+   - Judul institusi sebelumnya terpotong menjadi `Pondok Pesantren Qoma...` dan `Sampurnan, Bungah, Gresik — Berdiri S...` pada resolusi standar laptop (1280px–1440px) akibat pembungkus induk berkontainer `min-w-0` yang dipaksa menciut oleh banyaknya elemen menu di kanannya.
+2. **Pemenggalan Kata Tombol Vertikal (*Multi-line Wrapping*)**:
+   - Tombol menu navigasi di tengah (`Visi & Misi`, `Alur PSB`) tidak memiliki kelas `whitespace-nowrap`, sehingga ketika ruang horizontal menipis, teks terpecah menjadi 2–3 baris (`Visi` \n `&` \n `Misi`).
+3. **Redundansi Tombol CTA**:
+   - Terdapat link teks `Daftar Santri` di barisan menu tengah yang berdampingan langsung dengan tombol aksi utama hijau `Daftar Santri` di sebelah kanan, menciptakan kepadatan visual yang mubazir.
+
+### B. Solusi Kerapian Navbar (Zero-Truncation Architecture)
+1. **Pemberian `flex-shrink-0` & `whitespace-nowrap` pada Brand Identity**:
+   - Logo dan teks `Pondok Pesantren Qomaruddin` dijamin tidak akan pernah terpotong (`truncate`) atau mengalami ellipsis di semua resolusi desktop.
+   - Subtitle institusi diberi penanganan responsif `hidden sm:block whitespace-nowrap`.
+2. **Standardisasi Menu Navigasi Tengah**:
+   - Menghilangkan tombol link duplikat `Daftar Santri` dari menu tengah (fokus pada tombol aksi hijau di sebelah kanan).
+   - Menyematkan `whitespace-nowrap` pada seluruh tautan navigasi (`Tentang`, `Visi & Misi`, `Program`, `Fasilitas`, `Prestasi`, `Alur PSB`, `Jadwal`, `FAQ`).
+
+### C. Sistem Animasi Scroll Modern & Canggih (Native Vue 3 & DaisyUI)
+Seluruh animasi dibangun **100% murni menggunakan Vue 3 Composition API dan Tailwind CSS** tanpa dependensi pihak ketiga yang berat:
+
+1. **Reading Progress Bar di Atas Layar**:
+   - Indikator bar tipis (`h-[3px]`) dengan gradien zamrud halus (`from-emerald-500 via-teal-400 to-emerald-600 z-50 fixed top-0 left-0`) yang memanjang dinamis sesuai persentase scroll pengguna dari 0% hingga 100%.
+2. **Dynamic Scrollspy Pills**:
+   - Navigasi navbar secara otomatis mendeteksi posisi seksi yang sedang aktif (`activeSection`) menggunakan listener scroll terakselerasi `requestAnimationFrame`.
+   - Menu yang aktif diberi sorotan kapsul hijau zamrud elegan (`bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold`) yang memberikan pengalaman visual interaktif tingkat tinggi.
+3. **Fade-In-Up Reveal IntersectionObserver**:
+   - Menggunakan `IntersectionObserver` native yang mendeteksi setiap section saat masuk ke dalam viewport (`threshold: 0.1`).
+   - Memicu transisi CSS ultra-halus `reveal-on-scroll` dari `opacity-0 translate-y-6` menuju `opacity-100 translate-y-0` dengan kurva cubic-bezier profesional.
+4. **Animasi Counter Angka Metrik Hero**:
+   - Angka statistik penting (`270+` Tahun Pengabdian, `15.000+` Alumni, `120+` Masyayikh & Guru, `8 Lembaga`) menghitung naik secara mulus (*smooth counting up*) dari angka 0 ke target akhir menggunakan formula *ease-out cubic*.
+5. **Floating "Back to Top" Button**:
+   - Tombol bulat mengapung di pojok kanan bawah (`fixed bottom-6 right-6 z-40`) yang muncul secara anggun ketika scroll melewati 350px.
+   - Dilengkapi transisi Vue, efek elevasi hover, ikon panah ke atas (`ArrowUp`), dan fungsi `window.scrollTo({ top: 0, behavior: 'smooth' })`.
+6. **Live Pulsing Status Badge**:
+   - Badge status penerimaan santri baru dilengkapi indikator lampu hijau berdenyut halus (`animate-ping`) untuk memberikan kesan sistem yang aktif, mutakhir, dan dinamis.
+
 
 
 

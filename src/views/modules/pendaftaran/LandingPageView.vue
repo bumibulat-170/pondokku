@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAppStore } from '@/stores/appStore'
 import { useAuthStore } from '@/stores/authStore'
@@ -26,6 +26,7 @@ import {
   Award,
   Sparkles,
   ArrowRight,
+  ArrowUp,
   HelpCircle,
   Phone,
   Mail,
@@ -424,7 +425,7 @@ const scrollToSection = (id) => {
   mobileMenuOpen.value = false
   const el = document.getElementById(id)
   if (el) {
-    const offset = 75
+    const offset = 80
     const bodyRect = document.body.getBoundingClientRect().top
     const elementRect = el.getBoundingClientRect().top
     const elementPosition = elementRect - bodyRect
@@ -437,67 +438,268 @@ const scrollToSection = (id) => {
   }
 }
 
+// Scroll, Scrollspy & Animation Systems
+const scrollProgress = ref(0)
+const activeSection = ref('hero')
+const showBackToTop = ref(false)
+
+const sectionIds = [
+  'hero',
+  'visi-misi',
+  'tentang',
+  'program',
+  'fasilitas',
+  'kegiatan',
+  'prestasi',
+  'testimoni',
+  'cara-daftar',
+  'jadwal',
+  'cek-status',
+  'faq',
+]
+
+const updateScrollProgress = () => {
+  const scrollTop = window.scrollY || document.documentElement.scrollTop
+  const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight
+  if (docHeight > 0) {
+    scrollProgress.value = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100))
+  }
+}
+
+const updateActiveSection = () => {
+  const scrollPosition = window.scrollY + 140
+  for (let i = sectionIds.length - 1; i >= 0; i--) {
+    const el = document.getElementById(sectionIds[i])
+    if (el) {
+      const top = el.offsetTop
+      if (scrollPosition >= top) {
+        activeSection.value = sectionIds[i]
+        break
+      }
+    }
+  }
+}
+
+let scrollTicking = false
+const handleScroll = () => {
+  if (!scrollTicking) {
+    window.requestAnimationFrame(() => {
+      updateScrollProgress()
+      updateActiveSection()
+      showBackToTop.value = window.scrollY > 350
+      scrollTicking = false
+    })
+    scrollTicking = true
+  }
+}
+
+const scrollToTop = () => {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth',
+  })
+}
+
+// Hero Stats Counter Animation
+const displayStats = ref({
+  tahun_pengabdian: 0,
+  alumni_tersebar: 0,
+  dewan_asatidz: 0,
+  unit_pendidikan: 0,
+})
+
+const hasAnimatedStats = ref(false)
+
+const animateStats = () => {
+  if (hasAnimatedStats.value) return
+  hasAnimatedStats.value = true
+
+  const duration = 1600
+  const startTime = performance.now()
+  const targets = {
+    tahun_pengabdian: 270,
+    alumni_tersebar: 15000,
+    dewan_asatidz: 120,
+    unit_pendidikan: 8,
+  }
+
+  const step = (currentTime) => {
+    const elapsed = currentTime - startTime
+    const progress = Math.min(elapsed / duration, 1)
+    const ease = 1 - Math.pow(1 - progress, 3)
+
+    displayStats.value.tahun_pengabdian = Math.floor(targets.tahun_pengabdian * ease)
+    displayStats.value.alumni_tersebar = Math.floor(targets.alumni_tersebar * ease)
+    displayStats.value.dewan_asatidz = Math.floor(targets.dewan_asatidz * ease)
+    displayStats.value.unit_pendidikan = Math.floor(targets.unit_pendidikan * ease)
+
+    if (progress < 1) {
+      window.requestAnimationFrame(step)
+    } else {
+      displayStats.value = { ...targets }
+    }
+  }
+
+  window.requestAnimationFrame(step)
+}
+
+// Scroll Reveal Intersection Observer
+let revealObserver = null
+const initScrollReveal = () => {
+  if (typeof IntersectionObserver === 'undefined') return
+
+  revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed')
+          if (entry.target.id === 'hero') {
+            animateStats()
+          }
+          revealObserver.unobserve(entry.target)
+        }
+      })
+    },
+    {
+      root: null,
+      threshold: 0.1,
+      rootMargin: '0px 0px -40px 0px',
+    }
+  )
+
+  const elements = document.querySelectorAll('.reveal-on-scroll')
+  elements.forEach((el) => revealObserver.observe(el))
+}
+
 onMounted(() => {
   appStore.initTheme()
+  window.addEventListener('scroll', handleScroll, { passive: true })
+  handleScroll()
+  initScrollReveal()
+  // Trigger stat counter on mount with subtle delay
+  setTimeout(() => {
+    animateStats()
+  }, 200)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+  if (revealObserver) {
+    revealObserver.disconnect()
+  }
 })
 </script>
 
 <template>
   <div class="min-h-screen bg-base-200/50 text-base-content font-sans antialiased selection:bg-emerald-600 selection:text-white transition-colors duration-200">
+    <!-- 0. TOP SCROLL PROGRESS BAR -->
+    <div
+      class="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600 z-50 transition-[width] duration-150 ease-out pointer-events-none"
+      :style="{ width: `${scrollProgress}%` }"
+    />
+
     <!-- 1. STICKY NAVBAR -->
     <header class="sticky top-0 z-40 bg-base-100/90 backdrop-blur-md border-b border-base-300 transition-colors">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
-        <!-- Logo & Branding Pondok Pesantren Qomaruddin -->
-        <div class="flex items-center gap-2.5 sm:gap-3.5 cursor-pointer min-w-0" @click="scrollToSection('hero')">
-          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md font-bold flex-shrink-0">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3 lg:gap-5">
+        <!-- Logo & Branding Pondok Pesantren Qomaruddin (No Truncation) -->
+        <div
+          class="flex items-center gap-2.5 sm:gap-3 flex-shrink-0 cursor-pointer select-none group"
+          @click="scrollToSection('hero')"
+        >
+          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-emerald-600 group-hover:bg-emerald-700 text-white flex items-center justify-center shadow-md font-bold flex-shrink-0 transition-transform group-hover:scale-105">
             <School class="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div class="flex flex-col min-w-0">
-            <span class="font-bold text-sm sm:text-xl tracking-tight leading-tight text-emerald-700 dark:text-emerald-400 truncate">
+          <div class="flex flex-col flex-shrink-0">
+            <span class="font-bold text-sm sm:text-base lg:text-lg 2xl:text-xl tracking-tight leading-tight text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
               Pondok Pesantren Qomaruddin
             </span>
-            <span class="text-[10px] sm:text-xs font-medium tracking-wide text-base-content/65 truncate">
+            <span class="text-[10px] sm:text-xs font-medium tracking-wide text-base-content/65 whitespace-nowrap hidden sm:block">
               Sampurnan, Bungah, Gresik — Berdiri Sejak 1775 M
             </span>
           </div>
         </div>
 
-        <!-- Desktop Navigation Links -->
-        <nav class="hidden xl:flex items-center gap-5 2xl:gap-6 text-xs font-semibold text-base-content/80">
-          <button type="button" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('tentang')">
+        <!-- Desktop Navigation Links with Active Scrollspy Pills -->
+        <nav class="hidden xl:flex items-center gap-1 2xl:gap-1.5 text-xs font-semibold">
+          <button
+            type="button"
+            class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
+            :class="activeSection === 'tentang'
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
+              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+            @click="scrollToSection('tentang')"
+          >
             Tentang
-          </button>
-          <button type="button" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('visi-misi')">
-            Visi & Misi
-          </button>
-          <button type="button" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('program')">
-            Program
-          </button>
-          <button type="button" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('fasilitas')">
-            Fasilitas
-          </button>
-          <button type="button" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('prestasi')">
-            Prestasi
-          </button>
-          <button type="button" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('testimoni')">
-            Testimoni
-          </button>
-          <button type="button" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('cara-daftar')">
-            Alur PSB
-          </button>
-          <button type="button" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('jadwal')">
-            Jadwal
-          </button>
-          <button type="button" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('faq')">
-            FAQ
           </button>
           <button
             type="button"
-            class="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5 hover:underline"
-            @click="handleOpenRegisterModal"
+            class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
+            :class="activeSection === 'visi-misi'
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
+              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+            @click="scrollToSection('visi-misi')"
           >
-            <Sparkles class="w-3.5 h-3.5" />
-            <span>Daftar Santri</span>
+            Visi & Misi
+          </button>
+          <button
+            type="button"
+            class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
+            :class="activeSection === 'program'
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
+              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+            @click="scrollToSection('program')"
+          >
+            Program
+          </button>
+          <button
+            type="button"
+            class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
+            :class="activeSection === 'fasilitas'
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
+              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+            @click="scrollToSection('fasilitas')"
+          >
+            Fasilitas
+          </button>
+          <button
+            type="button"
+            class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
+            :class="activeSection === 'prestasi'
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
+              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+            @click="scrollToSection('prestasi')"
+          >
+            Prestasi
+          </button>
+          <button
+            type="button"
+            class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
+            :class="activeSection === 'cara-daftar'
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
+              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+            @click="scrollToSection('cara-daftar')"
+          >
+            Alur PSB
+          </button>
+          <button
+            type="button"
+            class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
+            :class="activeSection === 'jadwal'
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
+              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+            @click="scrollToSection('jadwal')"
+          >
+            Jadwal
+          </button>
+          <button
+            type="button"
+            class="px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap transition-all duration-200"
+            :class="activeSection === 'faq'
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold'
+              : 'text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-base-200/70'"
+            @click="scrollToSection('faq')"
+          >
+            FAQ
           </button>
         </nav>
 
@@ -517,7 +719,7 @@ onMounted(() => {
           <!-- Login / Portal Button -->
           <button
             type="button"
-            class="btn btn-xs sm:btn-sm btn-outline rounded-full px-2.5 sm:px-4 text-[11px] sm:text-xs font-semibold border-base-300 text-base-content hover:bg-base-200"
+            class="btn btn-xs sm:btn-sm btn-outline rounded-full px-2.5 sm:px-4 text-[11px] sm:text-xs font-semibold border-base-300 text-base-content hover:bg-base-200 whitespace-nowrap"
             @click="router.push(authStore.isAuthenticated ? '/portal' : '/login')"
           >
             <LogIn class="w-3.5 h-3.5 mr-1" />
@@ -527,7 +729,7 @@ onMounted(() => {
           <!-- Daftar Button (Solid Emerald) -->
           <button
             type="button"
-            class="btn btn-xs sm:btn-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-3.5 sm:px-5 text-[11px] sm:text-xs font-semibold shadow-sm border-none hidden sm:inline-flex"
+            class="btn btn-xs sm:btn-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-3.5 sm:px-5 text-[11px] sm:text-xs font-semibold shadow-sm border-none hidden sm:inline-flex whitespace-nowrap transform hover:scale-[1.02] active:scale-95 transition-all"
             @click="handleOpenRegisterModal"
           >
             <UserPlus class="w-3.5 h-3.5 mr-1" />
@@ -550,19 +752,96 @@ onMounted(() => {
       <!-- Mobile Dropdown Navigation -->
       <div
         v-if="mobileMenuOpen"
-        class="xl:hidden border-t border-base-300 bg-base-100 px-4 py-4 space-y-2.5 shadow-lg transition-all"
+        class="xl:hidden border-t border-base-300 bg-base-100 px-4 py-4 space-y-2 shadow-lg transition-all"
       >
-        <button type="button" class="block w-full text-left py-1.5 font-semibold text-xs sm:text-sm text-base-content hover:text-emerald-600" @click="scrollToSection('tentang')">Tentang Pesantren</button>
-        <button type="button" class="block w-full text-left py-1.5 font-semibold text-xs sm:text-sm text-base-content hover:text-emerald-600" @click="scrollToSection('visi-misi')">Visi & Misi Resmi</button>
-        <button type="button" class="block w-full text-left py-1.5 font-semibold text-xs sm:text-sm text-base-content hover:text-emerald-600" @click="scrollToSection('program')">Program Kepesantrenan</button>
-        <button type="button" class="block w-full text-left py-1.5 font-semibold text-xs sm:text-sm text-base-content hover:text-emerald-600" @click="scrollToSection('fasilitas')">Fasilitas Pondok</button>
-        <button type="button" class="block w-full text-left py-1.5 font-semibold text-xs sm:text-sm text-base-content hover:text-emerald-600" @click="scrollToSection('kegiatan')">Keseharian Santri</button>
-        <button type="button" class="block w-full text-left py-1.5 font-semibold text-xs sm:text-sm text-base-content hover:text-emerald-600" @click="scrollToSection('prestasi')">Prestasi Santri</button>
-        <button type="button" class="block w-full text-left py-1.5 font-semibold text-xs sm:text-sm text-base-content hover:text-emerald-600" @click="scrollToSection('testimoni')">Testimoni Alumni</button>
-        <button type="button" class="block w-full text-left py-1.5 font-semibold text-xs sm:text-sm text-base-content hover:text-emerald-600" @click="scrollToSection('cara-daftar')">Alur Pendaftaran (PSB)</button>
-        <button type="button" class="block w-full text-left py-1.5 font-semibold text-xs sm:text-sm text-base-content hover:text-emerald-600" @click="scrollToSection('jadwal')">Jadwal Kalender</button>
-        <button type="button" class="block w-full text-left py-1.5 font-semibold text-xs sm:text-sm text-base-content hover:text-emerald-600" @click="scrollToSection('faq')">Pertanyaan Umum (FAQ)</button>
-        <button type="button" class="block w-full text-left py-1.5 font-semibold text-xs sm:text-sm text-emerald-600 dark:text-emerald-400" @click="scrollToSection('cek-status')">Cek Status Pendaftaran</button>
+        <button
+          type="button"
+          class="block w-full text-left py-2 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-colors"
+          :class="activeSection === 'tentang' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold' : 'text-base-content hover:text-emerald-600 hover:bg-base-200/60'"
+          @click="scrollToSection('tentang')"
+        >
+          Tentang Pesantren
+        </button>
+        <button
+          type="button"
+          class="block w-full text-left py-2 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-colors"
+          :class="activeSection === 'visi-misi' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold' : 'text-base-content hover:text-emerald-600 hover:bg-base-200/60'"
+          @click="scrollToSection('visi-misi')"
+        >
+          Visi & Misi Resmi
+        </button>
+        <button
+          type="button"
+          class="block w-full text-left py-2 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-colors"
+          :class="activeSection === 'program' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold' : 'text-base-content hover:text-emerald-600 hover:bg-base-200/60'"
+          @click="scrollToSection('program')"
+        >
+          Program Kepesantrenan
+        </button>
+        <button
+          type="button"
+          class="block w-full text-left py-2 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-colors"
+          :class="activeSection === 'fasilitas' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold' : 'text-base-content hover:text-emerald-600 hover:bg-base-200/60'"
+          @click="scrollToSection('fasilitas')"
+        >
+          Fasilitas Pondok
+        </button>
+        <button
+          type="button"
+          class="block w-full text-left py-2 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-colors"
+          :class="activeSection === 'kegiatan' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold' : 'text-base-content hover:text-emerald-600 hover:bg-base-200/60'"
+          @click="scrollToSection('kegiatan')"
+        >
+          Keseharian Santri
+        </button>
+        <button
+          type="button"
+          class="block w-full text-left py-2 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-colors"
+          :class="activeSection === 'prestasi' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold' : 'text-base-content hover:text-emerald-600 hover:bg-base-200/60'"
+          @click="scrollToSection('prestasi')"
+        >
+          Prestasi Santri
+        </button>
+        <button
+          type="button"
+          class="block w-full text-left py-2 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-colors"
+          :class="activeSection === 'testimoni' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold' : 'text-base-content hover:text-emerald-600 hover:bg-base-200/60'"
+          @click="scrollToSection('testimoni')"
+        >
+          Testimoni Alumni
+        </button>
+        <button
+          type="button"
+          class="block w-full text-left py-2 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-colors"
+          :class="activeSection === 'cara-daftar' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold' : 'text-base-content hover:text-emerald-600 hover:bg-base-200/60'"
+          @click="scrollToSection('cara-daftar')"
+        >
+          Alur Pendaftaran (PSB)
+        </button>
+        <button
+          type="button"
+          class="block w-full text-left py-2 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-colors"
+          :class="activeSection === 'jadwal' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold' : 'text-base-content hover:text-emerald-600 hover:bg-base-200/60'"
+          @click="scrollToSection('jadwal')"
+        >
+          Jadwal Kalender
+        </button>
+        <button
+          type="button"
+          class="block w-full text-left py-2 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-colors"
+          :class="activeSection === 'faq' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold' : 'text-base-content hover:text-emerald-600 hover:bg-base-200/60'"
+          @click="scrollToSection('faq')"
+        >
+          Pertanyaan Umum (FAQ)
+        </button>
+        <button
+          type="button"
+          class="block w-full text-left py-2 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-colors"
+          :class="activeSection === 'cek-status' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold' : 'text-emerald-600 dark:text-emerald-400 hover:bg-base-200/60'"
+          @click="scrollToSection('cek-status')"
+        >
+          Cek Status Pendaftaran
+        </button>
         <div class="pt-2 border-t border-base-300">
           <button
             type="button"
@@ -578,14 +857,17 @@ onMounted(() => {
     <!-- MAIN PAGE CONTENT -->
     <main class="space-y-16 sm:space-y-28 pb-20">
       <!-- 2. HERO SECTION -->
-      <section id="hero" class="pt-6 sm:pt-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="hero" class="pt-6 sm:pt-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <!-- Left Column (Texts & CTA) -->
           <div class="lg:col-span-7 space-y-4 sm:space-y-6">
-            <!-- Green Section Tag -->
-            <div class="inline-flex items-center gap-2">
-              <span class="w-6 h-0.5 bg-emerald-600 rounded-full"></span>
-              <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <!-- Pulsing Active Green Badge -->
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+              <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                 TAHUN AJARAN {{ stats.tahun_ajaran }} &bull; PENERIMAAN SANTRI BARU (PSB)
               </span>
             </div>
@@ -610,7 +892,7 @@ onMounted(() => {
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
               <button
                 type="button"
-                class="btn bg-emerald-600 hover:bg-emerald-700 text-white border-none rounded-xl px-6 py-3 font-semibold shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm"
+                class="btn bg-emerald-600 hover:bg-emerald-700 text-white border-none rounded-xl px-6 py-3 font-semibold shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm transform hover:scale-[1.02] active:scale-95 transition-all"
                 @click="handleOpenRegisterModal"
               >
                 <FileCheck class="w-4 h-4" />
@@ -619,7 +901,7 @@ onMounted(() => {
 
               <button
                 type="button"
-                class="btn btn-outline border-base-300 text-base-content rounded-xl px-6 py-3 font-semibold hover:bg-base-200 flex items-center justify-center gap-2 text-xs sm:text-sm"
+                class="btn btn-outline border-base-300 text-base-content rounded-xl px-6 py-3 font-semibold hover:bg-base-200 flex items-center justify-center gap-2 text-xs sm:text-sm transition-all"
                 @click="scrollToSection('cara-daftar')"
               >
                 <Compass class="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -628,44 +910,52 @@ onMounted(() => {
             </div>
           </div>
 
-          <!-- Right Column: Hero Highlight Stats Card -->
+          <!-- Right Column: Hero Highlight Stats Card with Counter Animation -->
           <div class="lg:col-span-5">
             <div class="bg-base-100 border border-base-300 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
               <!-- 2x2 Grid of Highlights -->
               <div class="grid grid-cols-2 gap-4 sm:gap-6">
                 <!-- Stat 1: Tahun Pengabdian -->
                 <div class="text-center space-y-1">
-                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto transition-transform hover:scale-110">
                     <Calendar class="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5">{{ stats.tahun_pengabdian }}</p>
+                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5 tabular-nums">
+                    {{ displayStats.tahun_pengabdian }}+
+                  </p>
                   <p class="text-[11px] sm:text-xs text-base-content/65 font-medium">Tahun Pengabdian (1775 M)</p>
                 </div>
 
                 <!-- Stat 2: Alumni Tersebar -->
                 <div class="text-center space-y-1">
-                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto transition-transform hover:scale-110">
                     <GraduationCap class="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5">{{ stats.alumni_tersebar }}</p>
+                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5 tabular-nums">
+                    {{ Number(displayStats.alumni_tersebar).toLocaleString('id-ID') }}+
+                  </p>
                   <p class="text-[11px] sm:text-xs text-base-content/65 font-medium">Alumni & Santri Tersebar</p>
                 </div>
 
                 <!-- Stat 3: Dewan Asatidz -->
                 <div class="text-center space-y-1">
-                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto transition-transform hover:scale-110">
                     <Users class="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5">{{ stats.dewan_asatidz }}</p>
+                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5 tabular-nums">
+                    {{ displayStats.dewan_asatidz }}+
+                  </p>
                   <p class="text-[11px] sm:text-xs text-base-content/65 font-medium">Masyayikh & Dewan Guru</p>
                 </div>
 
                 <!-- Stat 4: Unit Lembaga Pendidikan -->
                 <div class="text-center space-y-1">
-                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto transition-transform hover:scale-110">
                     <Layers class="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5">{{ stats.unit_pendidikan }}</p>
+                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5 tabular-nums">
+                    {{ displayStats.unit_pendidikan }} Lembaga
+                  </p>
                   <p class="text-[11px] sm:text-xs text-base-content/65 font-medium">Lembaga Terpadu YPPQ</p>
                 </div>
               </div>
@@ -683,7 +973,7 @@ onMounted(() => {
       </section>
 
       <!-- 3. SECTION: VISI & MISI RESMI PONDOK PESANTREN QOMARUDDIN -->
-      <section id="visi-misi" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="visi-misi" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-14 space-y-2.5">
           <div class="inline-flex items-center gap-2">
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
@@ -701,8 +991,8 @@ onMounted(() => {
         </div>
 
         <!-- Large Visi Highlight Card -->
-        <div class="bg-base-100 border border-base-300 rounded-2xl sm:rounded-3xl p-6 sm:p-10 shadow-xs mb-8 sm:mb-10 relative overflow-hidden">
-          <div class="absolute -right-10 -bottom-10 opacity-5 pointer-events-none">
+        <div class="bg-base-100 border border-base-300 rounded-2xl sm:rounded-3xl p-6 sm:p-10 shadow-xs mb-8 sm:mb-10 relative overflow-hidden group hover:shadow-md transition-all">
+          <div class="absolute -right-10 -bottom-10 opacity-5 pointer-events-none group-hover:scale-105 transition-transform duration-500">
             <School class="w-64 h-64 text-emerald-600" />
           </div>
           <div class="max-w-4xl mx-auto text-center space-y-3 relative z-10">
@@ -724,7 +1014,7 @@ onMounted(() => {
           <div
             v-for="(item, idx) in misiPesantren"
             :key="idx"
-            class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 space-y-3 hover:border-emerald-500/50 shadow-xs transition-all flex flex-col justify-between"
+            class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 space-y-3 hover:border-emerald-500/50 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
           >
             <div class="space-y-2.5">
               <div class="flex items-center justify-between">
@@ -745,7 +1035,7 @@ onMounted(() => {
       </section>
 
       <!-- 4. SECTION: KEUNGGULAN KAMI (KENAPA MEMILIH KAMI) -->
-      <section id="tentang" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="tentang" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-14 space-y-2.5">
           <div class="inline-flex items-center gap-2">
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
@@ -765,7 +1055,7 @@ onMounted(() => {
           <div
             v-for="(card, cIdx) in keunggulanList"
             :key="cIdx"
-            class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 space-y-3.5 hover:border-emerald-500/50 shadow-xs transition-all flex flex-col justify-between"
+            class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 space-y-3.5 hover:border-emerald-500/50 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
           >
             <div class="space-y-3">
               <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -788,7 +1078,7 @@ onMounted(() => {
       </section>
 
       <!-- 5. SECTION: PROGRAM PENDIDIKAN & KEPESANTRENAN -->
-      <section id="program" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="program" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-14 space-y-2.5">
           <div class="inline-flex items-center gap-2">
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
@@ -807,7 +1097,7 @@ onMounted(() => {
           <div
             v-for="(item, idx) in programList"
             :key="idx"
-            class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 text-center space-y-3.5 hover:border-emerald-500/50 shadow-xs transition-all flex flex-col justify-between"
+            class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 text-center space-y-3.5 hover:border-emerald-500/50 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
           >
             <div class="space-y-3">
               <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
@@ -823,7 +1113,7 @@ onMounted(() => {
       </section>
 
       <!-- 6. SECTION: FASILITAS PESANTREN -->
-      <section id="fasilitas" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="fasilitas" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-14 space-y-2.5">
           <div class="inline-flex items-center gap-2">
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
@@ -859,7 +1149,7 @@ onMounted(() => {
       </section>
 
       <!-- 7. SECTION: AKTIVITAS & KESEHARIAN SANTRI -->
-      <section id="kegiatan" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="kegiatan" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-14 space-y-2.5">
           <div class="inline-flex items-center gap-2">
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
@@ -878,7 +1168,7 @@ onMounted(() => {
           <div
             v-for="(item, idx) in aktivitasList"
             :key="idx"
-            class="relative overflow-hidden bg-base-100 border border-base-300 rounded-xl sm:rounded-2xl h-36 sm:h-48 flex flex-col justify-between p-3.5 sm:p-6 group hover:shadow-md transition-all"
+            class="relative overflow-hidden bg-base-100 border border-base-300 rounded-xl sm:rounded-2xl h-36 sm:h-48 flex flex-col justify-between p-3.5 sm:p-6 group hover:shadow-md hover:border-emerald-500/50 transition-all duration-300"
           >
             <!-- Center Icon -->
             <div class="flex-1 flex items-center justify-center">
@@ -895,7 +1185,7 @@ onMounted(() => {
       </section>
 
       <!-- 8. SECTION: PRESTASI SANTRI -->
-      <section id="prestasi" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="prestasi" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-14 space-y-2.5">
           <div class="inline-flex items-center gap-2">
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
@@ -914,7 +1204,7 @@ onMounted(() => {
           <div
             v-for="(pItem, pIdx) in prestasiList"
             :key="pIdx"
-            class="bg-base-100 border border-base-300 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4 hover:border-emerald-500/50 shadow-xs transition-all"
+            class="bg-base-100 border border-base-300 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4 hover:border-emerald-500/50 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
           >
             <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
               <component :is="pItem.icon" class="w-4 h-4 sm:w-5 sm:h-5" />
@@ -932,7 +1222,7 @@ onMounted(() => {
       </section>
 
       <!-- 9. SECTION: TESTIMONI ALUMNI & WALI SANTRI -->
-      <section id="testimoni" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="testimoni" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-14 space-y-2.5">
           <div class="inline-flex items-center gap-2">
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
@@ -951,7 +1241,7 @@ onMounted(() => {
           <div
             v-for="(item, idx) in testimoniList"
             :key="idx"
-            class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 space-y-4 hover:border-emerald-500/50 shadow-xs transition-all flex flex-col justify-between"
+            class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 space-y-4 hover:border-emerald-500/50 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
           >
             <div class="space-y-2.5">
               <!-- 5 Stars -->
@@ -977,7 +1267,7 @@ onMounted(() => {
       </section>
 
       <!-- 10. SECTION: ALUR PENDAFTARAN (PROSES PSB) -->
-      <section id="cara-daftar" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="cara-daftar" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-14 space-y-2.5">
           <div class="inline-flex items-center gap-2">
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
@@ -995,7 +1285,7 @@ onMounted(() => {
         <!-- 4 Steps (2x2 Grid) -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-w-4xl mx-auto">
           <!-- Step 1 -->
-          <div class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 flex items-start gap-3.5 sm:gap-4 shadow-xs">
+          <div class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 flex items-start gap-3.5 sm:gap-4 shadow-xs hover:shadow-md hover:border-emerald-500/50 transition-all duration-300">
             <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
               1
             </div>
@@ -1008,7 +1298,7 @@ onMounted(() => {
           </div>
 
           <!-- Step 2 -->
-          <div class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 flex items-start gap-3.5 sm:gap-4 shadow-xs">
+          <div class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 flex items-start gap-3.5 sm:gap-4 shadow-xs hover:shadow-md hover:border-emerald-500/50 transition-all duration-300">
             <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
               2
             </div>
@@ -1021,7 +1311,7 @@ onMounted(() => {
           </div>
 
           <!-- Step 3 -->
-          <div class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 flex items-start gap-3.5 sm:gap-4 shadow-xs">
+          <div class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 flex items-start gap-3.5 sm:gap-4 shadow-xs hover:shadow-md hover:border-emerald-500/50 transition-all duration-300">
             <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
               3
             </div>
@@ -1034,7 +1324,7 @@ onMounted(() => {
           </div>
 
           <!-- Step 4 -->
-          <div class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 flex items-start gap-3.5 sm:gap-4 shadow-xs">
+          <div class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 flex items-start gap-3.5 sm:gap-4 shadow-xs hover:shadow-md hover:border-emerald-500/50 transition-all duration-300">
             <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
               4
             </div>
@@ -1051,7 +1341,7 @@ onMounted(() => {
         <div class="text-center mt-6 sm:mt-8">
           <button
             type="button"
-            class="btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-7 py-2.5 text-xs font-semibold shadow-md inline-flex items-center gap-2 border-none"
+            class="btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-7 py-2.5 text-xs font-semibold shadow-md inline-flex items-center gap-2 border-none transform hover:scale-[1.02] active:scale-95 transition-all"
             @click="handleOpenRegisterModal"
           >
             <FileCheck class="w-4 h-4" />
@@ -1061,7 +1351,7 @@ onMounted(() => {
       </section>
 
       <!-- 11. SECTION: TANGGAL PENTING (JADWAL AGENDA) -->
-      <section id="jadwal" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="jadwal" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-14 space-y-2.5">
           <div class="inline-flex items-center gap-2">
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
@@ -1148,7 +1438,7 @@ onMounted(() => {
       </section>
 
       <!-- 12. SECTION: CEK STATUS PENDAFTARAN CEPAT -->
-      <section id="cek-status" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+      <section id="cek-status" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal-on-scroll">
         <div class="bg-base-100 border border-base-300 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-xs space-y-5">
           <div class="flex items-center gap-3.5">
             <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
@@ -1247,7 +1537,7 @@ onMounted(() => {
       </section>
 
       <!-- 13. SECTION: PERTANYAAN UMUM (FAQ) -->
-      <section id="faq" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+      <section id="faq" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal-on-scroll">
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-14 space-y-2.5">
           <div class="inline-flex items-center gap-2">
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
@@ -1294,7 +1584,7 @@ onMounted(() => {
       </section>
 
       <!-- 14. SECTION: CALL TO ACTION BANNER -->
-      <section class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+      <section class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal-on-scroll">
         <div class="bg-base-100 border border-base-300 rounded-2xl sm:rounded-3xl p-6 sm:p-12 text-center shadow-xs space-y-5">
           <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
             <FileCheck class="w-5 h-5 sm:w-6 sm:h-6" />
@@ -1313,7 +1603,7 @@ onMounted(() => {
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
             <button
               type="button"
-              class="btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-6 py-2.5 text-xs sm:text-sm font-semibold shadow-md inline-flex items-center justify-center gap-2 border-none"
+              class="btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-6 py-2.5 text-xs sm:text-sm font-semibold shadow-md inline-flex items-center justify-center gap-2 border-none transform hover:scale-[1.02] active:scale-95 transition-all"
               @click="handleOpenRegisterModal"
             >
               <FileCheck class="w-4 h-4" />
@@ -1322,7 +1612,7 @@ onMounted(() => {
 
             <button
               type="button"
-              class="btn btn-outline border-base-300 text-base-content rounded-xl px-6 py-2.5 text-xs sm:text-sm font-semibold hover:bg-base-200 inline-flex items-center justify-center gap-2"
+              class="btn btn-outline border-base-300 text-base-content rounded-xl px-6 py-2.5 text-xs sm:text-sm font-semibold hover:bg-base-200 inline-flex items-center justify-center gap-2 transition-all"
               @click="router.push('/login')"
             >
               <LogIn class="w-4 h-4" />
@@ -1346,7 +1636,7 @@ onMounted(() => {
       </section>
 
       <!-- 15. FOOTER: CLOSING GREETING -->
-      <section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pt-4 text-center space-y-2">
+      <section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pt-4 text-center space-y-2 reveal-on-scroll">
         <h3 class="text-lg sm:text-2xl font-extrabold text-base-content tracking-tight">
           Wassalamu'alaikum Warahmatullahi Wabarakatuh
         </h3>
@@ -1517,5 +1807,48 @@ onMounted(() => {
         </div>
       </template>
     </BaseModal>
+
+    <!-- Floating Back to Top Button -->
+    <transition
+      enter-active-class="transition duration-300 ease-out"
+      enter-from-class="opacity-0 translate-y-6 scale-90"
+      enter-to-class="opacity-100 translate-y-0 scale-100"
+      leave-active-class="transition duration-200 ease-in"
+      leave-from-class="opacity-100 translate-y-0 scale-100"
+      leave-to-class="opacity-0 translate-y-6 scale-90"
+    >
+      <button
+        v-if="showBackToTop"
+        type="button"
+        class="fixed bottom-6 right-6 z-40 p-3 sm:p-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 active:scale-95 flex items-center justify-center group focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2"
+        aria-label="Kembali ke atas"
+        @click="scrollToTop"
+      >
+        <ArrowUp class="w-5 h-5 group-hover:-translate-y-0.5 transition-transform" />
+      </button>
+    </transition>
   </div>
 </template>
+
+<style scoped>
+/* Scroll Reveal Fade-in-up Animation */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-on-scroll.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+</style>
