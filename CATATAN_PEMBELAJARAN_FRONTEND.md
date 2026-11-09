@@ -25,6 +25,7 @@
 18. [Pembaruan Profil Lembaga Resmi: Pondok Pesantren Qomaruddin (Berdiri Sejak 1775 M)](#18-pembaruan-profil-lembaga-resmi-pondok-pesantren-qomaruddin-berdiri-sejak-1775-m)
 19. [Standardisasi Tipografi Framework: Penghapusan Total font-serif & Konsistensi Plus Jakarta Sans](#19-standardisasi-tipografi-framework-penghapusan-total-font-serif--konsistensi-plus-jakarta-sans)
 20. [Arsitektur Navbar Anti-Truncation, Scrollspy Pills & Native Scroll Animations](#20-arsitektur-navbar-anti-truncation-scrollspy-pills--native-scroll-animations)
+21. [Migrasi Formulir Pendaftaran Santri: Dari Popup Modal ke Dedicated Public Form (/pendaftaran/daftar)](#21-migrasi-formulir-pendaftaran-santri-dari-popup-modal-ke-dedicated-public-form-pendaftarandaftar)
 
 ---
 
@@ -829,6 +830,35 @@ Seluruh animasi dibangun **100% murni menggunakan Vue 3 Composition API dan Tail
    - Dilengkapi transisi Vue, efek elevasi hover, ikon panah ke atas (`ArrowUp`), dan fungsi `window.scrollTo({ top: 0, behavior: 'smooth' })`.
 6. **Live Pulsing Status Badge**:
    - Badge status penerimaan santri baru dilengkapi indikator lampu hijau berdenyut halus (`animate-ping`) untuk memberikan kesan sistem yang aktif, mutakhir, dan dinamis.
+
+---
+
+## 21. Migrasi Formulir Pendaftaran Santri: Dari Popup Modal ke Dedicated Public Form (`/pendaftaran/daftar`)
+
+Berdasarkan evaluasi UX formulir pendaftaran santri baru, penggunaan dialog modal (*popup*) dengan puluhan kolom isian menimbulkan kendala *cramped layout*, scroll ganda (*double scrollbar*), dan ketidaknyamanan pengisian pada perangkat smartphone Android/iOS.
+
+### A. Alasan Utama Penghapusan Dialog Modal Pendaftaran
+1. **Beban Data Google Form yang Komprehensif**:
+   - Mengadopsi instrumen riil Google Form PSB PP. Qomaruddin yang memuat lebih dari 30 atribut (NIK 16 digit, No KK, NISN, domisili lengkap hingga RT/RW/Dusun/Desa/Kecamatan, data orang tua/wali, kontak WhatsApp, pilihan sekolah formal YPPQ, keasramaan, dan pilihan program madin/tahfidz/kitab).
+   - Memaksakan isian selengkap ini ke dalam kotak popup modal sempit berukuran `max-w-2xl` membuat antarmuka terasa sesak, sulit di-scroll, dan rawan terpotong oleh keyboard virtual ponsel.
+2. **Kebutuhan Halaman Berbagi Langsung (*Direct Shareable URL*)**:
+   - Panitia PSB membutuhkan tautan mandiri yang dapat langsung disebarkan ke media sosial (Instagram, Facebook, brosur cetak, dan pesan siaran WhatsApp): `.../pendaftaran/daftar` atau `.../daftar`.
+
+### B. Implementasi Dedicated Public Form (`FormPendaftaranPublicView.vue`)
+1. **Rute Baru Terdaftar di Vue Router**:
+   - URL: `/pendaftaran/daftar` dengan alias `/daftar`.
+   - Menggunakan mode halaman penuh publik (*standalone public view*) yang konsisten dengan tema hijau zamrud dan tipografi Plus Jakarta Sans.
+2. **Alur 4 Langkah Terstruktur (*Multi-Step Stepper Wizard*)**:
+   - **Langkah 1: Identitas Calon Santri**: Nama lengkap, NIK 16 digit, No KK, NISN, jenis kelamin, tempat/tanggal lahir, anak ke-, riwayat sakit, dan unggah pas foto 3x4 (mendukung preview langsung dan tangkapan kamera/galeri).
+   - **Langkah 2: Alamat Domisili**: Jalan/Gang/No. Rumah, RT, RW, Dusun, Desa/Kelurahan, Kecamatan, Kabupaten/Kota, Provinsi, dan Kode Pos.
+   - **Langkah 3: Data Orang Tua & Kontak Notifikasi**: Data ayah kandung (NIK, pekerjaan, pendidikan), data ibu kandung (NIK, pekerjaan, pendidikan), nama wali, serta nomor WhatsApp aktif wajib untuk pengiriman hasil seleksi.
+   - **Langkah 4: Akademik & Pilihan Lembaga YPPQ**: Sekolah asal, tahun lulus, pilihan unit sekolah formal (MTs Assa'adah I/II, SMP, MA, SMA, SMK Assa'adah, Takhasus Pondok), status mondok (mukim/non-mukim), pilihan program pesantren (Madin reguler, Tahfidz 30 juz, Bahtsul masail), serta checkbox persetujuan kebenaran data & tata tertib.
+3. **Resi Tanda Terima Digital Resmi (*Step 5 - Official Receipt Card*)**:
+   - Setelah formulir dikirim, sistem secara otomatis menampilkan tanda terima resmi dengan Nomor Registrasi (misal: `REG2027003`).
+   - Dilengkapi fitur salin nomor sekali klik, tombol cetak bukti pendaftaran ramah cetak A4 (`window.print()`), dan tombol konfirmasi otomatis langsung ke nomor WhatsApp Panitia PSB.
+4. **Pembaruan Tombol Navigasi Landing Page**:
+   - Seluruh tombol pendaftaran di Navbar, Hero, Alur PSB, CTA banner, Drawer mobile, dan Footer kini mengarahkan pengunjung secara mulus ke halaman mandiri via `router.push('/pendaftaran/daftar')`. Dialog modal lama beserta kodenya telah dihapus bersih.
+
 
 
 

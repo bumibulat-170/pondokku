@@ -8,7 +8,6 @@ import {
   BaseButton,
   BaseInput,
   BaseSelect,
-  BaseModal,
   BaseBadge,
 } from '@/components/base'
 import {
@@ -69,38 +68,11 @@ const searchStatusLoading = ref(false)
 const searchStatusResult = ref(null)
 const searchStatusError = ref('')
 
-// Registration Modal state
-const isRegisterModalOpen = ref(false)
-const registerSubmitting = ref(false)
-const registrationSuccess = ref(null)
-
-const registerForm = ref({
-  nama_lengkap: '',
-  nik: '',
-  nisn: '',
-  jenis_kelamin: 'L',
-  tempat_lahir: '',
-  tanggal_lahir: '',
-  sekolah_asal: '',
-  sekolah_tujuan: 'MTs Assa\'adah II',
-  nama_wali: '',
-  telepon_wali: '',
-})
-
-const genderOptions = [
-  { label: 'Laki-laki (Santri Putra)', value: 'L' },
-  { label: 'Perempuan (Santri Putri)', value: 'P' },
-]
-
-const unitSekolahOptions = [
-  { label: 'MTs. Assa\'adah II (Madrasah Tsanawiyah)', value: 'MTs Assa\'adah II' },
-  { label: 'MTs. Assa\'adah I (Madrasah Tsanawiyah)', value: 'MTs Assa\'adah I' },
-  { label: 'SMP Assa\'adah (Sekolah Menengah Pertama)', value: 'SMP Assa\'adah' },
-  { label: 'MA Assa\'adah (Madrasah Aliyah Keagamaan / IPA / IPS)', value: 'MA Assa\'adah' },
-  { label: 'SMA Assa\'adah (Sekolah Menengah Atas)', value: 'SMA Assa\'adah' },
-  { label: 'SMK Assa\'adah (Kejuruan Teknologi & Manajemen)', value: 'SMK Assa\'adah' },
-  { label: 'Takhasus Kitab Kuning & Tahfidz (Khusus Mukim Pondok)', value: 'Takhasus Kepesantrenan' },
-]
+// Navigasi ke Halaman Pendaftaran Santri Baru Mandiri (Tanpa Popup Modal)
+const goToRegisterPage = () => {
+  router.push('/pendaftaran/daftar')
+}
+const handleOpenRegisterModal = goToRegisterPage
 
 // Accordion FAQ active index
 const openFaqIndex = ref(0) // Default first item open
@@ -378,46 +350,6 @@ const handleCheckStatus = async () => {
     searchStatusError.value = err.message || 'Data pendaftaran santri tidak ditemukan.'
   } finally {
     searchStatusLoading.value = false
-  }
-}
-
-const handleOpenRegisterModal = () => {
-  registrationSuccess.value = null
-  isRegisterModalOpen.value = true
-}
-
-const handleSubmitRegistration = async () => {
-  if (
-    !registerForm.value.nama_lengkap ||
-    !registerForm.value.nik ||
-    !registerForm.value.nama_wali ||
-    !registerForm.value.telepon_wali
-  ) {
-    alert('Mohon lengkapi data wajib bertanda bintang (*).')
-    return
-  }
-
-  registerSubmitting.value = true
-  try {
-    const res = await pendaftaranService.submitRegistration(registerForm.value)
-    registrationSuccess.value = res.data
-    // Reset form
-    registerForm.value = {
-      nama_lengkap: '',
-      nik: '',
-      nisn: '',
-      jenis_kelamin: 'L',
-      tempat_lahir: '',
-      tanggal_lahir: '',
-      sekolah_asal: '',
-      sekolah_tujuan: 'MTs Assa\'adah II',
-      nama_wali: '',
-      telepon_wali: '',
-    }
-  } catch (err) {
-    alert(err.message || 'Gagal mengirim pendaftaran')
-  } finally {
-    registerSubmitting.value = false
   }
 }
 
@@ -730,7 +662,7 @@ onUnmounted(() => {
           <button
             type="button"
             class="btn btn-xs sm:btn-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-3.5 sm:px-5 text-[11px] sm:text-xs font-semibold shadow-sm border-none hidden sm:inline-flex whitespace-nowrap transform hover:scale-[1.02] active:scale-95 transition-all"
-            @click="handleOpenRegisterModal"
+            @click="goToRegisterPage"
           >
             <UserPlus class="w-3.5 h-3.5 mr-1" />
             <span>Daftar Santri</span>
@@ -846,7 +778,7 @@ onUnmounted(() => {
           <button
             type="button"
             class="btn btn-sm w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold border-none"
-            @click="handleOpenRegisterModal"
+            @click="goToRegisterPage"
           >
             Daftar Santri Baru Sekarang
           </button>
@@ -893,7 +825,7 @@ onUnmounted(() => {
               <button
                 type="button"
                 class="btn bg-emerald-600 hover:bg-emerald-700 text-white border-none rounded-xl px-6 py-3 font-semibold shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm transform hover:scale-[1.02] active:scale-95 transition-all"
-                @click="handleOpenRegisterModal"
+                @click="goToRegisterPage"
               >
                 <FileCheck class="w-4 h-4" />
                 <span>Daftar Santri Baru</span>
@@ -1342,7 +1274,7 @@ onUnmounted(() => {
           <button
             type="button"
             class="btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-7 py-2.5 text-xs font-semibold shadow-md inline-flex items-center gap-2 border-none transform hover:scale-[1.02] active:scale-95 transition-all"
-            @click="handleOpenRegisterModal"
+            @click="goToRegisterPage"
           >
             <FileCheck class="w-4 h-4" />
             <span>Mulai Pendaftaran Santri Baru</span>
@@ -1604,7 +1536,7 @@ onUnmounted(() => {
             <button
               type="button"
               class="btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-6 py-2.5 text-xs sm:text-sm font-semibold shadow-md inline-flex items-center justify-center gap-2 border-none transform hover:scale-[1.02] active:scale-95 transition-all"
-              @click="handleOpenRegisterModal"
+              @click="goToRegisterPage"
             >
               <FileCheck class="w-4 h-4" />
               <span>Daftar Santri Baru</span>
@@ -1664,7 +1596,7 @@ onUnmounted(() => {
         <div class="flex flex-wrap items-center justify-center gap-3 text-base-content/75 font-medium text-[11px] sm:text-xs">
           <button type="button" class="hover:text-emerald-600 transition-colors" @click="router.push('/login')">Login Petugas</button>
           <span>&bull;</span>
-          <button type="button" class="hover:text-emerald-600 transition-colors" @click="handleOpenRegisterModal">Daftar Santri</button>
+          <button type="button" class="hover:text-emerald-600 transition-colors" @click="goToRegisterPage">Daftar Santri</button>
           <span>&bull;</span>
           <button type="button" class="hover:text-emerald-600 transition-colors" @click="scrollToSection('visi-misi')">Visi & Misi</button>
           <span>&bull;</span>
@@ -1681,132 +1613,6 @@ onUnmounted(() => {
         <p>&copy; {{ new Date().getFullYear() }} Yayasan Pondok Pesantren Qomaruddin (YPPQ). All rights reserved.</p>
       </div>
     </footer>
-
-    <!-- MODAL REGISTRASI PENDAFTARAN SANTRI BARU -->
-    <BaseModal
-      v-model="isRegisterModalOpen"
-      title="Formulir Pendaftaran Santri Baru — Pondok Pesantren Qomaruddin"
-      max-width="2xl"
-    >
-      <!-- Success State -->
-      <div v-if="registrationSuccess" class="py-6 text-center space-y-4">
-        <div class="w-16 h-16 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
-          <CheckCircle2 class="w-10 h-10" />
-        </div>
-        <div class="space-y-1">
-          <h3 class="text-xl font-bold text-base-content">Pendaftaran Santri Berhasil Dikirim!</h3>
-          <p class="text-xs sm:text-sm text-base-content/70">
-            Simpan nomor registrasi resmi Anda untuk melakukan pengecekan status berkas dan tes observasi:
-          </p>
-        </div>
-        <div class="p-4 bg-emerald-500/15 rounded-2xl border border-emerald-500/25 max-w-sm mx-auto">
-          <p class="text-xs text-base-content/60 uppercase tracking-wider font-semibold">Nomor Registrasi Santri</p>
-          <p class="text-2xl font-mono font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">{{ registrationSuccess.no_registrasi }}</p>
-        </div>
-        <p class="text-xs text-base-content/70">
-          Atas nama calon santri: <strong class="text-base-content">{{ registrationSuccess.nama_lengkap }}</strong>
-        </p>
-        <p class="text-[11px] text-base-content/60">
-          Pilihan Lembaga / Takhasus: <strong class="text-emerald-600 dark:text-emerald-400">{{ registrationSuccess.sekolah_tujuan }}</strong>
-        </p>
-      </div>
-
-      <!-- Input Form -->
-      <div v-else class="space-y-4 py-2">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <BaseInput
-            v-model="registerForm.nama_lengkap"
-            label="Nama Lengkap Calon Santri *"
-            placeholder="Sesuai ijazah / akta kelahiran"
-            required
-          />
-          <BaseInput
-            v-model="registerForm.nik"
-            label="NIK (Nomor Induk Kependudukan) *"
-            placeholder="16 digit nomor NIK"
-            required
-          />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <BaseInput
-            v-model="registerForm.nisn"
-            label="NISN (Nomor Induk Siswa Nasional)"
-            placeholder="10 digit nomor NISN"
-          />
-          <BaseSelect
-            v-model="registerForm.jenis_kelamin"
-            label="Jenis Kelamin *"
-            :options="genderOptions"
-            required
-          />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <BaseInput
-            v-model="registerForm.sekolah_asal"
-            label="Asal Sekolah / Madrasah"
-            placeholder="MI / SD / MTs / SMP asal"
-          />
-          <BaseSelect
-            v-model="registerForm.sekolah_tujuan"
-            label="Pilihan Sekolah Formal / Takhasus Pondok *"
-            :options="unitSekolahOptions"
-            required
-          />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <BaseInput
-            v-model="registerForm.tempat_lahir"
-            label="Tempat Lahir"
-            placeholder="Kota kelahiran"
-          />
-          <BaseInput
-            v-model="registerForm.tanggal_lahir"
-            type="date"
-            label="Tanggal Lahir"
-          />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-base-300">
-          <BaseInput
-            v-model="registerForm.nama_wali"
-            label="Nama Orang Tua / Wali *"
-            placeholder="Nama ayah / ibu / wali"
-            required
-          />
-          <BaseInput
-            v-model="registerForm.telepon_wali"
-            type="tel"
-            label="Nomor WhatsApp / HP Orang Tua / Wali *"
-            placeholder="Contoh: 081234567890"
-            required
-          />
-        </div>
-      </div>
-
-      <template #footer>
-        <div v-if="registrationSuccess" class="flex justify-end">
-          <BaseButton variant="primary" size="sm" @click="isRegisterModalOpen = false">
-            Selesai
-          </BaseButton>
-        </div>
-        <div v-else class="flex justify-end gap-2">
-          <BaseButton variant="ghost" size="sm" @click="isRegisterModalOpen = false">
-            Batal
-          </BaseButton>
-          <BaseButton
-            variant="primary"
-            size="sm"
-            :loading="registerSubmitting"
-            @click="handleSubmitRegistration"
-          >
-            Kirim Pendaftaran Santri
-          </BaseButton>
-        </div>
-      </template>
-    </BaseModal>
 
     <!-- Floating Back to Top Button -->
     <transition

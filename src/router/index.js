@@ -13,6 +13,13 @@ const routes = [
     meta: { title: 'Portal Pendaftaran & Buku Induk', public: true },
   },
   {
+    path: '/pendaftaran/daftar',
+    alias: '/daftar',
+    name: 'pendaftaran-public-form',
+    component: () => import('@/views/modules/pendaftaran/FormPendaftaranPublicView.vue'),
+    meta: { title: 'Formulir Pendaftaran Santri Baru - PP. Qomaruddin', public: true },
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('@/views/auth/LoginView.vue'),
