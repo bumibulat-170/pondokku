@@ -17,6 +17,7 @@ import {
   Globe,
   ArrowRight,
   Eye,
+  PenSquare,
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -79,7 +80,18 @@ onMounted(() => {
         </p>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <BaseButton
+          variant="outline"
+          size="sm"
+          @click="router.push('/modules/pendaftaran/cms')"
+        >
+          <template #icon-left>
+            <PenSquare class="w-4 h-4 text-primary" />
+          </template>
+          Pengaturan Web (CMS)
+        </BaseButton>
+
         <BaseButton
           variant="outline"
           size="sm"

@@ -100,6 +100,13 @@
       },
       {
         "id": "pd-03",
+        "title": "Pengaturan Web (CMS)",
+        "icon": "PenSquare",
+        "path": "/modules/pendaftaran/cms",
+        "children": []
+      },
+      {
+        "id": "pd-04",
         "title": "Lihat Landing Page",
         "icon": "Globe",
         "path": "/pendaftaran",

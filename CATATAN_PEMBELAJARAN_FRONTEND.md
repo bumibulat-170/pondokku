@@ -904,6 +904,54 @@ Berdasarkan investigasi terhadap *uncaught errors* di konsol peramban (`TypeErro
 3. **Penyelarasan API Method**:
    - Menambahkan alias method `verifyApplicant(id, status)` di `pendaftaranService.js` yang terhubung langsung ke `updateStatus()` agar aksi verifikasi di `VerifikasiPendaftarView.vue` berjalan mulus dan solid.
 
+---
+
+## 23. Implementasi CMS Frontend Interaktif & Dynamic Content Management (Landing Page PSB)
+
+Untuk memenuhi kebutuhan pengelolaan konten publik pendaftaran santri baru secara mandiri tanpa harus mengubah kode sumber (*zero-code modifications*), dibangun sistem CMS Frontend terintegrasi:
+
+### A. Arsitektur Store CMS Terpusat (`src/stores/landingPageCmsStore.js`)
+1. **Pola State & Reaktivitas Instan**:
+   - CMS store mengelola seluruh teks, angka statistik, visi-misi, program unggulan, fasilitas, aktivitas harian, testimoni, prestasi, jadwal gelombang PSB, kontak, hingga pilihan tipografi/font secara terpusat.
+   - Perubahan di admin panel langsung reaktif (*two-way binding*) dan tersimpan di penyimpanan lokal melalui utility `safeSetJSON`/`safeGetJSON` dengan fallback memory cache.
+2. **Kemampuan Reset Standar Pabrik (*Factory Reset*)**:
+   - Dilengkapi fungsi `resetToDefault()` yang mengembalikan seluruh data konten landing page ke konfigurasi resmi Pondok Pesantren Qomaruddin kapan saja dibutuhkan jika pengelola ingin membatalkan semua perubahan kustom.
+
+### B. Kompresi Gambar Berbasis Canvas Client-Side (`src/utils/imageHelper.js`)
+1. **Tantangan Quota LocalStorage**:
+   - Mengunggah foto beresolusi tinggi langsung dari galeri kamera ponsel (biasanya 3–8 MB per file) dalam format Base64 mentah akan langsung memicu error `DOMException: QuotaExceededError` karena batas kuota LocalStorage per domain hanyalah 5–10 MB.
+2. **Solusi Native HTML5 Canvas Compressor**:
+   - Dibuat fungsi utilitas `compressImage(file, maxWidth = 1000, maxHeight = 750, quality = 0.8)`.
+   - Menggunakan objek `Image` dan elemen `<canvas>` standar peramban untuk membaca berkas foto, menghitung rasio aspek proporsional, menggambar ulang ke kanvas berdimensi optimal, dan mengekspornya menjadi Data URL JPEG/WebP berbobot ringan (~40–80 KB).
+   - Zero dependensi pustaka luar: tidak membebani ukuran bundle JavaScript dan bekerja secepat kilat di semua peramban desktop maupun mobile.
+
+### C. Panel Manajemen CMS Multi-Tab (`src/views/modules/pendaftaran/CmsLandingPageView.vue`)
+1. **Organisasi 10 Tab Konfigurasi**:
+   - **Tab 1: Hero & Pengumuman**: Mengubah judul utama, tagline, deskripsi hero, teks tombol CTA, teks lencana, hingga running text pengumuman (marquee).
+   - **Tab 2: Statistik**: Mengubah angka metrik (santri aktif, asrama, dewan asatidz, alumni) beserta labelnya.
+   - **Tab 3: Visi & Misi**: Mengedit deskripsi visi pondok dan daftar butir misi secara dinamis (tambah/hapus butir misi).
+   - **Tab 4: Program Unggulan**: Mengelola daftar program (Tahfidz, Salafiyah, Bilingual, Riset, dll) dengan icon picker dan fitur list.
+   - **Tab 5: Fasilitas**: Mengelola kartu fasilitas lengkap dengan opsi upload foto galeri lokal, pemilih icon Lucide, dan deskripsi fasilitas.
+   - **Tab 6: Aktivitas Harian**: Mengelola timeline jadwal santri (waktu, nama kegiatan, deskripsi kegiatan) dengan dukungan foto kegiatan dari galeri.
+   - **Tab 7: Prestasi & Testimoni**: Mengelola trofi prestasi santri dan testimoni alumni/wali santri (nama, peran, angkatan, kutipan).
+   - **Tab 8: Jadwal Gelombang PSB**: Mengatur gelombang pendaftaran, status pembukaan gelombang, kuota santri, dan tanggal pelaksanaan.
+   - **Tab 9: Kontak & FAQ**: Memperbarui nomor telepon, email, alamat kantor sekretariat, WhatsApp panitia, jam layanan, serta daftar tanya jawab (FAQ) umum.
+   - **Tab 10: Tipografi & Font Tampilan**: Memilih jenis font global untuk landing page (*Plus Jakarta Sans*, *Inter*, *Poppins*, *Outfit*, atau *DM Sans*) dan mengaktifkan/menonaktifkan komponen seperti running marquee atau section tertentu.
+2. **Pratinjau Foto Langsung (*Live Gallery Preview*)**:
+   - Saat admin memilih foto dari laptop atau kamera/galeri HP, foto langsung dikompresi dan ditayangkan pada thumbnail kartu sebelum disimpan.
+   - Admin dapat menghapus foto kustom dan kembali menggunakan icon bawaan (*vector icon fallback*) dengan satu klik.
+
+### D. Konsumsi Data Dinamis di Landing Page Publik (`src/views/modules/pendaftaran/LandingPageView.vue`)
+1. **Rendering Dinamis Aset Gambar vs Icon**:
+   - Pada kartu Fasilitas dan Aktivitas Santri, kartu memeriksa ketersediaan `item.foto`:
+     - Jika terdapat foto galeri kustom: dirender sebagai gambar kartu berkualitas tinggi dengan badge status dan efek zoom hover halus.
+     - Jika foto belum diunggah: kartu otomatis jatuh (*graceful fallback*) ke render icon Lucide SVG resmi menggunakan kamus dinamis `resolveIcon(item.icon)`.
+2. **Binding Tipografi Global**:
+   - Elemen induk landing page menyematkan atribut `style="{ fontFamily: cmsStore.content.tampilan.font_family }"` sehingga seluruh teks, judul, dan tombol mengikuti preferensi visual yang diatur admin.
+3. **Pintasan Cepat CMS Floating Button**:
+   - Pengguna dengan hak akses panitia/admin yang sedang login akan melihat tombol melayang (*floating pill*) *"Edit di CMS"* di pojok kanan bawah landing page, memungkinkan navigasi kilat bolak-balik antara halaman publik dan panel admin.
+
+
 
 
 

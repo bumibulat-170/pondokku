@@ -1,8 +1,9 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAppStore } from '@/stores/appStore'
 import { useAuthStore } from '@/stores/authStore'
+import { useLandingPageCmsStore } from '@/stores/landingPageCmsStore'
 import { pendaftaranService } from '@/services/pendaftaranService'
 import {
   BaseButton,
@@ -53,6 +54,7 @@ import {
   Scroll,
   MapPin,
   CheckCheck,
+  PenSquare,
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -81,255 +83,49 @@ const toggleFaq = (index) => {
   openFaqIndex.value = openFaqIndex.value === index ? null : index
 }
 
-// Key Stats Data - Pondok Pesantren Qomaruddin
-const stats = ref({
-  tahun_pengabdian: '270+',
-  alumni_tersebar: '15.000+',
-  dewan_asatidz: '120+',
-  unit_pendidikan: '8 Lembaga',
-  tahun_ajaran: '2027/2028',
-})
+// CMS Store Integration - All text, metrics, programs, facilities, and activities are fully configurable in Admin CMS
+const cmsStore = useLandingPageCmsStore()
 
-// Visi & Misi Resmi Pondok Pesantren Qomaruddin
-const visiPesantren = "Pusat Pembentukan Generasi Ulul Albab yang Berwawasan Pesantren, Berakhlaqul Karimah dan Peduli Terhadap Pemberdayaan Masyarakat."
+// Dynamic Computed References from CMS Store
+const identitas = computed(() => cmsStore.content.identitas || {})
+const stats = computed(() => cmsStore.content.stats || {})
+const visiPesantren = computed(() => cmsStore.content.visi_misi?.visi || '')
+const misiPesantren = computed(() => cmsStore.content.visi_misi?.misi || [])
+const keunggulanList = computed(() => cmsStore.content.keunggulan || [])
+const programList = computed(() => cmsStore.content.program || [])
+const fasilitasList = computed(() => cmsStore.content.fasilitas || [])
+const aktivitasList = computed(() => cmsStore.content.aktivitas || [])
+const prestasiList = computed(() => cmsStore.content.prestasi || [])
+const testimoniList = computed(() => cmsStore.content.testimoni || [])
+const faqList = computed(() => cmsStore.content.faq || [])
+const jadwalList = computed(() => cmsStore.content.jadwal || [])
+const kontak = computed(() => cmsStore.content.kontak || {})
+const tampilan = computed(() => cmsStore.content.tampilan || {})
 
-const misiPesantren = [
-  {
-    nomor: '01',
-    judul: 'Kemantapan Aqidah & Keluhuran Akhlaq',
-    desc: 'Mengantarkan para santri memiliki kemantapan aqidah, kedalaman spiritual, dan keluhuran akhlaq karimah berlandaskan nilai-nilai salafush sholih.',
-  },
-  {
-    nomor: '02',
-    judul: 'Adab ad-Diin wa ad-Dunya',
-    desc: 'Mendorong para santri agar memiliki keahlian dan kepekaan dalam bidang pemikiran keagamaan serta kemasyarakatan yang membawa maslahat.',
-  },
-  {
-    nomor: '03',
-    judul: 'Pengembangan Iptek & Kesenian Islami',
-    desc: 'Mengembangkan ilmu pengetahuan, teknologi, keterampilan, dan kesenian yang Islami melalui pengkajian dan penelitian ilmiah terpadu.',
-  },
-  {
-    nomor: '04',
-    judul: 'Keteladanan Ahlussunnah wal Jama\'ah',
-    desc: 'Memberikan keteladanan dalam kehidupan atas dasar nilai-nilai Islam Ahlussunnah wal Jama\'ah an-Nahdliyyah dan budaya luhur bangsa Indonesia.',
-  },
-  {
-    nomor: '05',
-    judul: 'Kemandirian & Wawasan Global',
-    desc: 'Mendidik santri agar berpikir dan bersikap mandiri, kritis, terampil, peduli terhadap kelestarian lingkungan sosial maupun alam, serta berwawasan global.',
-  },
-  {
-    nomor: '06',
-    judul: 'Pelayanan & Bimbingan Umat',
-    desc: 'Memberikan pelayanan dakwah dan bimbingan aktif berkelanjutan dalam rangka pemberdayaan masyarakat dan kemaslahatan bangsa.',
-  },
-]
+// Icon Dictionary to dynamically resolve string icon names or component objects
+const iconMap = {
+  Building,
+  School,
+  BookOpen,
+  Laptop,
+  Trophy,
+  Award,
+  Heart,
+  Activity,
+  Sparkles,
+  Users,
+  ShieldCheck,
+  GraduationCap,
+  MessageCircle,
+  Flame,
+  HeartHandshake,
+}
 
-// Keunggulan / Kenapa Memilih Pondok Pesantren Qomaruddin
-const keunggulanList = [
-  {
-    judul: 'Sanad Keilmuan Tersambung (Muttashil)',
-    desc: 'Didirikan oleh Kiai Qomaruddin sejak era 1775 M sebagai penerus estafet dakwah Giri Kedhaton (Sunan Giri), menjaga otentisitas sanad ajaran Islam Ahlussunnah wal Jama\'ah.',
-    icon: Building,
-    points: [
-      'Mata rantai sanad keilmuan jelas & muttashil',
-      'Tradisi barakah masyayikh Sampurnan Bungah',
-      'Pesantren tertua di pesisir utara Jawa Timur',
-    ],
-  },
-  {
-    judul: 'Sintesis Kurikulum Salaf & Formal Unggul',
-    desc: 'Perpaduan seimbang antara pendalaman kutubut turats (kitab kuning klasik) di Madrasah Diniyah dengan kurikulum sekolah formal terakreditasi A unggul naungan YPPQ.',
-    icon: BookOpen,
-    points: [
-      'Madrasah Diniyah bertingkat (Sifir, Ula, Wustho, Ulya)',
-      'Sinergi MI, MTs, SMP, MA, SMA, SMK Assa\'adah & Univ. Qomaruddin',
-      'Kajian sorogan, bandongan & wetonan harian',
-    ],
-  },
-  {
-    judul: 'Halaqah Tahfidzul Qur\'an 30 Juz',
-    desc: 'Program intensif bimbingan tahsin dan tahfidzul qur\'an bersanad, dibimbing langsung oleh muhaffizh/muhaffizhah tersanad dengan target mutqin.',
-    icon: Sparkles,
-    points: [
-      'Talaqqi dan setoran hafalan berkala',
-      'Halaqah terpisah santri putra & putri',
-      'Pembiasaan sima\'an akbar & tasmi\' Al-Qur\'an',
-    ],
-  },
-  {
-    judul: 'Pendidikan Karakter & Adab Santri 24 Jam',
-    desc: 'Penempaan akhlaq karimah, penanaman adab sebelum ilmu, dan kemandirian hidup santri di lingkungan asrama yang asri, guyub, dan berdisiplin tinggi.',
-    icon: Users,
-    points: [
-      'Shalat berjamaah 5 waktu, wirid & qiyamul lail',
-      'Kultur tawadhu\', ta\'dzim kyai & sopan santun',
-      'Pengawasan ustadz dan musyrif asrama 24 jam',
-    ],
-  },
-  {
-    judul: 'Tradisi Bahtsul Masail & Riset Ilmiah',
-    desc: 'Mengasah nalar kritis, wawasan fiqih kontemporer, dan kecakapan argumentasi santri melalui forum musyawarah bahtsul masail ilmiah berkala.',
-    icon: Laptop,
-    points: [
-      'Forum musyawarah literatur kutubul fiqhiyyah',
-      'Perpustakaan kitab kuning ribuan naskah & e-library',
-      'Laboratorium komputer, CBT & multimedia modern',
-    ],
-  },
-  {
-    judul: 'Lingkungan Asri, Aman & Berfasilitas Sehat',
-    desc: 'Kompleks pesantren luas dengan sistem pengawasan terpadu, Poskestren (Pos Kesehatan Pesantren), Kopontren resmi, dan budaya ramah tanpa perundungan.',
-    icon: ShieldCheck,
-    points: [
-      'Layanan Poskestren & tenaga medis siap siaga',
-      'Dapur santri higienis & kantin halal tersertifikasi',
-      'Kultur asri, bersih, aman & bebas perundungan',
-    ],
-  },
-]
-
-// 4 Program Unggulan Kepesantrenan
-const programList = [
-  {
-    nama: 'Madrasah Diniyah (Madin) Salafiyah',
-    desc: 'Kurikulum klasikal berjenjang (Sifir, Ula, Wustho, Ulya) mengkaji Fiqih Syafi\'i, Tauhid Aswaja, Nahwu-Sharaf, Hadits Arbain & Jalalain, serta Ushul Fiqh.',
-    icon: BookOpen,
-  },
-  {
-    nama: 'Halaqah Tahfidzul Qur\'an 30 Juz',
-    desc: 'Program bimbingan tahsinul qira\'ah, fashahah, dan tahfidz Al-Qur\'an 30 juz mutqin dengan metode talaqqi bersanad untuk santri putra maupun putri.',
-    icon: Sparkles,
-  },
-  {
-    nama: 'Kajian Kitab Kuning & Bahtsul Masail',
-    desc: 'Pengajian wetonan dan sorogan kitab induk bersama dewan kiai, serta wadah forum bahtsul masail untuk membedah hukum fiqih kontekstual.',
-    icon: MessageCircle,
-  },
-  {
-    nama: 'Pendidikan Formal Terpadu (YPPQ)',
-    desc: 'Fleksibilitas santri mukim untuk menempuh sekolah formal naungan yayasan: MI, MTs I & II, SMP, MA, SMA, SMK Assa\'adah hingga Universitas Qomaruddin.',
-    icon: GraduationCap,
-  },
-]
-
-// 6 Fasilitas Pesantren
-const fasilitasList = [
-  { nama: 'Masjid Jami\' Qomaruddin', icon: Building, desc: 'Pusat ibadah shalat berjamaah 5 waktu, pengajian kitab akbar, wirid & manaqib' },
-  { nama: 'Kompleks Asrama Putra & Putri', icon: School, desc: 'Gedung asrama representatif bertingkat dengan ventilasi sejuk & sanitasi bersih' },
-  { nama: 'Perpustakaan Kitab & Digital', icon: BookOpen, desc: 'Ribuan naskah kitab kuning klasik, literatur Islam, & referensi sains modern' },
-  { nama: 'Laboratorium Komputer & TI', icon: Laptop, desc: 'Sarana CBT, multimedia interaktif, dan peningkatan literasi teknologi santri' },
-  { nama: 'Poskestren (Kesehatan Santri)', icon: Heart, desc: 'Pos Kesehatan Pesantren dengan tenaga medis dan obat-obatan standar siap siaga' },
-  { nama: 'Kopontren & Dapur Higienis', icon: Trophy, desc: 'Koperasi santri YPPQ, kantin halal-sehat, dan penyedia konsumsi bergizi santri' },
-]
-
-// 6 Aktivitas Santri
-const aktivitasList = [
-  { nama: 'Kajian Kitab Salaf Rutin', icon: BookOpen, desc: 'Pengajian bandongan & sorogan bersama para kiai ba\'da Shubuh & ba\'da Maghrib' },
-  { nama: 'Ziarah Maqbarah & Shalawat', icon: Sparkles, desc: 'Tradisi ziarah maqbarah Kiai Qomaruddin, pembacaan Ratib Al-Haddad & Diba\'' },
-  { nama: 'Seni Hadrah Al-Banjari & Khat', icon: Flame, desc: 'Grup rebana banjari santri, qasidah burdah, dan seni kaligrafi mushaf Islam' },
-  { nama: 'Musyawarah & Bahtsul Masail', icon: MessageCircle, desc: 'Forum diskusi ilmiah santri dalam memecahkan literatur kutubut turats' },
-  { nama: 'Bela Diri Pagar Nusa & Olahraga', icon: Activity, desc: 'Pencak silat Pagar Nusa santri, futsal, bulu tangkis, dan senam kebugaran' },
-  { nama: 'Khidmah Dakwah & Sosial', icon: HeartHandshake, desc: 'Bakti sosial kemasyarakatan di wilayah Bungah Gresik & safari Ramadhan' },
-]
-
-// Prestasi Santri & Lembaga
-const prestasiList = [
-  {
-    judul: 'Juara I Musabaqah Qira\'atil Kutub (MQK) Tingkat Provinsi',
-    desc: 'Santri Pondok Pesantren Qomaruddin meraih prestasi Juara 1 MQK cabang Kitab Fathul Qorib dan Fathul Mu\'in Tingkat Jawa Timur.',
-    icon: Trophy,
-  },
-  {
-    judul: 'Juara I Musabaqah Hifdzil & Tartil Qur\'an (MHQ)',
-    desc: 'Meraih Juara Umum MHQ kategori 10 Juz & 20 Juz serta Tartil Al-Qur\'an pada ajang festival keagamaan se-Jawa Timur.',
-    icon: Award,
-  },
-  {
-    judul: 'Medali Emas Olimpiade Sains Madrasah (KSM)',
-    desc: 'Santri binaan unit pendidikan YPPQ sukses menyabet medali emas KSM Bidang Matematika dan IPA Terintegrasi Tingkat Wilayah.',
-    icon: Trophy,
-  },
-]
-
-// Testimoni Nyata Alumni & Wali Santri
-const testimoniList = [
-  {
-    nama: 'K.H. Zainal Arifin, M.Pd.I.',
-    role: 'Alumni & Pengasuh Pesantren Cabang',
-    text: 'Barakah ilmu dan didikan akhlaq di Pondok Pesantren Qomaruddin Sampurnan Bungah adalah fondasi utama perjuangan dakwah saya di tengah masyarakat. Sanad keilmuan yang tersambung dari Mbah Qomaruddin terasa sangat hidup dan mengakar.',
-    bintang: 5,
-  },
-  {
-    nama: 'Bpk. H. Ahmad Masduqi, S.T.',
-    role: 'Wali Santri (Surabaya)',
-    text: 'Alhamdulillah, putra kami tidak hanya khatam kitab fiqih dasar dan hafal Al-Qur\'an, tetapi juga unggul dalam prestasi akademik di sekolah formal naungan Yayasan Qomaruddin. Pembinaan asramanya sangat disiplin dan penuh kasih sayang.',
-    bintang: 5,
-  },
-  {
-    nama: 'dr. Muhammad Nurul Falah',
-    role: 'Alumni Santri Mukim (Dokter Spesialis)',
-    text: 'Karakter Ulul Albab dan kemandirian yang ditempa selama mondok di Qomaruddin menjadi kompas hidup saya. Belajar mendahulukan adab di atas ilmu membuat kita senantiasa rendah hati dan berkomitmen berkhidmah bagi umat.',
-    bintang: 5,
-  },
-]
-
-// FAQ Items
-const faqList = [
-  {
-    q: 'Bagaimana cara mendaftar santri baru di Pondok Pesantren Qomaruddin?',
-    a: 'Pendaftaran dapat dilakukan secara mandiri melalui website ini dengan menekan tombol "Daftar Santri Baru", atau hadir langsung ke Sekretariat Panitia PSB di Kompleks Pondok Pesantren Qomaruddin (Dusun Sampurnan, Desa Bungah, Gresik) pada jam layanan kantor (07.30 - 15.00 WIB).',
-  },
-  {
-    q: 'Apakah seluruh santri wajib tinggal (mukim) di asrama pondok?',
-    a: 'Ya, seluruh santri program reguler diwajibkan mukim di asrama (asrama putra atau putri) guna mengikuti kurikulum kepesantrenan terpadu, shalat berjamaah 5 waktu, pengajian kitab kuning di madrasah diniyah, dan pembinaan karakter 24 jam.',
-  },
-  {
-    q: 'Bagaimana sinergi pendidikan formal santri di Yayasan Qomaruddin (YPPQ)?',
-    a: 'Santri mukim dapat memilih unit sekolah formal naungan Yayasan Pondok Pesantren Qomaruddin sesuai jenjang yang dikehendaki: MTs Assa\'adah I & II, SMP Assa\'adah, MA Assa\'adah, SMA Assa\'adah, SMK Assa\'adah, atau Universitas Qomaruddin (UNQ), serta program Takhasus Kitab/Tahfidz.',
-  },
-  {
-    q: 'Apa saja dokumen persyaratan yang harus disiapkan?',
-    a: 'Dokumen utama meliputi: Fotokopi Kartu Keluarga (KK), Akta Kelahiran, NISN resmi dari sekolah asal, Surat Keterangan Lulus / Raport semester terakhir, pas foto santri berseragam/berpakaian sopan terbaru ukuran 3x4, serta surat pernyataan kesediaan menaati tata tertib pesantren.',
-  },
-  {
-    q: 'Bagaimana alur dan materi tes seleksi masuk santri baru?',
-    a: 'Tes observasi meliputi uji kemampuan membaca Al-Qur\'an (tajwid & fashahah), dasar-dasar ibadah praktis, serta wawancara komitmen calon santri dan orang tua/wali bersama dewan asatidz penguji.',
-  },
-  {
-    q: 'Kapan pengumuman hasil seleksi dan bagaimana cara mengeceknya?',
-    a: 'Pengumuman hasil kelulusan seleksi dapat diakses secara transparan langsung pada menu "Cek Status" di portal ini menggunakan Nomor Registrasi atau NIK, serta akan dikonfirmasi secara resmi via WhatsApp panitia PSB.',
-  },
-]
-
-// Jadwal Kalender Pendaftaran Santri Baru (PSB)
-const jadwalList = [
-  {
-    kegiatan: 'GELOMBANG INDEN PENERIMAAN SANTRI BARU 2027/2028',
-    tanggal: '01 Des – 31 Des 2026',
-    status: 'Sedang Berlangsung',
-    badgeVariant: 'success',
-  },
-  {
-    kegiatan: 'GELOMBANG REGULER & TES OBSERVASI BACA AL-QUR\'AN',
-    tanggal: '05 Jan – 28 Feb 2027',
-    status: 'Akan Datang',
-    badgeVariant: 'warning',
-  },
-  {
-    kegiatan: 'PENGUMUMAN HASIL KELULUSAN SELEKSI BERKAS & WAWANCARA',
-    tanggal: '10 Maret 2027',
-    status: 'Akan Datang',
-    badgeVariant: 'neutral',
-  },
-  {
-    kegiatan: 'DAFTAR ULANG, SOWAN MASYAYIKH & PENEMPATAN ASRAMA SANTRI',
-    tanggal: '15 Mar – 25 Mar 2027',
-    status: 'Akan Datang',
-    badgeVariant: 'neutral',
-  },
-]
+const resolveIcon = (icon) => {
+  if (typeof icon === 'object' && icon !== null) return icon
+  if (typeof icon === 'string' && iconMap[icon]) return iconMap[icon]
+  return School
+}
 
 // Methods
 const handleCheckStatus = async () => {
@@ -449,10 +245,10 @@ const animateStats = () => {
   const duration = 1600
   const startTime = performance.now()
   const targets = {
-    tahun_pengabdian: 270,
-    alumni_tersebar: 15000,
-    dewan_asatidz: 120,
-    unit_pendidikan: 8,
+    tahun_pengabdian: parseInt(String(stats.value?.tahun_pengabdian || '270').replace(/\D/g, '')) || 270,
+    alumni_tersebar: parseInt(String(stats.value?.alumni_tersebar || '15000').replace(/\D/g, '')) || 15000,
+    dewan_asatidz: parseInt(String(stats.value?.dewan_asatidz || '120').replace(/\D/g, '')) || 120,
+    unit_pendidikan: parseInt(String(stats.value?.unit_pendidikan || '8').replace(/\D/g, '')) || 8,
   }
 
   const step = (currentTime) => {
@@ -523,7 +319,21 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-base-200/50 text-base-content font-sans antialiased selection:bg-emerald-600 selection:text-white transition-colors duration-200">
+  <div
+    class="min-h-screen bg-base-200/50 text-base-content font-sans antialiased selection:bg-emerald-600 selection:text-white transition-colors duration-200"
+    :style="{ fontFamily: tampilan?.font_family ? (tampilan.font_family + ', sans-serif') : undefined }"
+  >
+    <!-- Top Announcement Marquee Bar from CMS -->
+    <div
+      v-if="identitas?.marquee_announcement"
+      class="bg-emerald-700 text-white text-[11px] font-semibold py-1 px-4 overflow-hidden relative shadow-inner z-50 flex items-center gap-2"
+    >
+      <span class="badge badge-xs bg-white text-emerald-800 font-bold uppercase tracking-wider flex-shrink-0">Pengumuman</span>
+      <div class="whitespace-nowrap overflow-hidden text-ellipsis flex-1">
+        {{ identitas.marquee_announcement }}
+      </div>
+    </div>
+
     <!-- 0. TOP SCROLL PROGRESS BAR -->
     <div
       class="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600 z-50 transition-[width] duration-150 ease-out pointer-events-none"
@@ -543,10 +353,10 @@ onUnmounted(() => {
           </div>
           <div class="flex flex-col flex-shrink-0">
             <span class="font-bold text-sm sm:text-base lg:text-lg 2xl:text-xl tracking-tight leading-tight text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
-              Pondok Pesantren Qomaruddin
+              {{ identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
             </span>
             <span class="text-[10px] sm:text-xs font-medium tracking-wide text-base-content/65 whitespace-nowrap hidden sm:block">
-              Sampurnan, Bungah, Gresik — Berdiri Sejak 1775 M
+              {{ identitas?.subtitle || 'Sampurnan, Bungah, Gresik — Berdiri Sejak 1775 M' }}
             </span>
           </div>
         </div>
@@ -647,6 +457,17 @@ onUnmounted(() => {
             <Sun v-if="appStore.isDark" class="w-4 h-4 text-warning" />
             <Moon v-else class="w-4 h-4 text-base-content/80" />
           </button>
+
+          <!-- Edit Web CMS Shortcut Button (For Authenticated Admin) -->
+          <router-link
+            v-if="authStore.isAuthenticated"
+            to="/modules/pendaftaran/cms"
+            class="btn btn-xs sm:btn-sm btn-ghost text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/15 rounded-full px-2.5 text-[11px] sm:text-xs font-bold gap-1 whitespace-nowrap hidden lg:inline-flex"
+            title="Kelola Konten & Teks Web (CMS)"
+          >
+            <PenSquare class="w-3.5 h-3.5" />
+            <span>Edit Web (CMS)</span>
+          </router-link>
 
           <!-- Login / Portal Button -->
           <button
@@ -800,24 +621,26 @@ onUnmounted(() => {
                 <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
               <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                TAHUN AJARAN {{ stats.tahun_ajaran }} &bull; PENERIMAAN SANTRI BARU (PSB)
+                {{ identitas?.hero_badge_gelombang || ('TAHUN AJARAN ' + stats.tahun_ajaran + ' • PENERIMAAN SANTRI BARU (PSB)') }}
               </span>
             </div>
 
             <!-- Arabic Greeting -->
             <div class="italic text-emerald-700 dark:text-emerald-400 text-xs sm:text-base font-semibold leading-relaxed">
-              بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ — Assalamu'alaikum Warahmatullahi Wabarakatuh
+              {{ identitas?.salam_arab || "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ — Assalamu'alaikum Warahmatullahi Wabarakatuh" }}
             </div>
 
             <!-- Big Main Headline -->
             <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-base-content leading-tight tracking-tight">
-              Penerimaan Santri Baru
-              <span class="block text-emerald-600 dark:text-emerald-400 font-black">Pondok Pesantren Qomaruddin</span>
+              {{ identitas?.hero_title_prefix || 'Penerimaan' }}
+              <span class="block text-emerald-600 dark:text-emerald-400 font-black">
+                {{ identitas?.hero_title_highlight || identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
+              </span>
             </h1>
 
             <!-- Subtitle -->
             <p class="text-xs sm:text-sm text-base-content/80 leading-relaxed max-w-2xl">
-              Membentuk <strong>Generasi Ulul Albab</strong> yang berwawasan pesantren, berakhlaqul karimah, dan peduli terhadap pemberdayaan masyarakat. Melanjutkan mata rantai dakwah Kiai Qomaruddin di pesisir utara Jawa Timur sejak tahun 1775 M.
+              {{ identitas?.hero_desc || 'Membentuk Generasi Ulul Albab yang berwawasan pesantren, berakhlaqul karimah, dan peduli terhadap pemberdayaan masyarakat. Melanjutkan mata rantai dakwah Kiai Qomaruddin di pesisir utara Jawa Timur sejak tahun 1775 M.' }}
             </p>
 
             <!-- CTA Buttons (Full width on mobile Android) -->
@@ -828,7 +651,7 @@ onUnmounted(() => {
                 @click="goToRegisterPage"
               >
                 <FileCheck class="w-4 h-4" />
-                <span>Daftar Santri Baru</span>
+                <span>{{ identitas?.cta_primary_text || 'Daftar Santri Baru' }}</span>
               </button>
 
               <button
@@ -837,7 +660,7 @@ onUnmounted(() => {
                 @click="scrollToSection('cara-daftar')"
               >
                 <Compass class="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>Alur & Informasi Pendaftaran</span>
+                <span>{{ identitas?.cta_secondary_text || 'Alur & Informasi Pendaftaran' }}</span>
               </button>
             </div>
           </div>
@@ -991,7 +814,7 @@ onUnmounted(() => {
           >
             <div class="space-y-3">
               <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                <component :is="card.icon" class="w-5 h-5" />
+                <component :is="resolveIcon(card.icon)" class="w-5 h-5" />
               </div>
               <h3 class="font-bold text-base text-base-content">{{ card.judul }}</h3>
               <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
@@ -1033,7 +856,7 @@ onUnmounted(() => {
           >
             <div class="space-y-3">
               <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
-                <component :is="item.icon" class="w-5 h-5 sm:w-6 sm:h-6" />
+                <component :is="resolveIcon(item.icon)" class="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <h3 class="font-bold text-base sm:text-lg text-base-content">{{ item.nama }}</h3>
               <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
@@ -1063,16 +886,25 @@ onUnmounted(() => {
         <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
           <div
             v-for="(item, idx) in fasilitasList"
-            :key="idx"
+            :key="item.id || idx"
             class="relative overflow-hidden bg-base-100 border border-base-300 rounded-xl sm:rounded-2xl h-36 sm:h-48 flex flex-col justify-between p-3.5 sm:p-6 group hover:shadow-md transition-all"
           >
-            <!-- Center Icon -->
-            <div class="flex-1 flex items-center justify-center">
-              <component :is="item.icon" class="w-8 h-8 sm:w-12 sm:h-12 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-all duration-300" />
+            <!-- Background Image from Gallery or Center Icon -->
+            <img
+              v-if="item.image"
+              :src="item.image"
+              :alt="item.nama"
+              class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
+            />
+            <div v-else class="flex-1 flex items-center justify-center">
+              <component
+                :is="resolveIcon(item.icon)"
+                class="w-8 h-8 sm:w-12 sm:h-12 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-all duration-300"
+              />
             </div>
 
             <!-- Bottom Gradient Dark Label Bar -->
-            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-2.5 sm:p-4 text-white">
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-2.5 sm:p-4 text-white z-10">
               <p class="font-bold text-xs sm:text-sm tracking-wide leading-tight">{{ item.nama }}</p>
               <p class="text-[10px] sm:text-[11px] text-gray-200 line-clamp-1 opacity-90 hidden sm:block">{{ item.desc }}</p>
             </div>
@@ -1099,16 +931,25 @@ onUnmounted(() => {
         <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
           <div
             v-for="(item, idx) in aktivitasList"
-            :key="idx"
+            :key="item.id || idx"
             class="relative overflow-hidden bg-base-100 border border-base-300 rounded-xl sm:rounded-2xl h-36 sm:h-48 flex flex-col justify-between p-3.5 sm:p-6 group hover:shadow-md hover:border-emerald-500/50 transition-all duration-300"
           >
-            <!-- Center Icon -->
-            <div class="flex-1 flex items-center justify-center">
-              <component :is="item.icon" class="w-8 h-8 sm:w-12 sm:h-12 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-all duration-300" />
+            <!-- Background Image from Gallery or Center Icon -->
+            <img
+              v-if="item.image"
+              :src="item.image"
+              :alt="item.nama"
+              class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
+            />
+            <div v-else class="flex-1 flex items-center justify-center">
+              <component
+                :is="resolveIcon(item.icon)"
+                class="w-8 h-8 sm:w-12 sm:h-12 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-all duration-300"
+              />
             </div>
 
             <!-- Bottom Gradient Dark Label Bar -->
-            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-2.5 sm:p-4 text-white">
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-2.5 sm:p-4 text-white z-10">
               <p class="font-bold text-xs sm:text-sm tracking-wide leading-tight">{{ item.nama }}</p>
               <p class="text-[10px] sm:text-[11px] text-gray-200 line-clamp-1 opacity-90 hidden sm:block">{{ item.desc }}</p>
             </div>
@@ -1139,7 +980,7 @@ onUnmounted(() => {
             class="bg-base-100 border border-base-300 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4 hover:border-emerald-500/50 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
           >
             <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
-              <component :is="pItem.icon" class="w-4 h-4 sm:w-5 sm:h-5" />
+              <component :is="resolveIcon(pItem.icon)" class="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
               <h4 class="font-bold text-sm sm:text-base text-base-content">
@@ -1527,10 +1368,10 @@ onUnmounted(() => {
 
           <div class="space-y-2 max-w-xl mx-auto">
             <h2 class="text-lg sm:text-2xl lg:text-3xl font-extrabold text-base-content leading-snug tracking-tight">
-              Siap Bergabung dengan <span class="text-emerald-600 dark:text-emerald-400">Keluarga Besar</span> Pondok Pesantren Qomaruddin?
+              {{ kontak?.cta_banner_title || ('Siap Bergabung dengan Keluarga Besar ' + (identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin') + '?') }}
             </h2>
             <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
-              Daftarkan putra-putri Anda sekarang dan jadilah bagian dari generasi Ulul Albab yang berakhlaq karimah, mandiri, dan berilmu luas. Kuota santri terbatas!
+              {{ kontak?.cta_banner_desc || 'Daftarkan putra-putri Anda sekarang dan jadilah bagian dari generasi Ulul Albab yang berakhlaq karimah, mandiri, dan berilmu luas. Kuota santri terbatas!' }}
             </p>
           </div>
 
@@ -1542,7 +1383,7 @@ onUnmounted(() => {
               @click="goToRegisterPage"
             >
               <FileCheck class="w-4 h-4" />
-              <span>Daftar Santri Baru</span>
+              <span>{{ identitas?.cta_primary_text || 'Daftar Santri Baru' }}</span>
             </button>
 
             <button
@@ -1558,13 +1399,13 @@ onUnmounted(() => {
           <!-- WhatsApp Link -->
           <div class="pt-2">
             <a
-              href="https://wa.me/6281234567890?text=Halo%20Panitia%20PSB%20Pondok%20Pesantren%20Qomaruddin,%20saya%20ingin%20berkonsultasi%20tentang%20pendaftaran%20santri%20baru"
+              :href="'https://wa.me/' + String(kontak?.telepon_whatsapp || '081234567890').replace(/\D/g, '') + '?text=Halo%20Panitia%20PSB%20' + encodeURIComponent(identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin') + ',%20saya%20ingin%20berkonsultasi%20tentang%20pendaftaran%20santri%20baru'"
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex items-center gap-2 text-xs text-base-content/75 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
             >
               <MessageCircle class="w-4 h-4 text-emerald-600" />
-              <span>Hubungi Panitia PSB via WhatsApp untuk informasi pendaftaran</span>
+              <span>Hubungi Panitia PSB via WhatsApp ({{ kontak?.telepon_whatsapp || '0812-3456-7890' }})</span>
             </a>
           </div>
         </div>
@@ -1576,10 +1417,10 @@ onUnmounted(() => {
           Wassalamu'alaikum Warahmatullahi Wabarakatuh
         </h3>
         <p class="text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">
-          — Panitia Penerimaan Santri Baru (PSB) Pondok Pesantren Qomaruddin
+          — Panitia Penerimaan Santri Baru (PSB) {{ identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
         </p>
         <p class="text-[11px] sm:text-xs text-base-content/65 italic pt-1">
-          "Pusat Pembentukan Generasi Ulul Albab, Berakhlaqul Karimah" &bull; Sampurnan, Bungah, Gresik &bull; Berdiri Sejak 1775 M
+          "{{ visiPesantren || 'Pusat Pembentukan Generasi Ulul Albab, Berakhlaqul Karimah' }}" &bull; {{ identitas?.subtitle || 'Sampurnan, Bungah, Gresik' }}
         </p>
       </section>
     </main>
@@ -1636,6 +1477,17 @@ onUnmounted(() => {
         <ArrowUp class="w-5 h-5 group-hover:-translate-y-0.5 transition-transform" />
       </button>
     </transition>
+
+    <!-- Floating Admin CMS Quick Edit Pill -->
+    <router-link
+      v-if="authStore.isAuthenticated"
+      to="/modules/pendaftaran/cms"
+      class="fixed bottom-6 left-6 z-40 btn btn-sm bg-base-100 hover:bg-base-200 border border-base-300 text-emerald-700 dark:text-emerald-400 shadow-xl rounded-full gap-2 font-bold px-4 transition-transform hover:scale-105"
+      title="Buka Pengaturan Konten Web (CMS)"
+    >
+      <PenSquare class="w-4 h-4 text-emerald-600" />
+      <span class="hidden sm:inline">Kelola Konten (CMS)</span>
+    </router-link>
   </div>
 </template>
 

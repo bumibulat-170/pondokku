@@ -172,6 +172,12 @@ const routes = [
             component: () => import('@/views/modules/pendaftaran/VerifikasiPendaftarView.vue'),
             meta: { title: 'Data Calon Pendaftar', requiresAuth: true, module: 'PENDAFTARAN' },
           },
+          {
+            path: 'cms',
+            name: 'pendaftaran-cms',
+            component: () => import('@/views/modules/pendaftaran/CmsLandingPageView.vue'),
+            meta: { title: 'Pengaturan Web PSB (CMS)', requiresAuth: true, module: 'PENDAFTARAN' },
+          },
         ],
       },
     ],
