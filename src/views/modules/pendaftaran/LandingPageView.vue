@@ -8,7 +8,6 @@ import {
   BaseButton,
   BaseInput,
   BaseSelect,
-  BaseCard,
   BaseModal,
   BaseBadge,
 } from '@/components/base'
@@ -27,15 +26,37 @@ import {
   Award,
   Sparkles,
   ArrowRight,
-  AlertCircle,
   HelpCircle,
   Phone,
   Mail,
+  School,
+  Building,
+  GraduationCap,
+  Calendar,
+  Check,
+  Plus,
+  Minus,
+  MessageCircle,
+  ExternalLink,
+  Laptop,
+  Trophy,
+  Flame,
+  Menu,
+  X,
+  Compass,
+  Star,
+  Layers,
+  HeartHandshake,
+  Heart,
+  FileCheck,
 } from 'lucide-vue-next'
 
 const router = useRouter()
 const appStore = useAppStore()
 const authStore = useAuthStore()
+
+// Mobile Drawer / Navigation State
+const mobileMenuOpen = ref(false)
 
 // Quick Status Check state
 const searchStatusQuery = ref('')
@@ -60,17 +81,119 @@ const registerForm = ref({
 })
 
 const genderOptions = [
-  { label: 'Laki-laki', value: 'L' },
-  { label: 'Perempuan', value: 'P' },
+  { label: 'Laki-laki (Putra)', value: 'L' },
+  { label: 'Perempuan (Putri)', value: 'P' },
 ]
 
-// Stats
+// Accordion FAQ active index
+const openFaqIndex = ref(0) // Default first item open
+
+const toggleFaq = (index) => {
+  openFaqIndex.value = openFaqIndex.value === index ? null : index
+}
+
+// Key Stats Data
 const stats = ref({
-  total_siswa: 1248,
-  pendaftar_baru: 142,
-  terverifikasi: 128,
-  periode: '2026/2027',
+  tahun_pengabdian: '44+',
+  alumni_tersebar: '2800+',
+  tenaga_pendidik: '50+',
+  penghargaan: '50+',
+  tahun_ajaran: '2027/2028',
 })
+
+// FAQ Items
+const faqList = [
+  {
+    q: 'Bagaimana cara mendaftar secara online?',
+    a: 'Pendaftaran dilakukan secara mandiri melalui website ini dengan menekan tombol "Daftar Sekarang", lalu lengkapi biodata calon santri serta orang tua/wali. Setelah berhasil, Anda akan menerima Nomor Registrasi untuk memantau status seleksi berkas.',
+  },
+  {
+    q: 'Apa saja dokumen yang diperlukan?',
+    a: 'Dokumen utama yang diperlukan meliputi: Kartu Keluarga (KK), Akta Kelahiran, NISN resmi dari sekolah asal, Surat Keterangan Lulus/Raport semester terakhir, serta Pas Foto terbaru format 3x4.',
+  },
+  {
+    q: 'Apakah ada biaya pendaftaran?',
+    a: 'Biaya pendaftaran dan infaq formulir ditentukan berdasarkan gelombang pendaftaran (Inden / Reguler). Informasi rincian rekening pembayaran resmi madrasah akan tertera langsung setelah Anda mengisi formulir registrasi awal.',
+  },
+  {
+    q: 'Bagaimana jika saya kesulitan mendaftar online?',
+    a: 'Jangan khawatir, tim panitia SPMB siap membantu Anda secara langsung melalui layanan WhatsApp panitia, atau Anda dapat hadir langsung ke Sekretariat Pendaftaran di kantor madrasah pada jam kerja (07.30 - 14.00 WIB).',
+  },
+  {
+    q: 'Kapan pengumuman hasil seleksi?',
+    a: 'Hasil seleksi berkas dan tes wawancara/baca Al-Qur\'an diumumkan secara transparan melalui portal pendaftaran pada menu "Cek Status" serta dikirimkan notifikasi resmi via WhatsApp panitia sesuai jadwal kalender pendaftaran.',
+  },
+]
+
+// Fasilitas List
+const fasilitasList = [
+  { nama: 'Perpustakaan Digital', icon: BookOpen, desc: 'Koleksi kitab klasik & ribuan buku referensi modern' },
+  { nama: 'Laboratorium IPA', icon: Sparkles, desc: 'Peralatan praktikum fisika, biologi & kimia lengkap' },
+  { nama: 'Lab Komputer & TI', icon: Laptop, desc: 'Fasilitas CBT, pemrograman, dan multimedia interaktif' },
+  { nama: 'Musholla & Masjid Jami\'', icon: Building, desc: 'Sentra shalat berjamaah, halaqah tahfidz & kajian kitab' },
+  { nama: 'Lapangan Olahraga', icon: Trophy, desc: 'Sarana futsal, basket, voli, dan seni bela diri' },
+  { nama: 'Kantin Sehat & Higienis', icon: Heart, desc: 'Penyedia konsumsi halal, bergizi, dan diawasi berkala' },
+]
+
+// Aktivitas Siswa List
+const aktivitasList = [
+  { nama: 'Pramuka & Kepramukaan', icon: Flame, desc: 'Latihan kepemimpinan, kemandirian & kecakapan alam' },
+  { nama: 'Seni & Kreativitas', icon: Sparkles, desc: 'Kaligrafi Islam, hadrah Al-Banjari & seni sastra' },
+  { nama: 'Bakti Sosial & Peduli', icon: HeartHandshake, desc: 'Penanaman kepekaan sosial & santunan yatim/dhuafa' },
+  { nama: 'Kompetisi & Olimpiade', icon: Trophy, desc: 'Bimbingan intensif KSM, OSN & Musabaqah Tilawah' },
+  { nama: 'Olahraga & Kesehatan', icon: Activity, desc: 'Pencak silat pagar nusa, futsal & senam santri' },
+  { nama: 'Jurnalistik & Mading', icon: FileText, desc: 'Eksplorasi literasi, majalah dinding & buletin madrasah' },
+]
+
+// Jadwal Penting
+const jadwalList = [
+  {
+    kegiatan: 'TELAH DIBUKA PENDAFTARAN INDEN TAHUN AJARAN 2027/2028',
+    tanggal: '01 Des – 31 Des 2026',
+    status: 'Sedang Berlangsung',
+    badgeVariant: 'success',
+  },
+  {
+    kegiatan: 'TES OBSERVASI BACA AL-QUR\'AN & WAWANCARA',
+    tanggal: '05 Jan – 10 Jan 2027',
+    status: 'Akan Datang',
+    badgeVariant: 'warning',
+  },
+  {
+    kegiatan: 'PENGUMUMAN HASIL KELULUSAN SELEKSI',
+    tanggal: '15 Januari 2027',
+    status: 'Akan Datang',
+    badgeVariant: 'neutral',
+  },
+  {
+    kegiatan: 'DAFTAR ULANG & PENEMPATAN ASRAMA',
+    tanggal: '20 Jan – 25 Jan 2027',
+    status: 'Akan Datang',
+    badgeVariant: 'neutral',
+  },
+]
+
+// Testimoni List
+const testimoniList = [
+  {
+    nama: 'Ibu Hj. Siti Nur Laili',
+    role: 'Wali Santri (Gresik)',
+    text: 'Alhamdulillah, perkembangan akhlak dan kedisiplinan putra kami sangat pesat. Hafalan Al-Qur\'an dan kemampuan nahwu sharafnya terbukti dibimbing dengan sangat telaten oleh dewan asatidz.',
+    bintang: 5,
+  },
+  {
+    nama: 'Bpk. Ahmad Fauzi, S.Pd.',
+    role: 'Wali Santri (Surabaya)',
+    text: 'Sistem pembelajarannya seimbang antara kurikulum umum madrasah dan pendalaman kepesantrenan. Fasilitasnya representatif dan komunikasi pihak madrasah sangat terbuka.',
+    bintang: 5,
+  },
+  {
+    nama: 'Fajar Hidayatullah',
+    role: 'Alumni 2022 (Mahasiswa Kedokteran)',
+    text: 'Pondasi adab, kemandirian di asrama, serta bimbingan olimpiade sains di MTs. Assa\'adah II menjadi bekal paling berharga bagi saya untuk berprestasi di jenjang perguruan tinggi.',
+    bintang: 5,
+  },
+]
 
 // Methods
 const handleCheckStatus = async () => {
@@ -133,9 +256,19 @@ const handleSubmitRegistration = async () => {
 }
 
 const scrollToSection = (id) => {
+  mobileMenuOpen.value = false
   const el = document.getElementById(id)
   if (el) {
-    el.scrollIntoView({ behavior: 'smooth' })
+    const offset = 70
+    const bodyRect = document.body.getBoundingClientRect().top
+    const elementRect = el.getBoundingClientRect().top
+    const elementPosition = elementRect - bodyRect
+    const offsetPosition = elementPosition - offset
+
+    window.scrollTo({
+      top: offsetPosition,
+      behavior: 'smooth',
+    })
   }
 }
 
@@ -145,391 +278,1027 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-base-200 text-base-content flex flex-col">
-    <!-- 1. Public Sticky Navbar -->
-    <header class="sticky top-0 z-30 bg-base-100/90 backdrop-blur-md border-b border-base-300 transition-colors">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+  <div class="min-h-screen bg-[#faf8f5] dark:bg-base-200 text-base-content font-sans antialiased selection:bg-emerald-500 selection:text-white transition-colors duration-200">
+    <!-- 1. STICKY NAVBAR -->
+    <header class="sticky top-0 z-40 bg-[#faf8f5]/90 dark:bg-base-100/90 backdrop-blur-md border-b border-stone-200/80 dark:border-base-300 transition-colors">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
         <!-- Logo & Branding -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-primary text-primary-content flex items-center justify-center shadow-sm font-bold flex-shrink-0">
-            <BookOpen class="w-5 h-5" />
+        <div class="flex items-center gap-3.5 cursor-pointer" @click="scrollToSection('hero')">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md font-bold flex-shrink-0">
+            <School class="w-6 h-6" />
           </div>
           <div class="flex flex-col">
-            <span class="font-extrabold text-sm sm:text-base tracking-tight leading-none text-base-content">
-              Sistem Buku Induk & Pendaftaran
+            <span class="font-serif font-bold text-lg sm:text-xl tracking-tight leading-tight text-emerald-900 dark:text-emerald-400">
+              MTs. Assa'adah II
             </span>
-            <span class="text-[11px] font-medium text-primary mt-0.5">
-              Pondok Pesantren Terpadu
+            <span class="text-[11px] font-medium tracking-wide text-stone-500 dark:text-base-content/60">
+              Pondok Pesantren Qomaruddin
             </span>
           </div>
         </div>
 
-        <!-- Quick Nav Links (Desktop) -->
-        <nav class="hidden md:flex items-center gap-6 text-xs sm:text-sm font-medium text-base-content/75">
-          <button type="button" class="hover:text-primary transition-colors" @click="scrollToSection('hero')">
-            Beranda
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-7 text-xs font-semibold text-stone-700 dark:text-base-content/80">
+          <button type="button" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('tentang')">
+            Tentang
           </button>
-          <button type="button" class="hover:text-primary transition-colors" @click="scrollToSection('alur')">
-            Alur Pendataan
+          <button type="button" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('program')">
+            Program
           </button>
-          <button type="button" class="hover:text-primary transition-colors" @click="scrollToSection('cek-status')">
-            Cek Status
+          <button type="button" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('fasilitas')">
+            Fasilitas
           </button>
-          <button type="button" class="hover:text-primary transition-colors" @click="scrollToSection('tentang')">
-            Tentang Sistem
+          <button type="button" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('prestasi')">
+            Prestasi
+          </button>
+          <button type="button" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('testimoni')">
+            Testimoni
+          </button>
+          <button type="button" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('jadwal')">
+            Jadwal
+          </button>
+          <button type="button" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('faq')">
+            FAQ
+          </button>
+          <button
+            type="button"
+            class="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5 hover:underline"
+            @click="handleOpenRegisterModal"
+          >
+            <Sparkles class="w-3.5 h-3.5" />
+            <span>Daftar Sekarang</span>
           </button>
         </nav>
 
         <!-- Right Action Buttons -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2.5">
           <!-- Theme Switcher -->
-          <BaseButton
-            variant="ghost"
-            size="sm"
-            aria-label="Toggle Mode Tampilan"
+          <button
+            type="button"
+            class="btn btn-ghost btn-circle btn-sm text-stone-600 dark:text-base-content/75"
+            aria-label="Toggle Theme"
             @click="appStore.toggleTheme"
           >
-            <template #icon-left>
-              <Sun v-if="appStore.isDark" class="w-4 h-4 text-warning" />
-              <Moon v-else class="w-4 h-4 text-secondary" />
-            </template>
-          </BaseButton>
+            <Sun v-if="appStore.isDark" class="w-4 h-4 text-warning" />
+            <Moon v-else class="w-4 h-4 text-stone-600" />
+          </button>
 
-          <!-- Login or Portal Button -->
-          <BaseButton
-            v-if="authStore.isAuthenticated"
-            variant="primary"
-            size="sm"
-            @click="router.push('/portal')"
+          <!-- Login / Portal Button -->
+          <button
+            type="button"
+            class="btn btn-sm btn-outline rounded-full px-4 text-xs font-semibold border-stone-300 dark:border-base-300 hover:bg-stone-100 dark:hover:bg-base-200"
+            @click="router.push(authStore.isAuthenticated ? '/portal' : '/login')"
           >
-            <template #icon-left>
-              <Sparkles class="w-4 h-4" />
-            </template>
-            Buka Portal
-          </BaseButton>
+            <LogIn class="w-3.5 h-3.5 mr-1" />
+            <span>{{ authStore.isAuthenticated ? 'Portal Admin' : 'Login' }}</span>
+          </button>
 
-          <BaseButton
-            v-else
-            variant="primary"
-            size="sm"
-            @click="router.push('/login')"
+          <!-- Daftar Button (Solid Green) -->
+          <button
+            type="button"
+            class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-5 text-xs font-semibold shadow-sm border-none hidden sm:inline-flex"
+            @click="handleOpenRegisterModal"
           >
-            <template #icon-left>
-              <LogIn class="w-4 h-4" />
-            </template>
-            Masuk Petugas
-          </BaseButton>
+            <UserPlus class="w-3.5 h-3.5 mr-1" />
+            <span>Daftar</span>
+          </button>
+
+          <!-- Mobile Hamburger Toggle -->
+          <button
+            type="button"
+            class="btn btn-ghost btn-circle btn-sm lg:hidden text-stone-700 dark:text-base-content"
+            aria-label="Menu"
+            @click="mobileMenuOpen = !mobileMenuOpen"
+          >
+            <X v-if="mobileMenuOpen" class="w-5 h-5" />
+            <Menu v-else class="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Navigation -->
+      <div
+        v-if="mobileMenuOpen"
+        class="lg:hidden border-t border-stone-200 dark:border-base-300 bg-[#faf8f5] dark:bg-base-100 px-5 py-4 space-y-3 shadow-lg transition-all"
+      >
+        <button type="button" class="block w-full text-left py-2 font-semibold text-sm hover:text-emerald-600" @click="scrollToSection('tentang')">Tentang</button>
+        <button type="button" class="block w-full text-left py-2 font-semibold text-sm hover:text-emerald-600" @click="scrollToSection('program')">Program Pendidikan</button>
+        <button type="button" class="block w-full text-left py-2 font-semibold text-sm hover:text-emerald-600" @click="scrollToSection('fasilitas')">Fasilitas</button>
+        <button type="button" class="block w-full text-left py-2 font-semibold text-sm hover:text-emerald-600" @click="scrollToSection('prestasi')">Prestasi</button>
+        <button type="button" class="block w-full text-left py-2 font-semibold text-sm hover:text-emerald-600" @click="scrollToSection('testimoni')">Testimoni</button>
+        <button type="button" class="block w-full text-left py-2 font-semibold text-sm hover:text-emerald-600" @click="scrollToSection('cara-daftar')">Cara Mendaftar</button>
+        <button type="button" class="block w-full text-left py-2 font-semibold text-sm hover:text-emerald-600" @click="scrollToSection('jadwal')">Jadwal Penting</button>
+        <button type="button" class="block w-full text-left py-2 font-semibold text-sm hover:text-emerald-600" @click="scrollToSection('faq')">Pertanyaan Umum (FAQ)</button>
+        <button type="button" class="block w-full text-left py-2 font-semibold text-sm text-emerald-600" @click="scrollToSection('cek-status')">Cek Status Pendaftaran</button>
+        <div class="pt-2 border-t border-stone-200 dark:border-base-300">
+          <button
+            type="button"
+            class="btn w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm"
+            @click="handleOpenRegisterModal"
+          >
+            Daftar Sekarang
+          </button>
         </div>
       </div>
     </header>
 
-    <!-- Main Landing Page Content -->
-    <main class="flex-1 space-y-16 sm:space-y-24 pb-20">
-      <!-- 2. Hero Section -->
-      <section id="hero" class="relative overflow-hidden pt-12 sm:pt-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <!-- Glow / Backdrop effect -->
-        <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+    <!-- MAIN PAGE CONTENT -->
+    <main class="space-y-24 sm:space-y-32 pb-24">
+      <!-- 2. HERO SECTION -->
+      <section id="hero" class="pt-8 sm:pt-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <!-- Left Column (Texts & CTA) -->
+          <div class="lg:col-span-7 space-y-6">
+            <!-- Green Section Tag -->
+            <div class="inline-flex items-center gap-2">
+              <span class="w-6 h-0.5 bg-emerald-600 rounded-full"></span>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                TAHUN AJARAN {{ stats.tahun_ajaran }}
+              </span>
+            </div>
 
-        <div class="text-center max-w-3xl mx-auto space-y-6">
-          <BaseBadge variant="primary" size="md" class="px-3 py-1 font-semibold">
-            <template #icon-left>
-              <Sparkles class="w-3.5 h-3.5" />
-            </template>
-            Penerimaan & Pendataan Digital Tahun Ajaran 2026/2027
-          </BaseBadge>
+            <!-- Arabic Greeting -->
+            <div class="font-serif italic text-emerald-800 dark:text-emerald-400 text-sm sm:text-base font-semibold">
+              بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ — Assalamu'alaikum Warahmatullahi Wabarakatuh
+            </div>
 
-          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-base-content leading-tight">
-            Digitalisasi Arsip <span class="text-primary">Buku Induk</span> & Pendaftaran Santri Baru
-          </h1>
+            <!-- Big Main Headline -->
+            <h1 class="font-serif text-3xl sm:text-5xl lg:text-[3.25rem] font-bold text-stone-900 dark:text-white leading-[1.15] tracking-tight">
+              Sistem Penerimaan Murid Baru
+              <span class="text-emerald-600 dark:text-emerald-400 font-extrabold">(SPMB)</span>
+            </h1>
 
-          <p class="text-sm sm:text-base text-base-content/75 leading-relaxed">
-            Platform modern terintegrasi untuk pendataan peserta didik dari proses seleksi awal hingga penerbitan Nomor Induk resmi dan pelacakan riwayat akademik santri.
-          </p>
+            <!-- Subtitle -->
+            <p class="text-xs sm:text-sm font-semibold tracking-wide uppercase text-stone-600 dark:text-base-content/75">
+              TELAH DIBUKA PENDAFTARAN INDEN TAHUN AJARAN {{ stats.tahun_ajaran }}
+            </p>
 
-          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <BaseButton
-              variant="primary"
-              size="lg"
-              @click="handleOpenRegisterModal"
-            >
-              <template #icon-left>
-                <UserPlus class="w-5 h-5" />
-              </template>
-              Daftar / Ajukan Pendataan
-            </BaseButton>
+            <!-- CTA Buttons -->
+            <div class="flex flex-wrap items-center gap-3.5 pt-2">
+              <button
+                type="button"
+                class="btn bg-emerald-600 hover:bg-emerald-700 text-white border-none rounded-xl px-6 font-semibold shadow-md flex items-center gap-2"
+                @click="handleOpenRegisterModal"
+              >
+                <FileCheck class="w-4 h-4" />
+                <span>Daftar Sekarang</span>
+              </button>
 
-            <BaseButton
-              variant="outline"
-              size="lg"
-              @click="scrollToSection('cek-status')"
-            >
-              <template #icon-left>
-                <Search class="w-5 h-5" />
-              </template>
-              Cek Status Seleksi
-            </BaseButton>
+              <button
+                type="button"
+                class="btn btn-outline border-stone-300 dark:border-base-300 text-stone-700 dark:text-base-content rounded-xl px-6 font-semibold hover:bg-stone-100 dark:hover:bg-base-200 flex items-center gap-2"
+                @click="scrollToSection('cara-daftar')"
+              >
+                <Compass class="w-4 h-4 text-emerald-600" />
+                <span>Informasi Pendaftaran</span>
+              </button>
+            </div>
           </div>
-        </div>
 
-        <!-- 3. Highlight Statistik Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-14 sm:mt-18">
-          <BaseCard>
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-xl bg-primary/15 text-primary flex items-center justify-center flex-shrink-0">
-                <Users class="w-6 h-6" />
+          <!-- Right Column: Hero Highlight Stats Card -->
+          <div class="lg:col-span-5">
+            <div class="bg-stone-50/70 dark:bg-base-100/70 backdrop-blur-sm border border-stone-300/80 dark:border-base-300 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+              <!-- 2x2 Grid of Highlights -->
+              <div class="grid grid-cols-2 gap-6">
+                <!-- Stat 1: Tahun Pengabdian -->
+                <div class="text-center space-y-1">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                    <Calendar class="w-5 h-5" />
+                  </div>
+                  <p class="font-serif text-3xl font-bold text-stone-900 dark:text-white mt-2">{{ stats.tahun_pengabdian }}</p>
+                  <p class="text-xs text-stone-500 dark:text-base-content/65 font-medium">Tahun Pengabdian</p>
+                </div>
+
+                <!-- Stat 2: Alumni Tersebar -->
+                <div class="text-center space-y-1">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                    <GraduationCap class="w-5 h-5" />
+                  </div>
+                  <p class="font-serif text-3xl font-bold text-stone-900 dark:text-white mt-2">{{ stats.alumni_tersebar }}</p>
+                  <p class="text-xs text-stone-500 dark:text-base-content/65 font-medium">Alumni Tersebar</p>
+                </div>
+
+                <!-- Stat 3: Tenaga Pendidik -->
+                <div class="text-center space-y-1">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                    <Users class="w-5 h-5" />
+                  </div>
+                  <p class="font-serif text-3xl font-bold text-stone-900 dark:text-white mt-2">{{ stats.tenaga_pendidik }}</p>
+                  <p class="text-xs text-stone-500 dark:text-base-content/65 font-medium">Tenaga Pendidik</p>
+                </div>
+
+                <!-- Stat 4: Penghargaan -->
+                <div class="text-center space-y-1">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                    <Trophy class="w-5 h-5" />
+                  </div>
+                  <p class="font-serif text-3xl font-bold text-stone-900 dark:text-white mt-2">{{ stats.penghargaan }}</p>
+                  <p class="text-xs text-stone-500 dark:text-base-content/65 font-medium">Penghargaan</p>
+                </div>
               </div>
-              <div>
-                <p class="text-2xl sm:text-3xl font-extrabold text-base-content">{{ stats.total_siswa.toLocaleString('id-ID') }}</p>
-                <p class="text-xs text-base-content/60 font-medium">Santri di Buku Induk</p>
+
+              <!-- Accreditation Pill -->
+              <div class="pt-2 text-center">
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span>Terakreditasi A — Unggul</span>
+                </span>
               </div>
             </div>
-          </BaseCard>
-
-          <BaseCard>
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center flex-shrink-0">
-                <UserPlus class="w-6 h-6" />
-              </div>
-              <div>
-                <p class="text-2xl sm:text-3xl font-extrabold text-base-content">{{ stats.pendaftar_baru }}</p>
-                <p class="text-xs text-base-content/60 font-medium">Pendaftar Periode Ini</p>
-              </div>
-            </div>
-          </BaseCard>
-
-          <BaseCard>
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-xl bg-success/15 text-success flex items-center justify-center flex-shrink-0">
-                <CheckCircle2 class="w-6 h-6" />
-              </div>
-              <div>
-                <p class="text-2xl sm:text-3xl font-extrabold text-base-content">{{ stats.terverifikasi }}</p>
-                <p class="text-xs text-base-content/60 font-medium">Berkas Terverifikasi</p>
-              </div>
-            </div>
-          </BaseCard>
-
-          <BaseCard>
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-xl bg-accent/15 text-accent flex items-center justify-center flex-shrink-0">
-                <Award class="w-6 h-6" />
-              </div>
-              <div>
-                <p class="text-xl sm:text-2xl font-extrabold text-base-content">{{ stats.periode }}</p>
-                <p class="text-xs text-base-content/60 font-medium">Gelombang Pendaftaran Aktif</p>
-              </div>
-            </div>
-          </BaseCard>
+          </div>
         </div>
       </section>
 
-      <!-- 4. Alur Pendaftaran ke Buku Induk -->
-      <section id="alur" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div class="text-center max-w-2xl mx-auto mb-10">
-          <BaseBadge variant="secondary" size="sm">Alur Pendataan Terpadu</BaseBadge>
-          <h2 class="text-2xl sm:text-3xl font-bold mt-2 text-base-content">
-            3 Tahap Menjadi Santri Resmi
+      <!-- 3. SECTION: MENGAPA MEMILIH KAMI -->
+      <section id="tentang" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+          <div class="inline-flex items-center gap-2">
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">KENAPA KAMI</span>
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+          </div>
+          <h2 class="font-serif text-2xl sm:text-4xl font-bold text-stone-900 dark:text-white">
+            Mengapa Memilih <span class="text-emerald-600 dark:text-emerald-400">MTs. Assa'adah II</span>?
           </h2>
-          <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-            Dari pengisian formulir biodata hingga penerbitan Nomor Induk Peserta Didik
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-base-content/70">
+            Kami percaya pendidikan terbaik memadukan ilmu pengetahuan, nilai-nilai Islami, dan pembentukan karakter.
+          </p>
+        </div>
+
+        <!-- 6 Feature Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Card 1 -->
+          <div class="bg-stone-50/70 dark:bg-base-100/70 border border-stone-200 dark:border-base-300 rounded-2xl p-6 space-y-4 hover:border-emerald-500/50 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+              <Building class="w-5 h-5" />
+            </div>
+            <h3 class="font-serif font-bold text-base text-stone-900 dark:text-white">Nilai-Nilai Islami</h3>
+            <p class="text-xs text-stone-600 dark:text-base-content/75 leading-relaxed">
+              Pembiasaan ibadah, akhlak mulia, dan lingkungan religius yang kondusif menjadi fondasi setiap kegiatan belajar-mengajar.
+            </p>
+            <ul class="text-xs text-stone-600 dark:text-base-content/70 space-y-1.5 pt-2 border-t border-stone-200 dark:border-base-300/50">
+              <li class="flex items-center gap-2">
+                <Check class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span>Shalat berjamaah & tahfidz Al-Qur'an</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <Check class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span>Pembiasaan akhlak karimah sehari-hari</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <Check class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span>Kajian keislaman rutin</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="bg-stone-50/70 dark:bg-base-100/70 border border-stone-200 dark:border-base-300 rounded-2xl p-6 space-y-4 hover:border-emerald-500/50 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+              <Sparkles class="w-5 h-5" />
+            </div>
+            <h3 class="font-serif font-bold text-base text-stone-900 dark:text-white">Keunggulan Akademik</h3>
+            <p class="text-xs text-stone-600 dark:text-base-content/75 leading-relaxed">
+              Kurikulum nasional terpadu dengan pendalaman materi diniyyah/muatan lokal khas pesantren.
+            </p>
+            <ul class="text-xs text-stone-600 dark:text-base-content/70 space-y-1.5 pt-2 border-t border-stone-200 dark:border-base-300/50">
+              <li class="flex items-center gap-2">
+                <Check class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span>Kurikulum madrasah & muatan khas</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <Check class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span>Bimbingan olimpiade sains intensif</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="bg-stone-50/70 dark:bg-base-100/70 border border-stone-200 dark:border-base-300 rounded-2xl p-6 space-y-4 hover:border-emerald-500/50 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+              <Award class="w-5 h-5" />
+            </div>
+            <h3 class="font-serif font-bold text-base text-stone-900 dark:text-white">Guru Profesional</h3>
+            <p class="text-xs text-stone-600 dark:text-base-content/75 leading-relaxed">
+              Tenaga pendidik berpengalaman, bersertifikasi, dan terus mengembangkan kompetensi pedagogik serta dedikasi santun.
+            </p>
+            <ul class="text-xs text-stone-600 dark:text-base-content/70 space-y-1.5 pt-2 border-t border-stone-200 dark:border-base-300/50">
+              <li class="flex items-center gap-2">
+                <Check class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span>Pendidik lulusan universitas ternama</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <Check class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span>Bimbingan konseling peserta didik</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="bg-stone-50/70 dark:bg-base-100/70 border border-stone-200 dark:border-base-300 rounded-2xl p-6 space-y-4 hover:border-emerald-500/50 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+              <Users class="w-5 h-5" />
+            </div>
+            <h3 class="font-serif font-bold text-base text-stone-900 dark:text-white">Pendidikan Karakter</h3>
+            <p class="text-xs text-stone-600 dark:text-base-content/75 leading-relaxed">
+              Pembinaan kepribadian unggul melalui program pengembangan karakter dan kepemimpinan santri.
+            </p>
+            <ul class="text-xs text-stone-600 dark:text-base-content/70 space-y-1.5 pt-2 border-t border-stone-200 dark:border-base-300/50">
+              <li class="flex items-center gap-2">
+                <Check class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span>Program leadership & kepengurusan OSIS/IPNU</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <Check class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span>Kegiatan sosial & bakti masyarakat</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <Check class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span>Pembinaan mental & kedisiplinan</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Card 5 -->
+          <div class="bg-stone-50/70 dark:bg-base-100/70 border border-stone-200 dark:border-base-300 rounded-2xl p-6 space-y-4 hover:border-emerald-500/50 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+              <Laptop class="w-5 h-5" />
+            </div>
+            <h3 class="font-serif font-bold text-base text-stone-900 dark:text-white">Pembelajaran Modern</h3>
+            <p class="text-xs text-stone-600 dark:text-base-content/75 leading-relaxed">
+              Integrasi teknologi digital dalam proses belajar mengajar untuk mempersiapkan siswa menghadapi era global.
+            </p>
+            <ul class="text-xs text-stone-600 dark:text-base-content/70 space-y-1.5 pt-2 border-t border-stone-200 dark:border-base-300/50">
+              <li class="flex items-center gap-2">
+                <Check class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span>Ruang kelas berbasis multimedia</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <Check class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span>Asesmen berbasis Computer-Based Test (CBT)</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Card 6 -->
+          <div class="bg-stone-50/70 dark:bg-base-100/70 border border-stone-200 dark:border-base-300 rounded-2xl p-6 space-y-4 hover:border-emerald-500/50 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+              <ShieldCheck class="w-5 h-5" />
+            </div>
+            <h3 class="font-serif font-bold text-base text-stone-900 dark:text-white">Lingkungan Aman</h3>
+            <p class="text-xs text-stone-600 dark:text-base-content/75 leading-relaxed">
+              Sekolah dengan sistem keamanan terpadu dan budaya saling peduli antar warga sekolah & asrama.
+            </p>
+            <ul class="text-xs text-stone-600 dark:text-base-content/70 space-y-1.5 pt-2 border-t border-stone-200 dark:border-base-300/50">
+              <li class="flex items-center gap-2">
+                <Check class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span>Pengawasan 24 jam di area pesantren</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <Check class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span>Budaya asri, bersih, dan anti-perundungan</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SECTION: PROGRAM PENDIDIKAN KAMI -->
+      <section id="program" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+          <div class="inline-flex items-center gap-2">
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">PROGRAM UNGGULAN</span>
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+          </div>
+          <h2 class="font-serif text-2xl sm:text-4xl font-bold text-stone-900 dark:text-white">
+            Program <span class="text-emerald-600 dark:text-emerald-400">Pendidikan</span> Kami
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-base-content/70">
+            Program terpadu yang mengembangkan potensi akademik, spiritual, dan sosial siswa.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Program 1 -->
+          <div class="bg-stone-50/70 dark:bg-base-100/70 border border-stone-200 dark:border-base-300 rounded-2xl p-6 text-center space-y-4 hover:border-emerald-500/50 transition-all flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                <BookOpen class="w-6 h-6" />
+              </div>
+              <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white">Tahfidz & Al-Qur'an</h3>
+              <p class="text-xs text-stone-600 dark:text-base-content/75 leading-relaxed">
+                Program hafalan Al-Qur'an dengan target mutqin selama 3 tahun, didampingi guru tersanad dan evaluasi berkala.
+              </p>
+            </div>
+          </div>
+
+          <!-- Program 2 -->
+          <div class="bg-stone-50/70 dark:bg-base-100/70 border border-stone-200 dark:border-base-300 rounded-2xl p-6 text-center space-y-4 hover:border-emerald-500/50 transition-all flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                <Sparkles class="w-6 h-6" />
+              </div>
+              <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white">Sains & Teknologi</h3>
+              <p class="text-xs text-stone-600 dark:text-base-content/75 leading-relaxed">
+                Laboratorium IPA dan komputer untuk mengembangkan kemampuan saintifik, literasi digital, dan problem solving.
+              </p>
+            </div>
+          </div>
+
+          <!-- Program 3 -->
+          <div class="bg-stone-50/70 dark:bg-base-100/70 border border-stone-200 dark:border-base-300 rounded-2xl p-6 text-center space-y-4 hover:border-emerald-500/50 transition-all flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                <MessageCircle class="w-6 h-6" />
+              </div>
+              <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white">Bahasa Arab & Inggris</h3>
+              <p class="text-xs text-stone-600 dark:text-base-content/75 leading-relaxed">
+                Program bilingual dengan penekanan pada percakapan aktif dalam bahasa Arab dan Inggris serta kajian literatur.
+              </p>
+            </div>
+          </div>
+
+          <!-- Program 4 -->
+          <div class="bg-stone-50/70 dark:bg-base-100/70 border border-stone-200 dark:border-base-300 rounded-2xl p-6 text-center space-y-4 hover:border-emerald-500/50 transition-all flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                <Trophy class="w-6 h-6" />
+              </div>
+              <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white">Ekstrakurikuler</h3>
+              <p class="text-xs text-stone-600 dark:text-base-content/75 leading-relaxed">
+                Pramuka, Silat, Kaligrafi, Rebana, Qira'ah, Futsal, Palang Merah, dan Tim Jurnalistik untuk menyalurkan bakat santri.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SECTION: FASILITAS SEKOLAH -->
+      <section id="fasilitas" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+          <div class="inline-flex items-center gap-2">
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">FASILITAS</span>
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+          </div>
+          <h2 class="font-serif text-2xl sm:text-4xl font-bold text-stone-900 dark:text-white">
+            Fasilitas <span class="text-emerald-600 dark:text-emerald-400">Sekolah</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-base-content/70">
+            Sarana dan prasarana modern untuk mendukung proses belajar-mengajar yang nyaman dan efektif.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div
+            v-for="(item, idx) in fasilitasList"
+            :key="idx"
+            class="relative overflow-hidden bg-stone-200/60 dark:bg-base-300/40 border border-stone-300/60 dark:border-base-300 rounded-2xl h-48 flex flex-col justify-between p-6 group hover:shadow-md transition-all"
+          >
+            <!-- Center Icon -->
+            <div class="flex-1 flex items-center justify-center">
+              <component :is="item.icon" class="w-12 h-12 text-emerald-700/40 dark:text-emerald-400/40 group-hover:scale-110 group-hover:text-emerald-600 transition-all duration-300" />
+            </div>
+
+            <!-- Bottom Gradient Dark Label Bar -->
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-stone-900/90 via-stone-900/60 to-transparent p-4 text-white">
+              <p class="font-serif font-bold text-sm tracking-wide">{{ item.nama }}</p>
+              <p class="text-[11px] text-stone-300 line-clamp-1 opacity-90">{{ item.desc }}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. SECTION: KEGIATAN SISWA -->
+      <section id="kegiatan" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+          <div class="inline-flex items-center gap-2">
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">AKTIVITAS</span>
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+          </div>
+          <h2 class="font-serif text-2xl sm:text-4xl font-bold text-stone-900 dark:text-white">
+            Kegiatan <span class="text-emerald-600 dark:text-emerald-400">Siswa</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-base-content/70">
+            Berbagai kegiatan menarik untuk mengembangkan potensi diri di luar kelas.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div
+            v-for="(item, idx) in aktivitasList"
+            :key="idx"
+            class="relative overflow-hidden bg-stone-200/60 dark:bg-base-300/40 border border-stone-300/60 dark:border-base-300 rounded-2xl h-48 flex flex-col justify-between p-6 group hover:shadow-md transition-all"
+          >
+            <!-- Center Icon -->
+            <div class="flex-1 flex items-center justify-center">
+              <component :is="item.icon" class="w-12 h-12 text-emerald-700/40 dark:text-emerald-400/40 group-hover:scale-110 group-hover:text-emerald-600 transition-all duration-300" />
+            </div>
+
+            <!-- Bottom Gradient Dark Label Bar -->
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-stone-900/90 via-stone-900/60 to-transparent p-4 text-white">
+              <p class="font-serif font-bold text-sm tracking-wide">{{ item.nama }}</p>
+              <p class="text-[11px] text-stone-300 line-clamp-1 opacity-90">{{ item.desc }}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. SECTION: PRESTASI -->
+      <section id="prestasi" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+          <div class="inline-flex items-center gap-2">
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">PRESTASI</span>
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+          </div>
+          <h2 class="font-serif text-2xl sm:text-4xl font-bold text-stone-900 dark:text-white">
+            Prestasi <span class="text-emerald-600 dark:text-emerald-400">MTs. Assa'adah II</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-base-content/70">
+            Kebanggaan kami adalah prestasi yang diraih siswa/siswi di berbagai bidang kejuaraan.
+          </p>
+        </div>
+
+        <div class="max-w-2xl mx-auto space-y-4">
+          <!-- Prestasi Card 1 -->
+          <div class="bg-stone-50/80 dark:bg-base-100/80 border border-stone-200 dark:border-base-300 rounded-2xl p-5 flex items-start gap-4 hover:border-emerald-500/50 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+              <Trophy class="w-5 h-5" />
+            </div>
+            <div>
+              <h4 class="font-serif font-bold text-sm sm:text-base text-stone-900 dark:text-white">
+                Juara I Musabaqah Tartil Qur'an
+              </h4>
+              <p class="text-xs text-stone-600 dark:text-base-content/75 mt-1 leading-relaxed">
+                Ananda Syakila Febriyana meraih Juara 1 Tartil Qur'an dan Juara Umum Islamic Science & Language Competition Tingkat Wilayah 2026.
+              </p>
+            </div>
+          </div>
+
+          <!-- Prestasi Card 2 -->
+          <div class="bg-stone-50/80 dark:bg-base-100/80 border border-stone-200 dark:border-base-300 rounded-2xl p-5 flex items-start gap-4 hover:border-emerald-500/50 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+              <Award class="w-5 h-5" />
+            </div>
+            <div>
+              <h4 class="font-serif font-bold text-sm sm:text-base text-stone-900 dark:text-white">
+                Medali Emas Olimpiade Sains Madrasah (KSM)
+              </h4>
+              <p class="text-xs text-stone-600 dark:text-base-content/75 mt-1 leading-relaxed">
+                Bidang Matematika & IPA Terintegrasi Tingkat Kabupaten dan melaju ke babak final tingkat Provinsi Jawa Timur.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. SECTION: APA KATA MEREKA? (TESTIMONI) -->
+      <section id="testimoni" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+          <div class="inline-flex items-center gap-2">
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">TESTIMONI</span>
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+          </div>
+          <h2 class="font-serif text-2xl sm:text-4xl font-bold text-stone-900 dark:text-white">
+            Apa Kata <span class="text-emerald-600 dark:text-emerald-400">Mereka</span>?
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-base-content/70">
+            Pengalaman orang tua dan alumni tentang MTs. Assa'adah II.
           </p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <BaseCard>
+          <div
+            v-for="(item, idx) in testimoniList"
+            :key="idx"
+            class="bg-stone-50/80 dark:bg-base-100/80 border border-stone-200 dark:border-base-300 rounded-2xl p-6 space-y-4 hover:border-emerald-500/50 transition-all flex flex-col justify-between"
+          >
             <div class="space-y-3">
-              <div class="w-10 h-10 rounded-xl bg-primary text-primary-content flex items-center justify-center font-bold text-base shadow-xs">
-                1
+              <!-- 5 Stars -->
+              <div class="flex items-center gap-1 text-amber-500">
+                <Star v-for="s in item.bintang" :key="s" class="w-4 h-4 fill-amber-400" />
               </div>
-              <h3 class="text-base font-bold text-base-content">Pengisian Formulir Awal</h3>
-              <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
-                Calon santri atau wali mengisi formulir identitas diri, NISN, NIK, dan data orang tua/wali secara online.
+              <p class="text-xs text-stone-600 dark:text-base-content/80 leading-relaxed italic">
+                "{{ item.text }}"
               </p>
             </div>
-          </BaseCard>
 
-          <BaseCard>
-            <div class="space-y-3">
-              <div class="w-10 h-10 rounded-xl bg-secondary text-secondary-content flex items-center justify-center font-bold text-base shadow-xs">
-                2
+            <div class="pt-4 border-t border-stone-200 dark:border-base-300/60 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">
+                {{ item.nama.charAt(0) }}
               </div>
-              <h3 class="text-base font-bold text-base-content">Verifikasi & Seleksi Berkas</h3>
-              <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
-                Panitia pendaftaran memeriksa keabsahan dokumen, riwayat kesehatan, dan hasil tes kemampuan baca Al-Qur'an.
-              </p>
-            </div>
-          </BaseCard>
-
-          <BaseCard>
-            <div class="space-y-3">
-              <div class="w-10 h-10 rounded-xl bg-accent text-accent-content flex items-center justify-center font-bold text-base shadow-xs">
-                3
+              <div>
+                <p class="font-serif font-bold text-xs text-stone-900 dark:text-white">{{ item.nama }}</p>
+                <p class="text-[11px] text-stone-500 dark:text-base-content/60">{{ item.role }}</p>
               </div>
-              <h3 class="text-base font-bold text-base-content">Penerbitan Nomor Induk</h3>
-              <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
-                Data yang disetujui otomatis masuk ke Buku Induk resmi pesantren dan diterbitkan Nomor Induk Santri (NIS).
-              </p>
             </div>
-          </BaseCard>
+          </div>
         </div>
       </section>
 
-      <!-- 5. Fitur Cek Status Pendaftaran Cepat -->
+      <!-- 9. SECTION: CARA MENDAFTAR (PROSES SPMB) -->
+      <section id="cara-daftar" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+          <div class="inline-flex items-center gap-2">
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">PROSES SPMB</span>
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+          </div>
+          <h2 class="font-serif text-2xl sm:text-4xl font-bold text-stone-900 dark:text-white">
+            Cara <span class="text-emerald-600 dark:text-emerald-400">Mendaftar</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-base-content/70">
+            Hanya perlu beberapa langkah mudah untuk memulai perjalanan pendidikan putra-putri Anda di MTs. Assa'adah II.
+          </p>
+        </div>
+
+        <!-- 4 Steps (2x2 Grid) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          <!-- Step 1 -->
+          <div class="bg-stone-50/80 dark:bg-base-100/80 border border-stone-200 dark:border-base-300 rounded-2xl p-6 flex items-start gap-4">
+            <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-serif font-bold text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
+              1
+            </div>
+            <div class="space-y-1">
+              <h4 class="font-serif font-bold text-base text-stone-900 dark:text-white">Buat Akun</h4>
+              <p class="text-xs text-stone-600 dark:text-base-content/75 leading-relaxed">
+                Isi formulir pendaftaran online dengan data diri calon siswa dan orang tua secara lengkap.
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="bg-stone-50/80 dark:bg-base-100/80 border border-stone-200 dark:border-base-300 rounded-2xl p-6 flex items-start gap-4">
+            <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-serif font-bold text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
+              2
+            </div>
+            <div class="space-y-1">
+              <h4 class="font-serif font-bold text-base text-stone-900 dark:text-white">Unggah Dokumen</h4>
+              <p class="text-xs text-stone-600 dark:text-base-content/75 leading-relaxed">
+                Upload berkas persyaratan seperti KK, akta kelahiran, ijazah/rapor, dan pas foto.
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="bg-stone-50/80 dark:bg-base-100/80 border border-stone-200 dark:border-base-300 rounded-2xl p-6 flex items-start gap-4">
+            <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-serif font-bold text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
+              3
+            </div>
+            <div class="space-y-1">
+              <h4 class="font-serif font-bold text-base text-stone-900 dark:text-white">Verifikasi</h4>
+              <p class="text-xs text-stone-600 dark:text-base-content/75 leading-relaxed">
+                Tim kami akan memeriksa data dan dokumen yang telah Anda kirimkan melalui sistem.
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="bg-stone-50/80 dark:bg-base-100/80 border border-stone-200 dark:border-base-300 rounded-2xl p-6 flex items-start gap-4">
+            <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-serif font-bold text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
+              4
+            </div>
+            <div class="space-y-1">
+              <h4 class="font-serif font-bold text-base text-stone-900 dark:text-white">Konfirmasi & Daftar Ulang</h4>
+              <p class="text-xs text-stone-600 dark:text-base-content/75 leading-relaxed">
+                Pantau pengumuman hasil seleksi dan lakukan daftar ulang jika dinyatakan diterima.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center CTA Button -->
+        <div class="text-center mt-8">
+          <button
+            type="button"
+            class="btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-7 text-xs font-semibold shadow-md inline-flex items-center gap-2"
+            @click="handleOpenRegisterModal"
+          >
+            <FileCheck class="w-4 h-4" />
+            <span>Mulai Pendaftaran</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 10. SECTION: TANGGAL PENTING (JADWAL) -->
+      <section id="jadwal" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+          <div class="inline-flex items-center gap-2">
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">JADWAL</span>
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+          </div>
+          <h2 class="font-serif text-2xl sm:text-4xl font-bold text-stone-900 dark:text-white">
+            Tanggal <span class="text-emerald-600 dark:text-emerald-400">Penting</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-base-content/70">
+            Catat tanggal-tanggal penting agenda SPMB MTs. Assa'adah II berikut ini.
+          </p>
+        </div>
+
+        <div class="max-w-4xl mx-auto overflow-hidden rounded-2xl border border-stone-200 dark:border-base-300 bg-stone-50/80 dark:bg-base-100/80 shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-stone-200/50 dark:bg-base-200/60 text-stone-600 dark:text-base-content/60 font-semibold uppercase tracking-wider text-[11px] border-b border-stone-200 dark:border-base-300">
+                <tr>
+                  <th class="py-3.5 px-5">Kegiatan</th>
+                  <th class="py-3.5 px-5">Tanggal</th>
+                  <th class="py-3.5 px-5 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-200/60 dark:divide-base-300/60">
+                <tr v-for="(item, idx) in jadwalList" :key="idx" class="hover:bg-stone-100/50 dark:hover:bg-base-200/50 transition-colors">
+                  <td class="py-4 px-5 font-medium text-stone-900 dark:text-white">
+                    {{ item.kegiatan }}
+                  </td>
+                  <td class="py-4 px-5 text-stone-600 dark:text-base-content/70 whitespace-nowrap">
+                    {{ item.tanggal }}
+                  </td>
+                  <td class="py-4 px-5 text-right whitespace-nowrap">
+                    <span
+                      :class="[
+                        'inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold',
+                        item.badgeVariant === 'success'
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                          : item.badgeVariant === 'warning'
+                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                          : 'bg-stone-200 text-stone-700 dark:bg-base-300 dark:text-base-content/70',
+                      ]"
+                    >
+                      {{ item.status }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. SECTION: CEK STATUS PENDAFTARAN CEPAT -->
       <section id="cek-status" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-        <BaseCard>
-          <div class="space-y-6">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-                <Search class="w-5 h-5" />
-              </div>
-              <div>
-                <h2 class="text-lg sm:text-xl font-bold text-base-content">Cek Status Pendaftaran Cepat</h2>
-                <p class="text-xs sm:text-sm text-base-content/65">
-                  Masukkan Nomor Registrasi (contoh: <code class="font-mono font-bold text-primary">REG2026001</code>) atau NIK santri
-                </p>
-              </div>
+        <div class="bg-stone-50/80 dark:bg-base-100/80 border border-stone-200 dark:border-base-300 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+              <Search class="w-5 h-5" />
             </div>
+            <div>
+              <h2 class="font-serif font-bold text-lg sm:text-xl text-stone-900 dark:text-white">
+                Cek Status Pendaftaran Cepat
+              </h2>
+              <p class="text-xs text-stone-600 dark:text-base-content/65 mt-0.5">
+                Masukkan Nomor Registrasi (contoh: <code class="font-mono font-bold text-emerald-700 dark:text-emerald-400">REG2026001</code>) atau NIK santri
+              </p>
+            </div>
+          </div>
 
-            <!-- Search Form -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
-              <div class="flex-1">
-                <BaseInput
-                  v-model="searchStatusQuery"
-                  label="Nomor Registrasi atau NIK"
-                  placeholder="Ketik REG2026001 atau NIK 16 digit..."
-                  :error="searchStatusError"
-                  @keyup.enter="handleCheckStatus"
-                />
+          <!-- Search Form -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+            <div class="flex-1">
+              <BaseInput
+                v-model="searchStatusQuery"
+                label="Nomor Registrasi atau NIK"
+                placeholder="Ketik REG2026001 atau NIK 16 digit..."
+                :error="searchStatusError"
+                @keyup.enter="handleCheckStatus"
+              />
+            </div>
+            <BaseButton
+              variant="primary"
+              :loading="searchStatusLoading"
+              class="sm:mb-0 mb-1"
+              @click="handleCheckStatus"
+            >
+              <template #icon-left>
+                <Search class="w-4 h-4" />
+              </template>
+              Periksa Status
+            </BaseButton>
+          </div>
+
+          <!-- Search Result Alert Box -->
+          <transition
+            enter-active-class="transition duration-200 ease-out"
+            enter-from-class="opacity-0 -translate-y-2"
+            enter-to-class="opacity-100 translate-y-0"
+          >
+            <div
+              v-if="searchStatusResult"
+              class="p-5 rounded-2xl bg-stone-100/80 dark:bg-base-200 border border-stone-200 dark:border-base-300 space-y-3"
+            >
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-2">
+                  <CheckCircle2 class="w-5 h-5 text-emerald-600" />
+                  <span class="font-bold text-sm text-stone-900 dark:text-white">Data Pendaftaran Ditemukan</span>
+                </div>
+                <BaseBadge
+                  :variant="searchStatusResult.status_verifikasi === 'TERVERIFIKASI' ? 'success' : searchStatusResult.status_verifikasi === 'DITOLAK' ? 'error' : 'warning'"
+                  size="md"
+                >
+                  {{ searchStatusResult.status_verifikasi }}
+                </BaseBadge>
               </div>
-              <BaseButton
-                variant="primary"
-                :loading="searchStatusLoading"
-                class="sm:mb-0 mb-1"
-                @click="handleCheckStatus"
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-stone-200 dark:border-base-300/60">
+                <div>
+                  <span class="text-stone-500 dark:text-base-content/60">Nomor Registrasi:</span>
+                  <p class="font-mono font-bold text-stone-900 dark:text-white">{{ searchStatusResult.no_registrasi }}</p>
+                </div>
+                <div>
+                  <span class="text-stone-500 dark:text-base-content/60">Nama Calon Santri:</span>
+                  <p class="font-bold text-stone-900 dark:text-white">{{ searchStatusResult.nama_lengkap }}</p>
+                </div>
+                <div>
+                  <span class="text-stone-500 dark:text-base-content/60">Asal Sekolah:</span>
+                  <p class="font-medium text-stone-900 dark:text-white">{{ searchStatusResult.sekolah_asal || '-' }}</p>
+                </div>
+                <div>
+                  <span class="text-stone-500 dark:text-base-content/60">Tanggal Pendaftaran:</span>
+                  <p class="font-medium text-stone-900 dark:text-white">{{ searchStatusResult.tanggal_daftar }}</p>
+                </div>
+              </div>
+
+              <div
+                v-if="searchStatusResult.status_verifikasi === 'TERVERIFIKASI'"
+                class="p-3 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 rounded-xl text-xs flex items-center gap-2 font-medium"
               >
-                <template #icon-left>
-                  <Search class="w-4 h-4" />
-                </template>
-                Periksa Status
-              </BaseButton>
+                <CheckCircle2 class="w-4 h-4 flex-shrink-0" />
+                <span>Selamat! Berkas Anda telah diverifikasi. Silakan menunggu informasi jadwal tes observasi & daftar ulang.</span>
+              </div>
+            </div>
+          </transition>
+        </div>
+      </section>
+
+      <!-- 12. SECTION: PERTANYAAN UMUM (FAQ) -->
+      <section id="faq" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-14 space-y-3">
+          <div class="inline-flex items-center gap-2">
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">FAQ</span>
+            <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
+          </div>
+          <h2 class="font-serif text-2xl sm:text-4xl font-bold text-stone-900 dark:text-white">
+            Pertanyaan <span class="text-emerald-600 dark:text-emerald-400">Umum</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-base-content/70">
+            Temukan jawaban atas pertanyaan yang sering diajukan tentang SPMB.
+          </p>
+        </div>
+
+        <div class="divide-y divide-stone-200 dark:divide-base-300 border-y border-stone-200 dark:border-base-300">
+          <div
+            v-for="(item, idx) in faqList"
+            :key="idx"
+            class="py-4 cursor-pointer select-none"
+            @click="toggleFaq(idx)"
+          >
+            <div class="flex items-center justify-between gap-4">
+              <span class="font-serif font-bold text-sm sm:text-base text-stone-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+                {{ item.q }}
+              </span>
+              <span class="text-stone-400 flex-shrink-0">
+                <Minus v-if="openFaqIndex === idx" class="w-4 h-4 text-emerald-600" />
+                <Plus v-else class="w-4 h-4" />
+              </span>
             </div>
 
-            <!-- Search Result Alert Box -->
+            <!-- Answer Transition -->
             <transition
               enter-active-class="transition duration-200 ease-out"
-              enter-from-class="opacity-0 -translate-y-2"
+              enter-from-class="opacity-0 -translate-y-1"
               enter-to-class="opacity-100 translate-y-0"
             >
-              <div
-                v-if="searchStatusResult"
-                class="p-4 sm:p-5 rounded-2xl bg-base-200 border border-base-300 space-y-3"
-              >
-                <div class="flex items-center justify-between flex-wrap gap-2">
-                  <div class="flex items-center gap-2">
-                    <CheckCircle2 class="w-5 h-5 text-success" />
-                    <span class="font-bold text-sm text-base-content">Data Pendaftaran Ditemukan</span>
-                  </div>
-                  <BaseBadge
-                    :variant="searchStatusResult.status_verifikasi === 'TERVERIFIKASI' ? 'success' : searchStatusResult.status_verifikasi === 'DITOLAK' ? 'error' : 'warning'"
-                    size="md"
-                  >
-                    {{ searchStatusResult.status_verifikasi }}
-                  </BaseBadge>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-base-300/60">
-                  <div>
-                    <span class="text-base-content/60">Nomor Registrasi:</span>
-                    <p class="font-mono font-bold text-base-content">{{ searchStatusResult.no_registrasi }}</p>
-                  </div>
-                  <div>
-                    <span class="text-base-content/60">Nama Calon Santri:</span>
-                    <p class="font-bold text-base-content">{{ searchStatusResult.nama_lengkap }}</p>
-                  </div>
-                  <div>
-                    <span class="text-base-content/60">Asal Sekolah:</span>
-                    <p class="font-medium text-base-content">{{ searchStatusResult.sekolah_asal || '-' }}</p>
-                  </div>
-                  <div>
-                    <span class="text-base-content/60">Tanggal Pendaftaran:</span>
-                    <p class="font-medium text-base-content">{{ searchStatusResult.tanggal_daftar }}</p>
-                  </div>
-                </div>
-
-                <div
-                  v-if="searchStatusResult.status_verifikasi === 'TERVERIFIKASI'"
-                  class="p-3 bg-success/10 text-success rounded-xl text-xs flex items-center gap-2 font-medium"
-                >
-                  <CheckCircle2 class="w-4 h-4 flex-shrink-0" />
-                  <span>Selamat! Berkas Anda telah diverifikasi. Silakan menunggu informasi penerbitan Nomor Induk.</span>
-                </div>
+              <div v-if="openFaqIndex === idx" class="pt-3 pb-1 text-xs sm:text-sm text-stone-600 dark:text-base-content/75 leading-relaxed">
+                {{ item.a }}
               </div>
             </transition>
           </div>
-        </BaseCard>
+        </div>
       </section>
 
-      <!-- 6. Tentang Sistem Section -->
-      <section id="tentang" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <BaseCard>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-8 py-4">
-            <div class="flex flex-col items-center text-center space-y-2">
-              <div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
-                <ShieldCheck class="w-6 h-6" />
-              </div>
-              <h3 class="font-bold text-base text-base-content">Keamanan Arsip Terjamin</h3>
-              <p class="text-xs text-base-content/70">
-                Pencatatan data induk santri tersimpan aman, mencegah kehilangan buku fisik dan kerusakan arsip.
-              </p>
-            </div>
-
-            <div class="flex flex-col items-center text-center space-y-2">
-              <div class="w-12 h-12 rounded-2xl bg-secondary/10 text-secondary flex items-center justify-center">
-                <Clock class="w-6 h-6" />
-              </div>
-              <h3 class="font-bold text-base text-base-content">Pencarian & Cetak Instan</h3>
-              <p class="text-xs text-base-content/70">
-                Cari data siswa dan cetak lembar buku induk resmi dalam hitungan detik untuk keperluan administrasi.
-              </p>
-            </div>
-
-            <div class="flex flex-col items-center text-center space-y-2">
-              <div class="w-12 h-12 rounded-2xl bg-accent/10 text-accent flex items-center justify-center">
-                <Users class="w-6 h-6" />
-              </div>
-              <h3 class="font-bold text-base text-base-content">Integrasi Mutasi & Alumni</h3>
-              <p class="text-xs text-base-content/70">
-                Riwayat perpindahan masuk, keluar, dan kelulusan santri terdokumentasi rapi tanpa duplikasi data.
-              </p>
-            </div>
+      <!-- 13. SECTION: CALL TO ACTION BANNER -->
+      <section class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+        <div class="bg-stone-50/90 dark:bg-base-100/90 border border-stone-200 dark:border-base-300 rounded-3xl p-8 sm:p-12 text-center shadow-sm space-y-6">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
+            <FileCheck class="w-6 h-6" />
           </div>
-        </BaseCard>
+
+          <div class="space-y-2 max-w-xl mx-auto">
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white leading-snug">
+              Siap Bergabung dengan <span class="text-emerald-600 dark:text-emerald-400">Keluarga Besar</span> MTs. Assa'adah II?
+            </h2>
+            <p class="text-xs sm:text-sm text-stone-600 dark:text-base-content/70">
+              Daftarkan putra-putri Anda sekarang dan jadilah bagian dari generasi unggul yang berakhlak mulia. Kuota terbatas!
+            </p>
+          </div>
+
+          <!-- Buttons -->
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              class="btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-6 text-xs font-semibold shadow-md inline-flex items-center gap-2 border-none"
+              @click="handleOpenRegisterModal"
+            >
+              <FileCheck class="w-4 h-4" />
+              <span>Daftar Sekarang</span>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-outline border-stone-300 dark:border-base-300 text-stone-700 dark:text-base-content rounded-xl px-6 text-xs font-semibold hover:bg-stone-100 dark:hover:bg-base-200 inline-flex items-center gap-2"
+              @click="router.push('/login')"
+            >
+              <LogIn class="w-4 h-4" />
+              <span>Sudah Punya Akun? Login</span>
+            </button>
+          </div>
+
+          <!-- WhatsApp Link -->
+          <div class="pt-2">
+            <a
+              href="https://wa.me/6281234567890?text=Halo%20Admin%20SPMB%20MTs.%20Assa'adah%20II,%20saya%20ingin%20bertanya%20tentang%20pendaftaran"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 text-xs text-stone-600 dark:text-base-content/70 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+            >
+              <MessageCircle class="w-4 h-4 text-emerald-600" />
+              <span>Hubungi kami via WhatsApp untuk informasi lebih lanjut</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14. FOOTER: CLOSING GREETING -->
+      <section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pt-6 text-center space-y-2">
+        <h3 class="font-serif text-xl sm:text-2xl font-bold text-stone-900 dark:text-white">
+          Wassalamu'alaikum Warahmatullahi Wabarakatuh
+        </h3>
+        <p class="font-serif text-lg font-bold text-emerald-700 dark:text-emerald-400">
+          — Tim SPMB MTs. Assa'adah II
+        </p>
+        <p class="text-xs text-stone-500 dark:text-base-content/60 italic pt-1">
+          "Membangun Generasi Unggul, Berakhlak Mulia" &bull; Terakreditasi A — Unggul &bull; Berdiri sejak 1987
+        </p>
       </section>
     </main>
 
-    <!-- Modal Form Pendaftaran Cepat -->
+    <!-- 15. BOTTOM FOOTER BAR -->
+    <footer class="border-t border-stone-200 dark:border-base-300 bg-[#faf8f5] dark:bg-base-100 py-6 px-4 sm:px-6 lg:px-8 text-xs text-stone-500 dark:text-base-content/60">
+      <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+        <!-- Left Logo -->
+        <div class="flex items-center gap-2.5">
+          <School class="w-4 h-4 text-emerald-600" />
+          <span class="font-serif font-bold text-stone-800 dark:text-base-content">SPMB MTs. Assa'adah II</span>
+          <span class="hidden sm:inline text-stone-400">|</span>
+          <span class="hidden sm:inline">Sistem Penerimaan Peserta Didik Baru Online</span>
+        </div>
+
+        <!-- Middle Quick Links -->
+        <div class="flex items-center gap-4 text-stone-600 dark:text-base-content/75 font-medium">
+          <button type="button" class="hover:text-emerald-600 transition-colors" @click="router.push('/login')">Login</button>
+          <span>&bull;</span>
+          <button type="button" class="hover:text-emerald-600 transition-colors" @click="handleOpenRegisterModal">Daftar</button>
+          <span>&bull;</span>
+          <button type="button" class="hover:text-emerald-600 transition-colors" @click="scrollToSection('cara-daftar')">Tata Cara</button>
+          <span>&bull;</span>
+          <button type="button" class="hover:text-emerald-600 transition-colors" @click="scrollToSection('faq')">Hubungi Kami</button>
+          <span>&bull;</span>
+          <button type="button" class="hover:text-emerald-600 transition-colors" @click="router.push('/portal')">Portal Internal</button>
+        </div>
+
+        <!-- Right Copyright -->
+        <p>&copy; {{ new Date().getFullYear() }} MTs. Assa'adah II. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <!-- MODAL REGISTRASI PENDAFTARAN CEPAT -->
     <BaseModal
       v-model="isRegisterModalOpen"
-      title="Formulir Pendaftaran Calon Santri Baru"
+      title="Formulir Pendaftaran Calon Santri Baru (SPMB)"
       max-width="2xl"
     >
       <!-- Success State -->
       <div v-if="registrationSuccess" class="py-6 text-center space-y-4">
-        <div class="w-16 h-16 rounded-full bg-success/15 text-success flex items-center justify-center mx-auto">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
           <CheckCircle2 class="w-10 h-10" />
         </div>
         <div class="space-y-1">
-          <h3 class="text-xl font-bold text-base-content">Pendaftaran Berhasil Dikirim!</h3>
-          <p class="text-xs sm:text-sm text-base-content/70">
-            Simpan nomor registrasi Anda untuk melakukan pengecekan status berkas secara berkala:
+          <h3 class="font-serif text-xl font-bold text-stone-900 dark:text-white">Pendaftaran Berhasil Dikirim!</h3>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-base-content/70">
+            Simpan nomor registrasi Anda untuk melakukan pengecekan status berkas dan tes seleksi:
           </p>
         </div>
-        <div class="p-4 bg-primary/10 rounded-2xl border border-primary/20 max-w-sm mx-auto">
-          <p class="text-xs text-base-content/60 uppercase tracking-wider font-semibold">Nomor Registrasi Anda</p>
-          <p class="text-2xl font-mono font-extrabold text-primary mt-1">{{ registrationSuccess.no_registrasi }}</p>
+        <div class="p-4 bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl border border-emerald-200 dark:border-emerald-800 max-w-sm mx-auto">
+          <p class="text-xs text-stone-500 dark:text-base-content/60 uppercase tracking-wider font-semibold">Nomor Registrasi Anda</p>
+          <p class="text-2xl font-mono font-extrabold text-emerald-700 dark:text-emerald-400 mt-1">{{ registrationSuccess.no_registrasi }}</p>
         </div>
-        <p class="text-xs text-base-content/60">
-          Atas nama: <strong>{{ registrationSuccess.nama_lengkap }}</strong>
+        <p class="text-xs text-stone-600 dark:text-base-content/60">
+          Atas nama: <strong class="text-stone-900 dark:text-white">{{ registrationSuccess.nama_lengkap }}</strong>
         </p>
       </div>
 
@@ -538,13 +1307,13 @@ onMounted(() => {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <BaseInput
             v-model="registerForm.nama_lengkap"
-            label="Nama Lengkap Santri"
+            label="Nama Lengkap Santri *"
             placeholder="Sesuai akta kelahiran"
             required
           />
           <BaseInput
             v-model="registerForm.nik"
-            label="NIK (Nomor Induk Kependudukan)"
+            label="NIK (Nomor Induk Kependudukan) *"
             placeholder="16 digit angka"
             required
           />
@@ -553,14 +1322,14 @@ onMounted(() => {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <BaseSelect
             v-model="registerForm.jenis_kelamin"
-            label="Jenis Kelamin"
+            label="Jenis Kelamin *"
             :options="genderOptions"
             required
           />
           <BaseInput
             v-model="registerForm.sekolah_asal"
             label="Sekolah Asal"
-            placeholder="SMP/MTs asal"
+            placeholder="MI / SD asal"
           />
         </div>
 
@@ -577,17 +1346,17 @@ onMounted(() => {
           />
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-base-200">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-stone-200 dark:border-base-200">
           <BaseInput
             v-model="registerForm.nama_wali"
-            label="Nama Orang Tua / Wali"
-            placeholder="Nama ayah/ibu/wali"
+            label="Nama Orang Tua / Wali *"
+            placeholder="Nama ayah / ibu / wali"
             required
           />
           <BaseInput
             v-model="registerForm.telepon_wali"
             type="tel"
-            label="Nomor WhatsApp / HP Wali"
+            label="Nomor WhatsApp / HP Wali *"
             placeholder="Contoh: 081234567890"
             required
           />
@@ -615,16 +1384,5 @@ onMounted(() => {
         </div>
       </template>
     </BaseModal>
-
-    <!-- Public Footer -->
-    <footer class="bg-base-100 border-t border-base-300 py-8 px-4 sm:px-6 lg:px-8 text-xs text-base-content/60">
-      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="flex items-center gap-2">
-          <BookOpen class="w-4 h-4 text-primary" />
-          <span class="font-semibold text-base-content">Sistem Informasi Buku Induk & Pendaftaran Pondok</span>
-        </div>
-        <p>&copy; {{ new Date().getFullYear() }} Pondok Pesantren Terpadu. All rights reserved.</p>
-      </div>
-    </footer>
   </div>
 </template>
