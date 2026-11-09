@@ -453,7 +453,7 @@ onMounted(() => {
             <School class="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div class="flex flex-col min-w-0">
-            <span class="font-serif font-bold text-sm sm:text-xl tracking-tight leading-tight text-emerald-700 dark:text-emerald-400 truncate">
+            <span class="font-bold text-sm sm:text-xl tracking-tight leading-tight text-emerald-700 dark:text-emerald-400 truncate">
               Pondok Pesantren Qomaruddin
             </span>
             <span class="text-[10px] sm:text-xs font-medium tracking-wide text-base-content/65 truncate">
@@ -591,14 +591,14 @@ onMounted(() => {
             </div>
 
             <!-- Arabic Greeting -->
-            <div class="font-serif italic text-emerald-700 dark:text-emerald-400 text-xs sm:text-base font-semibold leading-relaxed">
+            <div class="italic text-emerald-700 dark:text-emerald-400 text-xs sm:text-base font-semibold leading-relaxed">
               بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ — Assalamu'alaikum Warahmatullahi Wabarakatuh
             </div>
 
             <!-- Big Main Headline -->
-            <h1 class="font-serif text-2xl sm:text-4xl lg:text-5xl font-bold text-base-content leading-tight tracking-tight">
+            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-base-content leading-tight tracking-tight">
               Penerimaan Santri Baru
-              <span class="block text-emerald-600 dark:text-emerald-400 font-extrabold">Pondok Pesantren Qomaruddin</span>
+              <span class="block text-emerald-600 dark:text-emerald-400 font-black">Pondok Pesantren Qomaruddin</span>
             </h1>
 
             <!-- Subtitle -->
@@ -638,7 +638,7 @@ onMounted(() => {
                   <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
                     <Calendar class="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <p class="font-serif text-2xl sm:text-3xl font-bold text-base-content mt-1.5">{{ stats.tahun_pengabdian }}</p>
+                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5">{{ stats.tahun_pengabdian }}</p>
                   <p class="text-[11px] sm:text-xs text-base-content/65 font-medium">Tahun Pengabdian (1775 M)</p>
                 </div>
 
@@ -647,7 +647,7 @@ onMounted(() => {
                   <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
                     <GraduationCap class="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <p class="font-serif text-2xl sm:text-3xl font-bold text-base-content mt-1.5">{{ stats.alumni_tersebar }}</p>
+                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5">{{ stats.alumni_tersebar }}</p>
                   <p class="text-[11px] sm:text-xs text-base-content/65 font-medium">Alumni & Santri Tersebar</p>
                 </div>
 
@@ -656,7 +656,7 @@ onMounted(() => {
                   <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
                     <Users class="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <p class="font-serif text-2xl sm:text-3xl font-bold text-base-content mt-1.5">{{ stats.dewan_asatidz }}</p>
+                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5">{{ stats.dewan_asatidz }}</p>
                   <p class="text-[11px] sm:text-xs text-base-content/65 font-medium">Masyayikh & Dewan Guru</p>
                 </div>
 
@@ -665,7 +665,7 @@ onMounted(() => {
                   <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
                     <Layers class="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <p class="font-serif text-2xl sm:text-3xl font-bold text-base-content mt-1.5">{{ stats.unit_pendidikan }}</p>
+                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content mt-1.5">{{ stats.unit_pendidikan }}</p>
                   <p class="text-[11px] sm:text-xs text-base-content/65 font-medium">Lembaga Terpadu YPPQ</p>
                 </div>
               </div>
@@ -692,7 +692,7 @@ onMounted(() => {
             </span>
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
           </div>
-          <h2 class="font-serif text-xl sm:text-3xl lg:text-4xl font-bold text-base-content">
+          <h2 class="text-xl sm:text-3xl lg:text-4xl font-extrabold text-base-content tracking-tight">
             Visi & Misi <span class="text-emerald-600 dark:text-emerald-400">Pondok Pesantren Qomaruddin</span>
           </h2>
           <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
@@ -710,7 +710,7 @@ onMounted(() => {
               <Sparkles class="w-3.5 h-3.5" />
               <span>Visi Resmi Pesantren</span>
             </div>
-            <h3 class="font-serif text-lg sm:text-2xl lg:text-3xl font-bold text-base-content italic leading-relaxed">
+            <h3 class="text-lg sm:text-2xl lg:text-3xl font-bold text-base-content italic leading-relaxed">
               "{{ visiPesantren }}"
             </h3>
             <p class="text-xs sm:text-sm text-base-content/65 font-medium">
@@ -728,12 +728,12 @@ onMounted(() => {
           >
             <div class="space-y-2.5">
               <div class="flex items-center justify-between">
-                <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-serif font-extrabold text-sm flex items-center justify-center">
+                <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-extrabold text-sm flex items-center justify-center">
                   {{ item.nomor }}
                 </span>
                 <CheckCircle2 class="w-4 h-4 text-emerald-600/60 dark:text-emerald-400/60" />
               </div>
-              <h4 class="font-serif font-bold text-sm sm:text-base text-base-content">
+              <h4 class="font-bold text-sm sm:text-base text-base-content">
                 {{ item.judul }}
               </h4>
               <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
@@ -752,7 +752,7 @@ onMounted(() => {
             <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">KENAPA KAMI</span>
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
           </div>
-          <h2 class="font-serif text-xl sm:text-3xl lg:text-4xl font-bold text-base-content">
+          <h2 class="text-xl sm:text-3xl lg:text-4xl font-extrabold text-base-content tracking-tight">
             Keunggulan <span class="text-emerald-600 dark:text-emerald-400">Pondok Pesantren Qomaruddin</span>
           </h2>
           <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
@@ -771,7 +771,7 @@ onMounted(() => {
               <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <component :is="card.icon" class="w-5 h-5" />
               </div>
-              <h3 class="font-serif font-bold text-base text-base-content">{{ card.judul }}</h3>
+              <h3 class="font-bold text-base text-base-content">{{ card.judul }}</h3>
               <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
                 {{ card.desc }}
               </p>
@@ -795,7 +795,7 @@ onMounted(() => {
             <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">PROGRAM KEPESANTRENAN</span>
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
           </div>
-          <h2 class="font-serif text-xl sm:text-3xl lg:text-4xl font-bold text-base-content">
+          <h2 class="text-xl sm:text-3xl lg:text-4xl font-extrabold text-base-content tracking-tight">
             Program <span class="text-emerald-600 dark:text-emerald-400">Pendidikan Santri</span>
           </h2>
           <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
@@ -813,7 +813,7 @@ onMounted(() => {
               <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
                 <component :is="item.icon" class="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
-              <h3 class="font-serif font-bold text-base sm:text-lg text-base-content">{{ item.nama }}</h3>
+              <h3 class="font-bold text-base sm:text-lg text-base-content">{{ item.nama }}</h3>
               <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
                 {{ item.desc }}
               </p>
@@ -830,7 +830,7 @@ onMounted(() => {
             <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">SARANA PRASARANA</span>
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
           </div>
-          <h2 class="font-serif text-xl sm:text-3xl lg:text-4xl font-bold text-base-content">
+          <h2 class="text-xl sm:text-3xl lg:text-4xl font-extrabold text-base-content tracking-tight">
             Fasilitas <span class="text-emerald-600 dark:text-emerald-400">Pondok Pesantren</span>
           </h2>
           <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
@@ -851,7 +851,7 @@ onMounted(() => {
 
             <!-- Bottom Gradient Dark Label Bar -->
             <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-2.5 sm:p-4 text-white">
-              <p class="font-serif font-bold text-xs sm:text-sm tracking-wide leading-tight">{{ item.nama }}</p>
+              <p class="font-bold text-xs sm:text-sm tracking-wide leading-tight">{{ item.nama }}</p>
               <p class="text-[10px] sm:text-[11px] text-gray-200 line-clamp-1 opacity-90 hidden sm:block">{{ item.desc }}</p>
             </div>
           </div>
@@ -866,7 +866,7 @@ onMounted(() => {
             <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">KESEHARIAN SANTRI</span>
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
           </div>
-          <h2 class="font-serif text-xl sm:text-3xl lg:text-4xl font-bold text-base-content">
+          <h2 class="text-xl sm:text-3xl lg:text-4xl font-extrabold text-base-content tracking-tight">
             Aktivitas & <span class="text-emerald-600 dark:text-emerald-400">Tradisi Santri</span>
           </h2>
           <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
@@ -887,7 +887,7 @@ onMounted(() => {
 
             <!-- Bottom Gradient Dark Label Bar -->
             <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-2.5 sm:p-4 text-white">
-              <p class="font-serif font-bold text-xs sm:text-sm tracking-wide leading-tight">{{ item.nama }}</p>
+              <p class="font-bold text-xs sm:text-sm tracking-wide leading-tight">{{ item.nama }}</p>
               <p class="text-[10px] sm:text-[11px] text-gray-200 line-clamp-1 opacity-90 hidden sm:block">{{ item.desc }}</p>
             </div>
           </div>
@@ -902,7 +902,7 @@ onMounted(() => {
             <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">PRESTASI SANTRI</span>
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
           </div>
-          <h2 class="font-serif text-xl sm:text-3xl lg:text-4xl font-bold text-base-content">
+          <h2 class="text-xl sm:text-3xl lg:text-4xl font-extrabold text-base-content tracking-tight">
             Prestasi <span class="text-emerald-600 dark:text-emerald-400">Pondok Pesantren Qomaruddin</span>
           </h2>
           <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
@@ -920,7 +920,7 @@ onMounted(() => {
               <component :is="pItem.icon" class="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h4 class="font-serif font-bold text-sm sm:text-base text-base-content">
+              <h4 class="font-bold text-sm sm:text-base text-base-content">
                 {{ pItem.judul }}
               </h4>
               <p class="text-xs sm:text-sm text-base-content/75 mt-1 leading-relaxed">
@@ -939,7 +939,7 @@ onMounted(() => {
             <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">TESTIMONI</span>
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
           </div>
-          <h2 class="font-serif text-xl sm:text-3xl lg:text-4xl font-bold text-base-content">
+          <h2 class="text-xl sm:text-3xl lg:text-4xl font-extrabold text-base-content tracking-tight">
             Apa Kata <span class="text-emerald-600 dark:text-emerald-400">Mereka</span>?
           </h2>
           <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
@@ -968,7 +968,7 @@ onMounted(() => {
                 {{ item.nama.charAt(0) }}
               </div>
               <div>
-                <p class="font-serif font-bold text-xs sm:text-sm text-base-content">{{ item.nama }}</p>
+                <p class="font-bold text-xs sm:text-sm text-base-content">{{ item.nama }}</p>
                 <p class="text-[10px] sm:text-[11px] text-base-content/60">{{ item.role }}</p>
               </div>
             </div>
@@ -984,7 +984,7 @@ onMounted(() => {
             <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">ALUR PENDAFTARAN</span>
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
           </div>
-          <h2 class="font-serif text-xl sm:text-3xl lg:text-4xl font-bold text-base-content">
+          <h2 class="text-xl sm:text-3xl lg:text-4xl font-extrabold text-base-content tracking-tight">
             Cara <span class="text-emerald-600 dark:text-emerald-400">Mendaftar Santri Baru</span>
           </h2>
           <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
@@ -996,11 +996,11 @@ onMounted(() => {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-w-4xl mx-auto">
           <!-- Step 1 -->
           <div class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 flex items-start gap-3.5 sm:gap-4 shadow-xs">
-            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-600 text-white font-serif font-bold text-xs sm:text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
               1
             </div>
             <div class="space-y-1">
-              <h4 class="font-serif font-bold text-sm sm:text-base text-base-content">Pengisian Formulir</h4>
+              <h4 class="font-bold text-sm sm:text-base text-base-content">Pengisian Formulir</h4>
               <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
                 Isi data diri calon santri, sekolah asal, pilihan lembaga formal YPPQ, dan data orang tua/wali melalui formulir online.
               </p>
@@ -1009,11 +1009,11 @@ onMounted(() => {
 
           <!-- Step 2 -->
           <div class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 flex items-start gap-3.5 sm:gap-4 shadow-xs">
-            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-600 text-white font-serif font-bold text-xs sm:text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
               2
             </div>
             <div class="space-y-1">
-              <h4 class="font-serif font-bold text-sm sm:text-base text-base-content">Unggah Berkas Persyaratan</h4>
+              <h4 class="font-bold text-sm sm:text-base text-base-content">Unggah Berkas Persyaratan</h4>
               <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
                 Siapkan dokumen penting seperti Kartu Keluarga, Akta Kelahiran, NISN, surat tanda kelulusan/raport, dan pas foto 3x4.
               </p>
@@ -1022,11 +1022,11 @@ onMounted(() => {
 
           <!-- Step 3 -->
           <div class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 flex items-start gap-3.5 sm:gap-4 shadow-xs">
-            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-600 text-white font-serif font-bold text-xs sm:text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
               3
             </div>
             <div class="space-y-1">
-              <h4 class="font-serif font-bold text-sm sm:text-base text-base-content">Tes Observasi Al-Qur'an & Wawancara</h4>
+              <h4 class="font-bold text-sm sm:text-base text-base-content">Tes Observasi Al-Qur'an & Wawancara</h4>
               <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
                 Mengikuti uji observasi membaca Al-Qur'an dan wawancara kesiapan mondok bersama dewan penguji/asatidz.
               </p>
@@ -1035,11 +1035,11 @@ onMounted(() => {
 
           <!-- Step 4 -->
           <div class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-6 flex items-start gap-3.5 sm:gap-4 shadow-xs">
-            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-600 text-white font-serif font-bold text-xs sm:text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center flex-shrink-0 shadow-xs">
               4
             </div>
             <div class="space-y-1">
-              <h4 class="font-serif font-bold text-sm sm:text-base text-base-content">Daftar Ulang & Penempatan Kamar</h4>
+              <h4 class="font-bold text-sm sm:text-base text-base-content">Daftar Ulang & Penempatan Kamar</h4>
               <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
                 Pantau pengumuman kelulusan, selesaikan administrasi daftar ulang, sowan masyayikh, dan penempatan kamar asrama santri.
               </p>
@@ -1068,7 +1068,7 @@ onMounted(() => {
             <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">JADWAL KALENDER</span>
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
           </div>
-          <h2 class="font-serif text-xl sm:text-3xl lg:text-4xl font-bold text-base-content">
+          <h2 class="text-xl sm:text-3xl lg:text-4xl font-extrabold text-base-content tracking-tight">
             Tanggal <span class="text-emerald-600 dark:text-emerald-400">Penting PSB</span>
           </h2>
           <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
@@ -1102,7 +1102,7 @@ onMounted(() => {
                   {{ item.tanggal }}
                 </span>
               </div>
-              <p class="font-serif font-bold text-xs text-base-content leading-snug">
+              <p class="font-bold text-xs text-base-content leading-snug">
                 {{ item.kegiatan }}
               </p>
             </div>
@@ -1155,7 +1155,7 @@ onMounted(() => {
               <Search class="w-5 h-5" />
             </div>
             <div>
-              <h2 class="font-serif font-bold text-base sm:text-xl text-base-content">
+              <h2 class="font-bold text-base sm:text-xl text-base-content">
                 Cek Status Kelulusan & Verifikasi PSB
               </h2>
               <p class="text-[11px] sm:text-xs text-base-content/70 mt-0.5">
@@ -1254,7 +1254,7 @@ onMounted(() => {
             <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">FAQ</span>
             <span class="w-5 h-0.5 bg-emerald-600 rounded-full"></span>
           </div>
-          <h2 class="font-serif text-xl sm:text-3xl lg:text-4xl font-bold text-base-content">
+          <h2 class="text-xl sm:text-3xl lg:text-4xl font-extrabold text-base-content tracking-tight">
             Pertanyaan <span class="text-emerald-600 dark:text-emerald-400">Umum</span>
           </h2>
           <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
@@ -1270,7 +1270,7 @@ onMounted(() => {
             @click="toggleFaq(idx)"
           >
             <div class="flex items-center justify-between gap-3">
-              <span class="font-serif font-bold text-xs sm:text-base text-base-content hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+              <span class="font-bold text-xs sm:text-base text-base-content hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
                 {{ item.q }}
               </span>
               <span class="text-base-content/50 flex-shrink-0">
@@ -1301,7 +1301,7 @@ onMounted(() => {
           </div>
 
           <div class="space-y-2 max-w-xl mx-auto">
-            <h2 class="font-serif text-lg sm:text-2xl lg:text-3xl font-bold text-base-content leading-snug">
+            <h2 class="text-lg sm:text-2xl lg:text-3xl font-extrabold text-base-content leading-snug tracking-tight">
               Siap Bergabung dengan <span class="text-emerald-600 dark:text-emerald-400">Keluarga Besar</span> Pondok Pesantren Qomaruddin?
             </h2>
             <p class="text-xs sm:text-sm text-base-content/75 leading-relaxed">
@@ -1347,10 +1347,10 @@ onMounted(() => {
 
       <!-- 15. FOOTER: CLOSING GREETING -->
       <section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pt-4 text-center space-y-2">
-        <h3 class="font-serif text-lg sm:text-2xl font-bold text-base-content">
+        <h3 class="text-lg sm:text-2xl font-extrabold text-base-content tracking-tight">
           Wassalamu'alaikum Warahmatullahi Wabarakatuh
         </h3>
-        <p class="font-serif text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">
+        <p class="text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">
           — Panitia Penerimaan Santri Baru (PSB) Pondok Pesantren Qomaruddin
         </p>
         <p class="text-[11px] sm:text-xs text-base-content/65 italic pt-1">
@@ -1365,7 +1365,7 @@ onMounted(() => {
         <!-- Left Logo -->
         <div class="flex items-center justify-center md:justify-start gap-2.5">
           <School class="w-4 h-4 text-emerald-600 flex-shrink-0" />
-          <span class="font-serif font-bold text-base-content">Pondok Pesantren Qomaruddin</span>
+          <span class="font-bold text-base-content">Pondok Pesantren Qomaruddin</span>
           <span class="hidden sm:inline text-base-content/30">|</span>
           <span class="hidden sm:inline">Penerimaan Santri Baru (PSB) Online</span>
         </div>
@@ -1404,7 +1404,7 @@ onMounted(() => {
           <CheckCircle2 class="w-10 h-10" />
         </div>
         <div class="space-y-1">
-          <h3 class="font-serif text-xl font-bold text-base-content">Pendaftaran Santri Berhasil Dikirim!</h3>
+          <h3 class="text-xl font-bold text-base-content">Pendaftaran Santri Berhasil Dikirim!</h3>
           <p class="text-xs sm:text-sm text-base-content/70">
             Simpan nomor registrasi resmi Anda untuk melakukan pengecekan status berkas dan tes observasi:
           </p>
