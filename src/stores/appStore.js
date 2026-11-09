@@ -53,6 +53,11 @@ export const useAppStore = defineStore('app', {
     initTheme() {
       const currentTheme = this.theme || 'light'
       document.documentElement.setAttribute('data-theme', currentTheme)
+      if (currentTheme === 'dark' || currentTheme === 'night') {
+        document.documentElement.classList.add('dark')
+      } else {
+        document.documentElement.classList.remove('dark')
+      }
     },
 
     /**
@@ -62,6 +67,11 @@ export const useAppStore = defineStore('app', {
       this.theme = this.theme === 'light' ? 'dark' : 'light'
       localStorage.setItem('app_theme', this.theme)
       document.documentElement.setAttribute('data-theme', this.theme)
+      if (this.theme === 'dark' || this.theme === 'night') {
+        document.documentElement.classList.add('dark')
+      } else {
+        document.documentElement.classList.remove('dark')
+      }
     },
 
     /**
@@ -72,6 +82,11 @@ export const useAppStore = defineStore('app', {
       this.theme = themeName
       localStorage.setItem('app_theme', themeName)
       document.documentElement.setAttribute('data-theme', themeName)
+      if (themeName === 'dark' || themeName === 'night') {
+        document.documentElement.classList.add('dark')
+      } else {
+        document.documentElement.classList.remove('dark')
+      }
     },
 
     /**
