@@ -78,7 +78,7 @@ onMounted(() => {
               Portal Modul Terpadu
             </h1>
             <p class="text-[11px] text-base-content/60">
-              Sistem Informasi Buku Induk Pondok
+              Pondok Pesantren Qomaruddin Bungah Gresik
             </p>
           </div>
         </div>
@@ -306,7 +306,7 @@ onMounted(() => {
 
     <!-- Portal Footer -->
     <footer class="py-4 px-6 text-center text-xs text-base-content/50 border-t border-base-300">
-      <p>&copy; {{ new Date().getFullYear() }} Sistem Informasi Buku Induk Pondok Pesantren.</p>
+      <p>&copy; {{ new Date().getFullYear() }} Sistem Informasi Buku Induk & PSB &bull; Pondok Pesantren Qomaruddin.</p>
     </footer>
   </div>
 </template>

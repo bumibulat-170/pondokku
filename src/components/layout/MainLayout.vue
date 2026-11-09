@@ -47,7 +47,7 @@ const mainContentPaddingClass = computed(() => {
 
       <!-- Minimalist App Footer -->
       <footer class="py-4 px-6 text-center text-xs text-base-content/50 border-t border-base-300">
-        <p>Sistem Informasi Buku Induk & Pendaftaran Pondok Pesantren &copy; {{ new Date().getFullYear() }}. All rights reserved.</p>
+        <p>Sistem Informasi Buku Induk & Pendaftaran &bull; Pondok Pesantren Qomaruddin &copy; {{ new Date().getFullYear() }}. All rights reserved.</p>
       </footer>
     </div>
   </div>

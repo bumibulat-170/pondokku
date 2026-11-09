@@ -129,13 +129,13 @@ onMounted(() => {
           <BookOpen class="w-8 h-8" />
         </div>
         <div class="text-center flex-1 space-y-0.5">
-          <h2 class="text-xs uppercase tracking-widest font-semibold text-slate-600">YAYASAN PONDOK PESANTREN TERPADU</h2>
+          <h2 class="text-xs uppercase tracking-widest font-semibold text-slate-600">YAYASAN PONDOK PESANTREN QOMARUDDIN</h2>
           <h1 class="text-xl sm:text-2xl font-black uppercase text-slate-900 tracking-tight">LEMBAR BUKU INDUK PESERTA DIDIK</h1>
           <p class="text-[11px] text-slate-600">
-            Izin Operasional No: Kd.10.04/4/PP.00.7/2024 • NSS: 121232040001 • Terakreditasi "A"
+            NSPP: 510035250001 • Akte Notaris: No. 24 Th. 1982 • Terakreditasi "A" (Unggul)
           </p>
           <p class="text-[10px] text-slate-500">
-            Jl. Pendidikan Pesantren No. 01, Kompleks Kampus Terpadu, Jawa Barat • Telp: (022) 87654321
+            Jl. Raya Bungah No. 01, Dusun Sampurnan, Desa Bungah, Kec. Bungah, Kab. Gresik, Jawa Timur 61152 • Website: www.qomaruddin.com
           </p>
         </div>
         <div class="w-16 flex-shrink-0"></div>
