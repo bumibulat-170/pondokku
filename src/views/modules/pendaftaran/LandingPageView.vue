@@ -203,10 +203,22 @@ const updateActiveSection = () => {
   }
 }
 
+// Scroll, Scrollspy & Progress Systems
+const scrollProgress = ref(0)
+
+const updateScrollProgress = () => {
+  const scrollTop = window.scrollY || document.documentElement.scrollTop
+  const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight
+  if (docHeight > 0) {
+    scrollProgress.value = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100))
+  }
+}
+
 let scrollTicking = false
 const handleScroll = () => {
   if (!scrollTicking) {
     window.requestAnimationFrame(() => {
+      updateScrollProgress()
       updateActiveSection()
       showBackToTop.value = window.scrollY > 400
       scrollTicking = false
@@ -222,7 +234,7 @@ const scrollToTop = () => {
   })
 }
 
-// Hero Stats Counter
+// Hero Stats Counter Animation
 const displayStats = ref({
   tahun_pengabdian: 0,
   alumni_tersebar: 0,
@@ -236,7 +248,7 @@ const animateStats = () => {
   if (hasAnimatedStats.value) return
   hasAnimatedStats.value = true
 
-  const duration = 1200
+  const duration = 1600
   const startTime = performance.now()
   const targets = {
     tahun_pengabdian: parseInt(String(stats.value?.tahun_pengabdian || '270').replace(/\D/g, '')) || 270,
@@ -263,6 +275,40 @@ const animateStats = () => {
   }
 
   window.requestAnimationFrame(step)
+}
+
+// Scroll Reveal Intersection Observer
+let revealObserver = null
+const initScrollReveal = () => {
+  if (typeof IntersectionObserver === 'undefined') {
+    document.querySelectorAll('.reveal-on-scroll').forEach((el) => {
+      el.classList.add('is-revealed')
+    })
+    animateStats()
+    return
+  }
+
+  revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed')
+          if (entry.target.id === 'hero') {
+            animateStats()
+          }
+          revealObserver.unobserve(entry.target)
+        }
+      })
+    },
+    {
+      root: null,
+      threshold: 0.08,
+      rootMargin: '0px 0px -40px 0px',
+    }
+  )
+
+  const elements = document.querySelectorAll('.reveal-on-scroll')
+  elements.forEach((el) => revealObserver.observe(el))
 }
 
 // ==================== TESTIMONI PUBLIK ====================
@@ -331,13 +377,18 @@ onMounted(() => {
   appStore.initTheme()
   window.addEventListener('scroll', handleScroll, { passive: true })
   handleScroll()
+  initScrollReveal()
   setTimeout(() => {
     animateStats()
-  }, 100)
+  }, 200)
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  if (revealObserver) {
+    revealObserver.disconnect()
+    revealObserver = null
+  }
 })
 </script>
 
@@ -346,6 +397,12 @@ onUnmounted(() => {
     class="min-h-screen bg-base-200 text-base-content font-sans antialiased selection:bg-primary/20 selection:text-primary transition-colors duration-200"
     :style="{ fontFamily: tampilan?.font_family ? (tampilan.font_family + ', sans-serif') : undefined }"
   >
+    <!-- TOP SCROLL PROGRESS BAR -->
+    <div
+      class="fixed top-0 left-0 h-[3px] bg-primary z-50 transition-[width] duration-150 ease-out pointer-events-none"
+      :style="{ width: `${scrollProgress}%` }"
+    />
+
     <!-- 0. TOP ANNOUNCEMENT BAR -->
     <div
       v-if="!announcementDismissed && (pengumuman?.aktif !== false) && (tampilan?.show_announcement !== false) && (pengumuman?.teks || identitas?.marquee_announcement)"
@@ -618,7 +675,7 @@ onUnmounted(() => {
     <!-- MAIN PAGE CONTENT -->
     <main class="space-y-20 sm:space-y-28 pb-20">
       <!-- 2. HERO SECTION -->
-      <section id="hero" class="pt-8 sm:pt-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="hero" class="pt-8 sm:pt-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <!-- Left Column (Texts & CTA) -->
           <div class="lg:col-span-7 space-y-5">
@@ -761,7 +818,7 @@ onUnmounted(() => {
       </section>
 
       <!-- 3. SECTION: VISI & MISI RESMI PONDOK PESANTREN QOMARUDDIN -->
-      <section id="visi-misi" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="visi-misi" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="max-w-3xl mb-8 space-y-1.5">
           <span class="text-xs font-bold uppercase tracking-wider text-primary">LANDASAN KEPESANTRENAN</span>
           <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
@@ -804,7 +861,7 @@ onUnmounted(() => {
       </section>
 
       <!-- 4. SECTION: KEUNGGULAN (NILAI UTAMA) -->
-      <section id="tentang" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="tentang" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="max-w-3xl mb-8 space-y-1.5">
           <span class="text-xs font-bold uppercase tracking-wider text-primary">NILAI UTAMA</span>
           <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
@@ -842,7 +899,7 @@ onUnmounted(() => {
       </section>
 
       <!-- 5. SECTION: PROGRAM PENDIDIKAN & KEPESANTRENAN -->
-      <section id="program" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="program" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="max-w-3xl mb-8 space-y-1.5">
           <span class="text-xs font-bold uppercase tracking-wider text-primary">KURIKULUM & PENDIDIKAN</span>
           <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
@@ -876,7 +933,7 @@ onUnmounted(() => {
       <section
         v-if="tampilan?.show_fasilitas !== false"
         id="fasilitas"
-        class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
+        class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll"
       >
         <div class="max-w-3xl mb-8 space-y-1.5">
           <span class="text-xs font-bold uppercase tracking-wider text-primary">SARANA PRASARANA</span>
@@ -919,7 +976,7 @@ onUnmounted(() => {
       <section
         v-if="tampilan?.show_aktivitas !== false"
         id="kegiatan"
-        class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
+        class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll"
       >
         <div class="max-w-3xl mb-8 space-y-1.5">
           <span class="text-xs font-bold uppercase tracking-wider text-primary">KESEHARIAN</span>
@@ -962,7 +1019,7 @@ onUnmounted(() => {
       <section
         v-if="tampilan?.show_prestasi !== false"
         id="prestasi"
-        class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
+        class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll"
       >
         <div class="max-w-3xl mb-8 space-y-1.5">
           <span class="text-xs font-bold uppercase tracking-wider text-primary">PRESTASI SANTRI</span>
@@ -1000,7 +1057,7 @@ onUnmounted(() => {
       <section
         v-if="tampilan?.show_testimoni !== false"
         id="testimoni"
-        class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
+        class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll"
       >
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div class="max-w-2xl space-y-1.5">
@@ -1085,7 +1142,7 @@ onUnmounted(() => {
       </section>
 
       <!-- 10. SECTION: ALUR PENDAFTARAN (PROSES PSB) -->
-      <section id="cara-daftar" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="cara-daftar" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="max-w-3xl mb-8 space-y-1.5">
           <span class="text-xs font-bold uppercase tracking-wider text-primary">TAHAPAN PENDAFTARAN</span>
           <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
@@ -1146,7 +1203,7 @@ onUnmounted(() => {
       </section>
 
       <!-- 10. SECTION: CEK STATUS PENDAFTARAN CEPAT -->
-      <section id="cek-status" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+      <section id="cek-status" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal-on-scroll">
         <div class="bg-base-100 border border-base-300 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
           <div class="space-y-1">
             <h2 class="text-lg sm:text-xl font-bold text-base-content">
@@ -1230,7 +1287,7 @@ onUnmounted(() => {
       </section>
 
       <!-- 13. SECTION: PERTANYAAN UMUM (FAQ) -->
-      <section id="faq" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+      <section id="faq" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal-on-scroll">
         <div class="max-w-3xl mb-8 space-y-1.5">
           <span class="text-xs font-bold uppercase tracking-wider text-primary">INFORMASI</span>
           <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
@@ -1266,7 +1323,7 @@ onUnmounted(() => {
       </section>
 
       <!-- 14. SECTION: CALL TO ACTION BANNER -->
-      <section class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+      <section class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal-on-scroll">
         <div class="bg-base-100 border border-base-300 rounded-2xl p-6 sm:p-10 text-center shadow-sm space-y-4">
           <div class="space-y-1.5 max-w-xl mx-auto">
             <h2 class="text-xl sm:text-2xl font-bold text-base-content tracking-tight">
@@ -1316,7 +1373,7 @@ onUnmounted(() => {
       </section>
 
       <!-- 15. CLOSING GREETING -->
-      <section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center space-y-1.5">
+      <section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center space-y-1.5 reveal-on-scroll">
         <h3 class="text-base sm:text-lg font-bold text-base-content">
           Wassalamu'alaikum Warahmatullahi Wabarakatuh
         </h3>
@@ -1461,3 +1518,25 @@ onUnmounted(() => {
     </BaseModal>
   </div>
 </template>
+
+<style scoped>
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-on-scroll.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+</style>
