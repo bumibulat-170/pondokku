@@ -204,23 +204,23 @@ const resolveLogoBg = (color) => {
 
 const announcementStyleMap = {
   emerald: {
-    bar: 'bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 text-emerald-100 border-b border-emerald-500/25',
-    badge: 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30',
-    dot: 'bg-emerald-400',
+    bar: 'bg-emerald-900 text-emerald-50 border-b border-emerald-800',
+    badge: 'bg-emerald-800 text-emerald-100 border border-emerald-700/60',
+    dot: 'bg-emerald-300',
   },
   amber: {
-    bar: 'bg-gradient-to-r from-amber-950 via-stone-900 to-amber-950 text-amber-100 border-b border-amber-500/25',
-    badge: 'bg-amber-500/20 text-amber-200 border border-amber-400/30',
-    dot: 'bg-amber-400',
+    bar: 'bg-amber-950 text-amber-50 border-b border-amber-900',
+    badge: 'bg-amber-900 text-amber-100 border border-amber-800/60',
+    dot: 'bg-amber-300',
   },
   sky: {
-    bar: 'bg-gradient-to-r from-sky-950 via-slate-900 to-sky-950 text-sky-100 border-b border-sky-500/25',
-    badge: 'bg-sky-500/20 text-sky-200 border border-sky-400/30',
-    dot: 'bg-sky-400',
+    bar: 'bg-sky-950 text-sky-50 border-b border-sky-900',
+    badge: 'bg-sky-900 text-sky-100 border border-sky-800/60',
+    dot: 'bg-sky-300',
   },
   dark: {
-    bar: 'bg-gradient-to-r from-neutral-900 via-neutral-950 to-neutral-900 text-neutral-200 border-b border-neutral-700/60',
-    badge: 'bg-neutral-800 text-neutral-200 border border-neutral-600',
+    bar: 'bg-neutral-900 text-neutral-100 border-b border-neutral-800',
+    badge: 'bg-neutral-800 text-neutral-200 border border-neutral-700',
     dot: 'bg-neutral-300',
   },
 }
@@ -446,21 +446,18 @@ onUnmounted(() => {
     class="min-h-screen bg-base-200/50 text-base-content font-sans antialiased transition-colors duration-200"
     :style="{ fontFamily: tampilan?.font_family ? (tampilan.font_family + ', sans-serif') : undefined }"
   >
-    <!-- Sleek Top Announcement Bar from CMS -->
+    <!-- Top Announcement Bar from CMS -->
     <div
       v-if="!announcementDismissed && (pengumuman?.aktif !== false) && (tampilan?.show_announcement !== false) && (pengumuman?.teks || identitas?.marquee_announcement)"
-      class="text-xs py-1.5 px-4 shadow-sm z-50 flex items-center justify-between gap-3 relative transition-all"
+      class="text-xs py-1.5 px-4 shadow-xs z-50 flex items-center justify-between gap-3 relative transition-all"
       :class="(announcementStyleMap[pengumuman?.style || 'emerald'] || announcementStyleMap.emerald).bar"
     >
       <div class="flex items-center gap-2.5 overflow-hidden flex-1">
-        <!-- Pulse Live Dot & Sleek Badge -->
+        <!-- Live Dot & Clean Institutional Badge -->
         <div class="flex items-center gap-1.5 flex-shrink-0">
-          <span class="relative flex h-2 w-2">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" :class="(announcementStyleMap[pengumuman?.style || 'emerald'] || announcementStyleMap.emerald).dot"></span>
-            <span class="relative inline-flex rounded-full h-2 w-2" :class="(announcementStyleMap[pengumuman?.style || 'emerald'] || announcementStyleMap.emerald).dot"></span>
-          </span>
+          <span class="w-2 h-2 rounded-full inline-block flex-shrink-0" :class="(announcementStyleMap[pengumuman?.style || 'emerald'] || announcementStyleMap.emerald).dot"></span>
           <span
-            class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest border"
+            class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider"
             :class="(announcementStyleMap[pengumuman?.style || 'emerald'] || announcementStyleMap.emerald).badge"
           >
             {{ pengumuman?.badge_text || 'INFO RESMI' }}
@@ -476,7 +473,7 @@ onUnmounted(() => {
       <!-- Dismiss Button -->
       <button
         type="button"
-        class="btn btn-ghost btn-circle btn-xs text-white/70 hover:text-white hover:bg-white/10 flex-shrink-0"
+        class="btn btn-ghost btn-circle btn-xs text-white/80 hover:text-white hover:bg-white/10 flex-shrink-0"
         aria-label="Tutup Pengumuman"
         @click="announcementDismissed = true"
       >
@@ -523,7 +520,7 @@ onUnmounted(() => {
               {{ identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
             </span>
             <span class="text-[10px] sm:text-xs font-medium tracking-wide text-base-content/65 whitespace-nowrap hidden sm:block">
-              {{ identitas?.subtitle || 'Sampurnan, Bungah, Gresik — Berdiri Sejak 1775 M' }}
+              {{ identitas?.subtitle || 'Sampurnan, Bungah, Gresik, Berdiri Sejak 1775 M' }}
             </span>
           </div>
         </div>
@@ -771,12 +768,9 @@ onUnmounted(() => {
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <!-- Left Column (Texts & CTA) -->
           <div class="lg:col-span-7 space-y-4 sm:space-y-6">
-            <!-- Pulsing Active Badge -->
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border" :class="accentClasses.badgeAccent">
-              <span class="relative flex h-2 w-2">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" :class="accentClasses.pingDot"></span>
-                <span class="relative inline-flex rounded-full h-2 w-2" :class="accentClasses.pingDot"></span>
-              </span>
+            <!-- Active Badge -->
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-semibold" :class="accentClasses.badgeAccent">
+              <span class="w-2 h-2 rounded-full inline-block" :class="accentClasses.pingDot"></span>
               <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider">
                 {{ identitas?.hero_badge_gelombang || ('TAHUN AJARAN ' + stats.tahun_ajaran + ' • PENERIMAAN SANTRI BARU (PSB)') }}
               </span>
@@ -784,7 +778,7 @@ onUnmounted(() => {
 
             <!-- Arabic Greeting -->
             <div class="italic text-xs sm:text-base font-semibold leading-relaxed" :class="accentClasses.textAccent">
-              {{ identitas?.salam_arab || "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ — Assalamu'alaikum Warahmatullahi Wabarakatuh" }}
+              {{ identitas?.salam_arab || "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ, Assalamu'alaikum Warahmatullahi Wabarakatuh" }}
             </div>
 
             <!-- Big Main Headline -->
@@ -913,7 +907,7 @@ onUnmounted(() => {
               <div class="pt-2 text-center border-t border-base-300/60">
                 <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold" :class="accentClasses.badgeAccent">
                   <span class="w-2 h-2 rounded-full" :class="accentClasses.pingDot"></span>
-                  <span>Pusat Kaderisasi Ulama & Santri Ulul Albab — Bungah, Gresik</span>
+                  <span>Pusat Kaderisasi Ulama & Santri Ulul Albab, Bungah, Gresik</span>
                 </span>
               </div>
             </div>
@@ -953,7 +947,7 @@ onUnmounted(() => {
               "{{ visiPesantren }}"
             </h3>
             <p class="text-xs sm:text-sm text-base-content/65 font-medium">
-              — Dokumen Resmi Yayasan Pondok Pesantren Qomaruddin (YPPQ) Sampurnan, Bungah, Gresik
+              (Dokumen Resmi Yayasan Pondok Pesantren Qomaruddin / YPPQ Sampurnan, Bungah, Gresik)
             </p>
           </div>
         </div>
@@ -1632,7 +1626,7 @@ onUnmounted(() => {
           Wassalamu'alaikum Warahmatullahi Wabarakatuh
         </h3>
         <p class="text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">
-          — Panitia Penerimaan Santri Baru (PSB) {{ identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
+          Panitia Penerimaan Santri Baru (PSB) {{ identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
         </p>
         <p class="text-[11px] sm:text-xs text-base-content/65 italic pt-1">
           "{{ visiPesantren || 'Pusat Pembentukan Generasi Ulul Albab, Berakhlaqul Karimah' }}" &bull; {{ identitas?.subtitle || 'Sampurnan, Bungah, Gresik' }}

@@ -328,7 +328,7 @@ const confirmDelete = () => {
   isDeleteModalOpen.value = false
 }
 
-// ==================== ROSTER & MASTER SANTRI INTEGRATION ====================
+// Roster santri master integration
 const selectedKelas = ref(null)
 const classRoster = ref([])
 const loadingRoster = ref(false)

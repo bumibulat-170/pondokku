@@ -293,7 +293,7 @@ const confirmDelete = () => {
   isDeleteModalOpen.value = false
 }
 
-// ==================== ROSTER SANTRI IN KAMAR INTEGRATION ====================
+// Roster santri kamar integration
 const selectedKamar = ref(null)
 const kamarRoster = ref([])
 const loadingRoster = ref(false)

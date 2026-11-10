@@ -117,7 +117,7 @@ const colorOptions = [
 
 // Font Family Options
 const fontOptions = [
-  { label: 'Plus Jakarta Sans (Modern Clean — Standar Sistem)', value: 'Plus Jakarta Sans' },
+  { label: 'Plus Jakarta Sans (Standar Sistem, Modern & Bersih)', value: 'Plus Jakarta Sans' },
   { label: 'Inter (Sleek Tech & Profesional)', value: 'Inter' },
   { label: 'Poppins (Geometris & Ramah)', value: 'Poppins' },
   { label: 'Outfit (Trendy & Display)', value: 'Outfit' },
@@ -127,13 +127,13 @@ const fontOptions = [
 
 // Announcement Styles
 const announcementStyles = [
-  { label: 'Hijau Zamrud Islami (Emerald Glow)', value: 'emerald' },
+  { label: 'Hijau Zamrud Islami (Emerald)', value: 'emerald' },
   { label: 'Emas Berkah (Amber Elegan)', value: 'amber' },
   { label: 'Biru Samudra (Navy Sky)', value: 'sky' },
   { label: 'Slate Gelap (Minimalis Modern)', value: 'dark' },
 ]
 
-// ----------------- IMAGE UPLOAD HANDLERS -----------------
+// Image upload handlers
 
 // Upload for Logo
 const handleLogoUpload = async (event) => {
@@ -292,7 +292,7 @@ const addTestimoni = () => {
   form.testimoni.push({
     id: `testi-${Date.now()}`,
     nama: 'Nama Lengkap Wali / Alumni',
-    angkatan: 'Alumni 2020 — Mahasiswa',
+    angkatan: 'Alumni 2020, Mahasiswa',
     teks: 'Tuliskan kesan dan testimoni positif selama menimba ilmu di pesantren...',
     rating: 5,
   })
@@ -331,7 +331,7 @@ const removeMisi = (index) => {
   form.visi_misi.misi.splice(index, 1)
 }
 
-// ----------------- SAVE & RESET ACTIONS -----------------
+// Save and reset actions
 const handleSaveAll = () => {
   isSaving.value = true
   saveSuccess.value = false
@@ -601,7 +601,7 @@ const openPublicLandingPage = () => {
           <BaseInput
             v-model="form.identitas.subtitle"
             label="Subtitle / Alamat Singkat & Sejarah"
-            placeholder="Sampurnan, Bungah, Gresik — Berdiri Sejak 1775 M"
+            placeholder="Sampurnan, Bungah, Gresik, Berdiri Sejak 1775 M"
           />
           <BaseInput
             v-model="form.identitas.tahun_berdiri"
@@ -611,13 +611,13 @@ const openPublicLandingPage = () => {
           <BaseInput
             v-model="form.identitas.badge_akreditasi"
             label="Badge Status / Akreditasi"
-            placeholder="Terakreditasi A — Unggul"
+            placeholder="Terakreditasi A (Unggul)"
           />
           <div class="md:col-span-2">
             <BaseInput
               v-model="form.identitas.salam_arab"
               label="Teks Salam Pembuka (Arab & Terjemah)"
-              placeholder="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ — Assalamu'alaikum Warahmatullahi Wabarakatuh"
+              placeholder="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ, Assalamu'alaikum Warahmatullahi Wabarakatuh"
             />
           </div>
           <BaseInput
@@ -1409,7 +1409,7 @@ const openPublicLandingPage = () => {
           >
             <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest block">Pratinjau Langsung Font: {{ form.tampilan.font_family }}</span>
             <h2 class="text-xl sm:text-2xl font-extrabold text-base-content">
-              Pondok Pesantren Qomaruddin — Melestarikan Tradisi Keilmuan Ulul Albab
+              Pondok Pesantren Qomaruddin: Melestarikan Tradisi Keilmuan Ulul Albab
             </h2>
             <p class="text-xs sm:text-sm text-base-content/80 leading-relaxed">
               Mendidik generasi santri yang berwawasan kebangsaan, berakhlaqul karimah, mandiri dan menguasai kitab salaf serta teknologi modern.

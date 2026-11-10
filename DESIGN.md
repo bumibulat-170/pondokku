@@ -56,3 +56,4 @@
   - HINDARI angka metrik palsu (misal "0.00001s AI latency" atau "10,000% ROI").
   - HINDARI copywriting hiperbolik ala robot ("Revolusionerkan pengalaman digital Anda dengan kecerdasan buatan").
   - Pertahankan terminologi pesantren yang riil dan autentik: Santri, Asrama, Madrasah Diniyah, Takhassus Kitab, Alur PSB, Ujian Masuk, dsb.
+

@@ -9,10 +9,10 @@ export const defaultLandingContent = {
   // 1. Identitas & Hero
   identitas: {
     nama_lembaga: 'Pondok Pesantren Qomaruddin',
-    subtitle: 'Sampurnan, Bungah, Gresik — Berdiri Sejak 1775 M',
+    subtitle: 'Sampurnan, Bungah, Gresik, Berdiri Sejak 1775 M',
     tahun_berdiri: '1775 M',
-    badge_akreditasi: 'Terakreditasi A — Unggul',
-    salam_arab: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ — Assalamu'alaikum Warahmatullahi Wabarakatuh",
+    badge_akreditasi: 'Terakreditasi A (Unggul)',
+    salam_arab: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ, Assalamu'alaikum Warahmatullahi Wabarakatuh",
     hero_title_prefix: 'Sistem Penerimaan',
     hero_title_highlight: 'Santri Baru (PSB)',
     hero_badge_gelombang: 'TELAH DIBUKA PENDAFTARAN TAHUN AJARAN 2027/2028',
@@ -25,7 +25,7 @@ export const defaultLandingContent = {
     logo_color: 'emerald', // emerald, amber, sky, teal, indigo, rose
     hero_image_url: '', // Base64 custom campus / pesantren photo
     marquee_announcement:
-      'Pendaftaran Santri Baru Tahun Ajaran 2027/2028 Resmi Dibuka — Kuota Terbatas untuk Asrama Putra & Putri — Pelayanan Kantor PSB Buka Setiap Hari Pukul 07.30 - 15.00 WIB di Kompleks PP. Qomaruddin Sampurnan Bungah Gresik',
+      'Pendaftaran Santri Baru Tahun Ajaran 2027/2028 Resmi Dibuka: Kuota Terbatas untuk Asrama Putra & Putri. Pelayanan Kantor PSB Buka Setiap Hari Pukul 07.30 - 15.00 WIB di Kompleks PP. Qomaruddin Sampurnan Bungah Gresik',
   },
 
   // 2. Bar Pengumuman Top Banner (Modern Sleek Bar)
@@ -33,7 +33,7 @@ export const defaultLandingContent = {
     aktif: true,
     badge_text: 'INFO RESMI',
     teks:
-      'Pendaftaran Santri Baru Tahun Ajaran 2027/2028 Resmi Dibuka — Kuota Terbatas untuk Asrama Putra & Putri — Pelayanan Kantor PSB Buka Setiap Hari Pukul 07.30 - 15.00 WIB',
+      'Pendaftaran Santri Baru Tahun Ajaran 2027/2028 Resmi Dibuka: Kuota Terbatas untuk Asrama Putra & Putri. Pelayanan Kantor PSB Buka Setiap Hari Pukul 07.30 - 15.00 WIB',
     style: 'emerald', // 'emerald' | 'amber' | 'sky' | 'dark'
     animasi: 'marquee', // 'marquee' | 'static'
   },
@@ -289,21 +289,21 @@ export const defaultLandingContent = {
     {
       id: 'testi-1',
       nama: 'H. Ahmad Muzakki, Lc., M.Hum.',
-      angkatan: 'Alumni 2012 — Dosen & Peneliti',
+      angkatan: 'Alumni 2012, Dosen & Peneliti',
       teks: 'Belajar di PP. Qomaruddin membentuk ketajaman memahami teks kitab kuning sekaligus akhlaq tawadhu. Berkah para masyayikh terasa nyata membimbing perjalanan akademik dan hidup saya.',
       rating: 5,
     },
     {
       id: 'testi-2',
       nama: 'Ustadzah Siti Fatimah, S.Ag.',
-      angkatan: 'Alumni Tahfidz 2018 — Pembina Ma\'had',
+      angkatan: 'Alumni Tahfidz 2018, Pembina Ma\'had',
       teks: 'Metode hafalan Qur\'an talaqqi di asrama putri sangat terarah dan mutqin. Lingkungan yang asri dan santun membuat kami betah berkhidmah dan mendalami kalamullah.',
       rating: 5,
     },
     {
       id: 'testi-3',
       nama: 'dr. M. Fahmi Reza',
-      angkatan: 'Alumni MTs & MA Assa\'adah — Dokter Spesialis',
+      angkatan: 'Alumni MTs & MA Assa\'adah, Dokter Spesialis',
       teks: 'Integrasi sekolah formal dan madrasah diniyah sangat harmonis. Saya bisa meraih cita-cita profesi medis tanpa kehilangan pondasi agama dan hafalan wirid harian.',
       rating: 5,
     },
@@ -313,14 +313,14 @@ export const defaultLandingContent = {
   jadwal: [
     {
       id: 'jdw-1',
-      kegiatan: 'Gelombang I — Jalur Undangan Prestasi & Tahfidz',
+      kegiatan: 'Gelombang I: Jalur Undangan Prestasi & Tahfidz',
       periode: '01 Januari – 28 Februari 2027',
       status: 'Sedang Dibuka',
       badgeVariant: 'success',
     },
     {
       id: 'jdw-2',
-      kegiatan: 'Gelombang II — Jalur Tes Reguler & Wawancara',
+      kegiatan: 'Gelombang II: Jalur Tes Reguler & Wawancara',
       periode: '01 Maret – 30 April 2027',
       status: 'Akan Datang',
       badgeVariant: 'warning',

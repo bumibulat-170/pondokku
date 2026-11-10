@@ -171,7 +171,7 @@ const confirmDelete = () => {
   isDeleteModalOpen.value = false
 }
 
-// ==================== ROSTER SANTRI DALAM KAMAR INTEGRATION ====================
+// Roster santri kamar integration
 const selectedKelompok = ref(null)
 const kelompokRoster = ref([])
 const loadingRoster = ref(false)

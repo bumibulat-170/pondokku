@@ -6,10 +6,50 @@
   html {
     scroll-behavior: smooth;
   }
+
+  /* Interaction affordances (R-39) */
+  a[href],
+  button:not([disabled]),
+  summary,
+  select:not([disabled]),
+  label[for],
+  input[type="checkbox"]:not([disabled]),
+  input[type="radio"]:not([disabled]),
+  [role="button"],
+  [role="tab"],
+  [role="switch"] {
+    cursor: pointer;
+  }
+
+  button[disabled],
+  input[disabled],
+  select[disabled],
+  textarea[disabled],
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* Accessible focus indicators (R-32) */
+  :focus-visible {
+    outline: 2px solid oklch(var(--p));
+    outline-offset: 2px;
+  }
+
+  /* Respect reduced motion preference (R-39) */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 @layer utilities {
-  /* Ultra-modern Frosted Glassmorphism for Dashboard Bento Grid */
+  /* Subtle glass panel treatment */
   .glass-panel {
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
