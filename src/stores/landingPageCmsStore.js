@@ -9,8 +9,7 @@ export const defaultLandingContent = {
   // 1. Identitas & Hero
   identitas: {
     nama_lembaga: 'Pondok Pesantren Qomaruddin',
-    subtitle: 'Sampurnan, Bungah, Gresik, Berdiri Sejak 1775 M',
-    tahun_berdiri: '1775 M',
+    subtitle: 'Sampurnan, Bungah, Gresik',
     badge_akreditasi: 'Terakreditasi A (Unggul)',
     salam_arab: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ, Assalamu'alaikum Warahmatullahi Wabarakatuh",
     hero_title_prefix: 'Sistem Penerimaan',
@@ -446,6 +445,27 @@ export const useLandingPageCmsStore = defineStore('landingPageCms', {
      */
     markDirty() {
       this.isDirty = true
+    },
+
+    /**
+     * Add testimonial submitted by alumni or public visitor
+     * @param {Object} testiData
+     */
+    addPublicTestimoni(testiData) {
+      if (!Array.isArray(this.content.testimoni)) {
+        this.content.testimoni = []
+      }
+      const newTesti = {
+        id: 'testi-' + Date.now(),
+        nama: (testiData.nama || '').trim(),
+        angkatan: (testiData.angkatan || 'Alumni / Simpatisan').trim(),
+        teks: (testiData.teks || '').trim(),
+        rating: Number(testiData.rating) || 5,
+        tanggal: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+      }
+      this.content.testimoni.unshift(newTesti)
+      safeSetJSON(CMS_STORAGE_KEY, this.content)
+      return newTesti
     },
   },
 })

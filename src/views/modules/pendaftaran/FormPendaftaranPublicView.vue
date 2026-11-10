@@ -924,7 +924,7 @@ onMounted(() => {
                 Panitia Penerimaan Santri Baru (PSB) Tahun Ajaran 2027/2028
               </p>
               <p class="text-[11px] text-base-content/65">
-                Dusun Sampurnan, Desa Bungah, Kec. Bungah, Kab. Gresik, Jawa Timur 61152, Berdiri Sejak 1775 M
+                Dusun Sampurnan, Desa Bungah, Kec. Bungah, Kab. Gresik, Jawa Timur 61152
               </p>
             </div>
           </div>

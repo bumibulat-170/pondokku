@@ -9,6 +9,7 @@ import {
   BaseButton,
   BaseInput,
   BaseBadge,
+  BaseModal,
 } from '@/components/base'
 import {
   BookOpen,
@@ -52,6 +53,7 @@ import {
   Activity,
   Scroll,
   MapPin,
+  PenLine,
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -92,10 +94,15 @@ const aktivitasList = computed(() => cmsStore.content.aktivitas || [])
 const prestasiList = computed(() => cmsStore.content.prestasi || [])
 const testimoniList = computed(() => cmsStore.content.testimoni || [])
 const faqList = computed(() => cmsStore.content.faq || [])
-const jadwalList = computed(() => cmsStore.content.jadwal || [])
 const kontak = computed(() => cmsStore.content.kontak || {})
 const tampilan = computed(() => cmsStore.content.tampilan || {})
 const pengumuman = computed(() => cmsStore.content.pengumuman || {})
+
+// Clean subtitle (remove any "berdiri sejak" or similar text)
+const displaySubtitle = computed(() => {
+  const raw = identitas.value?.subtitle || 'Sampurnan, Bungah, Gresik'
+  return raw.replace(/[,•\s-]*berdiri\s+sejak.*$/i, '').trim() || 'Sampurnan, Bungah, Gresik'
+})
 
 // Announcement dismiss state for visitor session
 const announcementDismissed = ref(false)
@@ -178,7 +185,6 @@ const sectionIds = [
   'prestasi',
   'testimoni',
   'cara-daftar',
-  'jadwal',
   'cek-status',
   'faq',
 ]
@@ -259,6 +265,68 @@ const animateStats = () => {
   window.requestAnimationFrame(step)
 }
 
+// ==================== TESTIMONI PUBLIK ====================
+const isTestimoniModalOpen = ref(false)
+const isSubmittingTestimoni = ref(false)
+const testimoniSuccessMessage = ref('')
+const newTestimoniForm = ref({
+  nama: '',
+  angkatan: '',
+  teks: '',
+  rating: 5,
+})
+const testimoniErrors = ref({})
+
+const openTestimoniModal = () => {
+  newTestimoniForm.value = {
+    nama: '',
+    angkatan: '',
+    teks: '',
+    rating: 5,
+  }
+  testimoniErrors.value = {}
+  isTestimoniModalOpen.value = true
+}
+
+const submitPublicTestimoni = () => {
+  const errors = {}
+  if (!newTestimoniForm.value.nama.trim()) {
+    errors.nama = 'Nama lengkap wajib diisi'
+  }
+  if (!newTestimoniForm.value.angkatan.trim()) {
+    errors.angkatan = 'Status atau angkatan wajib diisi (misal: Alumni 2020 / Wali Santri)'
+  }
+  if (!newTestimoniForm.value.teks.trim()) {
+    errors.teks = 'Pengalaman atau testimoni wajib diisi'
+  } else if (newTestimoniForm.value.teks.trim().length < 15) {
+    errors.teks = 'Testimoni minimal 15 karakter'
+  }
+
+  if (Object.keys(errors).length > 0) {
+    testimoniErrors.value = errors
+    return
+  }
+
+  isSubmittingTestimoni.value = true
+  try {
+    cmsStore.addPublicTestimoni({
+      nama: newTestimoniForm.value.nama,
+      angkatan: newTestimoniForm.value.angkatan,
+      teks: newTestimoniForm.value.teks,
+      rating: newTestimoniForm.value.rating,
+    })
+    isTestimoniModalOpen.value = false
+    testimoniSuccessMessage.value = 'Alhamdulillah, terima kasih! Testimoni Anda berhasil dikirim dan kini tampil pada halaman publik.'
+    setTimeout(() => {
+      testimoniSuccessMessage.value = ''
+    }, 8000)
+  } catch (err) {
+    console.error('Gagal menyimpan testimoni:', err)
+  } finally {
+    isSubmittingTestimoni.value = false
+  }
+}
+
 onMounted(() => {
   appStore.initTheme()
   window.addEventListener('scroll', handleScroll, { passive: true })
@@ -328,7 +396,7 @@ onUnmounted(() => {
               {{ identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
             </span>
             <span class="text-xs text-base-content/65 font-medium whitespace-nowrap hidden sm:block">
-              {{ identitas?.subtitle || 'Sampurnan, Bungah, Gresik • Berdiri Sejak 1775 M' }}
+              {{ displaySubtitle }}
             </span>
           </div>
         </div>
@@ -378,18 +446,18 @@ onUnmounted(() => {
           <button
             type="button"
             class="px-3 py-2 rounded-lg transition-colors whitespace-nowrap"
-            :class="activeSection === 'cara-daftar' ? 'text-primary font-bold bg-base-200' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
-            @click="scrollToSection('cara-daftar')"
+            :class="activeSection === 'testimoni' ? 'text-primary font-bold bg-base-200' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
+            @click="scrollToSection('testimoni')"
           >
-            Alur PSB
+            Testimoni
           </button>
           <button
             type="button"
             class="px-3 py-2 rounded-lg transition-colors whitespace-nowrap"
-            :class="activeSection === 'jadwal' ? 'text-primary font-bold bg-base-200' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
-            @click="scrollToSection('jadwal')"
+            :class="activeSection === 'cara-daftar' ? 'text-primary font-bold bg-base-200' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
+            @click="scrollToSection('cara-daftar')"
           >
-            Jadwal
+            Alur PSB
           </button>
           <button
             type="button"
@@ -505,18 +573,18 @@ onUnmounted(() => {
         <button
           type="button"
           class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm"
-          :class="activeSection === 'cara-daftar' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
-          @click="scrollToSection('cara-daftar')"
+          :class="activeSection === 'testimoni' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
+          @click="scrollToSection('testimoni')"
         >
-          Alur Pendaftaran (PSB)
+          Testimoni Alumni & Wali
         </button>
         <button
           type="button"
           class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm"
-          :class="activeSection === 'jadwal' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
-          @click="scrollToSection('jadwal')"
+          :class="activeSection === 'cara-daftar' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
+          @click="scrollToSection('cara-daftar')"
         >
-          Jadwal Kalender
+          Alur Pendaftaran (PSB)
         </button>
         <button
           type="button"
@@ -577,7 +645,7 @@ onUnmounted(() => {
 
             <!-- Subtitle Description -->
             <p class="text-sm sm:text-base text-base-content/75 leading-relaxed max-w-2xl">
-              {{ identitas?.hero_desc || 'Membentuk Generasi Ulul Albab yang berwawasan pesantren, berakhlaqul karimah, dan mandiri. Melanjutkan mata rantai keilmuan dan dakwah Kiai Qomaruddin di pesisir utara Jawa Timur sejak tahun 1775 M.' }}
+              {{ identitas?.hero_desc || 'Membentuk Generasi Ulul Albab yang berwawasan pesantren, berakhlaqul karimah, dan mandiri. Melanjutkan mata rantai keilmuan dan dakwah Kiai Qomaruddin di pesisir utara Jawa Timur.' }}
             </p>
 
             <!-- Action CTAs -->
@@ -651,7 +719,7 @@ onUnmounted(() => {
                     {{ displayStats.tahun_pengabdian }}+
                   </p>
                   <p class="text-xs font-semibold text-base-content">Tahun Pengabdian</p>
-                  <p class="text-[11px] text-base-content/60">Sejak 1775 Masehi</p>
+                  <p class="text-[11px] text-base-content/60">Pondok Pesantren Qomaruddin</p>
                 </div>
 
                 <!-- Stat 2: Alumni Tersebar -->
@@ -934,33 +1002,82 @@ onUnmounted(() => {
         id="testimoni"
         class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
       >
-        <div class="max-w-3xl mb-8 space-y-1.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-primary">TESTIMONI</span>
-          <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
-            Pengalaman Alumni & Wali Santri
-          </h2>
-          <p class="text-sm text-base-content/70">
-            Kesan nyata para wali santri dan alumni tentang barakah pendidikan di Pondok Pesantren Qomaruddin.
-          </p>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div class="max-w-2xl space-y-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-primary">TESTIMONI</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
+              Pengalaman Alumni & Wali Santri
+            </h2>
+            <p class="text-sm text-base-content/70">
+              Kesan nyata para santri, alumni, dan wali santri tentang berkah keilmuan dan akhlaq di Pondok Pesantren Qomaruddin.
+            </p>
+          </div>
+
+          <BaseButton
+            variant="primary"
+            size="sm"
+            class="flex-shrink-0 self-start sm:self-auto"
+            @click="openTestimoniModal"
+          >
+            <template #icon-left>
+              <PenLine class="w-4 h-4" />
+            </template>
+            Tulis Testimoni
+          </BaseButton>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Feedback Alert Sukses Submit -->
+        <div
+          v-if="testimoniSuccessMessage"
+          class="mb-6 p-4 rounded-xl bg-success/15 border border-success/30 text-success flex items-center justify-between gap-3 text-xs sm:text-sm font-medium"
+        >
+          <div class="flex items-center gap-2">
+            <CheckCircle2 class="w-5 h-5 flex-shrink-0 text-success" />
+            <span>{{ testimoniSuccessMessage }}</span>
+          </div>
+          <button
+            type="button"
+            class="btn btn-ghost btn-circle btn-xs text-success"
+            @click="testimoniSuccessMessage = ''"
+          >
+            <X class="w-4 h-4" />
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           <div
             v-for="(item, idx) in testimoniList"
-            :key="idx"
-            class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3.5 shadow-sm flex flex-col justify-between"
+            :key="item.id || idx"
+            class="bg-base-100 border border-base-300 rounded-xl p-5 sm:p-6 space-y-3.5 shadow-sm flex flex-col justify-between"
           >
-            <p class="text-xs sm:text-sm text-base-content/80 leading-relaxed italic">
-              "{{ item.text }}"
-            </p>
+            <div class="space-y-3">
+              <!-- Star Rating & Tanggal -->
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1 text-amber-500">
+                  <Star
+                    v-for="s in (item.rating || 5)"
+                    :key="s"
+                    class="w-3.5 h-3.5 fill-amber-400 text-amber-400"
+                  />
+                </div>
+                <span v-if="item.tanggal" class="text-[11px] text-base-content/50 font-mono">
+                  {{ item.tanggal }}
+                </span>
+              </div>
+
+              <!-- Testimonial Quote -->
+              <p class="text-xs sm:text-sm text-base-content/85 leading-relaxed italic">
+                "{{ item.teks || item.text }}"
+              </p>
+            </div>
 
             <div class="pt-3 border-t border-base-200 flex items-center gap-3">
-              <div class="w-8 h-8 rounded-full bg-primary/15 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0">
-                {{ item.nama.charAt(0) }}
+              <div class="w-9 h-9 rounded-full bg-primary/15 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0">
+                {{ (item.nama || 'S').charAt(0).toUpperCase() }}
               </div>
-              <div>
-                <p class="font-bold text-xs sm:text-sm text-base-content">{{ item.nama }}</p>
-                <p class="text-[11px] text-base-content/60">{{ item.role }}</p>
+              <div class="min-w-0">
+                <p class="font-bold text-xs sm:text-sm text-base-content truncate">{{ item.nama }}</p>
+                <p class="text-[11px] text-base-content/65 truncate">{{ item.angkatan || item.role }}</p>
               </div>
             </div>
           </div>
@@ -1028,56 +1145,7 @@ onUnmounted(() => {
         </div>
       </section>
 
-      <!-- 11. SECTION: TANGGAL PENTING (JADWAL AGENDA) -->
-      <section id="jadwal" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div class="max-w-3xl mb-8 space-y-1.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-primary">AGENDA KALENDER</span>
-          <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
-            Jadwal Penting Penerimaan Santri Baru
-          </h2>
-          <p class="text-sm text-base-content/70">
-            Catat tanggal penting agenda seleksi dan administrasi PSB Pondok Pesantren Qomaruddin.
-          </p>
-        </div>
-
-        <!-- Desktop Table View -->
-        <div class="overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm">
-          <table class="w-full text-left text-xs sm:text-sm">
-            <thead class="bg-base-200/90 text-base-content font-bold uppercase tracking-wider text-xs border-b border-base-300">
-              <tr>
-                <th class="py-3.5 px-4 sm:px-6">Agenda Kegiatan</th>
-                <th class="py-3.5 px-4 sm:px-6">Tanggal Pelaksanaan</th>
-                <th class="py-3.5 px-4 sm:px-6 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-base-300">
-              <tr
-                v-for="(item, idx) in jadwalList"
-                :key="idx"
-                class="hover:bg-base-200/60 transition-colors"
-                :class="idx % 2 === 1 ? 'bg-base-200/30' : 'bg-base-100'"
-              >
-                <td class="py-4 px-4 sm:px-6 font-semibold text-base-content">
-                  {{ item.kegiatan }}
-                </td>
-                <td class="py-4 px-4 sm:px-6 text-base-content/80 whitespace-nowrap font-mono text-xs">
-                  {{ item.tanggal }}
-                </td>
-                <td class="py-4 px-4 sm:px-6 text-right whitespace-nowrap">
-                  <BaseBadge
-                    :variant="item.badgeVariant === 'success' ? 'success' : item.badgeVariant === 'warning' ? 'warning' : 'neutral'"
-                    size="sm"
-                  >
-                    {{ item.status }}
-                  </BaseBadge>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- 12. SECTION: CEK STATUS PENDAFTARAN CEPAT -->
+      <!-- 10. SECTION: CEK STATUS PENDAFTARAN CEPAT -->
       <section id="cek-status" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
         <div class="bg-base-100 border border-base-300 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
           <div class="space-y-1">
@@ -1299,5 +1367,97 @@ onUnmounted(() => {
     >
       <ArrowUp class="w-4 h-4" />
     </button>
+
+    <!-- MODAL TULIS TESTIMONI PUBLIK -->
+    <BaseModal
+      v-model="isTestimoniModalOpen"
+      title="Tulis Testimoni & Pengalaman"
+      max-width="lg"
+    >
+      <form @submit.prevent="submitPublicTestimoni" class="space-y-4 py-1">
+        <p class="text-xs text-base-content/70">
+          Bagikan pengalaman berharga Anda selama menempuh pendidikan atau mendampingi santri di Pondok Pesantren Qomaruddin.
+        </p>
+
+        <!-- Nama Lengkap -->
+        <BaseInput
+          v-model="newTestimoniForm.nama"
+          label="Nama Lengkap"
+          placeholder="Contoh: Muhammad Ilham, S.H."
+          :error="testimoniErrors.nama"
+          required
+        />
+
+        <!-- Status / Angkatan -->
+        <BaseInput
+          v-model="newTestimoniForm.angkatan"
+          label="Status / Angkatan / Profesi"
+          placeholder="Contoh: Alumni MTs 2018 / Wali Santri / Mahasiswa"
+          :error="testimoniErrors.angkatan"
+          required
+        />
+
+        <!-- Rating Bintang -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold text-base-content">
+            Penilaian / Rating Pengalaman
+          </label>
+          <div class="flex items-center gap-1.5">
+            <button
+              v-for="star in 5"
+              :key="star"
+              type="button"
+              class="p-1 rounded hover:scale-110 transition-transform focus:outline-hidden"
+              @click="newTestimoniForm.rating = star"
+            >
+              <Star
+                class="w-6 h-6 transition-colors"
+                :class="star <= newTestimoniForm.rating ? 'fill-amber-400 text-amber-400' : 'text-base-300'"
+              />
+            </button>
+            <span class="text-xs font-bold text-base-content/75 ml-2">
+              {{ newTestimoniForm.rating }} dari 5 Bintang
+            </span>
+          </div>
+        </div>
+
+        <!-- Isi Testimoni -->
+        <div class="space-y-1">
+          <label class="block text-xs font-semibold text-base-content">
+            Pengalaman & Kesan <span class="text-error">*</span>
+          </label>
+          <textarea
+            v-model="newTestimoniForm.teks"
+            rows="4"
+            class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100 border-base-300 focus:border-primary focus:outline-hidden"
+            :class="{ 'textarea-error': testimoniErrors.teks }"
+            placeholder="Tuliskan pengalaman nyata Anda tentang suasana belajar, pembiasaan akhlaq, para kyai/guru, dan lingkungan pesantren..."
+          ></textarea>
+          <p v-if="testimoniErrors.teks" class="text-xs text-error mt-0.5">
+            {{ testimoniErrors.teks }}
+          </p>
+        </div>
+      </form>
+
+      <template #footer>
+        <div class="flex items-center justify-end gap-2 w-full">
+          <BaseButton
+            variant="ghost"
+            size="sm"
+            @click="isTestimoniModalOpen = false"
+          >
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            :loading="isSubmittingTestimoni"
+            @click="submitPublicTestimoni"
+          >
+            Kirim Testimoni
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
   </div>
 </template>

@@ -78,7 +78,6 @@ const tabs = [
   { id: 'fasilitas', label: 'Fasilitas (+Foto)', icon: School },
   { id: 'aktivitas', label: 'Aktivitas (+Foto)', icon: Activity },
   { id: 'prestasi_testimoni', label: 'Prestasi & Testimoni', icon: Award },
-  { id: 'jadwal', label: 'Jadwal Gelombang', icon: Calendar },
   { id: 'faq_kontak', label: 'Kontak & FAQ', icon: HelpCircle },
   { id: 'tampilan', label: 'Warna, Font & Tampilan', icon: Palette },
 ]
@@ -561,13 +560,8 @@ const openPublicLandingPage = () => {
           />
           <BaseInput
             v-model="form.identitas.subtitle"
-            label="Subtitle / Alamat Singkat & Sejarah"
-            placeholder="Sampurnan, Bungah, Gresik, Berdiri Sejak 1775 M"
-          />
-          <BaseInput
-            v-model="form.identitas.tahun_berdiri"
-            label="Tahun Berdiri"
-            placeholder="1775 M"
+            label="Subtitle / Alamat Singkat"
+            placeholder="Sampurnan, Bungah, Gresik"
           />
           <BaseInput
             v-model="form.identitas.badge_akreditasi"
@@ -1188,65 +1182,7 @@ const openPublicLandingPage = () => {
       </BaseCard>
     </div>
 
-    <!-- ==================== TAB 9: JADWAL PSB ==================== -->
-    <div v-show="activeTab === 'jadwal'" class="space-y-6">
-      <BaseCard title="Jadwal & Tahapan Gelombang PSB">
-        <div class="space-y-4">
-          <div
-            v-for="(jdw, idx) in form.jadwal"
-            :key="jdw.id"
-            class="p-4 bg-base-200/50 rounded-2xl border border-base-300 space-y-3"
-          >
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-sm text-base-content">Gelombang / Tahap #{{ idx + 1 }}</span>
-              <button
-                type="button"
-                class="btn btn-ghost btn-xs text-error"
-                @click="removeJadwal(idx)"
-              >
-                <Trash2 class="w-3.5 h-3.5" />
-                <span>Hapus</span>
-              </button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <BaseInput
-                v-model="jdw.kegiatan"
-                label="Nama Tahapan / Gelombang"
-                class="sm:col-span-2"
-              />
-              <BaseInput
-                v-model="jdw.periode"
-                label="Rentang Tanggal"
-              />
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <BaseInput
-                v-model="jdw.status"
-                label="Status Teks Badge"
-                placeholder="Sedang Dibuka / Akan Datang"
-              />
-              <BaseSelect
-                v-model="jdw.badgeVariant"
-                label="Warna Status"
-                :options="[
-                  { label: 'Hijau (Success)', value: 'success' },
-                  { label: 'Kuning (Warning)', value: 'warning' },
-                  { label: 'Abu-abu (Neutral)', value: 'neutral' },
-                  { label: 'Biru (Primary)', value: 'primary' },
-                ]"
-              />
-            </div>
-          </div>
-
-          <BaseButton variant="outline" size="sm" @click="addJadwal">
-            <template #icon-left><Plus class="w-4 h-4" /></template>
-            Tambah Gelombang Baru
-          </BaseButton>
-        </div>
-      </BaseCard>
-    </div>
-
-    <!-- ==================== TAB 10: KONTAK & FAQ ==================== -->
+    <!-- ==================== TAB 9: KONTAK & FAQ ==================== -->
     <div v-show="activeTab === 'faq_kontak'" class="space-y-6">
       <BaseCard title="Kontak Sekretariat Panitia PSB">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
