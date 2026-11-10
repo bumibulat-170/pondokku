@@ -20,7 +20,7 @@ const props = defineProps({
 })
 
 const badgeClasses = computed(() => {
-  const classes = ['badge', 'font-medium', 'gap-1']
+  const classes = ['badge', 'font-medium', 'gap-1', 'rounded-md']
 
   if (props.variant) {
     classes.push(`badge-${props.variant}`)

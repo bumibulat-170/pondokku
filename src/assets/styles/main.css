@@ -48,6 +48,13 @@
   }
 }
 
+@layer components {
+  /* DaisyUI badge border-radius standard (0.375rem / rounded-md) */
+  .badge {
+    border-radius: var(--rounded-badge, 0.375rem);
+  }
+}
+
 @layer utilities {
   /* Subtle glass panel treatment */
   .glass-panel {
