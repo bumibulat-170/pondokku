@@ -248,8 +248,8 @@ const animateStats = () => {
   if (hasAnimatedStats.value) return
   hasAnimatedStats.value = true
 
-  const duration = 1600
-  const startTime = performance.now()
+  const duration = 1800
+  let startTime = null
   const targets = {
     tahun_pengabdian: parseInt(String(stats.value?.tahun_pengabdian || '270').replace(/\D/g, '')) || 270,
     alumni_tersebar: parseInt(String(stats.value?.alumni_tersebar || '15000').replace(/\D/g, '')) || 15000,
@@ -258,9 +258,10 @@ const animateStats = () => {
   }
 
   const step = (currentTime) => {
+    if (!startTime) startTime = currentTime
     const elapsed = currentTime - startTime
     const progress = Math.min(elapsed / duration, 1)
-    const ease = 1 - Math.pow(1 - progress, 3)
+    const ease = 1 - Math.pow(1 - progress, 4)
 
     displayStats.value.tahun_pengabdian = Math.floor(targets.tahun_pengabdian * ease)
     displayStats.value.alumni_tersebar = Math.floor(targets.alumni_tersebar * ease)
@@ -293,7 +294,7 @@ const initScrollReveal = () => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('is-revealed')
-          if (entry.target.id === 'hero') {
+          if (entry.target.id === 'stats-counter-section' || entry.target.id === 'hero') {
             animateStats()
           }
           revealObserver.unobserve(entry.target)
@@ -302,7 +303,7 @@ const initScrollReveal = () => {
     },
     {
       root: null,
-      threshold: 0.08,
+      threshold: 0.12,
       rootMargin: '0px 0px -40px 0px',
     }
   )
@@ -378,9 +379,6 @@ onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true })
   handleScroll()
   initScrollReveal()
-  setTimeout(() => {
-    animateStats()
-  }, 200)
 })
 
 onUnmounted(() => {
@@ -462,64 +460,72 @@ onUnmounted(() => {
         <nav class="hidden xl:flex items-center gap-1 text-xs font-semibold">
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-colors whitespace-nowrap"
-            :class="activeSection === 'tentang' ? 'text-primary font-bold bg-base-200' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
-            @click="scrollToSection('tentang')"
-          >
-            Tentang
-          </button>
-          <button
-            type="button"
-            class="px-3 py-2 rounded-lg transition-colors whitespace-nowrap"
-            :class="activeSection === 'visi-misi' ? 'text-primary font-bold bg-base-200' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
+            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            :class="activeSection === 'visi-misi' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('visi-misi')"
           >
             Visi & Misi
           </button>
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-colors whitespace-nowrap"
-            :class="activeSection === 'program' ? 'text-primary font-bold bg-base-200' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
+            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            :class="activeSection === 'tentang' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
+            @click="scrollToSection('tentang')"
+          >
+            Keunggulan
+          </button>
+          <button
+            type="button"
+            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            :class="activeSection === 'program' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('program')"
           >
             Program
           </button>
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-colors whitespace-nowrap"
-            :class="activeSection === 'fasilitas' ? 'text-primary font-bold bg-base-200' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
+            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            :class="activeSection === 'fasilitas' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('fasilitas')"
           >
             Fasilitas
           </button>
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-colors whitespace-nowrap"
-            :class="activeSection === 'prestasi' ? 'text-primary font-bold bg-base-200' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
+            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            :class="activeSection === 'kegiatan' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
+            @click="scrollToSection('kegiatan')"
+          >
+            Keseharian
+          </button>
+          <button
+            type="button"
+            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            :class="activeSection === 'prestasi' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('prestasi')"
           >
             Prestasi
           </button>
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-colors whitespace-nowrap"
-            :class="activeSection === 'testimoni' ? 'text-primary font-bold bg-base-200' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
+            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            :class="activeSection === 'testimoni' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('testimoni')"
           >
             Testimoni
           </button>
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-colors whitespace-nowrap"
-            :class="activeSection === 'cara-daftar' ? 'text-primary font-bold bg-base-200' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
+            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            :class="activeSection === 'cara-daftar' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('cara-daftar')"
           >
             Alur PSB
           </button>
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-colors whitespace-nowrap"
-            :class="activeSection === 'faq' ? 'text-primary font-bold bg-base-200' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
+            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            :class="activeSection === 'faq' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('faq')"
           >
             FAQ
@@ -582,18 +588,18 @@ onUnmounted(() => {
         <button
           type="button"
           class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm"
-          :class="activeSection === 'tentang' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
-          @click="scrollToSection('tentang')"
-        >
-          Tentang Pesantren
-        </button>
-        <button
-          type="button"
-          class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm"
           :class="activeSection === 'visi-misi' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
           @click="scrollToSection('visi-misi')"
         >
           Visi & Misi
+        </button>
+        <button
+          type="button"
+          class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm"
+          :class="activeSection === 'tentang' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
+          @click="scrollToSection('tentang')"
+        >
+          Keunggulan Pesantren
         </button>
         <button
           type="button"
@@ -732,7 +738,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Right Column: Hero Visual (Photo or Stats Card) -->
-          <div class="lg:col-span-5">
+          <div id="stats-counter-section" class="lg:col-span-5 reveal-on-scroll">
             <!-- Custom Pesantren Photo -->
             <div
               v-if="identitas?.hero_image_url"
@@ -1414,16 +1420,25 @@ onUnmounted(() => {
       </div>
     </footer>
 
-    <!-- Back to Top Button -->
-    <button
-      v-if="showBackToTop"
-      type="button"
-      class="fixed bottom-6 right-6 z-40 btn btn-circle btn-sm btn-outline border-base-300 bg-base-100 shadow-md text-base-content"
-      aria-label="Kembali ke atas"
-      @click="scrollToTop"
+    <!-- Back to Top Button with Smooth Transition -->
+    <Transition
+      enter-active-class="transition duration-300 ease-out"
+      enter-from-class="opacity-0 translate-y-4 scale-90"
+      enter-to-class="opacity-100 translate-y-0 scale-100"
+      leave-active-class="transition duration-200 ease-in"
+      leave-from-class="opacity-100 translate-y-0 scale-100"
+      leave-to-class="opacity-0 translate-y-4 scale-90"
     >
-      <ArrowUp class="w-4 h-4" />
-    </button>
+      <button
+        v-if="showBackToTop"
+        type="button"
+        class="fixed bottom-6 right-6 z-40 btn btn-circle btn-sm btn-outline border-base-300 bg-base-100 shadow-md text-base-content hover:bg-base-200"
+        aria-label="Kembali ke atas"
+        @click="scrollToTop"
+      >
+        <ArrowUp class="w-4 h-4" />
+      </button>
+    </Transition>
 
     <!-- MODAL TULIS TESTIMONI PUBLIK -->
     <BaseModal
@@ -1520,10 +1535,14 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+html {
+  scroll-behavior: smooth;
+}
+
 .reveal-on-scroll {
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(28px);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 
@@ -1532,11 +1551,38 @@ onUnmounted(() => {
   transform: translateY(0);
 }
 
+/* Staggered card entrance for grids inside revealed sections */
+.reveal-on-scroll.is-revealed .grid > div {
+  animation: cardFadeInUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.reveal-on-scroll.is-revealed .grid > div:nth-child(1) { animation-delay: 0.05s; }
+.reveal-on-scroll.is-revealed .grid > div:nth-child(2) { animation-delay: 0.12s; }
+.reveal-on-scroll.is-revealed .grid > div:nth-child(3) { animation-delay: 0.19s; }
+.reveal-on-scroll.is-revealed .grid > div:nth-child(4) { animation-delay: 0.26s; }
+.reveal-on-scroll.is-revealed .grid > div:nth-child(5) { animation-delay: 0.33s; }
+.reveal-on-scroll.is-revealed .grid > div:nth-child(6) { animation-delay: 0.40s; }
+.reveal-on-scroll.is-revealed .grid > div:nth-child(7) { animation-delay: 0.47s; }
+.reveal-on-scroll.is-revealed .grid > div:nth-child(8) { animation-delay: 0.54s; }
+
+@keyframes cardFadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .reveal-on-scroll {
+  .reveal-on-scroll,
+  .reveal-on-scroll.is-revealed .grid > div {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+    animation: none !important;
   }
 }
 </style>
