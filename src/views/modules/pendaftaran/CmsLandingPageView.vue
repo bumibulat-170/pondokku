@@ -1436,19 +1436,22 @@ const openPublicLandingPage = () => {
       </BaseCard>
     </div>
 
-    <!-- Bottom Actions Card (Paten / Statis di Bagian Bawah Halaman) -->
-    <div class="card bg-base-100 border border-base-300 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <BaseBadge variant="success" size="sm" class="gap-1.5 font-medium">
-          <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
-          Siap Disimpan
-        </BaseBadge>
-        <span class="text-xs text-base-content/70">
-          Seluruh konfigurasi perubahan CMS siap disimpan ke sistem
-        </span>
-      </div>
+    <!-- Bottom Actions -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-base-300">
+      <BaseButton
+        variant="ghost"
+        size="sm"
+        class="text-error hover:bg-error/10"
+        title="Kembalikan seluruh teks ke default pabrik PP. Qomaruddin"
+        @click="handleResetDefault"
+      >
+        <template #icon-left>
+          <RotateCcw class="w-4 h-4" />
+        </template>
+        Reset Default
+      </BaseButton>
 
-      <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center justify-end gap-2">
         <BaseButton
           variant="outline"
           size="sm"
@@ -1458,20 +1461,7 @@ const openPublicLandingPage = () => {
           <template #icon-left>
             <ExternalLink class="w-4 h-4" />
           </template>
-          Buka Web Publik
-        </BaseButton>
-
-        <BaseButton
-          variant="ghost"
-          size="sm"
-          class="text-error hover:bg-error/10"
-          title="Kembalikan seluruh teks ke default pabrik PP. Qomaruddin"
-          @click="handleResetDefault"
-        >
-          <template #icon-left>
-            <RotateCcw class="w-4 h-4" />
-          </template>
-          Reset Default
+          Lihat Web
         </BaseButton>
 
         <BaseButton
@@ -1483,7 +1473,7 @@ const openPublicLandingPage = () => {
           <template #icon-left>
             <Save class="w-4 h-4" />
           </template>
-          Simpan Semua Perubahan
+          Simpan Perubahan
         </BaseButton>
       </div>
     </div>
