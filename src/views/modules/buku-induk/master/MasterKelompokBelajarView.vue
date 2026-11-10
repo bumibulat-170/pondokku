@@ -236,6 +236,28 @@ const genderOptions = [
   { label: 'Campur (Santri Putra & Putri)', value: 'Campur' },
 ]
 
+// Variant resolvers for unified DaisyUI badge styling
+const resolveTingkatVariant = (tingkat) => {
+  if (!tingkat) return 'neutral'
+  if (tingkat.includes('Sifir')) return 'warning'
+  if (tingkat.includes('Ula') && !tingkat.includes('Ulya')) return 'primary'
+  if (tingkat.includes('Wustho')) return 'info'
+  if (tingkat.includes('Ulya')) return 'secondary'
+  return 'neutral'
+}
+
+const resolveGenderVariant = (gender) => {
+  if (gender === 'PA') return 'info'
+  if (gender === 'PI') return 'secondary'
+  return 'accent'
+}
+
+const resolveGenderLabel = (gender) => {
+  if (gender === 'PA') return 'Putra (PA)'
+  if (gender === 'PI') return 'Putri (PI)'
+  return 'Campur'
+}
+
 // Switch to Add Form Mode
 const handleOpenCreate = () => {
   itemToDelete.value = null
@@ -526,7 +548,9 @@ onMounted(async () => {
               <BookOpen class="w-6 h-6 text-primary" />
               Master Kelas Madin
             </h1>
-            <span class="badge badge-primary badge-sm font-semibold">{{ kelasMadinList.length }} Kelas</span>
+            <BaseBadge variant="primary" size="sm">
+              {{ kelasMadinList.length }} Kelas
+            </BaseBadge>
           </div>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
             Struktur jenjang Madrasah Diniyah (Sifir, Ula, Wustho, Ulya), pembagian kelompok santri (PA/PI), dan ustadz pengampu.
@@ -653,28 +677,16 @@ onMounted(async () => {
 
             <!-- Custom Tingkat Badge -->
             <template #cell-tingkat="{ value }">
-              <BaseBadge
-                :variant="value.includes('Sifir') ? 'warning' : value.includes('Ula') ? 'primary' : value.includes('Wustho') ? 'info' : 'secondary'"
-                size="xs"
-              >
+              <BaseBadge :variant="resolveTingkatVariant(value)" size="sm">
                 {{ value }}
               </BaseBadge>
             </template>
 
             <!-- Custom Gender Group -->
             <template #cell-gender_group="{ value }">
-              <span
-                :class="[
-                  'badge badge-sm font-semibold text-xs',
-                  value === 'PA'
-                    ? 'badge-info text-info-content'
-                    : value === 'PI'
-                    ? 'badge-secondary text-secondary-content'
-                    : 'badge-accent'
-                ]"
-              >
-                {{ value === 'PA' ? 'Putra (PA)' : value === 'PI' ? 'Putri (PI)' : 'Campur' }}
-              </span>
+              <BaseBadge :variant="resolveGenderVariant(value)" size="sm">
+                {{ resolveGenderLabel(value) }}
+              </BaseBadge>
             </template>
 
             <!-- Custom Terisi -->
@@ -883,10 +895,10 @@ onMounted(async () => {
               Roster Santri: {{ selectedKelas.nama }}
             </h1>
             <BaseBadge
-              :variant="selectedKelas.gender_group === 'PA' ? 'info' : selectedKelas.gender_group === 'PI' ? 'secondary' : 'accent'"
+              :variant="resolveGenderVariant(selectedKelas.gender_group)"
               size="sm"
             >
-              {{ selectedKelas.gender_group === 'PA' ? 'Putra (PA)' : selectedKelas.gender_group === 'PI' ? 'Putri (PI)' : 'Campur' }}
+              {{ resolveGenderLabel(selectedKelas.gender_group) }}
             </BaseBadge>
           </div>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
@@ -984,19 +996,17 @@ onMounted(async () => {
 
             <!-- Jenis Kelamin -->
             <template #cell-jenis_kelamin="{ value }">
-              <span
-                :class="[
-                  'badge badge-xs font-bold',
-                  value === 'L' ? 'badge-info text-info-content' : 'badge-secondary text-secondary-content'
-                ]"
+              <BaseBadge
+                :variant="value === 'L' ? 'info' : 'secondary'"
+                size="sm"
               >
                 {{ value === 'L' ? 'L (PA)' : 'P (PI)' }}
-              </span>
+              </BaseBadge>
             </template>
 
             <!-- Status Cell -->
             <template #cell-status="{ value }">
-              <BaseBadge :variant="value === 'AKTIF' ? 'success' : 'neutral'" size="xs">
+              <BaseBadge :variant="value === 'AKTIF' ? 'success' : 'neutral'" size="sm">
                 {{ value || 'AKTIF' }}
               </BaseBadge>
             </template>
@@ -1117,19 +1127,17 @@ onMounted(async () => {
                 <td class="font-mono font-bold text-primary">{{ s.nomor_induk }}</td>
                 <td class="font-semibold text-base-content">{{ s.nama_lengkap }}</td>
                 <td>
-                  <span
-                    :class="[
-                      'badge badge-xs font-bold',
-                      s.jenis_kelamin === 'L' ? 'badge-info text-info-content' : 'badge-secondary text-secondary-content'
-                    ]"
+                  <BaseBadge
+                    :variant="s.jenis_kelamin === 'L' ? 'info' : 'secondary'"
+                    size="sm"
                   >
                     {{ s.jenis_kelamin === 'L' ? 'L' : 'P' }}
-                  </span>
+                  </BaseBadge>
                 </td>
                 <td>
-                  <span v-if="s.kelas_madin" class="badge badge-xs badge-neutral">
+                  <BaseBadge v-if="s.kelas_madin" variant="neutral" size="sm">
                     {{ s.kelas_madin }}
-                  </span>
+                  </BaseBadge>
                   <span v-else class="text-xs text-base-content/40 italic">
                     Belum ada kelas
                   </span>
