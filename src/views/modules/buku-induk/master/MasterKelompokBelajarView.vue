@@ -199,6 +199,9 @@ const filteredKelasList = computed(() => {
 
 const paCount = computed(() => kelasMadinList.value.filter((k) => k.gender_group === 'PA' || k.gender_group === 'Campur').length)
 const piCount = computed(() => kelasMadinList.value.filter((k) => k.gender_group === 'PI' || k.gender_group === 'Campur').length)
+const totalSantriTerdistribusi = computed(() =>
+  kelasMadinList.value.reduce((total, k) => total + (Number(k.terisi) || 0), 0)
+)
 
 // Columns (No 'kode' column as requested)
 const columns = [
@@ -228,9 +231,9 @@ const tingkatOptions = [
 ]
 
 const genderOptions = [
-  { label: '👦 Putra (PA)', value: 'PA' },
-  { label: '👧 Putri (PI)', value: 'PI' },
-  { label: '👥 Campur (PA & PI)', value: 'Campur' },
+  { label: 'Putra (Santri Putra / PA)', value: 'PA' },
+  { label: 'Putri (Santri Putri / PI)', value: 'PI' },
+  { label: 'Campur (Santri Putra & Putri)', value: 'Campur' },
 ]
 
 // Switch to Add Form Mode
@@ -513,7 +516,7 @@ onMounted(async () => {
       </div>
     </transition>
 
-    <!-- ==================== VIEW 1: LIST TABLE MODE ==================== -->
+    <!-- View 1: List Table Mode -->
     <template v-if="viewMode === 'list'">
       <!-- Top Header -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -578,7 +581,7 @@ onMounted(async () => {
           </div>
           <div>
             <span class="text-[11px] text-base-content/60 font-semibold block uppercase">Total Santri</span>
-            <span class="text-xl font-black text-success">301 Santri</span>
+            <span class="text-xl font-black text-success">{{ totalSantriTerdistribusi }} Santri</span>
           </div>
         </div>
       </div>
@@ -591,7 +594,7 @@ onMounted(async () => {
             <button
               type="button"
               :class="['btn btn-xs rounded-lg px-3 font-semibold transition-all', activeGenderTab === 'SEMUA' ? 'btn-primary shadow-xs' : 'btn-ghost text-base-content/70']"
-              @click="activeGenderTab = 'SEMUA'"
+              @click="activeGenderTab === 'SEMUA'"
             >
               Semua ({{ kelasMadinList.length }})
             </button>
@@ -600,14 +603,14 @@ onMounted(async () => {
               :class="['btn btn-xs rounded-lg px-3 font-semibold transition-all', activeGenderTab === 'PA' ? 'btn-primary shadow-xs' : 'btn-ghost text-base-content/70']"
               @click="activeGenderTab = 'PA'"
             >
-              👦 Putra PA ({{ paCount }})
+              Putra PA ({{ paCount }})
             </button>
             <button
               type="button"
               :class="['btn btn-xs rounded-lg px-3 font-semibold transition-all', activeGenderTab === 'PI' ? 'btn-primary shadow-xs' : 'btn-ghost text-base-content/70']"
               @click="activeGenderTab = 'PI'"
             >
-              👧 Putri PI ({{ piCount }})
+              Putri PI ({{ piCount }})
             </button>
           </div>
 
@@ -617,6 +620,7 @@ onMounted(async () => {
             <input
               v-model="searchQuery"
               type="text"
+              aria-label="Cari kelas, wali kelas, atau marhalah"
               placeholder="Cari kelas, wali kelas, marhalah..."
               class="input input-sm input-bordered w-full pl-9 rounded-xl text-xs bg-base-100"
             />
@@ -633,6 +637,7 @@ onMounted(async () => {
             paginated
             :page-size="10"
             :page-size-options="[5, 10, 20]"
+            empty-text="Tidak ada data kelas madin yang sesuai dengan filter atau kata kunci pencarian."
           >
             <!-- Custom Cell Nama (Clickable to Roster) -->
             <template #cell-nama="{ value, item }">
@@ -660,7 +665,7 @@ onMounted(async () => {
             <template #cell-gender_group="{ value }">
               <span
                 :class="[
-                  'badge badge-sm font-bold text-xs',
+                  'badge badge-sm font-semibold text-xs',
                   value === 'PA'
                     ? 'badge-info text-info-content'
                     : value === 'PI'
@@ -668,7 +673,7 @@ onMounted(async () => {
                     : 'badge-accent'
                 ]"
               >
-                {{ value === 'PA' ? '👦 Putra (PA)' : value === 'PI' ? '👧 Putri (PI)' : '👥 Campur' }}
+                {{ value === 'PA' ? 'Putra (PA)' : value === 'PI' ? 'Putri (PI)' : 'Campur' }}
               </span>
             </template>
 
@@ -729,7 +734,7 @@ onMounted(async () => {
       </BaseCard>
     </template>
 
-    <!-- ==================== VIEW 2: DEDICATED FORM VIEW MODE (NO POPUP) ==================== -->
+    <!-- View 2: Form Mode -->
     <template v-else-if="viewMode === 'form'">
       <!-- Form Navigation Header -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
@@ -739,7 +744,7 @@ onMounted(async () => {
             <ul>
               <li><router-link to="/modules/buku-induk/dashboard">Dashboard</router-link></li>
               <li><span>Master</span></li>
-              <li><a class="cursor-pointer" @click="handleCancelForm">Kelas Madin</a></li>
+              <li><button type="button" class="hover:underline cursor-pointer" @click="handleCancelForm">Kelas Madin</button></li>
               <li class="font-semibold text-primary">
                 {{ isEdit ? 'Ubah Data Kelas' : 'Tambah Kelas Baru' }}
               </li>
@@ -858,7 +863,7 @@ onMounted(async () => {
       </div>
     </template>
 
-    <!-- ==================== VIEW 3: DEDICATED ROSTER SANTRI IN KELAS ==================== -->
+    <!-- View 3: Roster Mode -->
     <template v-else-if="viewMode === 'roster' && selectedKelas">
       <!-- Navigation Header -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-base-200">
@@ -868,7 +873,7 @@ onMounted(async () => {
             <ul>
               <li><router-link to="/modules/buku-induk/dashboard">Dashboard</router-link></li>
               <li><span>Master</span></li>
-              <li><a class="cursor-pointer" @click="backToClassList">Kelas Madin</a></li>
+              <li><button type="button" class="hover:underline cursor-pointer" @click="backToClassList">Kelas Madin</button></li>
               <li class="font-semibold text-primary">Roster {{ selectedKelas.nama }}</li>
             </ul>
           </div>
@@ -881,7 +886,7 @@ onMounted(async () => {
               :variant="selectedKelas.gender_group === 'PA' ? 'info' : selectedKelas.gender_group === 'PI' ? 'secondary' : 'accent'"
               size="sm"
             >
-              {{ selectedKelas.gender_group === 'PA' ? '👦 Putra (PA)' : selectedKelas.gender_group === 'PI' ? '👧 Putri (PI)' : '👥 Campur' }}
+              {{ selectedKelas.gender_group === 'PA' ? 'Putra (PA)' : selectedKelas.gender_group === 'PI' ? 'Putri (PI)' : 'Campur' }}
             </BaseBadge>
           </div>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
@@ -1045,6 +1050,7 @@ onMounted(async () => {
             <input
               v-model="masterSearchQuery"
               type="text"
+              aria-label="Cari nama santri, NIS, atau desa"
               placeholder="Cari nama santri, NIS, atau desa..."
               class="input input-sm input-bordered w-full pl-9 rounded-xl text-xs bg-base-100"
             />
@@ -1055,6 +1061,7 @@ onMounted(async () => {
               v-model="filterOnlyUnassigned"
               type="checkbox"
               class="checkbox checkbox-primary checkbox-sm"
+              aria-label="Sembunyikan santri yang sudah di kelas ini"
             />
             <span class="label-text text-xs font-medium text-base-content/80">
               Sembunyikan yang sudah di kelas ini
@@ -1080,6 +1087,7 @@ onMounted(async () => {
                   <input
                     type="checkbox"
                     class="checkbox checkbox-xs checkbox-primary"
+                    aria-label="Pilih semua santri"
                     :checked="filteredMasterSantri.length > 0 && selectedSantriIds.length === filteredMasterSantri.length"
                     @change="toggleSelectAll"
                   />
@@ -1101,6 +1109,7 @@ onMounted(async () => {
                   <input
                     type="checkbox"
                     class="checkbox checkbox-xs checkbox-primary"
+                    :aria-label="'Pilih santri ' + s.nama_lengkap"
                     :checked="selectedSantriIds.includes(s.id)"
                     @change="toggleSelectSantri(s.id)"
                   />
