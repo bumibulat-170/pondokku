@@ -372,7 +372,7 @@ const openPublicLandingPage = () => {
 </script>
 
 <template>
-  <div class="space-y-6 pb-20">
+  <div class="space-y-6 pb-8">
     <!-- Header Section with Actions -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
@@ -443,13 +443,16 @@ const openPublicLandingPage = () => {
     >
       <div
         v-if="saveSuccess"
-        class="p-4 bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 rounded-2xl flex items-center gap-3 text-sm font-medium shadow-sm"
+        role="alert"
+        class="alert alert-success shadow-xs flex items-center justify-between"
       >
-        <CheckCircle2 class="w-5 h-5 flex-shrink-0 text-emerald-600 dark:text-emerald-400" />
-        <span class="flex-1">{{ saveMessage }}</span>
+        <div class="flex items-center gap-3">
+          <CheckCircle2 class="w-5 h-5 flex-shrink-0" />
+          <span class="text-sm font-medium">{{ saveMessage }}</span>
+        </div>
         <button
           type="button"
-          class="text-xs font-bold underline cursor-pointer"
+          class="btn btn-ghost btn-xs underline"
           @click="openPublicLandingPage"
         >
           Lihat Hasil &rarr;
@@ -466,8 +469,8 @@ const openPublicLandingPage = () => {
         class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap"
         :class="
           activeTab === t.id
-            ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/20'
-            : 'bg-base-100 text-base-content/70 hover:bg-base-200 hover:text-base-content border border-base-300/60'
+            ? 'bg-primary text-primary-content shadow-xs'
+            : 'bg-base-100 text-base-content/70 hover:bg-base-200 hover:text-base-content border border-base-300'
         "
         @click="activeTab = t.id"
       >
@@ -490,7 +493,7 @@ const openPublicLandingPage = () => {
               class="w-full h-full object-contain p-2"
             />
             <div v-else class="text-center p-2 text-base-content/40">
-              <School class="w-8 h-8 mx-auto mb-1 text-emerald-600" />
+              <School class="w-8 h-8 mx-auto mb-1 text-primary" />
               <span class="text-[10px] font-bold block">Ikon Bawaan</span>
             </div>
           </div>
@@ -498,7 +501,7 @@ const openPublicLandingPage = () => {
           <!-- Logo Upload Controls -->
           <div class="space-y-3 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <label class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl gap-2 cursor-pointer shadow-sm">
+              <label class="btn btn-sm btn-primary rounded-xl gap-2 cursor-pointer shadow-xs">
                 <Upload class="w-4 h-4" />
                 <span>Pilih Logo dari Galeri / Kamera</span>
                 <input
@@ -561,7 +564,7 @@ const openPublicLandingPage = () => {
             <!-- Hero Photo Controls -->
             <div class="space-y-3 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
-                <label class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl gap-2 cursor-pointer shadow-sm">
+                <label class="btn btn-sm btn-primary rounded-xl gap-2 cursor-pointer shadow-xs">
                   <Upload class="w-4 h-4" />
                   <span>Upload Foto Gedung / Santri</span>
                   <input
@@ -928,7 +931,7 @@ const openPublicLandingPage = () => {
                 class="w-full h-full object-cover"
               />
               <div v-else class="text-center p-4 text-base-content/40">
-                <School class="w-10 h-10 mx-auto mb-1 text-emerald-600" />
+                <School class="w-10 h-10 mx-auto mb-1 text-primary" />
                 <span class="text-xs font-semibold block">Belum ada foto galeri</span>
                 <span class="text-[10px] block text-base-content/50">Menampilkan ikon fallback</span>
               </div>
@@ -946,7 +949,7 @@ const openPublicLandingPage = () => {
 
             <!-- Upload Photo Control -->
             <div class="flex items-center gap-2 flex-wrap">
-              <label class="btn btn-xs sm:btn-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl gap-1.5 cursor-pointer shadow-sm">
+              <label class="btn btn-xs sm:btn-sm btn-primary rounded-xl gap-1.5 cursor-pointer shadow-xs">
                 <Upload class="w-3.5 h-3.5" />
                 <span>{{ fas.image ? 'Ganti Foto' : 'Pilih Foto Galeri' }}</span>
                 <input
@@ -1047,7 +1050,7 @@ const openPublicLandingPage = () => {
                 class="w-full h-full object-cover"
               />
               <div v-else class="text-center p-4 text-base-content/40">
-                <Activity class="w-10 h-10 mx-auto mb-1 text-emerald-600" />
+                <Activity class="w-10 h-10 mx-auto mb-1 text-primary" />
                 <span class="text-xs font-semibold block">Belum ada foto kegiatan</span>
                 <span class="text-[10px] block text-base-content/50">Menampilkan ikon fallback</span>
               </div>
@@ -1065,7 +1068,7 @@ const openPublicLandingPage = () => {
 
             <!-- Upload Photo Control -->
             <div class="flex items-center gap-2 flex-wrap">
-              <label class="btn btn-xs sm:btn-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl gap-1.5 cursor-pointer shadow-sm">
+              <label class="btn btn-xs sm:btn-sm btn-primary rounded-xl gap-1.5 cursor-pointer shadow-xs">
                 <Upload class="w-3.5 h-3.5" />
                 <span>{{ akt.image ? 'Ganti Foto' : 'Pilih Foto Galeri' }}</span>
                 <input
@@ -1380,19 +1383,19 @@ const openPublicLandingPage = () => {
             class="p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-center gap-3 select-none"
             :class="
               form.tampilan.theme_accent === color.value
-                ? 'border-emerald-600 bg-emerald-500/10 shadow-sm'
+                ? 'border-primary bg-primary/10 shadow-xs'
                 : 'border-base-300 bg-base-100 hover:border-base-content/30'
             "
             @click="form.tampilan.theme_accent = color.value"
           >
-            <span class="w-6 h-6 rounded-full flex-shrink-0 shadow-sm" :class="color.bgClass" />
+            <span class="w-6 h-6 rounded-full flex-shrink-0 shadow-xs" :class="color.bgClass" />
             <div class="flex-1 min-w-0">
               <span class="font-bold text-xs sm:text-sm text-base-content block truncate">{{ color.label.split('(')[0] }}</span>
               <span class="text-[10px] text-base-content/60 block">{{ color.value }}</span>
             </div>
             <CheckCircle2
               v-if="form.tampilan.theme_accent === color.value"
-              class="w-5 h-5 text-emerald-600 flex-shrink-0"
+              class="w-5 h-5 text-primary flex-shrink-0"
             />
           </div>
         </div>
@@ -1411,7 +1414,7 @@ const openPublicLandingPage = () => {
             class="p-5 bg-base-200/50 rounded-2xl border border-base-300 space-y-2"
             :style="{ fontFamily: form.tampilan.font_family + ', sans-serif' }"
           >
-            <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest block">Pratinjau Langsung Font: {{ form.tampilan.font_family }}</span>
+            <span class="text-xs font-bold text-primary uppercase tracking-widest block">Pratinjau Langsung Font: {{ form.tampilan.font_family }}</span>
             <h2 class="text-xl sm:text-2xl font-extrabold text-base-content">
               Pondok Pesantren Qomaruddin: Melestarikan Tradisi Keilmuan Ulul Albab
             </h2>
@@ -1475,21 +1478,42 @@ const openPublicLandingPage = () => {
       </BaseCard>
     </div>
 
-    <!-- Sticky Bottom Save Bar -->
-    <div class="sticky bottom-4 z-30 bg-base-100/95 backdrop-blur-md border border-base-300 rounded-2xl p-4 shadow-xl flex items-center justify-between gap-4">
-      <div class="flex items-center gap-2 text-xs text-base-content/70">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span class="hidden sm:inline">Perubahan siap disimpan ke sistem</span>
+    <!-- Bottom Actions Card (Paten / Statis di Bagian Bawah Halaman) -->
+    <div class="card bg-base-100 border border-base-300 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <BaseBadge variant="success" size="sm" class="gap-1.5 font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+          Siap Disimpan
+        </BaseBadge>
+        <span class="text-xs text-base-content/70">
+          Seluruh konfigurasi perubahan CMS siap disimpan ke sistem
+        </span>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
         <BaseButton
           variant="outline"
           size="sm"
+          title="Buka Website Landing Page Publik di Tab Baru"
           @click="openPublicLandingPage"
         >
-          <template #icon-left><ExternalLink class="w-4 h-4" /></template>
+          <template #icon-left>
+            <ExternalLink class="w-4 h-4" />
+          </template>
           Buka Web Publik
+        </BaseButton>
+
+        <BaseButton
+          variant="ghost"
+          size="sm"
+          class="text-error hover:bg-error/10"
+          title="Kembalikan seluruh teks ke default pabrik PP. Qomaruddin"
+          @click="handleResetDefault"
+        >
+          <template #icon-left>
+            <RotateCcw class="w-4 h-4" />
+          </template>
+          Reset Default
         </BaseButton>
 
         <BaseButton
@@ -1498,7 +1522,9 @@ const openPublicLandingPage = () => {
           :loading="isSaving"
           @click="handleSaveAll"
         >
-          <template #icon-left><Save class="w-4 h-4" /></template>
+          <template #icon-left>
+            <Save class="w-4 h-4" />
+          </template>
           Simpan Semua Perubahan
         </BaseButton>
       </div>
