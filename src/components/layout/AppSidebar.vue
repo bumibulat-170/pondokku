@@ -198,8 +198,8 @@ watch(
           :title="activeModuleName"
           @click="handleNavClick"
         >
-          <div class="w-10 h-10 rounded-xl bg-primary text-primary-content flex items-center justify-center flex-shrink-0 shadow-sm font-bold">
-            <BookOpen class="w-5 h-5" />
+          <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center flex-shrink-0 shadow-sm font-bold">
+            <BookOpen class="w-5 h-5 text-white" />
           </div>
 
           <div
@@ -268,12 +268,15 @@ watch(
                 :class="[
                   'w-full flex items-center justify-center p-3 rounded-xl transition-all duration-200',
                   isMenuActive(menu)
-                    ? 'bg-primary text-primary-content shadow-sm'
+                    ? 'bg-primary !text-white shadow-sm'
                     : 'text-base-content/70 hover:bg-base-200 hover:text-base-content',
                 ]"
                 @click="toggleSubmenu(menu.id)"
               >
-                <component :is="resolveIcon(menu.icon)" class="w-5 h-5 flex-shrink-0" />
+                <component
+                  :is="resolveIcon(menu.icon)"
+                  :class="['w-5 h-5 flex-shrink-0', isMenuActive(menu) ? '!text-white' : '']"
+                />
               </button>
             </div>
 
@@ -284,7 +287,7 @@ watch(
               :class="[
                 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
                 isMenuActive(menu)
-                  ? 'bg-base-200 text-primary font-semibold'
+                  ? 'bg-primary/10 text-primary font-semibold dark:bg-base-200'
                   : 'text-base-content/75 hover:bg-base-200/70 hover:text-base-content',
               ]"
               @click="toggleSubmenu(menu.id)"
@@ -316,7 +319,7 @@ watch(
                 :class="[
                   'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors group',
                   route.path === sub.path
-                    ? 'bg-primary text-primary-content font-semibold shadow-xs'
+                    ? 'bg-primary !text-white font-semibold shadow-xs'
                     : 'text-base-content/75 hover:bg-base-200 hover:text-base-content',
                 ]"
                 @click="handleNavClick"
@@ -325,10 +328,10 @@ watch(
                   :is="resolveIcon(sub.icon)"
                   :class="[
                     'w-4 h-4 flex-shrink-0 transition-colors',
-                    route.path === sub.path ? 'text-primary-content' : 'text-primary/75 group-hover:text-primary',
+                    route.path === sub.path ? '!text-white' : 'text-primary/75 group-hover:text-primary',
                   ]"
                 />
-                <span class="truncate">{{ sub.title }}</span>
+                <span class="truncate" :class="{ '!text-white': route.path === sub.path }">{{ sub.title }}</span>
               </router-link>
             </div>
           </div>
@@ -346,12 +349,15 @@ watch(
                 :class="[
                   'w-full flex items-center justify-center p-3 rounded-xl transition-all duration-200',
                   route.path === menu.path
-                    ? 'bg-primary text-primary-content shadow-sm'
+                    ? 'bg-primary !text-white shadow-sm'
                     : 'text-base-content/70 hover:bg-base-200 hover:text-base-content',
                 ]"
                 @click="handleNavClick"
               >
-                <component :is="resolveIcon(menu.icon)" class="w-5 h-5 flex-shrink-0" />
+                <component
+                  :is="resolveIcon(menu.icon)"
+                  :class="['w-5 h-5 flex-shrink-0', route.path === menu.path ? '!text-white' : '']"
+                />
               </router-link>
             </div>
 
@@ -362,7 +368,7 @@ watch(
               :class="[
                 'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
                 route.path === menu.path
-                  ? 'bg-primary text-primary-content shadow-sm font-semibold'
+                  ? 'bg-primary !text-white shadow-sm font-semibold'
                   : 'text-base-content/75 hover:bg-base-200 hover:text-base-content',
               ]"
               @click="handleNavClick"
@@ -371,10 +377,10 @@ watch(
                 :is="resolveIcon(menu.icon)"
                 :class="[
                   'w-5 h-5 flex-shrink-0',
-                  route.path === menu.path ? 'text-primary-content' : 'text-base-content/60',
+                  route.path === menu.path ? '!text-white' : 'text-base-content/60',
                 ]"
               />
-              <span class="truncate">{{ menu.title }}</span>
+              <span class="truncate" :class="{ '!text-white': route.path === menu.path }">{{ menu.title }}</span>
             </router-link>
           </div>
         </template>
