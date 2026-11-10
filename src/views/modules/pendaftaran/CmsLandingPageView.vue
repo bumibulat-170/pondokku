@@ -373,63 +373,21 @@ const openPublicLandingPage = () => {
 
 <template>
   <div class="space-y-6 pb-8">
-    <!-- Header Section with Actions -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <div class="breadcrumbs text-xs text-base-content/60">
-          <ul>
-            <li><router-link to="/modules/pendaftaran/dashboard">Dashboard PSB</router-link></li>
-            <li class="font-semibold text-primary">Pengaturan Web (CMS)</li>
-          </ul>
-        </div>
-        <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2 mt-0.5">
-          <PenSquare class="w-6 h-6 text-primary" />
-          Pengaturan Konten Web Landing Page (CMS)
-        </h1>
-        <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-          Kelola logo, foto utama hero, teks, fasilitas (upload foto galeri), aktivitas, warna ikon, dan font langsung dari panel admin tanpa ubah kode sumber.
-        </p>
+    <!-- Header Section -->
+    <div>
+      <div class="breadcrumbs text-xs text-base-content/60">
+        <ul>
+          <li><router-link to="/modules/pendaftaran/dashboard">Dashboard PSB</router-link></li>
+          <li class="font-semibold text-primary">Pengaturan Web (CMS)</li>
+        </ul>
       </div>
-
-      <!-- Action Buttons -->
-      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-        <BaseButton
-          variant="outline"
-          size="sm"
-          title="Buka Website Landing Page Publik di Tab Baru"
-          @click="openPublicLandingPage"
-        >
-          <template #icon-left>
-            <ExternalLink class="w-4 h-4" />
-          </template>
-          Lihat Web Publik
-        </BaseButton>
-
-        <BaseButton
-          variant="ghost"
-          size="sm"
-          class="text-error hover:bg-error/10"
-          title="Kembalikan seluruh teks ke default pabrik PP. Qomaruddin"
-          @click="handleResetDefault"
-        >
-          <template #icon-left>
-            <RotateCcw class="w-4 h-4" />
-          </template>
-          Reset Default
-        </BaseButton>
-
-        <BaseButton
-          variant="primary"
-          size="sm"
-          :loading="isSaving"
-          @click="handleSaveAll"
-        >
-          <template #icon-left>
-            <Save class="w-4 h-4" />
-          </template>
-          Simpan Perubahan
-        </BaseButton>
-      </div>
+      <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2 mt-0.5">
+        <PenSquare class="w-6 h-6 text-primary" />
+        Pengaturan Konten Web Landing Page (CMS)
+      </h1>
+      <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
+        Kelola logo, foto utama hero, teks, fasilitas (upload foto galeri), aktivitas, warna ikon, dan font langsung dari panel admin tanpa ubah kode sumber.
+      </p>
     </div>
 
     <!-- Success Feedback Alert -->
