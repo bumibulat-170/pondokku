@@ -412,7 +412,7 @@ onMounted(() => {
 
       <!-- 3. STEP PROGRESS INDICATOR (Steps 1-4) -->
       <div v-if="currentStep < 5" class="mb-8">
-        <div class="bg-base-100 border border-base-300 rounded-2xl p-3 sm:p-4 shadow-xs">
+        <div class="bg-base-100 border border-base-300 rounded-2xl p-3 sm:p-4 shadow-sm">
           <div class="grid grid-cols-4 gap-2 sm:gap-4">
             <button
               v-for="step in steps"

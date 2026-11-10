@@ -642,7 +642,7 @@ onUnmounted(() => {
             <!-- Standard 2x2 Stats Card -->
             <div
               v-else
-              class="bg-base-100 border border-base-300 rounded-2xl p-6 shadow-xs space-y-6"
+              class="bg-base-100 border border-base-300 rounded-2xl p-6 shadow-sm space-y-6"
             >
               <div class="grid grid-cols-2 gap-6">
                 <!-- Stat 1: Tahun Pengabdian -->
@@ -705,7 +705,7 @@ onUnmounted(() => {
         </div>
 
         <!-- Large Visi Dignified Card -->
-        <div class="bg-base-100 border border-base-300 border-l-4 border-l-primary rounded-r-2xl rounded-l-md p-6 sm:p-8 shadow-xs mb-8">
+        <div class="bg-base-100 border border-base-300 border-l-4 border-l-primary rounded-r-2xl rounded-l-md p-6 sm:p-8 shadow-sm mb-8">
           <span class="text-xs font-bold text-primary uppercase tracking-wider block mb-2">Visi Resmi Pesantren</span>
           <blockquote class="text-lg sm:text-2xl font-semibold text-base-content leading-relaxed">
             "{{ visiPesantren }}"
@@ -720,7 +720,7 @@ onUnmounted(() => {
           <div
             v-for="(item, idx) in misiPesantren"
             :key="idx"
-            class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-2 shadow-xs"
+            class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-2 shadow-sm"
           >
             <div class="flex items-center gap-2">
               <span class="w-6 h-6 rounded bg-primary/10 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0">
@@ -751,7 +751,7 @@ onUnmounted(() => {
           <div
             v-for="(card, cIdx) in keunggulanList"
             :key="cIdx"
-            class="bg-base-100 border border-base-300 rounded-xl p-5 sm:p-6 space-y-3 shadow-xs flex flex-col justify-between"
+            class="bg-base-100 border border-base-300 rounded-xl p-5 sm:p-6 space-y-3 shadow-sm flex flex-col justify-between"
           >
             <div class="space-y-2.5">
               <div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
@@ -789,7 +789,7 @@ onUnmounted(() => {
           <div
             v-for="(item, idx) in programList"
             :key="idx"
-            class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3 shadow-xs flex flex-col justify-between"
+            class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3 shadow-sm flex flex-col justify-between"
           >
             <div class="space-y-2.5">
               <div class="w-10 h-10 rounded-lg bg-base-200 text-primary flex items-center justify-center">
@@ -824,7 +824,7 @@ onUnmounted(() => {
           <div
             v-for="(item, idx) in fasilitasList"
             :key="item.id || idx"
-            class="bg-base-100 border border-base-300 rounded-xl overflow-hidden shadow-xs flex flex-col"
+            class="bg-base-100 border border-base-300 rounded-xl overflow-hidden shadow-sm flex flex-col"
           >
             <div class="h-32 sm:h-40 bg-base-200 relative overflow-hidden flex items-center justify-center">
               <img
@@ -867,7 +867,7 @@ onUnmounted(() => {
           <div
             v-for="(item, idx) in aktivitasList"
             :key="item.id || idx"
-            class="bg-base-100 border border-base-300 rounded-xl overflow-hidden shadow-xs flex flex-col"
+            class="bg-base-100 border border-base-300 rounded-xl overflow-hidden shadow-sm flex flex-col"
           >
             <div class="h-32 sm:h-40 bg-base-200 relative overflow-hidden flex items-center justify-center">
               <img
@@ -910,7 +910,7 @@ onUnmounted(() => {
           <div
             v-for="(pItem, pIdx) in prestasiList"
             :key="pIdx"
-            class="bg-base-100 border border-base-300 rounded-xl p-4 sm:p-5 flex items-start gap-4 shadow-xs"
+            class="bg-base-100 border border-base-300 rounded-xl p-4 sm:p-5 flex items-start gap-4 shadow-sm"
           >
             <div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
               <Trophy class="w-4 h-4" />
@@ -948,7 +948,7 @@ onUnmounted(() => {
           <div
             v-for="(item, idx) in testimoniList"
             :key="idx"
-            class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3.5 shadow-xs flex flex-col justify-between"
+            class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3.5 shadow-sm flex flex-col justify-between"
           >
             <p class="text-xs sm:text-sm text-base-content/80 leading-relaxed italic">
               "{{ item.text }}"
@@ -981,7 +981,7 @@ onUnmounted(() => {
 
         <!-- 4 Step Progressive Timeline -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3 shadow-xs">
+          <div class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3 shadow-sm">
             <span class="w-7 h-7 rounded bg-primary text-primary-content font-bold text-xs flex items-center justify-center">1</span>
             <h3 class="font-bold text-sm sm:text-base text-base-content">Pengisian Formulir</h3>
             <p class="text-xs text-base-content/70 leading-relaxed">
@@ -989,7 +989,7 @@ onUnmounted(() => {
             </p>
           </div>
 
-          <div class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3 shadow-xs">
+          <div class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3 shadow-sm">
             <span class="w-7 h-7 rounded bg-primary text-primary-content font-bold text-xs flex items-center justify-center">2</span>
             <h3 class="font-bold text-sm sm:text-base text-base-content">Unggah Berkas</h3>
             <p class="text-xs text-base-content/70 leading-relaxed">
@@ -997,7 +997,7 @@ onUnmounted(() => {
             </p>
           </div>
 
-          <div class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3 shadow-xs">
+          <div class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3 shadow-sm">
             <span class="w-7 h-7 rounded bg-primary text-primary-content font-bold text-xs flex items-center justify-center">3</span>
             <h3 class="font-bold text-sm sm:text-base text-base-content">Tes Observasi Al-Qur'an</h3>
             <p class="text-xs text-base-content/70 leading-relaxed">
@@ -1005,7 +1005,7 @@ onUnmounted(() => {
             </p>
           </div>
 
-          <div class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3 shadow-xs">
+          <div class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3 shadow-sm">
             <span class="w-7 h-7 rounded bg-primary text-primary-content font-bold text-xs flex items-center justify-center">4</span>
             <h3 class="font-bold text-sm sm:text-base text-base-content">Daftar Ulang & Kamar</h3>
             <p class="text-xs text-base-content/70 leading-relaxed">
@@ -1041,24 +1041,29 @@ onUnmounted(() => {
         </div>
 
         <!-- Desktop Table View -->
-        <div class="overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-xs">
+        <div class="overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-sm">
           <table class="w-full text-left text-xs sm:text-sm">
-            <thead class="bg-base-200 text-base-content/70 font-semibold uppercase tracking-wider text-[11px] border-b border-base-300">
+            <thead class="bg-base-200/90 text-base-content font-bold uppercase tracking-wider text-xs border-b border-base-300">
               <tr>
-                <th class="py-3 px-4 sm:px-5">Agenda Kegiatan</th>
-                <th class="py-3 px-4 sm:px-5">Tanggal Pelaksanaan</th>
-                <th class="py-3 px-4 sm:px-5 text-right">Status</th>
+                <th class="py-3.5 px-4 sm:px-6">Agenda Kegiatan</th>
+                <th class="py-3.5 px-4 sm:px-6">Tanggal Pelaksanaan</th>
+                <th class="py-3.5 px-4 sm:px-6 text-right">Status</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-base-300">
-              <tr v-for="(item, idx) in jadwalList" :key="idx" class="hover:bg-base-200/50 transition-colors">
-                <td class="py-3.5 px-4 sm:px-5 font-medium text-base-content">
+              <tr
+                v-for="(item, idx) in jadwalList"
+                :key="idx"
+                class="hover:bg-base-200/60 transition-colors"
+                :class="idx % 2 === 1 ? 'bg-base-200/30' : 'bg-base-100'"
+              >
+                <td class="py-4 px-4 sm:px-6 font-semibold text-base-content">
                   {{ item.kegiatan }}
                 </td>
-                <td class="py-3.5 px-4 sm:px-5 text-base-content/75 whitespace-nowrap font-mono text-xs">
+                <td class="py-4 px-4 sm:px-6 text-base-content/80 whitespace-nowrap font-mono text-xs">
                   {{ item.tanggal }}
                 </td>
-                <td class="py-3.5 px-4 sm:px-5 text-right whitespace-nowrap">
+                <td class="py-4 px-4 sm:px-6 text-right whitespace-nowrap">
                   <BaseBadge
                     :variant="item.badgeVariant === 'success' ? 'success' : item.badgeVariant === 'warning' ? 'warning' : 'neutral'"
                     size="sm"
@@ -1074,7 +1079,7 @@ onUnmounted(() => {
 
       <!-- 12. SECTION: CEK STATUS PENDAFTARAN CEPAT -->
       <section id="cek-status" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-        <div class="bg-base-100 border border-base-300 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+        <div class="bg-base-100 border border-base-300 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
           <div class="space-y-1">
             <h2 class="text-lg sm:text-xl font-bold text-base-content">
               Cek Status Pendaftaran & Verifikasi
@@ -1194,7 +1199,7 @@ onUnmounted(() => {
 
       <!-- 14. SECTION: CALL TO ACTION BANNER -->
       <section class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-        <div class="bg-base-100 border border-base-300 rounded-2xl p-6 sm:p-10 text-center shadow-xs space-y-4">
+        <div class="bg-base-100 border border-base-300 rounded-2xl p-6 sm:p-10 text-center shadow-sm space-y-4">
           <div class="space-y-1.5 max-w-xl mx-auto">
             <h2 class="text-xl sm:text-2xl font-bold text-base-content tracking-tight">
               {{ kontak?.cta_banner_title || ('Pendaftaran Santri Baru ' + (identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin')) }}
