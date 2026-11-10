@@ -275,7 +275,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="min-h-screen bg-base-100 text-base-content font-sans antialiased selection:bg-primary/20 selection:text-primary transition-colors duration-200"
+    class="min-h-screen bg-base-200 text-base-content font-sans antialiased selection:bg-primary/20 selection:text-primary transition-colors duration-200"
     :style="{ fontFamily: tampilan?.font_family ? (tampilan.font_family + ', sans-serif') : undefined }"
   >
     <!-- 0. TOP ANNOUNCEMENT BAR -->
@@ -1168,11 +1168,11 @@ onUnmounted(() => {
           </p>
         </div>
 
-        <div class="divide-y divide-base-300 border-y border-base-300">
+        <div class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-7 shadow-sm divide-y divide-base-300">
           <div
             v-for="(item, idx) in faqList"
             :key="idx"
-            class="py-4 cursor-pointer select-none"
+            class="py-4 first:pt-0 last:pb-0 cursor-pointer select-none"
             @click="toggleFaq(idx)"
           >
             <div class="flex items-center justify-between gap-3">
