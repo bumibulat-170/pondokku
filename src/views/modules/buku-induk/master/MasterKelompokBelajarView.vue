@@ -247,9 +247,7 @@ const resolveTingkatVariant = (tingkat) => {
 }
 
 const resolveGenderVariant = (gender) => {
-  if (gender === 'PA') return 'info'
-  if (gender === 'PI') return 'secondary'
-  return 'accent'
+  return 'ghost'
 }
 
 const resolveGenderLabel = (gender) => {
@@ -684,7 +682,7 @@ onMounted(async () => {
 
             <!-- Custom Gender Group -->
             <template #cell-gender_group="{ value }">
-              <BaseBadge :variant="resolveGenderVariant(value)" size="sm">
+              <BaseBadge variant="ghost" size="sm" class="font-mono">
                 {{ resolveGenderLabel(value) }}
               </BaseBadge>
             </template>
@@ -895,8 +893,9 @@ onMounted(async () => {
               Roster Santri: {{ selectedKelas.nama }}
             </h1>
             <BaseBadge
-              :variant="resolveGenderVariant(selectedKelas.gender_group)"
+              variant="ghost"
               size="sm"
+              class="font-mono"
             >
               {{ resolveGenderLabel(selectedKelas.gender_group) }}
             </BaseBadge>
@@ -997,8 +996,9 @@ onMounted(async () => {
             <!-- Jenis Kelamin -->
             <template #cell-jenis_kelamin="{ value }">
               <BaseBadge
-                :variant="value === 'L' ? 'info' : 'secondary'"
+                variant="ghost"
                 size="sm"
+                class="font-mono"
               >
                 {{ value === 'L' ? 'L (PA)' : 'P (PI)' }}
               </BaseBadge>
@@ -1128,8 +1128,9 @@ onMounted(async () => {
                 <td class="font-semibold text-base-content">{{ s.nama_lengkap }}</td>
                 <td>
                   <BaseBadge
-                    :variant="s.jenis_kelamin === 'L' ? 'info' : 'secondary'"
+                    variant="ghost"
                     size="sm"
+                    class="font-mono"
                   >
                     {{ s.jenis_kelamin === 'L' ? 'L' : 'P' }}
                   </BaseBadge>

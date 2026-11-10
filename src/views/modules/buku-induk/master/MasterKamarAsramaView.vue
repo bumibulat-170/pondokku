@@ -201,8 +201,8 @@ const form = ref({
 })
 
 const genderOptions = [
-  { label: '👦 Asrama Putra (PA)', value: 'PA' },
-  { label: '👧 Asrama Putri (PI)', value: 'PI' },
+  { label: 'Asrama Putra (PA)', value: 'PA' },
+  { label: 'Asrama Putri (PI)', value: 'PI' },
 ]
 
 const handleOpenCreate = () => {
@@ -586,14 +586,14 @@ onMounted(async () => {
               :class="['btn btn-xs rounded-lg px-3 font-semibold transition-all', activeGenderTab === 'PA' ? 'btn-primary shadow-xs' : 'btn-ghost text-base-content/70']"
               @click="activeGenderTab = 'PA'"
             >
-              👦 Putra PA ({{ paKamarCount }})
+              Putra PA ({{ paKamarCount }})
             </button>
             <button
               type="button"
               :class="['btn btn-xs rounded-lg px-3 font-semibold transition-all', activeGenderTab === 'PI' ? 'btn-primary shadow-xs' : 'btn-ghost text-base-content/70']"
               @click="activeGenderTab = 'PI'"
             >
-              👧 Putri PI ({{ piKamarCount }})
+              Putri PI ({{ piKamarCount }})
             </button>
           </div>
 
@@ -635,10 +635,11 @@ onMounted(async () => {
             <!-- Custom Gender Group -->
             <template #cell-gender_group="{ value }">
               <BaseBadge
-                :variant="value === 'PA' ? 'info' : 'secondary'"
+                variant="ghost"
                 size="sm"
+                class="font-mono"
               >
-                {{ value === 'PA' ? 'Santri Putra (PA)' : 'Santri Putri (PI)' }}
+                {{ value === 'PA' ? 'Putra (PA)' : 'Putri (PI)' }}
               </BaseBadge>
             </template>
 
@@ -841,8 +842,8 @@ onMounted(async () => {
               <Home class="w-6 h-6 text-primary" />
               Daftar Santri Penghuni: {{ selectedKamar.nama_kamar }}
             </h1>
-            <BaseBadge :variant="selectedKamar.gender_group === 'PA' ? 'info' : 'secondary'" size="sm">
-              {{ selectedKamar.gender_group === 'PA' ? '👦 Putra' : '👧 Putri' }}
+            <BaseBadge variant="ghost" size="sm" class="font-mono">
+              {{ selectedKamar.gender_group === 'PA' ? 'Putra (PA)' : 'Putri (PI)' }}
             </BaseBadge>
           </div>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
@@ -941,8 +942,9 @@ onMounted(async () => {
             <!-- Gender Cell -->
             <template #cell-jenis_kelamin="{ value }">
               <BaseBadge
-                :variant="value === 'L' ? 'info' : 'secondary'"
+                variant="ghost"
                 size="sm"
+                class="font-mono"
               >
                 {{ value === 'L' ? 'L (PA)' : 'P (PI)' }}
               </BaseBadge>
@@ -1083,7 +1085,7 @@ onMounted(async () => {
             </div>
 
             <div class="text-right">
-              <BaseBadge :variant="santri.jenis_kelamin === 'L' ? 'info' : 'secondary'" size="sm">
+              <BaseBadge variant="ghost" size="sm" class="font-mono">
                 {{ santri.jenis_kelamin === 'L' ? 'PA' : 'PI' }}
               </BaseBadge>
             </div>

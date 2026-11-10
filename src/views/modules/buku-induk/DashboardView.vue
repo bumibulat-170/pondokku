@@ -153,7 +153,6 @@ onMounted(() => {
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
           <span>Hello, {{ authStore.userName }}!</span>
-          <span class="inline-block animate-wave origin-[70%_70%]">👋</span>
         </h1>
         <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
           Pusat kendali informasi akademik dan buku induk santri pondok pesantren.

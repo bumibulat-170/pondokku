@@ -713,8 +713,9 @@ onMounted(async () => {
             <!-- Gender Cell -->
             <template #cell-jenis_kelamin="{ value }">
               <BaseBadge
-                :variant="value === 'L' ? 'info' : 'secondary'"
+                variant="ghost"
                 size="sm"
+                class="font-mono"
               >
                 {{ value === 'L' ? 'L (PA)' : 'P (PI)' }}
               </BaseBadge>
@@ -855,7 +856,7 @@ onMounted(async () => {
             </div>
 
             <div class="text-right">
-              <BaseBadge :variant="santri.jenis_kelamin === 'L' ? 'info' : 'secondary'" size="sm">
+              <BaseBadge variant="ghost" size="sm" class="font-mono">
                 {{ santri.jenis_kelamin === 'L' ? 'PA' : 'PI' }}
               </BaseBadge>
             </div>
