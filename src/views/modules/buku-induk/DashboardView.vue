@@ -583,10 +583,12 @@ onMounted(() => {
           <BaseButton
             variant="ghost"
             size="xs"
+            class="border border-base-300 bg-base-100 hover:bg-base-200 shadow-2xs"
+            title="Lihat Detail Santri"
             @click="handleOpenDetail(item)"
           >
             <template #icon-left>
-              <Eye class="w-3.5 h-3.5" />
+              <Eye class="w-3.5 h-3.5 text-primary" />
             </template>
             Detail
           </BaseButton>

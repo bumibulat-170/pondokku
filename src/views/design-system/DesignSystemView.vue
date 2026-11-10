@@ -636,16 +636,15 @@ onMounted(() => {
 
               <!-- Actions Column -->
               <template #actions="{ item }">
-                <div class="flex items-center justify-end gap-1.5">
+                <div class="join border border-base-300 bg-base-100 shadow-2xs">
                   <BaseButton
                     variant="ghost"
                     size="xs"
+                    class="join-item btn-square hover:bg-base-200"
+                    title="Edit Santri"
                     @click="handleViewItem(item)"
                   >
-                    <template #icon-left>
-                      <Edit3 class="w-3.5 h-3.5" />
-                    </template>
-                    Edit
+                    <Edit3 class="w-3.5 h-3.5 text-warning" />
                   </BaseButton>
                 </div>
               </template>

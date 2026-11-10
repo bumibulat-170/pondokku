@@ -249,32 +249,28 @@ const confirmDelete = () => {
 
             <!-- Actions Slot: Jadikan Aktif, Ubah, Hapus -->
             <template #actions="{ item }">
-              <div class="flex items-center justify-end gap-1">
+              <div class="join border border-base-300 bg-base-100 shadow-2xs">
                 <BaseButton
                   v-if="item.status !== 'AKTIF'"
-                  variant="outline"
+                  variant="ghost"
                   size="xs"
+                  class="join-item text-primary hover:bg-base-200"
                   title="Tetapkan sebagai periode berjalan"
                   @click="setActiveTahun(item)"
                 >
-                  Jadikan Aktif
-                </BaseButton>
-                <span v-else class="text-xs font-semibold text-success flex items-center gap-1 px-2">
                   <CheckCircle2 class="w-3.5 h-3.5" />
-                  Aktif
-                </span>
+                  <span class="hidden sm:inline text-[11px]">Aktifkan</span>
+                </BaseButton>
 
                 <!-- Edit Button -->
                 <BaseButton
                   variant="ghost"
                   size="xs"
+                  class="join-item btn-square hover:bg-base-200"
                   title="Ubah Periode"
                   @click="handleOpenEdit(item)"
                 >
-                  <template #icon-left>
-                    <Edit class="w-3.5 h-3.5 text-warning" />
-                  </template>
-                  Ubah
+                  <Edit class="w-3.5 h-3.5 text-warning" />
                 </BaseButton>
 
                 <!-- Delete Button -->
@@ -282,14 +278,11 @@ const confirmDelete = () => {
                   v-if="item.status !== 'AKTIF'"
                   variant="ghost"
                   size="xs"
+                  class="join-item btn-square text-error hover:bg-error/15"
                   title="Hapus Periode Ini"
-                  class="text-error hover:bg-error/15"
                   @click.stop="promptDelete(item)"
                 >
-                  <template #icon-left>
-                    <Trash2 class="w-3.5 h-3.5" />
-                  </template>
-                  Hapus
+                  <Trash2 class="w-3.5 h-3.5" />
                 </BaseButton>
               </div>
             </template>

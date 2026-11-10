@@ -134,8 +134,8 @@ const goToPage = (page) => {
             >
               {{ col.label }}
             </th>
-            <th v-if="$slots.actions" class="py-3.5 px-4 text-right whitespace-nowrap w-[260px] min-w-[260px]">
-              <div class="text-right w-full min-w-[240px]">Aksi</div>
+            <th v-if="$slots.actions" class="py-3.5 px-4 text-center whitespace-nowrap w-px">
+              Aksi
             </th>
           </tr>
         </thead>
@@ -195,8 +195,8 @@ const goToPage = (page) => {
               </td>
 
               <!-- Actions column slot -->
-              <td v-if="$slots.actions" class="py-3 px-4 text-right align-middle whitespace-nowrap w-[260px] min-w-[260px]">
-                <div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap min-w-[240px]">
+              <td v-if="$slots.actions" class="py-2.5 px-4 text-center align-middle whitespace-nowrap w-px">
+                <div class="inline-flex items-center justify-center">
                   <slot name="actions" :item="item" :index="index" />
                 </div>
               </td>

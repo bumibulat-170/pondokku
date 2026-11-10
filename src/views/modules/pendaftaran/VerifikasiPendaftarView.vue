@@ -266,6 +266,7 @@ onMounted(() => {
               <BaseButton
                 variant="ghost"
                 size="xs"
+                class="border border-base-300 bg-base-100 hover:bg-base-200 shadow-2xs"
                 title="Buka Lembar Verifikasi Berkas"
                 @click="handleOpenDetail(item)"
               >

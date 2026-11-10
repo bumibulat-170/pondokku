@@ -364,41 +364,38 @@ onMounted(() => {
 
           <!-- Actions Column Slot -->
           <template #actions="{ item }">
-            <div class="flex items-center justify-end gap-1">
+            <div class="join border border-base-300 bg-base-100 shadow-2xs">
               <!-- Detail Button (Opens dedicated full-page view) -->
               <BaseButton
                 variant="ghost"
                 size="xs"
+                class="join-item btn-square hover:bg-base-200"
                 title="Buka Menu Detail Santri"
                 @click="handleOpenDetail(item)"
               >
-                <template #icon-left>
-                  <Eye class="w-3.5 h-3.5" />
-                </template>
+                <Eye class="w-3.5 h-3.5 text-primary" />
               </BaseButton>
 
               <!-- Edit Button (Opens dedicated form page) -->
               <BaseButton
                 variant="ghost"
                 size="xs"
+                class="join-item btn-square hover:bg-base-200"
                 title="Ubah Biodata Santri"
                 @click="handleOpenEdit(item)"
               >
-                <template #icon-left>
-                  <Edit class="w-3.5 h-3.5 text-primary" />
-                </template>
+                <Edit class="w-3.5 h-3.5 text-warning" />
               </BaseButton>
 
               <!-- Delete Button -->
               <BaseButton
                 variant="ghost"
                 size="xs"
+                class="join-item btn-square text-error hover:bg-error/15"
                 title="Hapus Data"
                 @click="handlePromptDelete(item)"
               >
-                <template #icon-left>
-                  <Trash2 class="w-3.5 h-3.5 text-error" />
-                </template>
+                <Trash2 class="w-3.5 h-3.5" />
               </BaseButton>
             </div>
           </template>

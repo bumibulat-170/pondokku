@@ -663,45 +663,38 @@ onMounted(async () => {
 
             <!-- Actions Slot: Kelola Santri, Ubah, Hapus -->
             <template #actions="{ item }">
-              <div class="flex items-center justify-end gap-1.5 whitespace-nowrap">
+              <div class="join border border-base-300 bg-base-100 shadow-2xs">
                 <!-- View & Manage Santri in Room -->
                 <BaseButton
                   variant="ghost"
                   size="xs"
+                  class="join-item btn-square hover:bg-base-200"
                   title="Kelola & Tambah Santri di Kamar Ini"
                   @click="openRosterKamar(item)"
                 >
-                  <template #icon-left>
-                    <Users class="w-3.5 h-3.5 text-primary" />
-                  </template>
-                  Santri
+                  <Users class="w-3.5 h-3.5 text-primary" />
                 </BaseButton>
 
                 <!-- Edit Button -->
                 <BaseButton
                   variant="ghost"
                   size="xs"
+                  class="join-item btn-square hover:bg-base-200"
                   title="Ubah Data Kamar"
                   @click="handleOpenEdit(item)"
                 >
-                  <template #icon-left>
-                    <Edit class="w-3.5 h-3.5 text-warning" />
-                  </template>
-                  Ubah
+                  <Edit class="w-3.5 h-3.5 text-warning" />
                 </BaseButton>
 
                 <!-- Delete Button -->
                 <BaseButton
                   variant="ghost"
                   size="xs"
+                  class="join-item btn-square text-error hover:bg-error/15"
                   title="Hapus Kamar Ini"
-                  class="text-error hover:bg-error/15"
                   @click.stop="promptDelete(item)"
                 >
-                  <template #icon-left>
-                    <Trash2 class="w-3.5 h-3.5" />
-                  </template>
-                  Hapus
+                  <Trash2 class="w-3.5 h-3.5" />
                 </BaseButton>
               </div>
             </template>
@@ -959,30 +952,25 @@ onMounted(async () => {
 
             <!-- Table Actions: Detail & Lepas dari Kamar -->
             <template #actions="{ item }">
-              <div class="flex items-center justify-end gap-1.5 whitespace-nowrap">
+              <div class="join border border-base-300 bg-base-100 shadow-2xs">
                 <BaseButton
                   variant="ghost"
                   size="xs"
+                  class="join-item btn-square hover:bg-base-200"
                   title="Lihat Detail Profil Santri"
                   @click="router.push(`/modules/buku-induk/data-pokok/detail/${item.id}`)"
                 >
-                  <template #icon-left>
-                    <Eye class="w-3.5 h-3.5 text-primary" />
-                  </template>
-                  Detail
+                  <Eye class="w-3.5 h-3.5 text-primary" />
                 </BaseButton>
 
                 <BaseButton
                   variant="ghost"
                   size="xs"
+                  class="join-item btn-square text-error hover:bg-error/15"
                   title="Keluarkan dari Kamar Ini"
-                  class="text-error hover:bg-error/15"
                   @click="removeSantriFromKamar(item)"
                 >
-                  <template #icon-left>
-                    <UserX class="w-3.5 h-3.5" />
-                  </template>
-                  Keluarkan
+                  <UserX class="w-3.5 h-3.5" />
                 </BaseButton>
               </div>
             </template>
