@@ -442,14 +442,17 @@ onMounted(() => {
                       <div class="sm:col-span-1 hidden sm:block text-center font-bold text-base-content/50">:</div>
                       <div class="sm:col-span-7 font-mono text-base-content flex items-center gap-2">
                         <span>{{ santri.telepon_wali || '-' }}</span>
-                        <a
+                        <BaseBadge
                           v-if="santri?.telepon_wali"
+                          tag="a"
+                          variant="success"
+                          size="sm"
                           :href="'https://wa.me/' + String(santri.telepon_wali || '').replace(/\D/g, '')"
                           target="_blank"
-                          class="badge badge-sm badge-success gap-1 text-[10px] text-white"
+                          class="gap-1 text-[10px] text-white hover:opacity-90 transition-opacity"
                         >
                           <Phone class="w-2.5 h-2.5" /> Chat WA
-                        </a>
+                        </BaseBadge>
                       </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-2 items-baseline">
@@ -497,9 +500,9 @@ onMounted(() => {
                   <div class="sm:col-span-4 text-base-content/75 font-medium">3. Status Mondok & Asrama</div>
                   <div class="sm:col-span-1 hidden sm:block text-center font-bold text-base-content/50">:</div>
                   <div class="sm:col-span-7 text-base-content flex flex-wrap items-center gap-2">
-                    <span class="badge badge-sm badge-outline font-semibold">
+                    <BaseBadge variant="neutral" outline size="sm" class="font-semibold">
                       {{ santri.status_mondok || 'Mondok (Santri Mukim)' }}
-                    </span>
+                    </BaseBadge>
                     <span v-if="santri.kamar_pondok && !santri.kamar_pondok.includes('Kalong')" class="text-xs text-base-content/70">
                       • {{ santri.kamar_pondok }}
                     </span>

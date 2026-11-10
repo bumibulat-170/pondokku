@@ -495,9 +495,9 @@ onMounted(() => {
                   </div>
 
                   <!-- Format Badge -->
-                  <span class="absolute top-1.5 right-1.5 badge badge-xs badge-neutral bg-base-content/80 text-base-100 font-mono text-[9px]">
+                  <BaseBadge variant="neutral" size="xs" class="absolute top-1.5 right-1.5 font-mono text-[9px]">
                     3x4
-                  </span>
+                  </BaseBadge>
                 </div>
 
                 <!-- Action & Upload Controls -->
@@ -646,7 +646,7 @@ onMounted(() => {
           <!-- A. Data Ayah Kandung -->
           <div class="p-4 rounded-xl bg-base-200/40 border border-base-200 space-y-4">
             <div class="font-bold text-sm text-primary uppercase tracking-wider flex items-center gap-2">
-              <span class="badge badge-primary badge-sm">A</span>
+              <BaseBadge variant="primary" size="sm">A</BaseBadge>
               Data Ayah Kandung
             </div>
 
@@ -693,7 +693,7 @@ onMounted(() => {
           <!-- B. Data Ibu Kandung -->
           <div class="p-4 rounded-xl bg-base-200/40 border border-base-200 space-y-4">
             <div class="font-bold text-sm text-primary uppercase tracking-wider flex items-center gap-2">
-              <span class="badge badge-primary badge-sm">B</span>
+              <BaseBadge variant="primary" size="sm">B</BaseBadge>
               Data Ibu Kandung
             </div>
 
@@ -740,7 +740,7 @@ onMounted(() => {
           <!-- C. Wali & Kontak Darurat -->
           <div class="p-4 rounded-xl bg-base-200/40 border border-base-200 space-y-4">
             <div class="font-bold text-sm text-primary uppercase tracking-wider flex items-center gap-2">
-              <span class="badge badge-primary badge-sm">C</span>
+              <BaseBadge variant="primary" size="sm">C</BaseBadge>
               Wali Santri & Kontak WhatsApp Darurat
             </div>
 

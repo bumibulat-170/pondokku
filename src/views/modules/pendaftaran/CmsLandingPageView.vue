@@ -749,7 +749,7 @@ const openPublicLandingPage = () => {
             class="p-4 bg-base-200/50 rounded-2xl border border-base-300 relative space-y-3"
           >
             <div class="flex items-center justify-between">
-              <span class="badge bg-emerald-600 text-white font-bold text-xs">Misi {{ misi.nomor || (idx + 1) }}</span>
+              <BaseBadge variant="primary" size="sm">Misi {{ misi.nomor || (idx + 1) }}</BaseBadge>
               <button
                 type="button"
                 class="btn btn-ghost btn-xs text-error"
@@ -906,7 +906,7 @@ const openPublicLandingPage = () => {
             <!-- Header Card Fasilitas -->
             <div class="flex items-center justify-between border-b border-base-300 pb-2">
               <div class="flex items-center gap-2">
-                <span class="badge badge-primary font-bold text-xs">#{{ idx + 1 }}</span>
+                <BaseBadge variant="primary" size="sm">#{{ idx + 1 }}</BaseBadge>
                 <span class="font-bold text-sm text-base-content">{{ fas.nama || 'Fasilitas' }}</span>
               </div>
               <button
@@ -934,12 +934,14 @@ const openPublicLandingPage = () => {
               </div>
 
               <!-- Overlay Badge Foto Aktif -->
-              <span
+              <BaseBadge
                 v-if="fas.image"
-                class="absolute top-2 right-2 badge badge-success text-[10px] font-bold shadow-md"
+                variant="success"
+                size="sm"
+                class="absolute top-2 right-2 shadow-md"
               >
                 Foto Galeri Terpasang
-              </span>
+              </BaseBadge>
             </div>
 
             <!-- Upload Photo Control -->
@@ -1023,7 +1025,7 @@ const openPublicLandingPage = () => {
             <!-- Header Card Aktivitas -->
             <div class="flex items-center justify-between border-b border-base-300 pb-2">
               <div class="flex items-center gap-2">
-                <span class="badge badge-primary font-bold text-xs">#{{ idx + 1 }}</span>
+                <BaseBadge variant="primary" size="sm">#{{ idx + 1 }}</BaseBadge>
                 <span class="font-bold text-sm text-base-content">{{ akt.nama || 'Aktivitas' }}</span>
               </div>
               <button
@@ -1051,12 +1053,14 @@ const openPublicLandingPage = () => {
               </div>
 
               <!-- Overlay Badge Foto Aktif -->
-              <span
+              <BaseBadge
                 v-if="akt.image"
-                class="absolute top-2 right-2 badge badge-success text-[10px] font-bold shadow-md"
+                variant="success"
+                size="sm"
+                class="absolute top-2 right-2 shadow-md"
               >
                 Foto Kegiatan Terpasang
-              </span>
+              </BaseBadge>
             </div>
 
             <!-- Upload Photo Control -->

@@ -372,7 +372,7 @@ const confirmDelete = () => {
             <template #cell-role_label="{ value, item }">
               <BaseBadge
                 :variant="item.role === 'ADMIN' ? 'primary' : item.role === 'PENGASUH' ? 'accent' : item.role === 'PETUGAS_PSB' ? 'info' : 'neutral'"
-                size="xs"
+                size="sm"
               >
                 {{ value }}
               </BaseBadge>
@@ -380,7 +380,7 @@ const confirmDelete = () => {
 
             <!-- Custom Cell Status -->
             <template #cell-status="{ value }">
-              <BaseBadge :variant="value === 'AKTIF' ? 'success' : 'error'" size="xs">
+              <BaseBadge :variant="value === 'AKTIF' ? 'success' : 'error'" size="sm">
                 {{ value }}
               </BaseBadge>
             </template>

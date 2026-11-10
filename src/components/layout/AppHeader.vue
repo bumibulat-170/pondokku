@@ -108,12 +108,14 @@ const handleGoToDesignSystem = () => {
           aria-label="Notifikasi"
         >
           <Bell class="w-4 h-4" />
-          <span
+          <BaseBadge
             v-if="unreadCount > 0"
-            class="badge badge-xs badge-error absolute -top-0.5 -right-0.5 min-w-[16px] h-4 p-0.5 text-[10px] font-bold text-white flex items-center justify-center animate-pulse"
+            variant="error"
+            size="xs"
+            class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 p-0.5 text-[10px] font-bold text-white flex items-center justify-center animate-pulse"
           >
             {{ unreadCount }}
-          </span>
+          </BaseBadge>
         </label>
 
         <!-- Dropdown Menu Content -->

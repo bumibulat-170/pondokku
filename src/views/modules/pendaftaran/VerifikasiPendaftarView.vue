@@ -248,7 +248,7 @@ onMounted(() => {
             <template #cell-status_verifikasi="{ value }">
               <BaseBadge
                 :variant="value === 'TERVERIFIKASI' ? 'success' : value === 'DITOLAK' ? 'error' : 'warning'"
-                size="xs"
+                size="sm"
               >
                 {{ value === 'TERVERIFIKASI' ? 'Terverifikasi' : value === 'DITOLAK' ? 'Ditolak' : 'Menunggu' }}
               </BaseBadge>
@@ -256,9 +256,9 @@ onMounted(() => {
 
             <!-- Custom Cell Gender -->
             <template #cell-jenis_kelamin="{ value }">
-              <span class="badge badge-sm badge-ghost font-mono">
+              <BaseBadge variant="ghost" size="sm" class="font-mono">
                 {{ value }}
-              </span>
+              </BaseBadge>
             </template>
 
             <!-- Actions Slot -->

@@ -621,7 +621,7 @@ onMounted(() => {
               <template #cell-status="{ value }">
                 <BaseBadge
                   :variant="value === 'AKTIF' ? 'success' : value === 'MUTASI' ? 'warning' : 'neutral'"
-                  size="xs"
+                  size="sm"
                 >
                   {{ value }}
                 </BaseBadge>
@@ -629,9 +629,9 @@ onMounted(() => {
 
               <!-- Custom Cell for Gender -->
               <template #cell-jenis_kelamin="{ value }">
-                <span class="badge badge-sm badge-ghost font-mono">
+                <BaseBadge variant="ghost" size="sm" class="font-mono">
                   {{ value === 'L' ? 'Laki-laki' : 'Perempuan' }}
-                </span>
+                </BaseBadge>
               </template>
 
               <!-- Actions Column -->

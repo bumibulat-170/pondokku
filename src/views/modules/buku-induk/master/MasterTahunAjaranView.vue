@@ -228,7 +228,7 @@ const confirmDelete = () => {
             <span class="text-xl sm:text-2xl font-black text-base-content">Tahun Ajaran 2026/2027 (Semester Ganjil)</span>
           </div>
         </div>
-        <BaseBadge variant="info" size="md">SEDANG BERJALAN</BaseBadge>
+        <BaseBadge variant="info" size="sm">SEDANG BERJALAN</BaseBadge>
       </div>
 
       <!-- Table Card -->
@@ -241,7 +241,7 @@ const confirmDelete = () => {
             <template #cell-status="{ value }">
               <BaseBadge
                 :variant="value === 'AKTIF' ? 'success' : value === 'MENDATANG' ? 'info' : 'neutral'"
-                size="xs"
+                size="sm"
               >
                 {{ value }}
               </BaseBadge>

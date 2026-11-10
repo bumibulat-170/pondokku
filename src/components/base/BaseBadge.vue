@@ -2,6 +2,10 @@
 import { computed } from 'vue'
 
 const props = defineProps({
+  tag: {
+    type: String,
+    default: 'span',
+  },
   variant: {
     type: String,
     default: 'neutral',
@@ -39,9 +43,9 @@ const badgeClasses = computed(() => {
 </script>
 
 <template>
-  <span :class="badgeClasses">
+  <component :is="tag" :class="badgeClasses">
     <slot name="icon-left" />
     <slot />
-  </span>
+  </component>
 </template>
 

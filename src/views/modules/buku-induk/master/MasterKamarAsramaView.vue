@@ -507,7 +507,9 @@ onMounted(async () => {
               <Home class="w-6 h-6 text-primary" />
               Master Kamar Asrama
             </h1>
-            <span class="badge badge-primary badge-sm font-semibold">{{ kamarList.length }} Kamar</span>
+            <BaseBadge variant="primary" size="sm">
+              {{ kamarList.length }} Kamar
+            </BaseBadge>
           </div>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
             Manajemen master data kamar asrama pondok, kapasitas hunian, musyrif pendamping, dan alokasi penghuni santri.
@@ -632,16 +634,12 @@ onMounted(async () => {
 
             <!-- Custom Gender Group -->
             <template #cell-gender_group="{ value }">
-              <span
-                :class="[
-                  'badge badge-sm font-bold text-xs',
-                  value === 'PA'
-                    ? 'badge-info text-info-content'
-                    : 'badge-secondary text-secondary-content'
-                ]"
+              <BaseBadge
+                :variant="value === 'PA' ? 'info' : 'secondary'"
+                size="sm"
               >
-                {{ value === 'PA' ? '👦 Putra (PA)' : '👧 Putri (PI)' }}
-              </span>
+                {{ value === 'PA' ? 'Santri Putra (PA)' : 'Santri Putri (PI)' }}
+              </BaseBadge>
             </template>
 
             <!-- Custom Terisi -->
@@ -656,7 +654,7 @@ onMounted(async () => {
             <template #cell-kondisi="{ item }">
               <BaseBadge
                 :variant="item.terisi >= item.kuota ? 'error' : 'success'"
-                size="xs"
+                size="sm"
               >
                 {{ item.terisi >= item.kuota ? 'Penuh' : 'Tersedia' }}
               </BaseBadge>
@@ -942,19 +940,17 @@ onMounted(async () => {
 
             <!-- Gender Cell -->
             <template #cell-jenis_kelamin="{ value }">
-              <span
-                :class="[
-                  'badge badge-xs font-bold',
-                  value === 'L' ? 'badge-info text-info-content' : 'badge-secondary text-secondary-content'
-                ]"
+              <BaseBadge
+                :variant="value === 'L' ? 'info' : 'secondary'"
+                size="sm"
               >
                 {{ value === 'L' ? 'L (PA)' : 'P (PI)' }}
-              </span>
+              </BaseBadge>
             </template>
 
             <!-- Status Cell -->
             <template #cell-status="{ value }">
-              <BaseBadge :variant="value === 'AKTIF' ? 'success' : 'neutral'" size="xs">
+              <BaseBadge :variant="value === 'AKTIF' ? 'success' : 'neutral'" size="sm">
                 {{ value || 'AKTIF' }}
               </BaseBadge>
             </template>
@@ -1087,9 +1083,9 @@ onMounted(async () => {
             </div>
 
             <div class="text-right">
-              <span class="badge badge-xs" :class="santri.jenis_kelamin === 'L' ? 'badge-info' : 'badge-secondary'">
+              <BaseBadge :variant="santri.jenis_kelamin === 'L' ? 'info' : 'secondary'" size="sm">
                 {{ santri.jenis_kelamin === 'L' ? 'PA' : 'PI' }}
-              </span>
+              </BaseBadge>
             </div>
           </label>
         </div>

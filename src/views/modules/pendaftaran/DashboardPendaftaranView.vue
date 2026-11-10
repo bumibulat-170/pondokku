@@ -205,7 +205,7 @@ onMounted(() => {
         <template #cell-status_verifikasi="{ value }">
           <BaseBadge
             :variant="value === 'TERVERIFIKASI' ? 'success' : value === 'DITOLAK' ? 'error' : 'warning'"
-            size="xs"
+            size="sm"
           >
             {{ value }}
           </BaseBadge>

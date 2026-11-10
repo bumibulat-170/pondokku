@@ -443,7 +443,7 @@ onMounted(async () => {
             </template>
 
             <template #cell-tipe="{ value }">
-              <BaseBadge :variant="value === 'ASRAMA' ? 'primary' : value === 'HALAQAH' ? 'secondary' : 'info'" size="xs">
+              <BaseBadge :variant="value === 'ASRAMA' ? 'primary' : value === 'HALAQAH' ? 'secondary' : 'info'" size="sm">
                 {{ value === 'ASRAMA' ? 'Kamar Asrama' : value === 'HALAQAH' ? 'Halaqah Tahfidz' : 'Kelompok Belajar' }}
               </BaseBadge>
             </template>
@@ -456,7 +456,7 @@ onMounted(async () => {
             <template #cell-status="{ item }">
               <BaseBadge
                 :variant="item.terisi >= item.kapasitas ? 'error' : 'success'"
-                size="xs"
+                size="sm"
               >
                 {{ item.terisi >= item.kapasitas ? 'Penuh' : 'Tersedia' }}
               </BaseBadge>
@@ -712,19 +712,17 @@ onMounted(async () => {
 
             <!-- Gender Cell -->
             <template #cell-jenis_kelamin="{ value }">
-              <span
-                :class="[
-                  'badge badge-xs font-bold',
-                  value === 'L' ? 'badge-info text-info-content' : 'badge-secondary text-secondary-content'
-                ]"
+              <BaseBadge
+                :variant="value === 'L' ? 'info' : 'secondary'"
+                size="sm"
               >
                 {{ value === 'L' ? 'L (PA)' : 'P (PI)' }}
-              </span>
+              </BaseBadge>
             </template>
 
             <!-- Status Cell -->
             <template #cell-status="{ value }">
-              <BaseBadge :variant="value === 'AKTIF' ? 'success' : 'neutral'" size="xs">
+              <BaseBadge :variant="value === 'AKTIF' ? 'success' : 'neutral'" size="sm">
                 {{ value || 'AKTIF' }}
               </BaseBadge>
             </template>
@@ -857,9 +855,9 @@ onMounted(async () => {
             </div>
 
             <div class="text-right">
-              <span class="badge badge-xs" :class="santri.jenis_kelamin === 'L' ? 'badge-info' : 'badge-secondary'">
+              <BaseBadge :variant="santri.jenis_kelamin === 'L' ? 'info' : 'secondary'" size="sm">
                 {{ santri.jenis_kelamin === 'L' ? 'PA' : 'PI' }}
-              </span>
+              </BaseBadge>
             </div>
           </label>
         </div>

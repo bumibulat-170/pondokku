@@ -456,12 +456,13 @@ onUnmounted(() => {
         <!-- Live Dot & Clean Institutional Badge -->
         <div class="flex items-center gap-1.5 flex-shrink-0">
           <span class="w-2 h-2 rounded-full inline-block flex-shrink-0" :class="(announcementStyleMap[pengumuman?.style || 'emerald'] || announcementStyleMap.emerald).dot"></span>
-          <span
-            class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider"
+          <BaseBadge
+            size="xs"
+            class="text-[10px] font-bold uppercase tracking-wider"
             :class="(announcementStyleMap[pengumuman?.style || 'emerald'] || announcementStyleMap.emerald).badge"
           >
             {{ pengumuman?.badge_text || 'INFO RESMI' }}
-          </span>
+          </BaseBadge>
         </div>
 
         <!-- Announcement Content -->
@@ -1357,18 +1358,12 @@ onUnmounted(() => {
               class="bg-base-100 border border-base-300 rounded-xl p-4 space-y-2 shadow-xs"
             >
               <div class="flex items-center justify-between gap-2">
-                <span
-                  :class="[
-                    'inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold',
-                    item.badgeVariant === 'success'
-                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25'
-                      : item.badgeVariant === 'warning'
-                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25'
-                      : 'bg-base-200 text-base-content/70 border border-base-300',
-                  ]"
+                <BaseBadge
+                  :variant="item.badgeVariant === 'success' ? 'success' : item.badgeVariant === 'warning' ? 'warning' : 'neutral'"
+                  size="sm"
                 >
                   {{ item.status }}
-                </span>
+                </BaseBadge>
                 <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
                   {{ item.tanggal }}
                 </span>
@@ -1398,18 +1393,12 @@ onUnmounted(() => {
                     {{ item.tanggal }}
                   </td>
                   <td class="py-4 px-5 text-right whitespace-nowrap">
-                    <span
-                      :class="[
-                        'inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold',
-                        item.badgeVariant === 'success'
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25'
-                          : item.badgeVariant === 'warning'
-                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25'
-                          : 'bg-base-200 text-base-content/70 border border-base-300',
-                      ]"
+                    <BaseBadge
+                      :variant="item.badgeVariant === 'success' ? 'success' : item.badgeVariant === 'warning' ? 'warning' : 'neutral'"
+                      size="sm"
                     >
                       {{ item.status }}
-                    </span>
+                    </BaseBadge>
                   </td>
                 </tr>
               </tbody>

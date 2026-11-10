@@ -523,7 +523,7 @@ onMounted(() => {
         @click="router.push('/modules/buku-induk/data-pokok/list')"
       >
         <template #header-action>
-          <BaseBadge variant="primary" size="xs">Data Pokok</BaseBadge>
+          <BaseBadge variant="primary" size="sm">Data Pokok</BaseBadge>
         </template>
         <p class="text-xs text-base-content/75">
           Pencarian menyeluruh, filter rombel, dan formulir pendataan santri lengkap.
@@ -537,7 +537,7 @@ onMounted(() => {
         @click="router.push('/modules/buku-induk/data-pokok/mutasi')"
       >
         <template #header-action>
-          <BaseBadge variant="warning" size="xs">Mutasi</BaseBadge>
+          <BaseBadge variant="warning" size="sm">Mutasi</BaseBadge>
         </template>
         <p class="text-xs text-base-content/75">
           Catat nomor surat pindah, asal/tujuan lembaga, dan alasan kepindahan santri.
@@ -551,7 +551,7 @@ onMounted(() => {
         @click="router.push('/modules/buku-induk/cetak')"
       >
         <template #header-action>
-          <BaseBadge variant="secondary" size="xs">Cetak</BaseBadge>
+          <BaseBadge variant="secondary" size="sm">Cetak</BaseBadge>
         </template>
         <p class="text-xs text-base-content/75">
           Cetak lembar buku induk resmi per individu atau ekspor rekapitulasi data.
@@ -573,7 +573,7 @@ onMounted(() => {
         <template #cell-status="{ value }">
           <BaseBadge
             :variant="value === 'AKTIF' ? 'success' : value === 'MUTASI' ? 'warning' : 'neutral'"
-            size="xs"
+            size="sm"
           >
             {{ value }}
           </BaseBadge>

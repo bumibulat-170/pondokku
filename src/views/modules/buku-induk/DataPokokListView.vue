@@ -347,16 +347,16 @@ onMounted(() => {
 
           <!-- Custom Cell Gender -->
           <template #cell-jenis_kelamin="{ value }">
-            <span class="badge badge-sm badge-ghost font-mono">
+            <BaseBadge variant="ghost" size="sm" class="font-mono">
               {{ value === 'L' ? 'L' : 'P' }}
-            </span>
+            </BaseBadge>
           </template>
 
           <!-- Custom Cell Status Badge -->
           <template #cell-status="{ value }">
             <BaseBadge
               :variant="value === 'AKTIF' ? 'success' : value === 'MUTASI' ? 'warning' : 'neutral'"
-              size="xs"
+              size="sm"
             >
               {{ value }}
             </BaseBadge>

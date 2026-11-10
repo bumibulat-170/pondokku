@@ -362,7 +362,7 @@ const confirmDelete = () => {
 
             <!-- Custom Cell Status -->
             <template #cell-status="{ value }">
-              <BaseBadge :variant="value === 'AKTIF' ? 'success' : value === 'CUTI' ? 'warning' : 'neutral'" size="xs">
+              <BaseBadge :variant="value === 'AKTIF' ? 'success' : value === 'CUTI' ? 'warning' : 'neutral'" size="sm">
                 {{ value === 'AKTIF' ? 'Aktif Mengajar' : value }}
               </BaseBadge>
             </template>
