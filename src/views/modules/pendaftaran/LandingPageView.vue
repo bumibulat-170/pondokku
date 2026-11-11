@@ -430,24 +430,24 @@ onUnmounted(() => {
       <div class="w-full max-w-7xl 2xl:max-w-(--breakpoint-2xl) mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 lg:gap-4">
         <!-- Logo & Pesantren Identity -->
         <div
-          class="flex items-center gap-2.5 sm:gap-3 flex-shrink-0 cursor-pointer select-none"
+          class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 sm:flex-initial cursor-pointer select-none"
           @click="scrollToSection('hero')"
         >
           <img
             v-if="identitas?.logo_url"
             :src="identitas.logo_url"
             :alt="identitas?.nama_lembaga || 'Logo'"
-            class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl object-contain bg-base-100 p-0.5 border border-base-300 flex-shrink-0"
+            class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl object-contain bg-base-100 p-0.5 border border-base-300 flex-shrink-0"
           />
           <div
             v-else
-            class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-primary text-primary-content flex items-center justify-center font-bold flex-shrink-0 shadow-xs"
+            class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-primary text-primary-content flex items-center justify-center font-bold flex-shrink-0 shadow-xs"
           >
-            <component :is="resolveIcon(identitas?.logo_icon || 'School')" class="w-5 h-5 sm:w-6 sm:h-6" />
+            <component :is="resolveIcon(identitas?.logo_icon || 'School')" class="w-4 h-4 sm:w-6 sm:h-6" />
           </div>
 
           <div class="flex flex-col min-w-0">
-            <span class="font-bold text-sm sm:text-base tracking-tight text-base-content whitespace-nowrap">
+            <span class="font-bold text-xs sm:text-base tracking-tight text-base-content truncate">
               {{ identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
             </span>
             <span class="text-[11px] text-base-content/65 font-medium whitespace-nowrap hidden 2xl:block">
@@ -533,7 +533,7 @@ onUnmounted(() => {
         </nav>
 
         <!-- Right Action Controls -->
-        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
           <button
             type="button"
             class="btn btn-ghost btn-circle btn-sm text-base-content/70 hover:text-base-content flex-shrink-0"
@@ -547,7 +547,7 @@ onUnmounted(() => {
           <BaseButton
             variant="ghost"
             size="sm"
-            class="whitespace-nowrap flex-shrink-0 px-2 sm:px-3"
+            class="hidden sm:inline-flex whitespace-nowrap flex-shrink-0 px-2 sm:px-3"
             @click="router.push(authStore.isAuthenticated ? '/portal' : '/login')"
           >
             <template #icon-left>
@@ -559,7 +559,7 @@ onUnmounted(() => {
           <BaseButton
             variant="primary"
             size="sm"
-            class="hidden sm:inline-flex whitespace-nowrap flex-shrink-0"
+            class="hidden md:inline-flex whitespace-nowrap flex-shrink-0"
             @click="goToRegisterPage"
           >
             <template #icon-left>
@@ -584,7 +584,7 @@ onUnmounted(() => {
       <!-- Mobile Dropdown Navigation -->
       <div
         v-if="mobileMenuOpen"
-        class="xl:hidden border-t border-base-300 bg-base-100 px-4 py-4 space-y-1 shadow-lg"
+        class="xl:hidden border-t border-base-300 bg-base-100 px-4 py-4 space-y-1 shadow-lg max-h-[calc(100vh-5rem)] overflow-y-auto"
       >
         <button
           type="button"
@@ -666,23 +666,38 @@ onUnmounted(() => {
         >
           Cek Status Pendaftaran
         </button>
-        <div class="pt-3 border-t border-base-300">
+        <div class="pt-3 border-t border-base-300 space-y-2">
           <BaseButton
             variant="primary"
             size="sm"
             block
             @click="goToRegisterPage"
           >
+            <template #icon-left>
+              <UserPlus class="w-4 h-4" />
+            </template>
             Daftar Santri Baru Sekarang
+          </BaseButton>
+
+          <BaseButton
+            variant="outline"
+            size="sm"
+            block
+            @click="router.push(authStore.isAuthenticated ? '/portal' : '/login')"
+          >
+            <template #icon-left>
+              <LogIn class="w-4 h-4" />
+            </template>
+            {{ authStore.isAuthenticated ? 'Masuk ke Portal Modul' : 'Login Petugas PSB' }}
           </BaseButton>
         </div>
       </div>
     </header>
 
     <!-- MAIN PAGE CONTENT -->
-    <main class="space-y-20 sm:space-y-28 pb-20">
+    <main class="space-y-12 sm:space-y-20 lg:space-y-28 pb-16 sm:pb-20">
       <!-- 2. HERO SECTION -->
-      <section id="hero" class="pt-8 sm:pt-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
+      <section id="hero" class="pt-6 sm:pt-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <!-- Left Column (Texts & CTA) -->
           <div class="lg:col-span-7 space-y-5">
@@ -700,7 +715,7 @@ onUnmounted(() => {
             </div>
 
             <!-- Main Headline -->
-            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-base-content leading-tight tracking-tight">
+            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-base-content leading-tight tracking-tight">
               {{ identitas?.hero_title_prefix || 'Penerimaan Santri Baru' }}
               <span class="block text-primary">
                 {{ identitas?.hero_title_highlight || identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
@@ -774,12 +789,12 @@ onUnmounted(() => {
             <!-- Standard 2x2 Stats Card -->
             <div
               v-else
-              class="bg-base-100 border border-base-300 rounded-2xl p-6 shadow-sm space-y-6"
+              class="bg-base-100 border border-base-300 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-6"
             >
-              <div class="grid grid-cols-2 gap-6">
+              <div class="grid grid-cols-2 gap-3.5 sm:gap-6">
                 <!-- Stat 1: Tahun Pengabdian -->
                 <div class="space-y-1">
-                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content tabular-nums">
+                  <p class="text-xl sm:text-3xl font-extrabold text-base-content tabular-nums">
                     {{ displayStats.tahun_pengabdian }}+
                   </p>
                   <p class="text-xs font-semibold text-base-content">Tahun Pengabdian</p>
@@ -788,7 +803,7 @@ onUnmounted(() => {
 
                 <!-- Stat 2: Alumni Tersebar -->
                 <div class="space-y-1">
-                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content tabular-nums">
+                  <p class="text-xl sm:text-3xl font-extrabold text-base-content tabular-nums">
                     {{ Number(displayStats.alumni_tersebar).toLocaleString('id-ID') }}+
                   </p>
                   <p class="text-xs font-semibold text-base-content">Alumni & Santri</p>
@@ -797,7 +812,7 @@ onUnmounted(() => {
 
                 <!-- Stat 3: Dewan Asatidz -->
                 <div class="space-y-1">
-                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content tabular-nums">
+                  <p class="text-xl sm:text-3xl font-extrabold text-base-content tabular-nums">
                     {{ displayStats.dewan_asatidz }}+
                   </p>
                   <p class="text-xs font-semibold text-base-content">Dewan Asatidz</p>
@@ -806,7 +821,7 @@ onUnmounted(() => {
 
                 <!-- Stat 4: Unit Pendidikan -->
                 <div class="space-y-1">
-                  <p class="text-2xl sm:text-3xl font-extrabold text-base-content tabular-nums">
+                  <p class="text-xl sm:text-3xl font-extrabold text-base-content tabular-nums">
                     {{ displayStats.unit_pendidikan }}
                   </p>
                   <p class="text-xs font-semibold text-base-content">Lembaga Terpadu</p>
