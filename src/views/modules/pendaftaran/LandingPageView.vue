@@ -392,7 +392,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="min-h-screen bg-base-200 text-base-content font-sans antialiased selection:bg-primary/20 selection:text-primary transition-colors duration-200"
+    class="min-h-screen bg-base-200 text-base-content font-sans antialiased selection:bg-primary/20 selection:text-primary transition-colors duration-200 overflow-x-hidden"
     :style="{ fontFamily: tampilan?.font_family ? (tampilan.font_family + ', sans-serif') : undefined }"
   >
     <!-- TOP SCROLL PROGRESS BAR -->
@@ -427,40 +427,40 @@ onUnmounted(() => {
 
     <!-- 1. NAVBAR -->
     <header class="sticky top-0 z-40 bg-base-100/95 backdrop-blur-md border-b border-base-300">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <div class="w-full max-w-7xl 2xl:max-w-(--breakpoint-2xl) mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 lg:gap-4">
         <!-- Logo & Pesantren Identity -->
         <div
-          class="flex items-center gap-3 flex-shrink-0 cursor-pointer select-none"
+          class="flex items-center gap-2.5 sm:gap-3 flex-shrink-0 cursor-pointer select-none"
           @click="scrollToSection('hero')"
         >
           <img
             v-if="identitas?.logo_url"
             :src="identitas.logo_url"
             :alt="identitas?.nama_lembaga || 'Logo'"
-            class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-contain bg-base-100 p-0.5 border border-base-300"
+            class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl object-contain bg-base-100 p-0.5 border border-base-300 flex-shrink-0"
           />
           <div
             v-else
-            class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary text-primary-content flex items-center justify-center font-bold flex-shrink-0 shadow-xs"
+            class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-primary text-primary-content flex items-center justify-center font-bold flex-shrink-0 shadow-xs"
           >
-            <component :is="resolveIcon(identitas?.logo_icon || 'School')" class="w-6 h-6" />
+            <component :is="resolveIcon(identitas?.logo_icon || 'School')" class="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
 
-          <div class="flex flex-col">
-            <span class="font-bold text-sm sm:text-base lg:text-lg tracking-tight text-base-content whitespace-nowrap">
+          <div class="flex flex-col min-w-0">
+            <span class="font-bold text-sm sm:text-base tracking-tight text-base-content whitespace-nowrap">
               {{ identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
             </span>
-            <span class="text-xs text-base-content/65 font-medium whitespace-nowrap hidden sm:block">
+            <span class="text-[11px] text-base-content/65 font-medium whitespace-nowrap hidden 2xl:block">
               {{ displaySubtitle }}
             </span>
           </div>
         </div>
 
         <!-- Desktop Navigation Links -->
-        <nav class="hidden xl:flex items-center gap-1 text-xs font-semibold">
+        <nav class="hidden xl:flex items-center gap-0.5 2xl:gap-1 text-xs font-semibold">
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'visi-misi' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('visi-misi')"
           >
@@ -468,7 +468,7 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'tentang' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('tentang')"
           >
@@ -476,7 +476,7 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'program' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('program')"
           >
@@ -484,7 +484,7 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'fasilitas' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('fasilitas')"
           >
@@ -492,7 +492,7 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'kegiatan' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('kegiatan')"
           >
@@ -500,7 +500,7 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'prestasi' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('prestasi')"
           >
@@ -508,7 +508,7 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'testimoni' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('testimoni')"
           >
@@ -516,7 +516,7 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'cara-daftar' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('cara-daftar')"
           >
@@ -524,7 +524,7 @@ onUnmounted(() => {
           </button>
           <button
             type="button"
-            class="px-3 py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
+            class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'faq' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
             @click="scrollToSection('faq')"
           >
@@ -533,10 +533,10 @@ onUnmounted(() => {
         </nav>
 
         <!-- Right Action Controls -->
-        <div class="flex items-center gap-2 flex-shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
           <button
             type="button"
-            class="btn btn-ghost btn-circle btn-sm text-base-content/70 hover:text-base-content"
+            class="btn btn-ghost btn-circle btn-sm text-base-content/70 hover:text-base-content flex-shrink-0"
             aria-label="Toggle Tema"
             @click="appStore.toggleTheme"
           >
@@ -547,6 +547,7 @@ onUnmounted(() => {
           <BaseButton
             variant="ghost"
             size="sm"
+            class="whitespace-nowrap flex-shrink-0 px-2 sm:px-3"
             @click="router.push(authStore.isAuthenticated ? '/portal' : '/login')"
           >
             <template #icon-left>
@@ -558,7 +559,7 @@ onUnmounted(() => {
           <BaseButton
             variant="primary"
             size="sm"
-            class="hidden sm:inline-flex"
+            class="hidden sm:inline-flex whitespace-nowrap flex-shrink-0"
             @click="goToRegisterPage"
           >
             <template #icon-left>
@@ -570,7 +571,7 @@ onUnmounted(() => {
           <!-- Mobile Hamburger Toggle -->
           <button
             type="button"
-            class="btn btn-ghost btn-circle btn-sm xl:hidden text-base-content"
+            class="btn btn-ghost btn-circle btn-sm xl:hidden text-base-content flex-shrink-0"
             aria-label="Menu"
             @click="mobileMenuOpen = !mobileMenuOpen"
           >
