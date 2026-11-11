@@ -404,20 +404,27 @@ onUnmounted(() => {
     <!-- 0. TOP ANNOUNCEMENT BAR -->
     <div
       v-if="!announcementDismissed && (pengumuman?.aktif !== false) && (tampilan?.show_announcement !== false) && (pengumuman?.teks || identitas?.marquee_announcement)"
-      class="bg-primary text-primary-content text-xs py-2 px-4 flex items-center justify-between gap-3 border-b border-primary/20"
+      class="bg-primary text-primary-content text-xs py-1.5 sm:py-2 px-3 sm:px-4 flex items-center justify-between gap-2.5 sm:gap-3 border-b border-primary/20 relative overflow-hidden"
     >
-      <div class="flex items-center gap-2 overflow-hidden flex-1 max-w-7xl mx-auto">
-        <BaseBadge variant="neutral" size="xs" class="font-bold tracking-wide uppercase flex-shrink-0">
+      <div class="flex items-center gap-2 overflow-hidden flex-1 min-w-0 max-w-7xl mx-auto">
+        <BaseBadge variant="neutral" size="xs" class="font-bold tracking-wide uppercase flex-shrink-0 z-10 bg-base-100 text-base-content shadow-xs">
           {{ pengumuman?.badge_text || 'INFO RESMI' }}
         </BaseBadge>
-        <span class="text-xs font-medium truncate">
-          {{ pengumuman?.teks || identitas?.marquee_announcement }}
-        </span>
+        <div class="marquee-container flex-1 overflow-hidden relative cursor-default select-none min-w-0" title="Sentuh atau tahan kursor untuk menjeda">
+          <div class="marquee-track inline-flex items-center whitespace-nowrap">
+            <span class="text-xs font-medium pr-10 sm:pr-16">
+              {{ pengumuman?.teks || identitas?.marquee_announcement }}
+            </span>
+            <span aria-hidden="true" class="text-xs font-medium pr-10 sm:pr-16">
+              {{ pengumuman?.teks || identitas?.marquee_announcement }}
+            </span>
+          </div>
+        </div>
       </div>
 
       <button
         type="button"
-        class="btn btn-ghost btn-circle btn-xs text-primary-content/80 hover:text-primary-content hover:bg-black/10 flex-shrink-0"
+        class="btn btn-ghost btn-circle btn-xs text-primary-content/80 hover:text-primary-content hover:bg-black/10 flex-shrink-0 z-10"
         aria-label="Tutup Pengumuman"
         @click="announcementDismissed = true"
       >
@@ -1592,12 +1599,46 @@ html {
   }
 }
 
+/* Marquee Running Text Announcement */
+.marquee-container {
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+  width: 100%;
+  mask-image: linear-gradient(to right, transparent 0, black 8px, black calc(100% - 8px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 8px, black calc(100% - 8px), transparent 100%);
+}
+
+.marquee-track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: marqueeScroll 26s linear infinite;
+  will-change: transform;
+}
+
+.marquee-container:hover .marquee-track,
+.marquee-container:active .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal-on-scroll,
   .reveal-on-scroll.is-revealed .grid > div {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+    animation: none !important;
+  }
+  .marquee-track {
     animation: none !important;
   }
 }
