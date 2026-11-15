@@ -45,6 +45,7 @@ import {
   ExternalLink,
   School,
   AlertTriangle,
+  KeyRound,
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -226,6 +227,47 @@ const isUploading = ref(false)
 const uploadProgress = ref(0)
 
 const isPrintReceiptOpen = ref(false)
+
+// Change Password Modal State
+const isChangePasswordModalOpen = ref(false)
+const passwordForm = reactive({
+  passwordLama: '',
+  passwordBaru: '',
+  konfirmasiPassword: '',
+})
+const isSavingPassword = ref(false)
+const passwordError = ref('')
+
+const openChangePasswordModal = () => {
+  passwordForm.passwordLama = ''
+  passwordForm.passwordBaru = ''
+  passwordForm.konfirmasiPassword = ''
+  passwordError.value = ''
+  isChangePasswordModalOpen.value = true
+}
+
+const handleChangePassword = () => {
+  if (!passwordForm.passwordLama || !passwordForm.passwordBaru || !passwordForm.konfirmasiPassword) {
+    passwordError.value = 'Semua bidang kata sandi wajib diisi.'
+    return
+  }
+  if (passwordForm.passwordBaru.length < 6) {
+    passwordError.value = 'Kata sandi baru minimal 6 karakter.'
+    return
+  }
+  if (passwordForm.passwordBaru !== passwordForm.konfirmasiPassword) {
+    passwordError.value = 'Konfirmasi kata sandi tidak cocok.'
+    return
+  }
+
+  isSavingPassword.value = true
+  setTimeout(() => {
+    isSavingPassword.value = false
+    isChangePasswordModalOpen.value = false
+    showToast('Kata sandi berhasil diperbarui!')
+  }, 600)
+}
+
 const toastMessage = ref('')
 
 const showToast = (msg) => {
@@ -574,23 +616,16 @@ onUnmounted(() => {
               <li class="px-3 py-2 bg-base-200/50 rounded-xl mb-1">
                 <span class="font-bold text-xs text-base-content block">{{ currentApplicant.nama_lengkap }}</span>
                 <span class="font-mono text-[10px] text-primary block">No. Reg: {{ currentApplicant.no_registrasi }}</span>
-                <span class="text-[10px] text-base-content/60 block">{{ currentApplicant.sekolah_tujuan }}</span>
               </li>
               <li>
-                <button type="button" @click="activeMenu = 'lengkapi-data'">
-                  <SquarePen class="w-4 h-4 text-base-content/70" />
-                  <span>Lengkapi Data & Berkas</span>
-                </button>
-              </li>
-              <li>
-                <button type="button" @click="isPrintReceiptOpen = true">
-                  <Printer class="w-4 h-4 text-base-content/70" />
-                  <span>Cetak Tanda Terima</span>
+                <button type="button" class="py-2 flex items-center gap-2" @click="openChangePasswordModal">
+                  <KeyRound class="w-4 h-4 text-base-content/70" />
+                  <span>Ganti Password</span>
                 </button>
               </li>
               <li class="border-t border-base-200 my-1"></li>
               <li>
-                <button type="button" class="text-error hover:bg-error/10 font-semibold" @click="handleLogout">
+                <button type="button" class="py-2 text-error hover:bg-error/10 font-semibold flex items-center gap-2" @click="handleLogout">
                   <LogOut class="w-4 h-4 text-error" />
                   <span>Keluar ke Beranda</span>
                 </button>
@@ -1229,6 +1264,67 @@ onUnmounted(() => {
               <Printer class="w-4 h-4" />
             </template>
             Cetak Tanda Terima
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- ==================== MODAL 4: GANTI PASSWORD ==================== -->
+    <BaseModal
+      v-model="isChangePasswordModalOpen"
+      title="Ganti Kata Sandi Akun"
+      size="sm"
+    >
+      <div class="space-y-4 py-1">
+        <p class="text-xs text-base-content/70">
+          Ubah kata sandi untuk akun santri <strong>{{ currentApplicant.nama_lengkap }}</strong> ({{ currentApplicant.no_registrasi }}).
+        </p>
+
+        <div v-if="passwordError" class="p-3 bg-error/10 border border-error/20 text-error rounded-xl text-xs flex items-center gap-2">
+          <AlertTriangle class="w-4 h-4 shrink-0" />
+          <span>{{ passwordError }}</span>
+        </div>
+
+        <BaseInput
+          v-model="passwordForm.passwordLama"
+          type="password"
+          label="Kata Sandi Saat Ini *"
+          placeholder="Masukkan sandi saat ini"
+          required
+        />
+
+        <BaseInput
+          v-model="passwordForm.passwordBaru"
+          type="password"
+          label="Kata Sandi Baru *"
+          placeholder="Minimal 6 karakter"
+          required
+        />
+
+        <BaseInput
+          v-model="passwordForm.konfirmasiPassword"
+          type="password"
+          label="Konfirmasi Kata Sandi Baru *"
+          placeholder="Ulangi sandi baru"
+          required
+        />
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton variant="ghost" size="sm" :disabled="isSavingPassword" @click="isChangePasswordModalOpen = false">
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            :loading="isSavingPassword"
+            @click="handleChangePassword"
+          >
+            <template #icon-left>
+              <KeyRound class="w-4 h-4" />
+            </template>
+            Simpan Kata Sandi
           </BaseButton>
         </div>
       </template>
