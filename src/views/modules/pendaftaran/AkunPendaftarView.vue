@@ -362,6 +362,12 @@ const confirmDeleteUser = () => {
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
+        <BaseButton variant="outline" size="sm" class="border-primary/40 text-primary hover:bg-primary/10" @click="router.push('/portal-santri')">
+          <template #icon-left>
+            <ExternalLink class="w-4 h-4" />
+          </template>
+          Buka Portal Santri
+        </BaseButton>
         <BaseButton variant="outline" size="sm" @click="exportData">
           <template #icon-left>
             <Download class="w-4 h-4" />

@@ -20,6 +20,13 @@ const routes = [
     meta: { title: 'Formulir Pendaftaran Santri Baru - PP. Qomaruddin', public: true },
   },
   {
+    path: '/pendaftaran/portal-santri',
+    alias: '/portal-santri',
+    name: 'portal-santri',
+    component: () => import('@/views/modules/pendaftaran/PortalSantriView.vue'),
+    meta: { title: 'Portal Akun Calon Santri - PP. Qomaruddin', public: true },
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('@/views/auth/LoginView.vue'),

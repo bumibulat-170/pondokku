@@ -547,6 +547,18 @@ onUnmounted(() => {
           </button>
 
           <BaseButton
+            variant="outline"
+            size="sm"
+            class="hidden lg:inline-flex whitespace-nowrap flex-shrink-0 border-primary/40 text-primary hover:bg-primary/10 gap-1.5 font-semibold"
+            @click="router.push('/portal-santri')"
+          >
+            <template #icon-left>
+              <User class="w-3.5 h-3.5" />
+            </template>
+            Portal Santri
+          </BaseButton>
+
+          <BaseButton
             variant="ghost"
             size="sm"
             class="hidden sm:inline-flex whitespace-nowrap flex-shrink-0 px-2 sm:px-3"
@@ -679,6 +691,19 @@ onUnmounted(() => {
               <UserPlus class="w-4 h-4" />
             </template>
             Daftar Santri Baru Sekarang
+          </BaseButton>
+
+          <BaseButton
+            variant="outline"
+            size="sm"
+            block
+            class="border-primary/40 text-primary font-semibold"
+            @click="router.push('/portal-santri')"
+          >
+            <template #icon-left>
+              <User class="w-4 h-4" />
+            </template>
+            Buka Portal Calon Santri
           </BaseButton>
 
           <BaseButton
