@@ -407,9 +407,9 @@ onUnmounted(() => {
       class="bg-primary text-primary-content text-xs py-1.5 sm:py-2 px-3 sm:px-4 flex items-center justify-between gap-2.5 sm:gap-3 border-b border-primary/20 relative overflow-hidden"
     >
       <div class="flex items-center gap-2 overflow-hidden flex-1 min-w-0 max-w-7xl mx-auto">
-        <BaseBadge variant="neutral" size="xs" class="font-bold tracking-wide uppercase flex-shrink-0 z-10 bg-base-100 text-base-content shadow-xs">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider bg-white text-emerald-950 border border-white/40 shadow-xs flex-shrink-0 z-10 select-none">
           {{ pengumuman?.badge_text || 'INFO RESMI' }}
-        </BaseBadge>
+        </span>
         <div class="marquee-container flex-1 overflow-hidden relative cursor-default select-none min-w-0" title="Sentuh atau tahan kursor untuk menjeda">
           <div class="marquee-track inline-flex items-center whitespace-nowrap">
             <span class="text-xs font-medium pr-10 sm:pr-16">
