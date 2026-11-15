@@ -443,32 +443,6 @@ onUnmounted(() => {
           </ul>
         </div>
       </div>
-
-      <!-- Bottom User Profile Card inside Sidebar (Extended Mode) -->
-      <div
-        v-if="!isCollapsed || isMobileOpen"
-        class="p-3 border-t border-base-300 bg-base-100/50 flex-shrink-0"
-      >
-        <div class="p-2.5 rounded-2xl bg-base-200/60 border border-base-300 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-full overflow-hidden bg-primary/10 shrink-0 ring-1 ring-primary/30">
-              <img :src="userAvatar" :alt="currentApplicant.nama_lengkap" class="w-full h-full object-cover" />
-            </div>
-            <div class="min-w-0">
-              <span class="block text-xs font-bold text-base-content truncate">{{ currentApplicant.nama_lengkap }}</span>
-              <span class="block text-[10px] font-mono text-primary truncate">{{ currentApplicant.no_registrasi }}</span>
-            </div>
-          </div>
-          <button
-            type="button"
-            class="btn btn-ghost btn-circle btn-xs text-base-content/60 hover:text-error hover:bg-error/10"
-            title="Keluar ke Beranda"
-            @click="handleLogout"
-          >
-            <LogOut class="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
     </aside>
 
     <!-- ==================== 2. MAIN CONTENT WRAPPER ==================== -->
@@ -505,7 +479,7 @@ onUnmounted(() => {
 
           <!-- Active Page Header Title / Badge -->
           <div class="hidden sm:flex items-center gap-2 pl-1">
-            <span class="badge badge-ghost border-base-300 font-semibold text-xs py-3 px-3 gap-1.5">
+            <span class="badge badge-ghost border-base-300 font-semibold text-xs py-3.5 px-3.5 gap-2 rounded-full">
               <span class="w-2 h-2 rounded-full bg-primary inline-block"></span>
               Portal Calon Santri SPMB
             </span>
@@ -515,7 +489,7 @@ onUnmounted(() => {
         <!-- Right Section: Actions (Date Badge, Theme Toggle, Notification, User Profile) -->
         <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           <!-- Date Pill Badge (Identical to Admin AppHeader) -->
-          <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-base-200/80 border border-base-300 text-[11px] font-medium text-base-content/70">
+          <div class="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-base-200/80 border border-base-300 text-[11px] font-medium text-base-content/70">
             <Calendar class="w-3.5 h-3.5 text-primary" />
             <span>{{ currentDate }}</span>
           </div>
@@ -537,10 +511,10 @@ onUnmounted(() => {
             <label
               tabindex="0"
               role="button"
-              class="btn btn-ghost btn-sm border border-base-300/60 rounded-xl text-xs gap-1.5 hidden md:inline-flex"
+              class="btn btn-ghost h-9 min-h-0 px-3.5 py-1.5 border border-base-300/70 rounded-full text-xs gap-2 hidden md:inline-flex items-center hover:bg-base-200/80 cursor-pointer"
             >
-              <Users class="w-3.5 h-3.5 text-primary" />
-              <span>Ganti Akun Demo</span>
+              <Users class="w-3.5 h-3.5 text-primary shrink-0" />
+              <span class="font-medium">Ganti Akun Demo</span>
             </label>
             <ul
               tabindex="0"
@@ -569,27 +543,27 @@ onUnmounted(() => {
             <label
               tabindex="0"
               role="button"
-              class="btn btn-ghost btn-sm flex items-center gap-2 pl-1 pr-2 rounded-full border border-base-300/60 hover:bg-base-200/80 transition-all"
+              class="btn btn-ghost h-10 min-h-0 py-1 pl-1.5 pr-3.5 rounded-full border border-base-300/80 hover:bg-base-200/80 hover:border-base-content/20 transition-all flex items-center gap-2.5 cursor-pointer shadow-2xs"
             >
               <!-- Glowing Ring Avatar -->
-              <div class="relative flex items-center justify-center p-0.5 rounded-full bg-gradient-to-tr from-primary to-secondary">
+              <div class="relative flex items-center justify-center p-0.5 rounded-full bg-gradient-to-tr from-primary to-secondary shrink-0">
                 <div class="avatar">
-                  <div class="w-7 h-7 rounded-full ring-2 ring-base-100">
-                    <img :src="userAvatar" :alt="currentApplicant.nama_lengkap" />
+                  <div class="w-7 h-7 rounded-full ring-2 ring-base-100 overflow-hidden">
+                    <img :src="userAvatar" :alt="currentApplicant.nama_lengkap" class="w-full h-full object-cover" />
                   </div>
                 </div>
               </div>
 
-              <!-- Name & Role Label -->
-              <div class="hidden md:flex flex-col text-left">
-                <span class="text-xs font-bold text-base-content leading-tight truncate max-w-[140px]">
+              <!-- Name & Role Label with proper breathing room -->
+              <div class="hidden md:flex flex-col text-left justify-center pr-0.5">
+                <span class="text-xs font-bold text-base-content leading-snug truncate max-w-[160px]">
                   {{ currentApplicant.nama_lengkap }}
                 </span>
-                <span class="text-[10px] font-medium text-primary leading-tight">
+                <span class="text-[10px] font-medium text-primary leading-tight mt-0.5">
                   Calon Santri
                 </span>
               </div>
-              <ChevronDown class="w-3.5 h-3.5 text-base-content/50" />
+              <ChevronDown class="w-3.5 h-3.5 text-base-content/50 shrink-0" />
             </label>
 
             <!-- Menu Content -->
