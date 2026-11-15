@@ -27,6 +27,8 @@ import {
   Menu,
   X,
   ChevronDown,
+  ChevronRight,
+  ChevronLeft,
   User,
   ShieldCheck,
   Check,
@@ -46,6 +48,14 @@ import {
   School,
   AlertTriangle,
   KeyRound,
+  Trophy,
+  Award,
+  Plus,
+  Trash2,
+  Info,
+  MapPin,
+  GraduationCap,
+  BookOpen,
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -80,47 +90,110 @@ const currentDate = computed(() => {
 // Active Menu Navigation: 'beranda' | 'lengkapi-data' | 'pengumuman'
 const activeMenu = ref('beranda')
 
-// Subtab for Lengkapi Data: 'berkas' | 'identitas' | 'alamat' | 'wali'
-const activeLengkapiSubtab = ref('berkas')
+// Subtab for Lengkapi Data: 'santri' | 'orangtua' | 'prestasi' | 'registrasi' | 'berkas'
+const activeLengkapiSubtab = ref('santri')
 
-// Mock Registered Applicant Data
+// Mock Registered Applicant Data (Unified with Buku Induk Schema)
 const currentApplicant = reactive({
   id: 'reg-2026-001',
   nama_lengkap: 'Afanin Huriyah Huwaida',
   no_registrasi: 'REG2026001',
-  nik: '3525106606130002',
-  nisn: '3130003981',
-  nomor_kk: '3525100207130011',
+  nik: '3525104404150001',
+  nisn: '0159627796',
+  nomor_kk: '3525101007140002',
   jenis_kelamin: 'P',
   tempat_lahir: 'Gresik',
-  tanggal_lahir: '26/06/2013',
-  anak_ke: 1,
+  tanggal_lahir: '2015-04-24',
+  anak_ke: 2,
+  jumlah_saudara: 2,
   riwayat_sakit: 'TIDAK ADA',
+  no_whatsapp: '081217629545',
+  kewarganegaraan: 'Indonesia (WNI)',
+  negara: 'Indonesia',
+  tempat_tinggal: 'Bersama Orang Tua',
+  transportasi: 'Mobil Pribadi',
 
-  alamat: 'Jl. Raya Sampurnan No. 24 RT 02 RW 01',
-  rt: '02',
-  rw: '01',
-  dusun: 'Sampurnan',
-  desa: 'Bungah',
-  kecamatan: 'Bungah',
+  // Domisili
+  alamat: 'Perum GSR blok D2/16 RT 02 RW 24',
+  rt: '2',
+  rw: '24',
+  dusun: 'Suci',
+  desa: 'Suci',
+  kecamatan: 'Manyar',
   kabupaten: 'Gresik',
   provinsi: 'Jawa Timur',
   kode_pos: '61151',
 
-  sekolah_asal: 'SD NU Nurul Ishlah',
+  // Asal Sekolah
+  sekolah_asal_kategori: 'Lainnya',
+  sekolah_asal: 'UPT SDN 47 GRESIK',
   tahun_lulus: '2026',
+
+  // Data Orang Tua: Ayah
+  nama_ayah: 'Mashuri',
+  nik_ayah: '3517070406750003',
+  tempat_lahir_ayah: 'Jombang',
+  tanggal_lahir_ayah: '1975-06-04',
+  telepon_ayah: '081217629545',
+  status_ayah: 'Masih Hidup',
+  pendidikan_ayah: 'SMA Sederajat',
+  pekerjaan_ayah: 'Karyawan Swasta',
+  penghasilan_ayah: 'Rp. 2.000.000 - Rp. 4.999.999',
+
+  // Data Orang Tua: Ibu
+  nama_ibu: 'Nur Qomariah',
+  nik_ibu: '3517077005820005',
+  tempat_lahir_ibu: 'Sidoarjo',
+  tanggal_lahir_ibu: '1982-05-30',
+  telepon_ibu: '089676058662',
+  status_ibu: 'Masih Hidup',
+  pendidikan_ibu: 'SMA Sederajat',
+  pekerjaan_ibu: 'Tidak Bekerja',
+  penghasilan_ibu: 'Tidak Berpenghasilan',
+
+  // Wali
+  status_wali: 'Sama dengan orang tua',
+  nama_wali: '',
+  nik_wali: '',
+  telepon_wali: '081217629545',
+  pekerjaan_wali: '',
+  email_wali: 'afanin.huwaida@gmail.com',
+
+  // Prestasi (array dinamis)
+  prestasi: [
+    {
+      id: 1,
+      jenis: 'Lain-lain',
+      tingkat: 'Kabupaten',
+      nama: 'JUARA 1 LOMBA HAFALAN DOA KATEGORI SD KELAS ATAS',
+      tahun: '2022',
+      penyelenggara: 'RAMAYANA GRESIK',
+    },
+    {
+      id: 2,
+      jenis: 'Lain-lain',
+      tingkat: 'Kabupaten',
+      nama: 'JUARA 2 LOMBA HAFALAN QS. PENDEK KATEGORI SD',
+      tahun: '2024',
+      penyelenggara: 'STAR GEMILANG EVENT ORGANIZER',
+    },
+    {
+      id: 3,
+      jenis: 'Sains',
+      tingkat: 'Provinsi',
+      nama: 'JUARA HARAPAN 1 OLIMPIADE SAINS KATEGORI SD',
+      tahun: '2023',
+      penyelenggara: 'STAR GEMILANG EVENT ORGANIZER',
+    },
+  ],
+
+  // Registrasi & Pilihan
+  jenis_pendaftaran: 'Siswa Baru',
   sekolah_tujuan: "MTs Assa'adah II",
   gelombang: 'Gelombang Inden 2027/2028',
-
-  nama_ayah: 'Pujianto',
-  nik_ayah: '3525102605870001',
-  pekerjaan_ayah: 'Wiraswasta',
-  nama_ibu: 'Siti Anisa Sari',
-  nik_ibu: '3525146604830001',
-  pekerjaan_ibu: 'Ibu Rumah Tangga',
-  nama_wali: 'Pujianto',
-  telepon_wali: '083830250483',
-  email_wali: 'afanin.huwaida@gmail.com',
+  status_mondok: 'Mondok (Santri Mukim)',
+  hafalan_quran: 'Ya',
+  jumlah_juz: '2',
 
   status_pendaftaran: 'DITERIMA', // 'DITERIMA' | 'MENUNGGU'
   status_isian: {
@@ -135,7 +208,7 @@ const currentApplicant = reactive({
       no: 1,
       name: 'Kartu Keluarga (KK)',
       category: 'Dokumen Kependudukan',
-      fileName: 'KK_3525100207130011.pdf',
+      fileName: 'KK_3525101007140002.pdf',
       format: 'PDF (840 KB)',
       status: 'Terunggah',
       isUploaded: true,
@@ -145,7 +218,7 @@ const currentApplicant = reactive({
       no: 2,
       name: 'Akta Kelahiran Calon Santri',
       category: 'Dokumen Kependudukan',
-      fileName: 'AKTA_Afanin_Huriyah.pdf',
+      fileName: 'AKTA_Afanin_Huriyah_Huwaida.pdf',
       format: 'PDF (1.1 MB)',
       status: 'Terunggah',
       isUploaded: true,
@@ -155,7 +228,7 @@ const currentApplicant = reactive({
       no: 3,
       name: 'Ijazah / Surat Keterangan Lulus (SKL)',
       category: 'Dokumen Akademik Asal',
-      fileName: 'SKL_SD_NU_Nurul_Ishlah.pdf',
+      fileName: 'SKL_UPT_SDN_47_GRESIK.pdf',
       format: 'PDF (650 KB)',
       status: 'Terunggah',
       isUploaded: true,
@@ -165,7 +238,7 @@ const currentApplicant = reactive({
       no: 4,
       name: 'Pas Foto 3×4 Calon Santri',
       category: 'Foto Formal Berwarna',
-      fileName: 'FOTO_3525106606130002.jpg',
+      fileName: 'FOTO_3525104404150001.jpg',
       format: 'JPG (420 KB)',
       status: 'Terunggah',
       isUploaded: true,
@@ -175,7 +248,7 @@ const currentApplicant = reactive({
       no: 5,
       name: 'Bukti Pembayaran & Formulir Online',
       category: 'Arsip Pendaftaran',
-      fileName: 'Formulir_Resmi_SPMB.pdf',
+      fileName: 'Formulir_Resmi_SPMB_2026.pdf',
       format: 'URL / PDF (Google Drive Dokumen)',
       status: 'Terunggah',
       isUploaded: true,
@@ -318,9 +391,72 @@ const handleUploadFile = () => {
   }, 200)
 }
 
+// Prestasi Handlers
+const addPrestasi = () => {
+  currentApplicant.prestasi.push({
+    id: Date.now(),
+    jenis: 'Sains',
+    tingkat: 'Kabupaten',
+    nama: '',
+    tahun: new Date().getFullYear().toString(),
+    penyelenggara: '',
+  })
+}
+
+const removePrestasi = (idx) => {
+  currentApplicant.prestasi.splice(idx, 1)
+}
+
 const handleSaveData = () => {
-  showToast('Perubahan data formulir pendaftaran berhasil disimpan.')
-  activeMenu.value = 'beranda'
+  // Update status isian
+  currentApplicant.status_isian.terisi = 39
+  currentApplicant.status_isian.persen = 100
+
+  // Local sync payload for Buku Induk
+  try {
+    const syncData = {
+      no_registrasi: currentApplicant.no_registrasi,
+      nisn: currentApplicant.nisn,
+      nik: currentApplicant.nik,
+      nomor_kk: currentApplicant.nomor_kk,
+      nama_lengkap: currentApplicant.nama_lengkap,
+      jenis_kelamin: currentApplicant.jenis_kelamin,
+      tempat_lahir: currentApplicant.tempat_lahir,
+      tanggal_lahir: currentApplicant.tanggal_lahir,
+      anak_ke: currentApplicant.anak_ke,
+      jumlah_saudara: currentApplicant.jumlah_saudara,
+      no_whatsapp: currentApplicant.no_whatsapp,
+      alamat: currentApplicant.alamat,
+      rt: currentApplicant.rt,
+      rw: currentApplicant.rw,
+      dusun: currentApplicant.dusun,
+      desa: currentApplicant.desa,
+      kecamatan: currentApplicant.kecamatan,
+      kabupaten: currentApplicant.kabupaten,
+      provinsi: currentApplicant.provinsi,
+      kode_pos: currentApplicant.kode_pos,
+      sekolah_asal: currentApplicant.sekolah_asal,
+      sekolah_tujuan: currentApplicant.sekolah_tujuan,
+      nama_ayah: currentApplicant.nama_ayah,
+      nik_ayah: currentApplicant.nik_ayah,
+      pekerjaan_ayah: currentApplicant.pekerjaan_ayah,
+      pendidikan_ayah: currentApplicant.pendidikan_ayah,
+      nama_ibu: currentApplicant.nama_ibu,
+      nik_ibu: currentApplicant.nik_ibu,
+      pekerjaan_ibu: currentApplicant.pekerjaan_ibu,
+      pendidikan_ibu: currentApplicant.pendidikan_ibu,
+      nama_wali: currentApplicant.status_wali === 'Sama dengan orang tua' ? currentApplicant.nama_ayah : currentApplicant.nama_wali,
+      prestasi: currentApplicant.prestasi,
+      hafalan_quran: currentApplicant.hafalan_quran,
+      jumlah_juz: currentApplicant.jumlah_juz,
+      updated_at: new Date().toISOString(),
+    }
+    localStorage.setItem('sync_spmb_buku_induk', JSON.stringify(syncData))
+  } catch (e) {
+    console.warn('Failed to sync to localStorage:', e)
+  }
+
+  showToast('Data formulir pendaftaran berhasil disimpan dan disinkronkan ke Buku Induk!')
 }
 
 const handleLogout = () => {
@@ -458,7 +594,7 @@ onUnmounted(() => {
                     : 'text-base-content/75 hover:bg-base-200 hover:text-base-content'
                 ]"
                 :title="isCollapsed ? 'Lengkapi Data & Berkas' : ''"
-                @click="activeMenu = 'lengkapi-data'; closeMobile()"
+                @click="activeMenu = 'lengkapi-data'; activeLengkapiSubtab = 'santri'; closeMobile()"
               >
                 <FileCheck2 class="w-4 h-4 shrink-0 transition-transform group-hover:scale-110" />
                 <span v-if="!isCollapsed || isMobileOpen" class="truncate">Lengkapi Data</span>
@@ -746,7 +882,7 @@ onUnmounted(() => {
                   variant="primary"
                   size="sm"
                   class="font-semibold shadow-xs"
-                  @click="activeMenu = 'lengkapi-data'"
+                  @click="activeMenu = 'lengkapi-data'; activeLengkapiSubtab = 'santri'"
                 >
                   <template #icon-left>
                     <SquarePen class="w-4 h-4" />
@@ -792,43 +928,730 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <!-- Subtab Navigation (Standard Admin Tabs) -->
-          <div class="tabs tabs-boxed bg-base-100 border border-base-300 p-1.5 rounded-2xl gap-1">
+          <!-- ==================== PETUNJUK PENGISIAN (MATCHING USER SCREENSHOT) ==================== -->
+          <BaseCard class="border-l-4 border-l-primary bg-primary/5 shadow-2xs">
+            <div class="space-y-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-primary text-primary-content flex items-center justify-center shrink-0">
+                  <Info class="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 class="font-bold text-sm sm:text-base text-base-content">Petunjuk Pengisian</h3>
+                  <p class="text-[11px] text-base-content/60">Panduan pengisian formulir pendaftaran santri baru</p>
+                </div>
+              </div>
+              <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-base-content/85 pl-1 leading-relaxed">
+                <li>
+                  Silahkan isi data yang ada pada form di bawah per bagian, setelah itu tekan tombol
+                  <span class="font-bold text-primary">Lanjutkan</span>.
+                </li>
+                <li>
+                  Isian yang ada tanda bintang merah (<span class="text-error font-bold">*</span>) wajib diisi.
+                </li>
+                <li>
+                  Setelah selesai mengisi data, silahkan tekan tombol
+                  <span class="font-bold text-success">Simpan</span> yang ada pada bagian akhir form.
+                </li>
+                <li>
+                  Jika sudah selesai mengisi data, silahkan cetak tanda terima formulir dengan menekan tombol
+                  <span class="font-bold text-primary">Cetak Tanda Terima</span> di bagian paling bawah.
+                </li>
+              </ol>
+            </div>
+          </BaseCard>
+
+          <!-- ==================== SUBTAB NAVIGATION (5 TABS) ==================== -->
+          <div class="tabs tabs-boxed bg-base-100 border border-base-300 p-1.5 rounded-2xl flex flex-wrap gap-1 shadow-2xs">
+            <button
+              type="button"
+              :class="['tab rounded-xl font-medium text-xs sm:text-sm transition-all gap-1.5', activeLengkapiSubtab === 'santri' ? 'tab-active bg-primary text-primary-content font-bold shadow-xs' : 'text-base-content/70']"
+              @click="activeLengkapiSubtab = 'santri'"
+            >
+              <User class="w-4 h-4" />
+              <span>Data Santri & Domisili</span>
+            </button>
+            <button
+              type="button"
+              :class="['tab rounded-xl font-medium text-xs sm:text-sm transition-all gap-1.5', activeLengkapiSubtab === 'orangtua' ? 'tab-active bg-primary text-primary-content font-bold shadow-xs' : 'text-base-content/70']"
+              @click="activeLengkapiSubtab = 'orangtua'"
+            >
+              <Users class="w-4 h-4" />
+              <span>Data Orang Tua & Wali</span>
+            </button>
+            <button
+              type="button"
+              :class="['tab rounded-xl font-medium text-xs sm:text-sm transition-all gap-1.5', activeLengkapiSubtab === 'prestasi' ? 'tab-active bg-primary text-primary-content font-bold shadow-xs' : 'text-base-content/70']"
+              @click="activeLengkapiSubtab = 'prestasi'"
+            >
+              <Trophy class="w-4 h-4" />
+              <span>Prestasi</span>
+            </button>
+            <button
+              type="button"
+              :class="['tab rounded-xl font-medium text-xs sm:text-sm transition-all gap-1.5', activeLengkapiSubtab === 'registrasi' ? 'tab-active bg-primary text-primary-content font-bold shadow-xs' : 'text-base-content/70']"
+              @click="activeLengkapiSubtab = 'registrasi'"
+            >
+              <GraduationCap class="w-4 h-4" />
+              <span>Data Registrasi</span>
+            </button>
             <button
               type="button"
               :class="['tab rounded-xl font-medium text-xs sm:text-sm transition-all gap-1.5', activeLengkapiSubtab === 'berkas' ? 'tab-active bg-primary text-primary-content font-bold shadow-xs' : 'text-base-content/70']"
               @click="activeLengkapiSubtab = 'berkas'"
             >
               <FolderCheck class="w-4 h-4" />
-              <span>Berkas Dokumen Digital</span>
-            </button>
-            <button
-              type="button"
-              :class="['tab rounded-xl font-medium text-xs sm:text-sm transition-all gap-1.5', activeLengkapiSubtab === 'identitas' ? 'tab-active bg-primary text-primary-content font-bold shadow-xs' : 'text-base-content/70']"
-              @click="activeLengkapiSubtab = 'identitas'"
-            >
-              <User class="w-4 h-4" />
-              <span>Identitas Santri</span>
-            </button>
-            <button
-              type="button"
-              :class="['tab rounded-xl font-medium text-xs sm:text-sm transition-all gap-1.5', activeLengkapiSubtab === 'alamat' ? 'tab-active bg-primary text-primary-content font-bold shadow-xs' : 'text-base-content/70']"
-              @click="activeLengkapiSubtab = 'alamat'"
-            >
-              <Building class="w-4 h-4" />
-              <span>Alamat & Domisili</span>
-            </button>
-            <button
-              type="button"
-              :class="['tab rounded-xl font-medium text-xs sm:text-sm transition-all gap-1.5', activeLengkapiSubtab === 'wali' ? 'tab-active bg-primary text-primary-content font-bold shadow-xs' : 'text-base-content/70']"
-              @click="activeLengkapiSubtab = 'wali'"
-            >
-              <Users class="w-4 h-4" />
-              <span>Orang Tua & Wali</span>
+              <span>Berkas Persyaratan</span>
             </button>
           </div>
 
-          <!-- SUBTAB 1: TABEL BERKAS PERSYARATAN DIGITAL (MATCHING USER SCREENSHOT) -->
+          <!-- ==================== TAB 1: DATA SANTRI & DOMISILI ==================== -->
+          <div v-show="activeLengkapiSubtab === 'santri'">
+            <BaseCard title="Data Calon Santri & Domisili">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 py-2">
+                <!-- Kolom Kiri -->
+                <div class="space-y-4">
+                  <BaseInput
+                    v-model="currentApplicant.nama_lengkap"
+                    label="Nama Lengkap *"
+                    placeholder="Nama lengkap sesuai KK / Akta"
+                    required
+                  />
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <BaseInput
+                      v-model="currentApplicant.tempat_lahir"
+                      label="Tempat Lahir *"
+                      placeholder="Kota kelahiran"
+                      required
+                    />
+                    <BaseInput
+                      v-model="currentApplicant.tanggal_lahir"
+                      type="date"
+                      label="Tanggal Lahir *"
+                      required
+                    />
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <BaseInput
+                      v-model="currentApplicant.nisn"
+                      label="NISN *"
+                      placeholder="10 digit nomor NISN"
+                      required
+                    />
+                    <BaseSelect
+                      v-model="currentApplicant.jenis_kelamin"
+                      label="Jenis Kelamin *"
+                      :options="[
+                        { label: 'Perempuan (PI)', value: 'P' },
+                        { label: 'Laki-laki (PA)', value: 'L' }
+                      ]"
+                    />
+                  </div>
+
+                  <BaseInput
+                    v-model="currentApplicant.nik"
+                    label="NIK *"
+                    placeholder="16 digit NIK Santri"
+                    required
+                  />
+
+                  <BaseInput
+                    v-model="currentApplicant.nomor_kk"
+                    label="No KK *"
+                    placeholder="16 digit Nomor Kartu Keluarga"
+                    required
+                  />
+
+                  <BaseInput
+                    v-model="currentApplicant.alamat"
+                    label="Alamat Lengkap *"
+                    placeholder="Perum GSR blok D2/16 RT 02 RW 24 Suci, Manyar, Gresik"
+                    required
+                  />
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <BaseSelect
+                      v-model="currentApplicant.sekolah_asal_kategori"
+                      label="Sekolah Asal *"
+                      :options="[
+                        { label: 'Lainnya', value: 'Lainnya' },
+                        { label: 'SD Negeri', value: 'SD Negeri' },
+                        { label: 'MI (Madrasah Ibtidaiyah)', value: 'MI' },
+                        { label: 'SD Swasta', value: 'SD Swasta' }
+                      ]"
+                    />
+                    <BaseInput
+                      v-model="currentApplicant.sekolah_asal"
+                      label="Nama Sekolah Asal (Lainnya) *"
+                      placeholder="UPT SDN 47 GRESIK"
+                      required
+                    />
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-3">
+                    <BaseInput v-model="currentApplicant.rt" label="RT *" placeholder="2" required />
+                    <BaseInput v-model="currentApplicant.rw" label="RW *" placeholder="24" required />
+                    <BaseInput v-model="currentApplicant.dusun" label="Dusun *" placeholder="Suci" required />
+                  </div>
+                </div>
+
+                <!-- Kolom Kanan -->
+                <div class="space-y-4">
+                  <BaseInput
+                    v-model="currentApplicant.desa"
+                    label="Kelurahan *"
+                    placeholder="Suci"
+                    required
+                  />
+
+                  <BaseInput
+                    v-model="currentApplicant.kecamatan"
+                    label="Kecamatan *"
+                    placeholder="Manyar"
+                    required
+                  />
+
+                  <BaseInput
+                    v-model="currentApplicant.kode_pos"
+                    label="Kode Pos *"
+                    placeholder="61151"
+                    required
+                  />
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <BaseSelect
+                      v-model="currentApplicant.kewarganegaraan"
+                      label="Kewarganegaraan *"
+                      :options="[
+                        { label: 'Indonesia (WNI)', value: 'Indonesia (WNI)' },
+                        { label: 'WNA (Asing)', value: 'WNA' }
+                      ]"
+                    />
+                    <BaseInput
+                      v-model="currentApplicant.negara"
+                      label="Nama Negara"
+                      placeholder="Indonesia"
+                    />
+                  </div>
+
+                  <BaseSelect
+                    v-model="currentApplicant.tempat_tinggal"
+                    label="Tempat Tinggal *"
+                    :options="[
+                      { label: 'Bersama Orang Tua', value: 'Bersama Orang Tua' },
+                      { label: 'Pesantren / Asrama', value: 'Pesantren / Asrama' },
+                      { label: 'Wali / Saudara', value: 'Wali / Saudara' },
+                      { label: 'Kost / Mandiri', value: 'Kost / Mandiri' }
+                    ]"
+                  />
+
+                  <BaseSelect
+                    v-model="currentApplicant.transportasi"
+                    label="Moda Transportasi *"
+                    :options="[
+                      { label: 'Mobil Pribadi', value: 'Mobil Pribadi' },
+                      { label: 'Sepeda Motor', value: 'Sepeda Motor' },
+                      { label: 'Jalan Kaki', value: 'Jalan Kaki' },
+                      { label: 'Angkutan Umum / Bus Jemputan', value: 'Angkutan Umum' },
+                      { label: 'Sepeda Onthel', value: 'Sepeda Onthel' }
+                    ]"
+                  />
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <BaseInput
+                      v-model="currentApplicant.anak_ke"
+                      type="number"
+                      label="Anak Keberapa *"
+                      min="1"
+                      required
+                    />
+                    <BaseInput
+                      v-model="currentApplicant.jumlah_saudara"
+                      type="number"
+                      label="Jumlah Saudara Kandung *"
+                      min="0"
+                      required
+                    />
+                  </div>
+
+                  <BaseInput
+                    v-model="currentApplicant.no_whatsapp"
+                    label="Nomor WhatsApp *"
+                    placeholder="6281217629545"
+                    required
+                  />
+                </div>
+              </div>
+
+              <template #footer>
+                <div class="flex justify-end gap-2">
+                  <BaseButton variant="primary" size="sm" @click="activeLengkapiSubtab = 'orangtua'">
+                    <span>Lanjutkan</span>
+                    <template #icon-right>
+                      <ChevronRight class="w-4 h-4" />
+                    </template>
+                  </BaseButton>
+                </div>
+              </template>
+            </BaseCard>
+          </div>
+
+          <!-- ==================== TAB 2: DATA ORANG TUA & WALI ==================== -->
+          <div v-show="activeLengkapiSubtab === 'orangtua'">
+            <BaseCard title="Data Orang Tua">
+              <div class="space-y-6 py-2">
+                <!-- Data Ayah Kandung -->
+                <div>
+                  <div class="flex items-center gap-2 mb-3 pb-2 border-b border-base-300">
+                    <span class="badge badge-primary font-bold">1</span>
+                    <h4 class="font-bold text-sm text-base-content">Data Ayah Kandung</h4>
+                  </div>
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                      <BaseInput
+                        v-model="currentApplicant.nama_ayah"
+                        label="Nama Ayah Kandung *"
+                        placeholder="Mashuri"
+                        required
+                      />
+                      <BaseInput
+                        v-model="currentApplicant.nik_ayah"
+                        label="NIK Ayah *"
+                        placeholder="3517070406750003"
+                        required
+                      />
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <BaseInput
+                          v-model="currentApplicant.tempat_lahir_ayah"
+                          label="Tempat Lahir *"
+                          placeholder="Jombang"
+                          required
+                        />
+                        <BaseInput
+                          v-model="currentApplicant.tanggal_lahir_ayah"
+                          type="date"
+                          label="Tanggal Lahir *"
+                          required
+                        />
+                      </div>
+                      <BaseInput
+                        v-model="currentApplicant.telepon_ayah"
+                        label="Nomor Hp *"
+                        placeholder="081217629545"
+                        required
+                      />
+                    </div>
+                    <div class="space-y-4">
+                      <BaseSelect
+                        v-model="currentApplicant.status_ayah"
+                        label="Status Ayah Kandung *"
+                        :options="[
+                          { label: 'Masih Hidup', value: 'Masih Hidup' },
+                          { label: 'Meninggal', value: 'Meninggal' }
+                        ]"
+                      />
+                      <BaseSelect
+                        v-model="currentApplicant.pendidikan_ayah"
+                        label="Pendidikan *"
+                        :options="[
+                          { label: 'SD / Sederajat', value: 'SD / Sederajat' },
+                          { label: 'SMP / Sederajat', value: 'SMP / Sederajat' },
+                          { label: 'SMA Sederajat', value: 'SMA Sederajat' },
+                          { label: 'D3', value: 'D3' },
+                          { label: 'S1', value: 'S1' },
+                          { label: 'S2', value: 'S2' },
+                          { label: 'S3', value: 'S3' },
+                          { label: 'Tidak Bersekolah', value: 'Tidak Bersekolah' }
+                        ]"
+                      />
+                      <BaseSelect
+                        v-model="currentApplicant.pekerjaan_ayah"
+                        label="Pekerjaan *"
+                        :options="[
+                          { label: 'Karyawan Swasta', value: 'Karyawan Swasta' },
+                          { label: 'PNS / ASN', value: 'PNS' },
+                          { label: 'Wiraswasta', value: 'Wiraswasta' },
+                          { label: 'Petani / Peternak', value: 'Petani' },
+                          { label: 'Buruh', value: 'Buruh' },
+                          { label: 'Guru / Dosen', value: 'Guru' },
+                          { label: 'TNI / Polri', value: 'TNI/Polri' },
+                          { label: 'Lainnya', value: 'Lainnya' }
+                        ]"
+                      />
+                      <BaseSelect
+                        v-model="currentApplicant.penghasilan_ayah"
+                        label="Penghasilan Bulanan *"
+                        :options="[
+                          { label: '< Rp. 1.000.000', value: '< Rp. 1.000.000' },
+                          { label: 'Rp. 1.000.000 - Rp. 1.999.999', value: 'Rp. 1.000.000 - Rp. 1.999.999' },
+                          { label: 'Rp. 2.000.000 - Rp. 4.999.999', value: 'Rp. 2.000.000 - Rp. 4.999.999' },
+                          { label: 'Rp. 5.000.000 - Rp. 9.999.999', value: 'Rp. 5.000.000 - Rp. 9.999.999' },
+                          { label: '>= Rp. 10.000.000', value: '>= Rp. 10.000.000' },
+                          { label: 'Tidak Berpenghasilan', value: 'Tidak Berpenghasilan' }
+                        ]"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Data Ibu Kandung -->
+                <div class="pt-4 border-t border-base-300">
+                  <div class="flex items-center gap-2 mb-3 pb-2 border-b border-base-300">
+                    <span class="badge badge-primary font-bold">2</span>
+                    <h4 class="font-bold text-sm text-base-content">Data Ibu Kandung</h4>
+                  </div>
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                      <BaseInput
+                        v-model="currentApplicant.nama_ibu"
+                        label="Nama Ibu Kandung *"
+                        placeholder="Nur Qomariah"
+                        required
+                      />
+                      <BaseInput
+                        v-model="currentApplicant.nik_ibu"
+                        label="NIK Ibu *"
+                        placeholder="3517077005820005"
+                        required
+                      />
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <BaseInput
+                          v-model="currentApplicant.tempat_lahir_ibu"
+                          label="Tempat Lahir *"
+                          placeholder="Sidoarjo"
+                          required
+                        />
+                        <BaseInput
+                          v-model="currentApplicant.tanggal_lahir_ibu"
+                          type="date"
+                          label="Tanggal Lahir *"
+                          required
+                        />
+                      </div>
+                      <BaseInput
+                        v-model="currentApplicant.telepon_ibu"
+                        label="Nomor Hp *"
+                        placeholder="089676058662"
+                        required
+                      />
+                    </div>
+                    <div class="space-y-4">
+                      <BaseSelect
+                        v-model="currentApplicant.status_ibu"
+                        label="Status Ibu Kandung *"
+                        :options="[
+                          { label: 'Masih Hidup', value: 'Masih Hidup' },
+                          { label: 'Meninggal', value: 'Meninggal' }
+                        ]"
+                      />
+                      <BaseSelect
+                        v-model="currentApplicant.pendidikan_ibu"
+                        label="Pendidikan *"
+                        :options="[
+                          { label: 'SD / Sederajat', value: 'SD / Sederajat' },
+                          { label: 'SMP / Sederajat', value: 'SMP / Sederajat' },
+                          { label: 'SMA Sederajat', value: 'SMA Sederajat' },
+                          { label: 'D3', value: 'D3' },
+                          { label: 'S1', value: 'S1' },
+                          { label: 'S2', value: 'S2' },
+                          { label: 'S3', value: 'S3' },
+                          { label: 'Tidak Bersekolah', value: 'Tidak Bersekolah' }
+                        ]"
+                      />
+                      <BaseSelect
+                        v-model="currentApplicant.pekerjaan_ibu"
+                        label="Pekerjaan *"
+                        :options="[
+                          { label: 'Tidak Bekerja', value: 'Tidak Bekerja' },
+                          { label: 'Ibu Rumah Tangga', value: 'Ibu Rumah Tangga' },
+                          { label: 'Karyawan Swasta', value: 'Karyawan Swasta' },
+                          { label: 'PNS / ASN', value: 'PNS' },
+                          { label: 'Wiraswasta', value: 'Wiraswasta' },
+                          { label: 'Guru / Dosen', value: 'Guru' },
+                          { label: 'Lainnya', value: 'Lainnya' }
+                        ]"
+                      />
+                      <BaseSelect
+                        v-model="currentApplicant.penghasilan_ibu"
+                        label="Penghasilan Bulanan *"
+                        :options="[
+                          { label: 'Tidak Berpenghasilan', value: 'Tidak Berpenghasilan' },
+                          { label: '< Rp. 1.000.000', value: '< Rp. 1.000.000' },
+                          { label: 'Rp. 1.000.000 - Rp. 1.999.999', value: 'Rp. 1.000.000 - Rp. 1.999.999' },
+                          { label: 'Rp. 2.000.000 - Rp. 4.999.999', value: 'Rp. 2.000.000 - Rp. 4.999.999' },
+                          { label: '>= Rp. 5.000.000', value: '>= Rp. 5.000.000' }
+                        ]"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Data Wali -->
+                <div class="pt-4 border-t border-base-300">
+                  <div class="flex items-center gap-2 mb-3 pb-2 border-b border-base-300">
+                    <span class="badge badge-primary font-bold">3</span>
+                    <h4 class="font-bold text-sm text-base-content">Data Wali</h4>
+                  </div>
+                  <div class="space-y-4">
+                    <BaseSelect
+                      v-model="currentApplicant.status_wali"
+                      label="Punya Wali? *"
+                      :options="[
+                        { label: 'Sama dengan orang tua', value: 'Sama dengan orang tua' },
+                        { label: 'Ya (Ada Wali Khusus)', value: 'Ada Wali Khusus' },
+                        { label: 'Tidak Ada Wali', value: 'Tidak Ada Wali' }
+                      ]"
+                    />
+
+                    <div
+                      v-if="currentApplicant.status_wali === 'Ada Wali Khusus'"
+                      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4 bg-base-200/50 rounded-2xl border border-base-300 mt-2"
+                    >
+                      <BaseInput v-model="currentApplicant.nama_wali" label="Nama Lengkap Wali" />
+                      <BaseInput v-model="currentApplicant.nik_wali" label="NIK Wali" />
+                      <BaseInput v-model="currentApplicant.telepon_wali" label="No. WhatsApp Wali" />
+                      <BaseInput v-model="currentApplicant.pekerjaan_wali" label="Pekerjaan Wali" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <template #footer>
+                <div class="flex justify-between items-center w-full">
+                  <BaseButton variant="ghost" size="sm" @click="activeLengkapiSubtab = 'santri'">
+                    <template #icon-left>
+                      <ChevronLeft class="w-4 h-4" />
+                    </template>
+                    <span>Kembali</span>
+                  </BaseButton>
+                  <BaseButton variant="primary" size="sm" @click="activeLengkapiSubtab = 'prestasi'">
+                    <span>Lanjutkan</span>
+                    <template #icon-right>
+                      <ChevronRight class="w-4 h-4" />
+                    </template>
+                  </BaseButton>
+                </div>
+              </template>
+            </BaseCard>
+          </div>
+
+          <!-- ==================== TAB 3: PRESTASI ==================== -->
+          <div v-show="activeLengkapiSubtab === 'prestasi'">
+            <BaseCard title="Prestasi">
+              <div class="space-y-4 py-2">
+                <p class="text-xs text-base-content/75 italic">
+                  *Isi data jika punya, jika tidak maka bisa dikosongkan saja
+                </p>
+
+                <!-- Tabel Dinamis Prestasi -->
+                <div class="overflow-x-auto rounded-xl border border-base-300">
+                  <table class="table w-full text-xs">
+                    <thead class="bg-base-200/90 text-base-content text-[11px] uppercase font-bold border-b border-base-300">
+                      <tr>
+                        <th class="w-10 text-center">#</th>
+                        <th class="min-w-[130px]">Jenis</th>
+                        <th class="min-w-[130px]">Tingkat</th>
+                        <th class="min-w-[260px]">Nama</th>
+                        <th class="min-w-[90px]">Tahun</th>
+                        <th class="min-w-[190px]">Penyelenggara</th>
+                        <th class="w-12 text-center">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-base-200">
+                      <tr v-for="(item, idx) in currentApplicant.prestasi" :key="item.id || idx" class="hover:bg-base-200/40">
+                        <td class="text-center font-bold text-base-content/60">{{ idx + 1 }}</td>
+                        <td>
+                          <select v-model="item.jenis" class="select select-bordered select-xs w-full rounded-lg">
+                            <option value="Sains">Sains</option>
+                            <option value="Keagamaan">Keagamaan</option>
+                            <option value="Olahraga">Olahraga</option>
+                            <option value="Seni & Budaya">Seni & Budaya</option>
+                            <option value="Bahasa">Bahasa</option>
+                            <option value="Lain-lain">Lain-lain</option>
+                          </select>
+                        </td>
+                        <td>
+                          <select v-model="item.tingkat" class="select select-bordered select-xs w-full rounded-lg">
+                            <option value="Kecamatan">Kecamatan</option>
+                            <option value="Kabupaten">Kabupaten</option>
+                            <option value="Provinsi">Provinsi</option>
+                            <option value="Nasional">Nasional</option>
+                            <option value="Internasional">Internasional</option>
+                          </select>
+                        </td>
+                        <td>
+                          <input
+                            v-model="item.nama"
+                            type="text"
+                            class="input input-bordered input-xs w-full rounded-lg"
+                            placeholder="Nama prestasi / kejuaraan"
+                          />
+                        </td>
+                        <td>
+                          <input
+                            v-model="item.tahun"
+                            type="text"
+                            class="input input-bordered input-xs w-full rounded-lg text-center"
+                            placeholder="2024"
+                          />
+                        </td>
+                        <td>
+                          <input
+                            v-model="item.penyelenggara"
+                            type="text"
+                            class="input input-bordered input-xs w-full rounded-lg"
+                            placeholder="Penyelenggara kegiatan"
+                          />
+                        </td>
+                        <td class="text-center">
+                          <button
+                            type="button"
+                            class="btn btn-ghost btn-xs btn-square text-error hover:bg-error/10"
+                            title="Hapus baris prestasi"
+                            @click="removePrestasi(idx)"
+                          >
+                            <Trash2 class="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                      <tr v-if="currentApplicant.prestasi.length === 0">
+                        <td colspan="7" class="text-center py-6 text-base-content/50">
+                          Belum ada data prestasi. Silakan klik tombol di bawah untuk menambah baris prestasi jika ada.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="pt-1">
+                  <BaseButton variant="outline" size="xs" class="gap-1.5 font-medium" @click="addPrestasi">
+                    <template #icon-left>
+                      <Plus class="w-3.5 h-3.5" />
+                    </template>
+                    Tambah Baris Prestasi
+                  </BaseButton>
+                </div>
+              </div>
+
+              <template #footer>
+                <div class="flex justify-between items-center w-full">
+                  <BaseButton variant="ghost" size="sm" @click="activeLengkapiSubtab = 'orangtua'">
+                    <template #icon-left>
+                      <ChevronLeft class="w-4 h-4" />
+                    </template>
+                    <span>Kembali</span>
+                  </BaseButton>
+                  <BaseButton variant="primary" size="sm" @click="activeLengkapiSubtab = 'registrasi'">
+                    <span>Lanjutkan</span>
+                    <template #icon-right>
+                      <ChevronRight class="w-4 h-4" />
+                    </template>
+                  </BaseButton>
+                </div>
+              </template>
+            </BaseCard>
+          </div>
+
+          <!-- ==================== TAB 4: DATA REGISTRASI ==================== -->
+          <div v-show="activeLengkapiSubtab === 'registrasi'">
+            <BaseCard title="Data Registrasi">
+              <div class="space-y-5 py-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  <div class="sm:col-span-2 lg:col-span-3">
+                    <BaseSelect
+                      v-model="currentApplicant.jenis_pendaftaran"
+                      label="Jenis Pendaftaran"
+                      :options="[
+                        { label: 'Siswa Baru', value: 'Siswa Baru' },
+                        { label: 'Pindahan', value: 'Pindahan' }
+                      ]"
+                    />
+                  </div>
+
+                  <div class="sm:col-span-2 lg:col-span-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <BaseSelect
+                        v-model="currentApplicant.hafalan_quran"
+                        label="Hafalan Al-Quran"
+                        :options="[
+                          { label: 'Ya', value: 'Ya' },
+                          { label: 'Tidak', value: 'Tidak' }
+                        ]"
+                      />
+                      <BaseInput
+                        v-if="currentApplicant.hafalan_quran === 'Ya'"
+                        v-model="currentApplicant.jumlah_juz"
+                        type="number"
+                        label="Jumlah Juz"
+                        placeholder="2"
+                        min="1"
+                        max="30"
+                      />
+                    </div>
+                  </div>
+
+                  <BaseSelect
+                    v-model="currentApplicant.sekolah_tujuan"
+                    label="Pilihan Madrasah / Sekolah"
+                    :options="[
+                      { label: 'MTs Assa\'adah II', value: 'MTs Assa\'adah II' },
+                      { label: 'MA Assa\'adah', value: 'MA Assa\'adah' },
+                      { label: 'SMP Qomaruddin', value: 'SMP Qomaruddin' },
+                      { label: 'SMA Assa\'adah', value: 'SMA Assa\'adah' },
+                      { label: 'SMK Qomaruddin', value: 'SMK Qomaruddin' }
+                    ]"
+                  />
+
+                  <BaseSelect
+                    v-model="currentApplicant.gelombang"
+                    label="Gelombang Pendaftaran"
+                    :options="[
+                      { label: 'Gelombang Inden 2027/2028', value: 'Gelombang Inden 2027/2028' },
+                      { label: 'Gelombang 1 Reguler', value: 'Gelombang 1 Reguler' },
+                      { label: 'Gelombang 2 Reguler', value: 'Gelombang 2 Reguler' }
+                    ]"
+                  />
+
+                  <BaseSelect
+                    v-model="currentApplicant.status_mondok"
+                    label="Rencana Status Mondok"
+                    :options="[
+                      { label: 'Mondok (Santri Mukim)', value: 'Mondok (Santri Mukim)' },
+                      { label: 'Non-Mukim (Santri Kalong / Laju)', value: 'Non-Mukim' }
+                    ]"
+                  />
+                </div>
+              </div>
+
+              <template #footer>
+                <div class="flex justify-between items-center w-full">
+                  <BaseButton variant="ghost" size="sm" @click="activeLengkapiSubtab = 'prestasi'">
+                    <template #icon-left>
+                      <ChevronLeft class="w-4 h-4" />
+                    </template>
+                    <span>Kembali</span>
+                  </BaseButton>
+                  <div class="flex items-center gap-2">
+                    <BaseButton variant="outline" size="sm" @click="activeLengkapiSubtab = 'berkas'">
+                      <span>Berkas Persyaratan</span>
+                      <template #icon-right>
+                        <ChevronRight class="w-4 h-4" />
+                      </template>
+                    </BaseButton>
+                    <BaseButton variant="primary" size="sm" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold" @click="handleSaveData">
+                      <template #icon-left>
+                        <Save class="w-4 h-4" />
+                      </template>
+                      <span>Simpan</span>
+                    </BaseButton>
+                  </div>
+                </div>
+              </template>
+            </BaseCard>
+          </div>
+
+          <!-- ==================== TAB 5: BERKAS PERSYARATAN & DOKUMEN DIGITAL ==================== -->
           <div v-show="activeLengkapiSubtab === 'berkas'">
             <BaseCard>
               <template #header>
@@ -922,130 +1745,43 @@ onUnmounted(() => {
                   </tbody>
                 </table>
               </div>
-            </BaseCard>
-          </div>
 
-          <!-- SUBTAB 2: IDENTITAS SANTRI -->
-          <div v-show="activeLengkapiSubtab === 'identitas'">
-            <BaseCard title="Identitas Pribadi Calon Santri">
-              <div class="space-y-5 py-2">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <div class="sm:col-span-2">
-                    <BaseInput v-model="currentApplicant.nama_lengkap" label="Nama Lengkap Calon Santri" required />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.no_registrasi" label="Nomor Registrasi" disabled />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.nik" label="NIK Calon Santri" required />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.nisn" label="NISN" required />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.nomor_kk" label="Nomor Kartu Keluarga (KK)" required />
-                  </div>
-                  <div>
-                    <BaseSelect
-                      v-model="currentApplicant.jenis_kelamin"
-                      label="Jenis Kelamin"
-                      :options="[
-                        { label: 'Perempuan (PI)', value: 'P' },
-                        { label: 'Laki-laki (PA)', value: 'L' }
-                      ]"
-                    />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.tempat_lahir" label="Tempat Lahir" />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.tanggal_lahir" label="Tanggal Lahir" />
-                  </div>
-                </div>
-                <div class="flex justify-end pt-2">
-                  <BaseButton variant="primary" size="sm" @click="handleSaveData">
+              <template #footer>
+                <div class="flex flex-wrap justify-between items-center gap-2 w-full">
+                  <BaseButton variant="ghost" size="sm" @click="activeLengkapiSubtab = 'registrasi'">
                     <template #icon-left>
-                      <Save class="w-4 h-4" />
+                      <ChevronLeft class="w-4 h-4" />
                     </template>
-                    Simpan Perubahan
+                    <span>Kembali</span>
                   </BaseButton>
-                </div>
-              </div>
-            </BaseCard>
-          </div>
 
-          <!-- SUBTAB 3: ALAMAT & DOMISILI -->
-          <div v-show="activeLengkapiSubtab === 'alamat'">
-            <BaseCard title="Alamat Domisili Tempat Tinggal">
-              <div class="space-y-5 py-2">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <div class="sm:col-span-3">
-                    <BaseInput v-model="currentApplicant.alamat" label="Alamat Jalan / Blok / No. Rumah" />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.rt" label="RT" />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.rw" label="RW" />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.desa" label="Desa / Kelurahan" />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.kecamatan" label="Kecamatan" />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.kabupaten" label="Kabupaten / Kota" />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.kode_pos" label="Kode Pos" />
-                  </div>
-                </div>
-                <div class="flex justify-end pt-2">
-                  <BaseButton variant="primary" size="sm" @click="handleSaveData">
-                    <template #icon-left>
-                      <Save class="w-4 h-4" />
-                    </template>
-                    Simpan Perubahan
-                  </BaseButton>
-                </div>
-              </div>
-            </BaseCard>
-          </div>
+                  <div class="flex items-center gap-2">
+                    <BaseButton
+                      variant="outline"
+                      size="sm"
+                      class="font-semibold"
+                      @click="isPrintReceiptOpen = true"
+                    >
+                      <template #icon-left>
+                        <Printer class="w-4 h-4" />
+                      </template>
+                      <span>Cetak Tanda Terima</span>
+                    </BaseButton>
 
-          <!-- SUBTAB 4: ORANG TUA & WALI -->
-          <div v-show="activeLengkapiSubtab === 'wali'">
-            <BaseCard title="Data Orang Tua & Kontak Wali">
-              <div class="space-y-5 py-2">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <div>
-                    <BaseInput v-model="currentApplicant.nama_ayah" label="Nama Ayah" />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.pekerjaan_ayah" label="Pekerjaan Ayah" />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.nama_ibu" label="Nama Ibu" />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.pekerjaan_ibu" label="Pekerjaan Ibu" />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.telepon_wali" label="No. WhatsApp Wali" required />
-                  </div>
-                  <div>
-                    <BaseInput v-model="currentApplicant.email_wali" label="Email Wali" />
+                    <BaseButton
+                      variant="primary"
+                      size="sm"
+                      class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                      @click="handleSaveData"
+                    >
+                      <template #icon-left>
+                        <Save class="w-4 h-4" />
+                      </template>
+                      <span>Simpan Seluruh Data</span>
+                    </BaseButton>
                   </div>
                 </div>
-                <div class="flex justify-end pt-2">
-                  <BaseButton variant="primary" size="sm" @click="handleSaveData">
-                    <template #icon-left>
-                      <Save class="w-4 h-4" />
-                    </template>
-                    Simpan Perubahan
-                  </BaseButton>
-                </div>
-              </div>
+              </template>
             </BaseCard>
           </div>
         </section>
