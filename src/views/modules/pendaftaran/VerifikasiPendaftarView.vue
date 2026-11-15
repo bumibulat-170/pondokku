@@ -2,6 +2,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { pendaftaranService } from '@/services/pendaftaranService'
 import { bukuIndukService } from '@/services/bukuIndukService'
+import logoQomaruddin from '@/assets/images/Logo_Qomaruddin.png'
 import {
   BaseCard,
   BaseButton,
@@ -37,6 +38,12 @@ import {
   Printer,
   ShieldCheck,
   FolderCheck,
+  ChevronDown,
+  SquarePen,
+  RefreshCw,
+  Trash2,
+  AlertTriangle,
+  Save,
 } from 'lucide-vue-next'
 
 const filters = reactive({
@@ -287,6 +294,143 @@ const handleReject = async () => {
   }
 }
 
+// --- MODAL 1: PRINT FORMULIR PENDAFTARAN ---
+const isPrintModalOpen = ref(false)
+const selectedApplicantForPrint = ref(null)
+
+const openPrintFormulir = (applicant) => {
+  selectedApplicantForPrint.value = applicant
+  isPrintModalOpen.value = true
+}
+
+const triggerPrintFormulir = () => {
+  window.print()
+}
+
+// --- MODAL 2: PRINT TT (TANDA TERIMA PENDAFTARAN) ---
+const isPrintTTModalOpen = ref(false)
+const selectedApplicantForPrintTT = ref(null)
+
+const openPrintTandaTerima = (applicant) => {
+  selectedApplicantForPrintTT.value = applicant
+  isPrintTTModalOpen.value = true
+}
+
+const triggerPrintTT = () => {
+  window.print()
+}
+
+// --- MODAL 3: EDIT DATA CALON SANTRI ---
+const isEditModalOpen = ref(false)
+const selectedApplicantForEdit = ref(null)
+const editForm = reactive({
+  nama_lengkap: '',
+  no_registrasi: '',
+  nik: '',
+  nisn: '',
+  jenis_kelamin: 'L',
+  sekolah_asal: '',
+  sekolah_tujuan: "MTs Assa'adah II",
+  nama_ayah: '',
+  telepon_wali: '',
+})
+
+const openEditModal = (applicant) => {
+  selectedApplicantForEdit.value = applicant
+  editForm.nama_lengkap = applicant.nama_lengkap || ''
+  editForm.no_registrasi = applicant.no_registrasi || ''
+  editForm.nik = applicant.nik || ''
+  editForm.nisn = applicant.nisn || ''
+  editForm.jenis_kelamin = applicant.jenis_kelamin || 'L'
+  editForm.sekolah_asal = applicant.sekolah_asal || ''
+  editForm.sekolah_tujuan = applicant.sekolah_tujuan || "MTs Assa'adah II"
+  editForm.nama_ayah = applicant.nama_ayah || applicant.nama_wali || ''
+  editForm.telepon_wali = applicant.telepon_wali || ''
+  isEditModalOpen.value = true
+}
+
+const handleSaveEdit = async () => {
+  if (!selectedApplicantForEdit.value) return
+  if (!editForm.nama_lengkap.trim()) {
+    alert('Nama calon santri wajib diisi.')
+    return
+  }
+
+  isProcessing.value = true
+  try {
+    await pendaftaranService.update(selectedApplicantForEdit.value.id, {
+      nama_lengkap: editForm.nama_lengkap.trim(),
+      nik: editForm.nik.trim(),
+      nisn: editForm.nisn.trim(),
+      jenis_kelamin: editForm.jenis_kelamin,
+      sekolah_asal: editForm.sekolah_asal.trim(),
+      sekolah_tujuan: editForm.sekolah_tujuan,
+      nama_ayah: editForm.nama_ayah.trim(),
+      nama_wali: editForm.nama_ayah.trim(),
+      telepon_wali: editForm.telepon_wali.trim(),
+    })
+    showNotification(`Data calon santri ${editForm.nama_lengkap} berhasil diperbarui.`)
+    isEditModalOpen.value = false
+    await loadApplicants()
+  } catch (err) {
+    alert(err.message || 'Gagal memperbarui data calon santri')
+  } finally {
+    isProcessing.value = false
+  }
+}
+
+// --- MODAL 4: EDIT STATUS VERIFIKASI ---
+const isStatusModalOpen = ref(false)
+const selectedApplicantForStatus = ref(null)
+const selectedNewStatus = ref('MENUNGGU')
+const statusChangeNotes = ref('')
+
+const openEditStatusModal = (applicant) => {
+  selectedApplicantForStatus.value = applicant
+  selectedNewStatus.value = applicant.status_verifikasi || 'MENUNGGU'
+  statusChangeNotes.value = ''
+  isStatusModalOpen.value = true
+}
+
+const handleSaveStatus = async () => {
+  if (!selectedApplicantForStatus.value) return
+  isProcessing.value = true
+  try {
+    await pendaftaranService.updateStatus(selectedApplicantForStatus.value.id, selectedNewStatus.value)
+    showNotification(`Status calon santri ${selectedApplicantForStatus.value.nama_lengkap} diubah menjadi ${selectedNewStatus.value}.`)
+    isStatusModalOpen.value = false
+    await loadApplicants()
+  } catch (err) {
+    alert(err.message || 'Gagal mengubah status verifikasi')
+  } finally {
+    isProcessing.value = false
+  }
+}
+
+// --- MODAL 5: HAPUS PENDAFTAR ---
+const isDeleteModalOpen = ref(false)
+const selectedApplicantForDelete = ref(null)
+
+const openDeleteModal = (applicant) => {
+  selectedApplicantForDelete.value = applicant
+  isDeleteModalOpen.value = true
+}
+
+const confirmDeleteApplicant = async () => {
+  if (!selectedApplicantForDelete.value) return
+  isProcessing.value = true
+  try {
+    await pendaftaranService.delete(selectedApplicantForDelete.value.id)
+    showNotification(`Data calon santri ${selectedApplicantForDelete.value.nama_lengkap} berhasil dihapus.`)
+    isDeleteModalOpen.value = false
+    await loadApplicants()
+  } catch (err) {
+    alert(err.message || 'Gagal menghapus data calon santri')
+  } finally {
+    isProcessing.value = false
+  }
+}
+
 onMounted(() => {
   loadApplicants()
 })
@@ -404,29 +548,96 @@ onMounted(() => {
               </BaseBadge>
             </template>
 
-            <!-- Actions Slot (Grouped DaisyUI Join matching Buku Induk style, pure icon-only buttons) -->
-            <template #actions="{ item }">
-              <div class="join border border-base-300 bg-base-100 shadow-2xs">
-                <BaseButton
-                  variant="ghost"
-                  size="xs"
-                  class="join-item btn-square hover:bg-base-200 text-primary"
-                  title="Buka Lembar Verifikasi Berkas"
-                  @click="handleOpenDetail(item)"
+            <!-- Actions Slot (Dropdown Menu Aksi Lengkap Sesuai Screenshot) -->
+            <template #actions="{ item, index }">
+              <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
+                <button
+                  tabindex="0"
+                  type="button"
+                  class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
+                  title="Menu Aksi Calon Santri"
                 >
-                  <Eye class="w-3.5 h-3.5" />
-                </BaseButton>
+                  <span class="leading-none select-none">Aksi</span>
+                  <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
+                </button>
+                <ul
+                  tabindex="0"
+                  class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-48 border border-base-200 text-xs space-y-0.5 my-1"
+                >
+                  <!-- 1. Detail -->
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                      @click="handleOpenDetail(item)"
+                    >
+                      <FileText class="w-4 h-4 text-base-content/75 shrink-0" />
+                      <span>Detail</span>
+                    </button>
+                  </li>
 
-                <a
-                  v-if="item.telepon_wali"
-                  :href="`https://wa.me/${item.telepon_wali.replace(/\\D/g, '')}`"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="join-item btn btn-ghost btn-xs btn-square hover:bg-base-200 text-success"
-                  title="Hubungi Kontak WhatsApp Wali"
-                >
-                  <Phone class="w-3.5 h-3.5" />
-                </a>
+                  <!-- 2. Print -->
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                      @click="openPrintFormulir(item)"
+                    >
+                      <Printer class="w-4 h-4 text-base-content/75 shrink-0" />
+                      <span>Print</span>
+                    </button>
+                  </li>
+
+                  <!-- 3. Print TT -->
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                      @click="openPrintTandaTerima(item)"
+                    >
+                      <FileText class="w-4 h-4 text-base-content/75 shrink-0" />
+                      <span>Print TT</span>
+                    </button>
+                  </li>
+
+                  <!-- 4. Edit -->
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                      @click="openEditModal(item)"
+                    >
+                      <SquarePen class="w-4 h-4 text-base-content/75 shrink-0" />
+                      <span>Edit</span>
+                    </button>
+                  </li>
+
+                  <!-- 5. Edit Status -->
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                      @click="openEditStatusModal(item)"
+                    >
+                      <RefreshCw class="w-4 h-4 text-base-content/75 shrink-0" />
+                      <span>Edit Status</span>
+                    </button>
+                  </li>
+
+                  <li class="border-t border-base-200 my-1"></li>
+
+                  <!-- 6. Hapus -->
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                      @click="openDeleteModal(item)"
+                    >
+                      <Trash2 class="w-4 h-4 text-error shrink-0" />
+                      <span>Hapus</span>
+                    </button>
+                  </li>
+                </ul>
               </div>
             </template>
           </BaseTable>
@@ -1127,5 +1338,444 @@ onMounted(() => {
         </div>
       </template>
     </BaseModal>
+
+    <!-- MODAL 1: CETAK FORMULIR PENDAFTARAN (PRINT) -->
+    <BaseModal
+      v-model="isPrintModalOpen"
+      title="Cetak Formulir Pendaftaran Santri Baru"
+      size="lg"
+    >
+      <div v-if="selectedApplicantForPrint" class="space-y-6 py-2">
+        <!-- Dokumen Kertas Formulir Cetak -->
+        <div class="p-6 sm:p-8 bg-base-100 border border-base-300 rounded-2xl shadow-sm text-base-content text-xs font-sans space-y-6">
+          <!-- Kop Surat Pondok -->
+          <div class="flex items-center gap-4 border-b-2 border-base-content/20 pb-4">
+            <img :src="logoQomaruddin" alt="Logo" class="w-16 h-16 object-contain" />
+            <div class="flex-1 text-center sm:text-left">
+              <h3 class="font-black text-sm sm:text-base uppercase tracking-wider text-base-content">
+                Pondok Pesantren Qomaruddin Sampurnan
+              </h3>
+              <p class="text-xs text-base-content/75 font-medium">
+                Panitia Penerimaan Santri Baru (SPMB) • Tahun Ajaran 2026/2027
+              </p>
+              <p class="text-[11px] text-base-content/60 font-mono">
+                Jl. Sampurnan No. 01 Bungah, Gresik, Jawa Timur 61151
+              </p>
+            </div>
+            <div class="hidden sm:block text-right">
+              <span class="inline-block px-3 py-1 bg-primary/10 text-primary font-bold rounded-lg font-mono text-xs border border-primary/20">
+                FORMULIR RESMI
+              </span>
+            </div>
+          </div>
+
+          <!-- Judul Lembar -->
+          <div class="text-center space-y-1">
+            <h4 class="font-black text-base uppercase tracking-wide">Lembar Biodata Calon Santri</h4>
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-base-200 rounded-full font-mono text-xs">
+              <span class="text-base-content/60">No. Registrasi:</span>
+              <strong class="text-primary font-bold">{{ selectedApplicantForPrint.no_registrasi || '-' }}</strong>
+            </div>
+          </div>
+
+          <!-- Tabel Data Calon Santri -->
+          <div class="space-y-4">
+            <h5 class="font-bold text-xs uppercase tracking-wider text-primary border-b border-base-200 pb-1">
+              A. Identitas Calon Santri
+            </h5>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
+              <div class="flex justify-between py-1 border-b border-base-200/60">
+                <span class="text-base-content/60">Nama Lengkap</span>
+                <span class="font-bold text-right">{{ selectedApplicantForPrint.nama_lengkap }}</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-base-200/60">
+                <span class="text-base-content/60">Jenis Kelamin</span>
+                <span class="font-medium text-right">{{ selectedApplicantForPrint.jenis_kelamin === 'L' ? 'Laki-laki (PA)' : 'Perempuan (PI)' }}</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-base-200/60">
+                <span class="text-base-content/60">NISN</span>
+                <span class="font-mono text-right">{{ selectedApplicantForPrint.nisn || '-' }}</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-base-200/60">
+                <span class="text-base-content/60">NIK</span>
+                <span class="font-mono text-right">{{ selectedApplicantForPrint.nik || '-' }}</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-base-200/60">
+                <span class="text-base-content/60">Tempat, Tgl Lahir</span>
+                <span class="font-medium text-right">{{ selectedApplicantForPrint.tempat_lahir || 'Gresik' }}, {{ formatDateIndo(selectedApplicantForPrint.tanggal_lahir) }}</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-base-200/60">
+                <span class="text-base-content/60">Asal Sekolah</span>
+                <span class="font-medium text-right">{{ selectedApplicantForPrint.sekolah_asal || '-' }}</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-base-200/60">
+                <span class="text-base-content/60">Sekolah Pilihan</span>
+                <span class="font-bold text-primary text-right">{{ selectedApplicantForPrint.sekolah_tujuan || "MTs Assa'adah II" }}</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-base-200/60">
+                <span class="text-base-content/60">Status Verifikasi</span>
+                <span class="font-bold text-right">{{ selectedApplicantForPrint.status_verifikasi || 'MENUNGGU' }}</span>
+              </div>
+            </div>
+
+            <h5 class="font-bold text-xs uppercase tracking-wider text-primary border-b border-base-200 pb-1 pt-2">
+              B. Data Orang Tua / Wali
+            </h5>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
+              <div class="flex justify-between py-1 border-b border-base-200/60">
+                <span class="text-base-content/60">Nama Ayah / Wali</span>
+                <span class="font-bold text-right">{{ selectedApplicantForPrint.nama_ayah || selectedApplicantForPrint.nama_wali || '-' }}</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-base-200/60">
+                <span class="text-base-content/60">Kontak WhatsApp</span>
+                <span class="font-mono text-right">{{ selectedApplicantForPrint.telepon_wali || '-' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Tanda Tangan -->
+          <div class="pt-6 grid grid-cols-2 gap-8 text-center text-xs">
+            <div class="space-y-16">
+              <p class="text-base-content/70">Calon Santri / Orang Tua Wali,</p>
+              <div class="border-t border-base-content/30 pt-1 font-bold">
+                ( {{ selectedApplicantForPrint.nama_ayah || selectedApplicantForPrint.nama_lengkap }} )
+              </div>
+            </div>
+            <div class="space-y-16">
+              <p class="text-base-content/70">Panitia Verifikasi SPMB,</p>
+              <div class="border-t border-base-content/30 pt-1 font-bold">
+                ( Panitia SPMB Qomaruddin )
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton variant="ghost" size="sm" @click="isPrintModalOpen = false">
+            Tutup
+          </BaseButton>
+          <BaseButton variant="primary" size="sm" @click="triggerPrintFormulir">
+            <template #icon-left>
+              <Printer class="w-4 h-4" />
+            </template>
+            Cetak Formulir Sekarang
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- MODAL 2: CETAK TANDA TERIMA PENDAFTARAN (PRINT TT) -->
+    <BaseModal
+      v-model="isPrintTTModalOpen"
+      title="Cetak Tanda Terima Pendaftaran (TT-SPMB)"
+      size="md"
+    >
+      <div v-if="selectedApplicantForPrintTT" class="space-y-4 py-2">
+        <!-- Kartu Tanda Terima -->
+        <div class="p-6 bg-base-100 border-2 border-dashed border-base-300 rounded-2xl shadow-sm text-base-content text-xs font-sans space-y-4">
+          <!-- Kop TT -->
+          <div class="flex items-center justify-between border-b border-base-200 pb-3">
+            <div class="flex items-center gap-3">
+              <img :src="logoQomaruddin" alt="Logo" class="w-10 h-10 object-contain" />
+              <div>
+                <h4 class="font-bold text-xs uppercase tracking-wide text-base-content">Pondok Pesantren Qomaruddin</h4>
+                <p class="text-[10px] text-base-content/60">Bukti Tanda Terima Pendaftaran (TT-SPMB)</p>
+              </div>
+            </div>
+            <span class="badge badge-success badge-sm text-white font-bold">TERCATAT</span>
+          </div>
+
+          <!-- Rincian Tanda Terima -->
+          <div class="bg-base-200/50 p-4 rounded-xl space-y-2 font-mono text-xs">
+            <div class="flex justify-between">
+              <span class="text-base-content/60 font-sans">No. Registrasi:</span>
+              <strong class="text-primary font-bold text-sm">{{ selectedApplicantForPrintTT.no_registrasi || '-' }}</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-base-content/60 font-sans">Tgl Registrasi:</span>
+              <span class="text-base-content">{{ selectedApplicantForPrintTT.tanggal_daftar || '15/11/2026' }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-base-content/60 font-sans">Nama Pendaftar:</span>
+              <strong class="text-base-content font-sans">{{ selectedApplicantForPrintTT.nama_lengkap }}</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-base-content/60 font-sans">Sekolah Pilihan:</span>
+              <span class="text-base-content font-sans font-medium">{{ selectedApplicantForPrintTT.sekolah_tujuan || "MTs Assa'adah II" }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-base-content/60 font-sans">Kontak Wali:</span>
+              <span class="text-base-content">{{ selectedApplicantForPrintTT.telepon_wali || '-' }}</span>
+            </div>
+          </div>
+
+          <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-[11px] text-amber-700 dark:text-amber-300">
+            <strong>Perhatian:</strong> Simpan lembar Tanda Terima (TT-SPMB) ini untuk dibawa saat pelaksanaan verifikasi fisik dokumen & seleksi santri baru.
+          </div>
+
+          <div class="flex items-center justify-between pt-2 text-[10px] text-base-content/50">
+            <span>Dicetak otomatis oleh SI Pondok Pesantren</span>
+            <span>Validasi Panitia SPMB</span>
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton variant="ghost" size="sm" @click="isPrintTTModalOpen = false">
+            Tutup
+          </BaseButton>
+          <BaseButton variant="primary" size="sm" @click="triggerPrintTT">
+            <template #icon-left>
+              <Printer class="w-4 h-4" />
+            </template>
+            Cetak Tanda Terima (TT)
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- MODAL 3: EDIT DATA CALON SANTRI -->
+    <BaseModal
+      v-model="isEditModalOpen"
+      title="Edit Data Calon Santri"
+      size="lg"
+    >
+      <form v-if="selectedApplicantForEdit" @submit.prevent="handleSaveEdit" class="space-y-4 py-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <BaseInput
+              v-model="editForm.nama_lengkap"
+              label="Nama Lengkap Calon Santri"
+              placeholder="Contoh: Muhammad Rizky Pratama"
+              required
+            />
+          </div>
+
+          <div>
+            <BaseInput
+              v-model="editForm.no_registrasi"
+              label="Nomor Registrasi"
+              disabled
+            />
+          </div>
+
+          <div>
+            <BaseSelect
+              v-model="editForm.jenis_kelamin"
+              label="Jenis Kelamin"
+              :options="[
+                { label: 'Laki-laki (PA)', value: 'L' },
+                { label: 'Perempuan (PI)', value: 'P' },
+              ]"
+            />
+          </div>
+
+          <div>
+            <BaseInput
+              v-model="editForm.nik"
+              label="NIK Calon Santri"
+              placeholder="16 Digit NIK"
+            />
+          </div>
+
+          <div>
+            <BaseInput
+              v-model="editForm.nisn"
+              label="NISN"
+              placeholder="10 Digit NISN"
+            />
+          </div>
+
+          <div>
+            <BaseInput
+              v-model="editForm.sekolah_asal"
+              label="Asal Sekolah"
+              placeholder="Contoh: MI Al-Falah"
+            />
+          </div>
+
+          <div>
+            <BaseSelect
+              v-model="editForm.sekolah_tujuan"
+              label="Pilihan Madrasah / Sekolah"
+              :options="[
+                { label: 'MTs Assa\'adah II', value: 'MTs Assa\'adah II' },
+                { label: 'SMP Assa\'adah', value: 'SMP Assa\'adah' },
+                { label: 'MA Assa\'adah', value: 'MA Assa\'adah' },
+                { label: 'SMA Assa\'adah', value: 'SMA Assa\'adah' },
+                { label: 'SMK Assa\'adah', value: 'SMK Assa\'adah' },
+              ]"
+            />
+          </div>
+
+          <div>
+            <BaseInput
+              v-model="editForm.nama_ayah"
+              label="Nama Orang Tua / Wali"
+              placeholder="Nama Lengkap Wali"
+            />
+          </div>
+
+          <div>
+            <BaseInput
+              v-model="editForm.telepon_wali"
+              label="No. Kontak WhatsApp Wali"
+              placeholder="08xxxxxxxxxx"
+            />
+          </div>
+        </div>
+      </form>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton variant="ghost" size="sm" @click="isEditModalOpen = false">
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            :loading="isProcessing"
+            @click="handleSaveEdit"
+          >
+            <template #icon-left>
+              <Save class="w-4 h-4" />
+            </template>
+            Simpan Perubahan
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- MODAL 4: EDIT STATUS VERIFIKASI -->
+    <BaseModal
+      v-model="isStatusModalOpen"
+      title="Ubah Status Verifikasi Calon Santri"
+      size="sm"
+    >
+      <div v-if="selectedApplicantForStatus" class="space-y-4 py-2">
+        <div class="p-3 bg-base-200 rounded-xl text-xs space-y-1">
+          <div class="font-bold text-base-content">{{ selectedApplicantForStatus.nama_lengkap }}</div>
+          <div class="font-mono text-[11px] text-base-content/60">No. Reg: {{ selectedApplicantForStatus.no_registrasi }}</div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-base-content">Pilih Status Baru:</label>
+          <div class="space-y-2">
+            <label
+              :class="[
+                'flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all',
+                selectedNewStatus === 'MENUNGGU' ? 'border-warning bg-warning/10 text-warning font-bold' : 'border-base-300 hover:bg-base-200'
+              ]"
+            >
+              <input type="radio" value="MENUNGGU" v-model="selectedNewStatus" class="radio radio-warning radio-sm" />
+              <div class="text-xs">
+                <span class="block">MENUNGGU VERIFIKASI</span>
+                <span class="text-[11px] opacity-70 font-normal">Berkas dalam antrean verifikasi panitia</span>
+              </div>
+            </label>
+
+            <label
+              :class="[
+                'flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all',
+                selectedNewStatus === 'TERVERIFIKASI' ? 'border-success bg-success/10 text-success font-bold' : 'border-base-300 hover:bg-base-200'
+              ]"
+            >
+              <input type="radio" value="TERVERIFIKASI" v-model="selectedNewStatus" class="radio radio-success radio-sm" />
+              <div class="text-xs">
+                <span class="block">TERVERIFIKASI (DISETUJUI)</span>
+                <span class="text-[11px] opacity-70 font-normal">Seluruh berkas lengkap dan dinyatakan lolos</span>
+              </div>
+            </label>
+
+            <label
+              :class="[
+                'flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all',
+                selectedNewStatus === 'DITOLAK' ? 'border-error bg-error/10 text-error font-bold' : 'border-base-300 hover:bg-base-200'
+              ]"
+            >
+              <input type="radio" value="DITOLAK" v-model="selectedNewStatus" class="radio radio-error radio-sm" />
+              <div class="text-xs">
+                <span class="block">DITOLAK</span>
+                <span class="text-[11px] opacity-70 font-normal">Berkas tidak memenuhi kriteria persyaratan</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton variant="ghost" size="sm" @click="isStatusModalOpen = false">
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            :loading="isProcessing"
+            @click="handleSaveStatus"
+          >
+            <template #icon-left>
+              <RefreshCw class="w-4 h-4" />
+            </template>
+            Simpan Status
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- MODAL 5: KONFIRMASI HAPUS PENDAFTAR -->
+    <BaseModal
+      v-model="isDeleteModalOpen"
+      title="Konfirmasi Hapus Data Calon Santri"
+      size="sm"
+    >
+      <div v-if="selectedApplicantForDelete" class="space-y-3 py-2">
+        <div class="flex items-start gap-3 p-3 bg-error/10 border border-error/20 rounded-2xl text-error text-xs">
+          <AlertTriangle class="w-5 h-5 shrink-0 mt-0.5" />
+          <div>
+            <span class="font-bold block">Tindakan ini tidak dapat dibatalkan!</span>
+            <span>Data pendaftaran calon santri akan dihapus permanen dari sistem penerimaan santri baru.</span>
+          </div>
+        </div>
+
+        <p class="text-xs text-base-content/80">
+          Apakah Anda yakin ingin menghapus data calon santri berikut:
+        </p>
+        <div class="p-3 bg-base-200 rounded-xl border border-base-300 text-xs space-y-1">
+          <div class="font-bold text-base-content">{{ selectedApplicantForDelete.nama_lengkap }}</div>
+          <div class="text-base-content/60 font-mono text-[11px]">No. Reg: {{ selectedApplicantForDelete.no_registrasi }}</div>
+          <div class="text-base-content/60 text-[11px]">Asal Sekolah: {{ selectedApplicantForDelete.sekolah_asal }}</div>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton variant="ghost" size="sm" @click="isDeleteModalOpen = false">
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="error"
+            size="sm"
+            :loading="isProcessing"
+            @click="confirmDeleteApplicant"
+          >
+            <template #icon-left>
+              <Trash2 class="w-4 h-4" />
+            </template>
+            Hapus Pendaftar
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
   </div>
 </template>
+
+<style scoped>
+/* Prevent closed dropdowns from causing scroll overflow in table containers */
+:deep(.dropdown:not(:focus-within):not(.dropdown-open) > .dropdown-content) {
+  display: none !important;
+}
+</style>

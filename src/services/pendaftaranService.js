@@ -156,6 +156,63 @@ export const pendaftaranService = {
   },
 
   /**
+   * Update calon santri data
+   * @param {string} id
+   * @param {Object} payload
+   * @returns {Promise<Object>}
+   */
+  async update(id, payload) {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        const index = localPendaftaran.findIndex((item) => item?.id === id)
+        if (index === -1) {
+          reject({
+            status: 'error',
+            code: 404,
+            message: `Data calon santri dengan ID ${id} tidak ditemukan.`,
+          })
+          return
+        }
+        localPendaftaran[index] = { ...localPendaftaran[index], ...payload }
+        resolve({
+          status: 'success',
+          code: 200,
+          message: 'Data calon santri berhasil diperbarui',
+          data: localPendaftaran[index],
+        })
+      }, 350)
+    })
+  },
+
+  /**
+   * Delete calon santri data
+   * @param {string} id
+   * @returns {Promise<Object>}
+   */
+  async delete(id) {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        const index = localPendaftaran.findIndex((item) => item?.id === id)
+        if (index === -1) {
+          reject({
+            status: 'error',
+            code: 404,
+            message: `Data calon santri dengan ID ${id} tidak ditemukan.`,
+          })
+          return
+        }
+        const deleted = localPendaftaran.splice(index, 1)[0]
+        resolve({
+          status: 'success',
+          code: 200,
+          message: 'Data calon santri berhasil dihapus',
+          data: deleted,
+        })
+      }, 350)
+    })
+  },
+
+  /**
    * Summary stats for Pendaftaran
    * @returns {Promise<Object>}
    */
