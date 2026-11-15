@@ -37,13 +37,21 @@ export const defaultLandingContent = {
     animasi: 'marquee', // 'marquee' | 'static'
   },
 
-  // 3. Metrik Statistik Hero
+  // 3. Metrik Statistik Hero & Ringkasan PSB
   stats: {
+    total_pendaftar: '190',
+    kapasitas_kuota: '240',
+    sisa_kuota: '50',
+    jalur_pendaftaran: '3',
+    unit_pendidikan: '8 Lembaga',
     tahun_pengabdian: '270+',
     alumni_tersebar: '15.000+',
     dewan_asatidz: '120+',
-    unit_pendidikan: '8 Lembaga',
     tahun_ajaran: '2027/2028',
+    periode_gelombang: 'GELOMBANG INDEN',
+    status_periode: 'Sedang Dibuka',
+    batas_pendaftaran: '31 Desember 2026',
+    layanan_informasi: '085606622660',
   },
 
   // 4. Visi & Misi

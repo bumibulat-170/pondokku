@@ -723,6 +723,46 @@ const openPublicLandingPage = () => {
             label="Tahun Ajaran Aktif PSB"
             placeholder="2027/2028"
           />
+          <BaseInput
+            v-model="form.stats.total_pendaftar"
+            label="Total Pendaftar"
+            placeholder="190"
+          />
+          <BaseInput
+            v-model="form.stats.kapasitas_kuota"
+            label="Kapasitas Kuota"
+            placeholder="240"
+          />
+          <BaseInput
+            v-model="form.stats.sisa_kuota"
+            label="Sisa Kuota"
+            placeholder="50"
+          />
+          <BaseInput
+            v-model="form.stats.jalur_pendaftaran"
+            label="Jumlah Jalur Pendaftaran"
+            placeholder="3"
+          />
+          <BaseInput
+            v-model="form.stats.periode_gelombang"
+            label="Periode Gelombang Aktif"
+            placeholder="GELOMBANG INDEN"
+          />
+          <BaseInput
+            v-model="form.stats.status_periode"
+            label="Status Periode"
+            placeholder="Sedang Dibuka"
+          />
+          <BaseInput
+            v-model="form.stats.batas_pendaftaran"
+            label="Batas Pendaftaran"
+            placeholder="31 Desember 2026"
+          />
+          <BaseInput
+            v-model="form.stats.layanan_informasi"
+            label="Nomor Layanan Informasi (WhatsApp)"
+            placeholder="085606622660"
+          />
         </div>
       </BaseCard>
     </div>

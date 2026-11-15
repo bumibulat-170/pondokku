@@ -13,6 +13,7 @@ import {
 } from '@/components/base'
 import {
   BookOpen,
+  User,
   UserPlus,
   LogIn,
   Sun,
@@ -28,6 +29,7 @@ import {
   ArrowRight,
   ArrowUp,
   HelpCircle,
+  Info,
   Phone,
   Mail,
   School,
@@ -236,10 +238,14 @@ const scrollToTop = () => {
 
 // Hero Stats Counter Animation
 const displayStats = ref({
+  total_pendaftar: 0,
+  kapasitas_kuota: 0,
+  sisa_kuota: 0,
+  jalur_pendaftaran: 0,
+  unit_pendidikan: 0,
   tahun_pengabdian: 0,
   alumni_tersebar: 0,
   dewan_asatidz: 0,
-  unit_pendidikan: 0,
 })
 
 const hasAnimatedStats = ref(false)
@@ -251,10 +257,14 @@ const animateStats = () => {
   const duration = 1800
   let startTime = null
   const targets = {
+    total_pendaftar: parseInt(String(stats.value?.total_pendaftar || '190').replace(/\D/g, '')) || 190,
+    kapasitas_kuota: parseInt(String(stats.value?.kapasitas_kuota || '240').replace(/\D/g, '')) || 240,
+    sisa_kuota: parseInt(String(stats.value?.sisa_kuota || '50').replace(/\D/g, '')) || 50,
+    jalur_pendaftaran: parseInt(String(stats.value?.jalur_pendaftaran || '3').replace(/\D/g, '')) || 3,
+    unit_pendidikan: parseInt(String(stats.value?.unit_pendidikan || '8').replace(/\D/g, '')) || 8,
     tahun_pengabdian: parseInt(String(stats.value?.tahun_pengabdian || '270').replace(/\D/g, '')) || 270,
     alumni_tersebar: parseInt(String(stats.value?.alumni_tersebar || '15000').replace(/\D/g, '')) || 15000,
     dewan_asatidz: parseInt(String(stats.value?.dewan_asatidz || '120').replace(/\D/g, '')) || 120,
-    unit_pendidikan: parseInt(String(stats.value?.unit_pendidikan || '8').replace(/\D/g, '')) || 8,
   }
 
   const step = (currentTime) => {
@@ -263,10 +273,14 @@ const animateStats = () => {
     const progress = Math.min(elapsed / duration, 1)
     const ease = 1 - Math.pow(1 - progress, 4)
 
+    displayStats.value.total_pendaftar = Math.floor(targets.total_pendaftar * ease)
+    displayStats.value.kapasitas_kuota = Math.floor(targets.kapasitas_kuota * ease)
+    displayStats.value.sisa_kuota = Math.floor(targets.sisa_kuota * ease)
+    displayStats.value.jalur_pendaftaran = Math.floor(targets.jalur_pendaftaran * ease)
+    displayStats.value.unit_pendidikan = Math.floor(targets.unit_pendidikan * ease)
     displayStats.value.tahun_pengabdian = Math.floor(targets.tahun_pengabdian * ease)
     displayStats.value.alumni_tersebar = Math.floor(targets.alumni_tersebar * ease)
     displayStats.value.dewan_asatidz = Math.floor(targets.dewan_asatidz * ease)
-    displayStats.value.unit_pendidikan = Math.floor(targets.unit_pendidikan * ease)
 
     if (progress < 1) {
       window.requestAnimationFrame(step)
@@ -723,188 +737,211 @@ onUnmounted(() => {
 
     <!-- MAIN PAGE CONTENT -->
     <main class="space-y-12 sm:space-y-20 lg:space-y-28 pb-16 sm:pb-20">
-      <!-- 2. HERO SECTION -->
-      <section id="hero" class="pt-6 sm:pt-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <!-- Left Column (Texts & CTA) -->
-          <div class="lg:col-span-7 space-y-5">
-            <!-- Institutional Status Tag -->
-            <div class="inline-flex items-center gap-2 text-xs font-semibold text-primary">
-              <span class="w-2 h-2 rounded-full bg-primary inline-block"></span>
-              <span>
-                {{ identitas?.hero_badge_gelombang || ('TAHUN AJARAN ' + stats.tahun_ajaran + ' • PENERIMAAN SANTRI BARU (PSB)') }}
-              </span>
-            </div>
+      <!-- 2. HERO SECTION (RICH EMERALD GRADIENT WITH GLASS CARD & OVERLAPPING STATS) -->
+      <section id="hero" class="relative bg-gradient-to-br from-[#064e3b] via-[#043d2e] to-[#02281e] text-white pt-10 sm:pt-16 pb-20 sm:pb-28 overflow-hidden shadow-xl reveal-on-scroll">
+        <!-- Ambient Decorative Glows & Patterns -->
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-teal-400/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(#ffffff0d_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
 
-            <!-- Arabic Greeting -->
-            <div class="text-sm sm:text-base font-medium text-base-content/85 leading-relaxed">
-              {{ identitas?.salam_arab || "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ, Assalamu'alaikum Warahmatullahi Wabarakatuh" }}
-            </div>
-
-            <!-- Main Headline -->
-            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-base-content leading-tight tracking-tight">
-              {{ identitas?.hero_title_prefix || 'Penerimaan Santri Baru' }}
-              <span class="block text-primary">
-                {{ identitas?.hero_title_highlight || identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
-              </span>
-            </h1>
-
-            <!-- Subtitle Description -->
-            <p class="text-sm sm:text-base text-base-content/75 leading-relaxed max-w-2xl">
-              {{ identitas?.hero_desc || 'Membentuk Generasi Ulul Albab yang berwawasan pesantren, berakhlaqul karimah, dan mandiri. Melanjutkan mata rantai keilmuan dan dakwah Kiai Qomaruddin di pesisir utara Jawa Timur.' }}
-            </p>
-
-            <!-- Action CTAs -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-              <BaseButton
-                variant="primary"
-                size="md"
-                @click="goToRegisterPage"
-              >
-                <template #icon-left>
-                  <FileCheck class="w-4 h-4" />
-                </template>
-                {{ identitas?.cta_primary_text || 'Daftar Santri Baru' }}
-              </BaseButton>
-
-              <BaseButton
-                variant="outline"
-                size="md"
-                @click="scrollToSection('cara-daftar')"
-              >
-                <template #icon-left>
-                  <Compass class="w-4 h-4" />
-                </template>
-                {{ identitas?.cta_secondary_text || 'Alur Pendaftaran' }}
-              </BaseButton>
-            </div>
-          </div>
-
-          <!-- Right Column: Hero Visual (Photo or Stats Card) -->
-          <div id="stats-counter-section" class="lg:col-span-5 reveal-on-scroll">
-            <!-- Custom Pesantren Photo -->
-            <div
-              v-if="identitas?.hero_image_url"
-              class="relative rounded-2xl overflow-hidden border border-base-300 shadow-sm"
-            >
-              <img
-                :src="identitas.hero_image_url"
-                :alt="identitas?.nama_lembaga || 'Foto Pesantren'"
-                class="w-full h-80 sm:h-96 object-cover object-center"
-              />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col justify-end p-5 text-white">
-                <span class="text-xs font-semibold text-primary-content bg-primary/80 px-2.5 py-1 rounded w-max mb-1.5">
-                  {{ identitas?.badge_akreditasi || 'Pondok Pesantren Qomaruddin' }}
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <!-- Left Column: Title, Badge, Description, and CTAs -->
+            <div class="lg:col-span-7 space-y-6">
+              <!-- Pill Badge (Matching User Example) -->
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-emerald-100 border border-white/20 backdrop-blur-xs shadow-xs">
+                <Star class="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
+                <span>
+                  {{ identitas?.hero_badge_gelombang || ('PENDAFTARAN SEDANG DIBUKA • GELOMBANG INDEN ' + (stats.tahun_ajaran || '2027/2028')) }}
                 </span>
-                <h3 class="text-lg sm:text-xl font-bold leading-tight">{{ identitas?.nama_lembaga }}</h3>
-                <p class="text-xs text-white/80 line-clamp-2 mt-1">{{ identitas?.subtitle }}</p>
+              </div>
 
-                <!-- Mini Stats Bar inside photo -->
-                <div class="grid grid-cols-2 gap-2 pt-3 mt-3 border-t border-white/20 text-center">
-                  <div class="bg-black/40 rounded-lg py-1.5 px-2">
-                    <span class="text-base sm:text-lg font-bold block text-white">{{ displayStats.tahun_pengabdian }}+</span>
-                    <span class="text-[11px] text-white/70 block">Tahun Pengabdian</span>
-                  </div>
-                  <div class="bg-black/40 rounded-lg py-1.5 px-2">
-                    <span class="text-base sm:text-lg font-bold block text-white">{{ Number(displayStats.alumni_tersebar).toLocaleString('id-ID') }}+</span>
-                    <span class="text-[11px] text-white/70 block">Alumni & Santri</span>
-                  </div>
-                </div>
+              <!-- Main Headline (Crisp, High Contrast White with Emerald Accent) -->
+              <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight">
+                {{ identitas?.hero_title_prefix || 'Mulai Langkah Mulia Bersama' }}
+                <span class="block text-emerald-300 mt-1">
+                  {{ identitas?.hero_title_highlight || identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
+                </span>
+              </h1>
+
+              <!-- Subtitle Description -->
+              <p class="text-sm sm:text-base text-emerald-100/90 leading-relaxed max-w-2xl font-normal">
+                {{ identitas?.hero_desc || 'Pusat keunggulan pendidikan Islam salaf & modern berkarakter Ulul Albab, kurikulum madrasah diniyah terpadu, hafalan Al-Qur\'an, serta pilihan sekolah formal unggulan di bawah naungan Yayasan Pondok Pesantren Qomaruddin.' }}
+              </p>
+
+              <!-- Action CTAs (Solid White & Outline Translucent) -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+                <button
+                  type="button"
+                  class="btn bg-white hover:bg-emerald-50 text-emerald-950 border-0 font-bold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all text-sm gap-2"
+                  @click="goToRegisterPage"
+                >
+                  <Plus class="w-4 h-4 text-emerald-900" />
+                  <span>{{ identitas?.cta_primary_text || 'Daftar Sekarang' }}</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-outline border-white/40 hover:border-white text-white hover:bg-white/10 font-semibold px-5 py-3 rounded-xl backdrop-blur-xs hover:-translate-y-0.5 transition-all text-sm gap-2"
+                  @click="scrollToSection('cek-status')"
+                >
+                  <Search class="w-4 h-4" />
+                  <span>{{ identitas?.cta_secondary_text || 'Cek Status Pendaftaran' }}</span>
+                </button>
               </div>
             </div>
 
-            <!-- Standard 2x2 Stats Card -->
-            <div
-              v-else
-              class="bg-base-100 border border-base-300 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-6"
-            >
-              <div class="grid grid-cols-2 gap-3.5 sm:gap-6">
-                <!-- Stat 1: Tahun Pengabdian -->
-                <div class="space-y-1">
-                  <p class="text-xl sm:text-3xl font-extrabold text-base-content tabular-nums">
-                    {{ displayStats.tahun_pengabdian }}+
-                  </p>
-                  <p class="text-xs font-semibold text-base-content">Tahun Pengabdian</p>
-                  <p class="text-[11px] text-base-content/60">Pondok Pesantren Qomaruddin</p>
+            <!-- Right Column: Glass Card "Ringkasan Pendaftaran" (Matching User Example) -->
+            <div id="stats-counter-section" class="lg:col-span-5 reveal-on-scroll">
+              <div class="bg-white/[0.08] backdrop-blur-md border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-2xl space-y-4">
+                <!-- Header Card -->
+                <div class="flex items-center justify-between pb-3.5 border-b border-white/15">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold">
+                      <Info class="w-4 h-4" />
+                    </div>
+                    <h3 class="font-bold text-base sm:text-lg text-white tracking-tight">Ringkasan Pendaftaran</h3>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/30">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Buka 24 Jam
+                  </span>
                 </div>
 
-                <!-- Stat 2: Alumni Tersebar -->
-                <div class="space-y-1">
-                  <p class="text-xl sm:text-3xl font-extrabold text-base-content tabular-nums">
-                    {{ Number(displayStats.alumni_tersebar).toLocaleString('id-ID') }}+
-                  </p>
-                  <p class="text-xs font-semibold text-base-content">Alumni & Santri</p>
-                  <p class="text-[11px] text-base-content/60">Kiprah se-Nusantara</p>
+                <!-- Detail Rows -->
+                <div class="space-y-3 text-xs sm:text-sm">
+                  <div class="flex justify-between items-center py-1 border-b border-white/10">
+                    <span class="text-emerald-100/75">Tahun Ajaran</span>
+                    <span class="font-bold font-mono text-white">{{ stats.tahun_ajaran || '2027/2028' }}</span>
+                  </div>
+                  <div class="flex justify-between items-center py-1 border-b border-white/10">
+                    <span class="text-emerald-100/75">Periode Gelombang</span>
+                    <span class="font-bold text-white uppercase">{{ stats.periode_gelombang || 'GELOMBANG INDEN' }}</span>
+                  </div>
+                  <div class="flex justify-between items-center py-1 border-b border-white/10">
+                    <span class="text-emerald-100/75">Status Periode</span>
+                    <span class="inline-flex items-center gap-1.5 font-bold text-emerald-300">
+                      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                      {{ stats.status_periode || 'Sedang Dibuka' }}
+                    </span>
+                  </div>
+                  <div class="flex justify-between items-center py-1 border-b border-white/10">
+                    <span class="text-emerald-100/75">Batas Pendaftaran</span>
+                    <span class="font-bold text-white">{{ stats.batas_pendaftaran || '31 Desember 2026' }}</span>
+                  </div>
+                  <div class="flex justify-between items-center py-1">
+                    <span class="text-emerald-100/75">Layanan Informasi</span>
+                    <a
+                      :href="'https://wa.me/' + String(stats.layanan_informasi || kontak?.telepon_whatsapp || '085606622660').replace(/\D/g, '')"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="font-mono font-bold text-emerald-300 hover:text-white transition-colors flex items-center gap-1"
+                    >
+                      <span>{{ stats.layanan_informasi || kontak?.telepon_whatsapp || '085606622660' }}</span>
+                      <ExternalLink class="w-3.5 h-3.5" />
+                    </a>
+                  </div>
                 </div>
 
-                <!-- Stat 3: Dewan Asatidz -->
-                <div class="space-y-1">
-                  <p class="text-xl sm:text-3xl font-extrabold text-base-content tabular-nums">
-                    {{ displayStats.dewan_asatidz }}+
-                  </p>
-                  <p class="text-xs font-semibold text-base-content">Dewan Asatidz</p>
-                  <p class="text-[11px] text-base-content/60">Masyayikh & Guru</p>
+                <!-- Footer Card Note -->
+                <div class="pt-2 text-[11px] text-emerald-100/70 flex items-center justify-between border-t border-white/10">
+                  <span>Kantor PSB: 07.30 - 15.00 WIB</span>
+                  <span class="font-medium text-emerald-300">PP. Qomaruddin</span>
                 </div>
-
-                <!-- Stat 4: Unit Pendidikan -->
-                <div class="space-y-1">
-                  <p class="text-xl sm:text-3xl font-extrabold text-base-content tabular-nums">
-                    {{ displayStats.unit_pendidikan }}
-                  </p>
-                  <p class="text-xs font-semibold text-base-content">Lembaga Terpadu</p>
-                  <p class="text-[11px] text-base-content/60">Di bawah YPPQ</p>
-                </div>
-              </div>
-
-              <div class="pt-3 border-t border-base-200">
-                <p class="text-xs text-base-content/70">
-                  Pusat Kaderisasi Ulama dan Santri Ulul Albab, Sampurnan, Bungah, Gresik.
-                </p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 3. SECTION: VISI & MISI RESMI PONDOK PESANTREN QOMARUDDIN -->
-      <section id="visi-misi" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
-        <div class="max-w-3xl mb-8 space-y-1.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-primary">LANDASAN KEPESANTRENAN</span>
-          <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
-            Visi & Misi Pondok Pesantren
-          </h2>
-          <p class="text-sm text-base-content/70">
-            Meneguhkan tekad pesantren dalam mencetak kader ulama, intelektual muslim, dan cendekiawan berakhlaq karimah yang siap memimpin peradaban.
-          </p>
-        </div>
-
-        <!-- Large Visi Dignified Card -->
-        <div class="bg-base-100 border border-base-300 border-l-4 border-l-primary rounded-r-2xl rounded-l-md p-6 sm:p-8 shadow-sm mb-8">
-          <span class="text-xs font-bold text-primary uppercase tracking-wider block mb-2">Visi Resmi Pesantren</span>
-          <blockquote class="text-lg sm:text-2xl font-semibold text-base-content leading-relaxed">
-            "{{ visiPesantren }}"
-          </blockquote>
-          <p class="text-xs text-base-content/60 mt-3 font-medium">
-            Dokumen Resmi Yayasan Pondok Pesantren Qomaruddin (YPPQ) Sampurnan, Bungah, Gresik.
-          </p>
-        </div>
-
-        <!-- 6 Misi Ordered List Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div
-            v-for="(item, idx) in misiPesantren"
-            :key="idx"
-            class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-2 shadow-sm"
-          >
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded bg-primary/10 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0">
-                {{ item.nomor }}
-              </span>
-              <h3 class="font-bold text-sm text-base-content">{{ item.judul }}</h3>
+      <!-- OVERLAPPING STATS BANNER (Matching User Screenshot Layout) -->
+      <div class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 -mt-10 sm:-mt-14 reveal-on-scroll">
+        <div class="bg-base-100 rounded-2xl shadow-xl border border-base-300/80 p-4 sm:p-6 lg:p-7">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-base-200 text-center items-center">
+            <!-- 1. Total Pendaftar -->
+            <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
+              <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
+                {{ displayStats.total_pendaftar }}
+              </div>
+              <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Total Pendaftar</div>
             </div>
-            <p class="text-xs sm:text-sm text-base-content/70 leading-relaxed pl-8">
-              {{ item.desc }}
+
+            <!-- 2. Kapasitas Kuota -->
+            <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
+              <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
+                {{ displayStats.kapasitas_kuota }}
+              </div>
+              <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Kapasitas Kuota</div>
+            </div>
+
+            <!-- 3. Sisa Kuota -->
+            <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
+              <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
+                {{ displayStats.sisa_kuota }}
+              </div>
+              <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Sisa Kuota</div>
+            </div>
+
+            <!-- 4. Jalur Pendaftaran -->
+            <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
+              <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
+                {{ displayStats.jalur_pendaftaran }}
+              </div>
+              <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Jalur Pendaftaran</div>
+            </div>
+
+            <!-- 5. Unit Pendidikan -->
+            <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1 col-span-2 sm:col-span-1">
+              <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
+                {{ displayStats.unit_pendidikan }}
+              </div>
+              <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Unit Pendidikan</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. SECTION: VISI & MISI RESMI PONDOK PESANTREN QOMARUDDIN -->
+      <section id="visi-misi" class="py-12 sm:py-16 bg-gradient-to-b from-transparent via-emerald-500/[0.04] to-transparent border-y border-base-200/60 reveal-on-scroll">
+        <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+          <div class="max-w-3xl mb-8 space-y-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">LANDASAN KEPESANTRENAN</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
+              Visi & Misi Pondok Pesantren
+            </h2>
+            <p class="text-sm text-base-content/70">
+              Meneguhkan tekad pesantren dalam mencetak kader ulama, intelektual muslim, dan cendekiawan berakhlaq karimah yang siap memimpin peradaban.
             </p>
+          </div>
+
+          <!-- Large Visi Dignified Card -->
+          <div class="bg-gradient-to-br from-base-100 via-emerald-50/25 to-base-100 dark:from-base-100 dark:via-emerald-950/20 dark:to-base-100 border border-emerald-500/30 border-l-4 border-l-emerald-600 rounded-2xl p-6 sm:p-8 shadow-sm mb-8">
+            <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider block mb-2">Visi Resmi Pesantren</span>
+            <blockquote class="text-lg sm:text-2xl font-semibold text-base-content leading-relaxed">
+              "{{ visiPesantren }}"
+            </blockquote>
+            <p class="text-xs text-base-content/60 mt-3 font-medium">
+              Dokumen Resmi Yayasan Pondok Pesantren Qomaruddin (YPPQ) Sampurnan, Bungah, Gresik.
+            </p>
+          </div>
+
+          <!-- 6 Misi Ordered List Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div
+              v-for="(item, idx) in misiPesantren"
+              :key="idx"
+              class="bg-base-100 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/15 border border-base-300/80 hover:border-emerald-500/30 rounded-xl p-5 space-y-2 shadow-xs hover:shadow-md transition-all duration-200"
+            >
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded bg-emerald-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-xs">
+                  {{ item.nomor }}
+                </span>
+                <h3 class="font-bold text-sm text-base-content">{{ item.judul }}</h3>
+              </div>
+              <p class="text-xs sm:text-sm text-base-content/70 leading-relaxed pl-8">
+                {{ item.desc }}
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -912,7 +949,7 @@ onUnmounted(() => {
       <!-- 4. SECTION: KEUNGGULAN (NILAI UTAMA) -->
       <section id="tentang" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
         <div class="max-w-3xl mb-8 space-y-1.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-primary">NILAI UTAMA</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">NILAI UTAMA</span>
           <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
             Keunggulan Pondok Pesantren Qomaruddin
           </h2>
@@ -925,21 +962,21 @@ onUnmounted(() => {
           <div
             v-for="(card, cIdx) in keunggulanList"
             :key="cIdx"
-            class="bg-base-100 border border-base-300 rounded-xl p-5 sm:p-6 space-y-3 shadow-sm flex flex-col justify-between"
+            class="bg-base-100 hover:bg-emerald-50/15 dark:hover:bg-emerald-950/15 border border-base-300/80 hover:border-emerald-500/40 rounded-2xl p-6 space-y-4 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group"
           >
-            <div class="space-y-2.5">
-              <div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+            <div class="space-y-3">
+              <div class="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-200">
                 <component :is="resolveIcon(card.icon)" class="w-5 h-5" />
               </div>
-              <h3 class="font-bold text-base text-base-content">{{ card.judul }}</h3>
+              <h3 class="font-bold text-base text-base-content group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">{{ card.judul }}</h3>
               <p class="text-xs sm:text-sm text-base-content/70 leading-relaxed">
                 {{ card.desc }}
               </p>
             </div>
 
-            <ul class="text-xs text-base-content/70 space-y-1.5 pt-3 border-t border-base-200">
+            <ul class="text-xs text-base-content/70 space-y-2 pt-3 border-t border-base-200">
               <li v-for="(p, pIdx) in card.points" :key="pIdx" class="flex items-center gap-2">
-                <Check class="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                <Check class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                 <span>{{ p }}</span>
               </li>
             </ul>
@@ -948,31 +985,33 @@ onUnmounted(() => {
       </section>
 
       <!-- 5. SECTION: PROGRAM PENDIDIKAN & KEPESANTRENAN -->
-      <section id="program" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
-        <div class="max-w-3xl mb-8 space-y-1.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-primary">KURIKULUM & PENDIDIKAN</span>
-          <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
-            Program Pendidikan Santri
-          </h2>
-          <p class="text-sm text-base-content/70">
-            Kurikulum terintegrasi yang menempa intelektualitas, literatur salaf, hafalan Al-Qur'an, dan wawasan sains.
-          </p>
-        </div>
+      <section id="program" class="py-12 sm:py-16 bg-gradient-to-br from-emerald-900/[0.03] via-teal-900/[0.04] to-emerald-950/[0.02] dark:from-emerald-950/30 dark:to-teal-950/20 border-y border-base-300/70 reveal-on-scroll">
+        <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+          <div class="max-w-3xl mb-8 space-y-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">KURIKULUM & PENDIDIKAN</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
+              Program Pendidikan Santri
+            </h2>
+            <p class="text-sm text-base-content/70">
+              Kurikulum terintegrasi yang menempa intelektualitas, literatur salaf, hafalan Al-Qur'an, dan wawasan sains.
+            </p>
+          </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div
-            v-for="(item, idx) in programList"
-            :key="idx"
-            class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3 shadow-sm flex flex-col justify-between"
-          >
-            <div class="space-y-2.5">
-              <div class="w-10 h-10 rounded-lg bg-base-200 text-primary flex items-center justify-center">
-                <component :is="resolveIcon(item.icon)" class="w-5 h-5" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div
+              v-for="(item, idx) in programList"
+              :key="idx"
+              class="bg-base-100 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 border border-base-300/80 hover:border-emerald-500/40 rounded-2xl p-5 space-y-3 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group"
+            >
+              <div class="space-y-3">
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white transition-all flex items-center justify-center">
+                  <component :is="resolveIcon(item.icon)" class="w-5 h-5" />
+                </div>
+                <h3 class="font-bold text-base text-base-content group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">{{ item.nama }}</h3>
+                <p class="text-xs sm:text-sm text-base-content/70 leading-relaxed">
+                  {{ item.desc }}
+                </p>
               </div>
-              <h3 class="font-bold text-base text-base-content">{{ item.nama }}</h3>
-              <p class="text-xs sm:text-sm text-base-content/70 leading-relaxed">
-                {{ item.desc }}
-              </p>
             </div>
           </div>
         </div>
@@ -1191,75 +1230,87 @@ onUnmounted(() => {
       </section>
 
       <!-- 10. SECTION: ALUR PENDAFTARAN (PROSES PSB) -->
-      <section id="cara-daftar" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
-        <div class="max-w-3xl mb-8 space-y-1.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-primary">TAHAPAN PENDAFTARAN</span>
-          <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
-            Alur Penerimaan Santri Baru
-          </h2>
-          <p class="text-sm text-base-content/70">
-            Empat tahapan terstruktur untuk memulai perjalanan mondok di Pondok Pesantren Qomaruddin.
-          </p>
-        </div>
-
-        <!-- 4 Step Progressive Timeline -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3 shadow-sm">
-            <span class="w-7 h-7 rounded bg-primary text-primary-content font-bold text-xs flex items-center justify-center">1</span>
-            <h3 class="font-bold text-sm sm:text-base text-base-content">Pengisian Formulir</h3>
-            <p class="text-xs text-base-content/70 leading-relaxed">
-              Mengisi data diri calon santri, riwayat pendidikan, pilihan unit sekolah formal, dan data orang tua/wali melalui formulir online.
+      <section id="cara-daftar" class="py-12 sm:py-16 bg-gradient-to-b from-emerald-950/[0.04] via-emerald-900/[0.02] to-transparent border-y border-base-300/70 reveal-on-scroll">
+        <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+          <div class="max-w-3xl space-y-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">TAHAPAN PENDAFTARAN</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
+              Alur Penerimaan Santri Baru
+            </h2>
+            <p class="text-sm text-base-content/70">
+              Empat tahapan terstruktur untuk memulai perjalanan mondok di Pondok Pesantren Qomaruddin.
             </p>
           </div>
 
-          <div class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3 shadow-sm">
-            <span class="w-7 h-7 rounded bg-primary text-primary-content font-bold text-xs flex items-center justify-center">2</span>
-            <h3 class="font-bold text-sm sm:text-base text-base-content">Unggah Berkas</h3>
-            <p class="text-xs text-base-content/70 leading-relaxed">
-              Menyiapkan dokumen persyaratan seperti Kartu Keluarga, Akta Kelahiran, NISN, surat kelulusan/raport, dan pas foto calon santri.
-            </p>
+          <!-- 4 Step Progressive Timeline Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-base-100 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 border border-base-300/80 hover:border-emerald-500/40 rounded-2xl p-6 space-y-3.5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group">
+              <div class="space-y-3">
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-sm flex items-center justify-center shadow-md">1</span>
+                <h3 class="font-bold text-sm sm:text-base text-base-content group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">Pengisian Formulir</h3>
+                <p class="text-xs text-base-content/70 leading-relaxed">
+                  Mengisi data diri calon santri, riwayat pendidikan, pilihan unit sekolah formal, dan data orang tua/wali melalui formulir online.
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-base-100 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 border border-base-300/80 hover:border-emerald-500/40 rounded-2xl p-6 space-y-3.5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group">
+              <div class="space-y-3">
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-sm flex items-center justify-center shadow-md">2</span>
+                <h3 class="font-bold text-sm sm:text-base text-base-content group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">Unggah Berkas</h3>
+                <p class="text-xs text-base-content/70 leading-relaxed">
+                  Menyiapkan dokumen persyaratan seperti Kartu Keluarga, Akta Kelahiran, NISN, surat kelulusan/raport, dan pas foto calon santri.
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-base-100 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 border border-base-300/80 hover:border-emerald-500/40 rounded-2xl p-6 space-y-3.5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group">
+              <div class="space-y-3">
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-sm flex items-center justify-center shadow-md">3</span>
+                <h3 class="font-bold text-sm sm:text-base text-base-content group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">Tes Observasi Al-Qur'an</h3>
+                <p class="text-xs text-base-content/70 leading-relaxed">
+                  Mengikuti uji observasi membaca Al-Qur'an dan wawancara kesiapan mondok bersama dewan penguji asatidz.
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-base-100 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 border border-base-300/80 hover:border-emerald-500/40 rounded-2xl p-6 space-y-3.5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group">
+              <div class="space-y-3">
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-sm flex items-center justify-center shadow-md">4</span>
+                <h3 class="font-bold text-sm sm:text-base text-base-content group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">Daftar Ulang & Kamar</h3>
+                <p class="text-xs text-base-content/70 leading-relaxed">
+                  Penyelesaian administrasi daftar ulang, penempatan kamar asrama, dan sowan masyayikh pesantren.
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3 shadow-sm">
-            <span class="w-7 h-7 rounded bg-primary text-primary-content font-bold text-xs flex items-center justify-center">3</span>
-            <h3 class="font-bold text-sm sm:text-base text-base-content">Tes Observasi Al-Qur'an</h3>
-            <p class="text-xs text-base-content/70 leading-relaxed">
-              Mengikuti uji observasi membaca Al-Qur'an dan wawancara kesiapan mondok bersama dewan penguji asatidz.
-            </p>
+          <div class="flex justify-start pt-2">
+            <BaseButton
+              variant="primary"
+              size="md"
+              class="shadow-md"
+              @click="goToRegisterPage"
+            >
+              <template #icon-left>
+                <FileCheck class="w-4 h-4" />
+              </template>
+              Mulai Pendaftaran Santri Baru
+            </BaseButton>
           </div>
-
-          <div class="bg-base-100 border border-base-300 rounded-xl p-5 space-y-3 shadow-sm">
-            <span class="w-7 h-7 rounded bg-primary text-primary-content font-bold text-xs flex items-center justify-center">4</span>
-            <h3 class="font-bold text-sm sm:text-base text-base-content">Daftar Ulang & Kamar</h3>
-            <p class="text-xs text-base-content/70 leading-relaxed">
-              Penyelesaian administrasi daftar ulang, penempatan kamar asrama, dan sowan masyayikh pesantren.
-            </p>
-          </div>
-        </div>
-
-        <div class="mt-6 flex justify-start">
-          <BaseButton
-            variant="primary"
-            size="md"
-            @click="goToRegisterPage"
-          >
-            <template #icon-left>
-              <FileCheck class="w-4 h-4" />
-            </template>
-            Mulai Pendaftaran Santri Baru
-          </BaseButton>
         </div>
       </section>
 
       <!-- 10. SECTION: CEK STATUS PENDAFTARAN CEPAT -->
       <section id="cek-status" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal-on-scroll">
-        <div class="bg-base-100 border border-base-300 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
+        <div class="bg-gradient-to-br from-base-100 via-emerald-50/20 to-base-100 dark:from-base-100 dark:via-emerald-950/20 border border-emerald-500/30 rounded-3xl p-6 sm:p-9 shadow-lg space-y-5 relative overflow-hidden">
           <div class="space-y-1">
-            <h2 class="text-lg sm:text-xl font-bold text-base-content">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">LAYANAN MANDIRI CALON SANTRI</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-base-content tracking-tight">
               Cek Status Pendaftaran & Verifikasi
             </h2>
-            <p class="text-xs text-base-content/70">
-              Masukkan Nomor Registrasi (contoh: <code class="font-mono text-primary">REG2026001</code>) atau NIK calon santri.
+            <p class="text-xs sm:text-sm text-base-content/70">
+              Masukkan Nomor Registrasi (contoh: <code class="font-mono text-emerald-700 dark:text-emerald-400 font-bold">REG2026001</code>) atau NIK calon santri.
             </p>
           </div>
 
@@ -1277,7 +1328,7 @@ onUnmounted(() => {
             <BaseButton
               variant="primary"
               :loading="searchStatusLoading"
-              class="w-full sm:w-auto"
+              class="w-full sm:w-auto shadow-sm"
               @click="handleCheckStatus"
             >
               <template #icon-left>
@@ -1290,12 +1341,12 @@ onUnmounted(() => {
           <!-- Search Result Box -->
           <div
             v-if="searchStatusResult"
-            class="p-4 rounded-xl bg-base-200 border border-base-300 space-y-3"
+            class="p-5 rounded-2xl bg-base-100 border border-base-300 shadow-xs space-y-3.5"
           >
             <div class="flex items-center justify-between flex-wrap gap-2">
               <div class="flex items-center gap-2">
-                <CheckCircle2 class="w-4 h-4 text-success" />
-                <span class="font-bold text-xs sm:text-sm text-base-content">Data Pendaftaran Ditemukan</span>
+                <CheckCircle2 class="w-5 h-5 text-success" />
+                <span class="font-bold text-sm text-base-content">Data Pendaftaran Ditemukan</span>
               </div>
               <BaseBadge
                 :variant="searchStatusResult?.status_verifikasi === 'TERVERIFIKASI' ? 'success' : searchStatusResult?.status_verifikasi === 'DITOLAK' ? 'error' : 'warning'"
@@ -1305,14 +1356,14 @@ onUnmounted(() => {
               </BaseBadge>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-base-300">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-base-200">
               <div>
                 <span class="text-base-content/65">Nomor Registrasi:</span>
-                <p class="font-mono font-bold text-base-content">{{ searchStatusResult?.no_registrasi || '-' }}</p>
+                <p class="font-mono font-bold text-base-content text-sm">{{ searchStatusResult?.no_registrasi || '-' }}</p>
               </div>
               <div>
                 <span class="text-base-content/65">Nama Lengkap:</span>
-                <p class="font-bold text-base-content">{{ searchStatusResult?.nama_lengkap || '-' }}</p>
+                <p class="font-bold text-base-content text-sm">{{ searchStatusResult?.nama_lengkap || '-' }}</p>
               </div>
               <div>
                 <span class="text-base-content/65">Asal Sekolah:</span>
@@ -1320,15 +1371,15 @@ onUnmounted(() => {
               </div>
               <div>
                 <span class="text-base-content/65">Pilihan Takhasus/Lembaga:</span>
-                <p class="font-semibold text-primary">{{ searchStatusResult?.sekolah_tujuan || 'Takhasus Pondok' }}</p>
+                <p class="font-semibold text-emerald-700 dark:text-emerald-400">{{ searchStatusResult?.sekolah_tujuan || 'Takhasus Pondok' }}</p>
               </div>
             </div>
 
             <div
               v-if="searchStatusResult?.status_verifikasi === 'TERVERIFIKASI'"
-              class="p-3 bg-success/10 text-success border border-success/20 rounded-lg text-xs flex items-center gap-2 font-medium"
+              class="p-3.5 bg-success/10 text-success border border-success/20 rounded-xl text-xs flex items-center gap-2.5 font-medium"
             >
-              <CheckCircle2 class="w-4 h-4 flex-shrink-0" />
+              <CheckCircle2 class="w-5 h-5 flex-shrink-0" />
               <span>Berkas pendaftaran telah terverifikasi. Silakan menunggu informasi teknis observasi Al-Qur'an dan asrama.</span>
             </div>
           </div>
@@ -1338,7 +1389,7 @@ onUnmounted(() => {
       <!-- 13. SECTION: PERTANYAAN UMUM (FAQ) -->
       <section id="faq" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal-on-scroll">
         <div class="max-w-3xl mb-8 space-y-1.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-primary">INFORMASI</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">INFORMASI</span>
           <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
             Pertanyaan Umum (FAQ)
           </h2>
@@ -1355,11 +1406,11 @@ onUnmounted(() => {
             @click="toggleFaq(idx)"
           >
             <div class="flex items-center justify-between gap-3">
-              <span class="font-semibold text-sm sm:text-base text-base-content hover:text-primary transition-colors">
+              <span class="font-semibold text-sm sm:text-base text-base-content hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
                 {{ item.q }}
               </span>
               <span class="text-base-content/50 flex-shrink-0">
-                <Minus v-if="openFaqIndex === idx" class="w-4 h-4 text-primary" />
+                <Minus v-if="openFaqIndex === idx" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <Plus v-else class="w-4 h-4" />
               </span>
             </div>
@@ -1371,51 +1422,65 @@ onUnmounted(() => {
         </div>
       </section>
 
-      <!-- 14. SECTION: CALL TO ACTION BANNER -->
-      <section class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal-on-scroll">
-        <div class="bg-base-100 border border-base-300 rounded-2xl p-6 sm:p-10 text-center shadow-sm space-y-4">
-          <div class="space-y-1.5 max-w-xl mx-auto">
-            <h2 class="text-xl sm:text-2xl font-bold text-base-content tracking-tight">
-              {{ kontak?.cta_banner_title || ('Pendaftaran Santri Baru ' + (identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin')) }}
+      <!-- 14. SECTION: CALL TO ACTION BANNER (RICH EMERALD GRADIENT) -->
+      <section class="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto reveal-on-scroll">
+        <div class="relative bg-gradient-to-br from-[#064e3b] via-[#043d2e] to-[#02281e] text-white rounded-3xl p-8 sm:p-12 text-center shadow-2xl space-y-6 overflow-hidden">
+          <!-- Ambient Glows -->
+          <div class="absolute -top-24 -right-24 w-72 h-72 bg-emerald-400/15 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-teal-400/15 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="absolute inset-0 bg-[radial-gradient(#ffffff0d_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
+
+          <div class="relative z-10 space-y-3 max-w-2xl mx-auto">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-emerald-200 border border-white/20 backdrop-blur-xs">
+              <Sparkles class="w-3.5 h-3.5 text-amber-300" />
+              <span>Penerimaan Santri Baru (PSB)</span>
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+              {{ kontak?.cta_banner_title || ('Bergabunglah Bersama ' + (identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin')) }}
             </h2>
-            <p class="text-xs sm:text-sm text-base-content/70 leading-relaxed">
-              {{ kontak?.cta_banner_desc || 'Daftarkan putra-putri Anda sekarang untuk mendapatkan pendidikan agama yang kuat, berakhlaq mulia, dan berwawasan luas.' }}
+            <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+              {{ kontak?.cta_banner_desc || 'Daftarkan putra-putri Anda sekarang untuk mendapatkan pendidikan agama yang kokoh berakar pada salaf, berakhlaq karimah, dan berwawasan luas.' }}
             </p>
           </div>
 
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
-            <BaseButton
-              variant="primary"
-              size="md"
+          <div class="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 pt-2">
+            <button
+              type="button"
+              class="btn bg-white hover:bg-emerald-50 text-emerald-950 border-0 font-bold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all text-sm gap-2"
               @click="goToRegisterPage"
             >
-              <template #icon-left>
-                <FileCheck class="w-4 h-4" />
-              </template>
-              {{ identitas?.cta_primary_text || 'Daftar Santri Baru' }}
-            </BaseButton>
+              <FileCheck class="w-4 h-4 text-emerald-900" />
+              <span>{{ identitas?.cta_primary_text || 'Daftar Santri Baru Sekarang' }}</span>
+            </button>
 
-            <BaseButton
-              variant="outline"
-              size="md"
+            <button
+              type="button"
+              class="btn btn-outline border-white/40 hover:border-white text-white hover:bg-white/10 font-semibold px-5 py-3 rounded-xl backdrop-blur-xs hover:-translate-y-0.5 transition-all text-sm gap-2"
+              @click="router.push('/portal-santri')"
+            >
+              <User class="w-4 h-4" />
+              <span>Portal Calon Santri</span>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-outline border-white/25 hover:border-white/50 text-white/80 hover:text-white hover:bg-white/5 font-medium px-4 py-3 rounded-xl backdrop-blur-xs text-sm gap-2"
               @click="router.push('/login')"
             >
-              <template #icon-left>
-                <LogIn class="w-4 h-4" />
-              </template>
-              Login Petugas
-            </BaseButton>
+              <LogIn class="w-4 h-4" />
+              <span>Login Petugas</span>
+            </button>
           </div>
 
-          <div class="pt-2">
+          <div class="relative z-10 pt-3 border-t border-white/15 max-w-md mx-auto">
             <a
-              :href="'https://wa.me/' + String(kontak?.telepon_whatsapp || '081234567890').replace(/\D/g, '') + '?text=Halo%20Panitia%20PSB%20' + encodeURIComponent(identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin')"
+              :href="'https://wa.me/' + String(stats.layanan_informasi || kontak?.telepon_whatsapp || '085606622660').replace(/\D/g, '') + '?text=Assalamu%27alaikum%20Panitia%20PSB%20' + encodeURIComponent(identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin')"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 text-xs text-base-content/70 hover:text-primary transition-colors"
+              class="inline-flex items-center gap-2 text-xs text-emerald-200 hover:text-white transition-colors"
             >
-              <MessageCircle class="w-4 h-4 text-success" />
-              <span>Konsultasi Panitia PSB WhatsApp: {{ kontak?.telepon_whatsapp || '0812-3456-7890' }}</span>
+              <MessageCircle class="w-4 h-4 text-emerald-300" />
+              <span>Konsultasi Panitia PSB WhatsApp: <strong class="font-mono text-white">{{ stats.layanan_informasi || kontak?.telepon_whatsapp || '085606622660' }}</strong></span>
             </a>
           </div>
         </div>
@@ -1477,13 +1542,36 @@ onUnmounted(() => {
       <button
         v-if="showBackToTop"
         type="button"
-        class="fixed bottom-6 right-6 z-40 btn btn-circle btn-sm btn-outline border-base-300 bg-base-100 shadow-md text-base-content hover:bg-base-200"
+        class="fixed bottom-22 right-6 sm:bottom-24 sm:right-8 z-40 btn btn-circle btn-sm btn-outline border-base-300 bg-base-100 shadow-md text-base-content hover:bg-base-200"
         aria-label="Kembali ke atas"
         @click="scrollToTop"
       >
         <ArrowUp class="w-4 h-4" />
       </button>
     </Transition>
+
+    <!-- FLOATING WHATSAPP BUTTON (PSB CONTACT FAB) -->
+    <a
+      :href="'https://wa.me/' + String(stats.layanan_informasi || kontak?.telepon_whatsapp || '085606622660').replace(/\D/g, '') + '?text=Assalamu%27alaikum%20Panitia%20PSB%20' + encodeURIComponent(identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin')"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-50 group flex items-center"
+      title="Hubungi Panitia PSB via WhatsApp"
+      aria-label="Hubungi Panitia PSB via WhatsApp"
+    >
+      <!-- Hover Tooltip Pill -->
+      <span class="mr-3 px-3 py-1.5 rounded-xl bg-base-100 text-base-content text-xs font-bold shadow-xl border border-base-300 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none translate-x-2 group-hover:translate-x-0">
+        Chat Panitia PSB
+      </span>
+
+      <!-- Pulsing Ping Effect -->
+      <span class="absolute right-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-emerald-500 opacity-30 animate-ping pointer-events-none"></span>
+
+      <!-- Main WhatsApp Icon Button -->
+      <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-[#25D366] to-[#128C7E] text-white shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-200">
+        <MessageCircle class="w-6 h-6 sm:w-7 sm:h-7 fill-white text-white" />
+      </div>
+    </a>
 
     <!-- MODAL TULIS TESTIMONI PUBLIK -->
     <BaseModal
