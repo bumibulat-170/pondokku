@@ -47,6 +47,7 @@ import {
   ExternalLink,
   School,
   AlertTriangle,
+  AlertCircle,
   KeyRound,
   Trophy,
   Award,
@@ -212,6 +213,8 @@ const currentApplicant = reactive({
       format: 'PDF (840 KB)',
       status: 'Terunggah',
       isUploaded: true,
+      allowedTypes: 'PDF, JPG, PNG',
+      keterangan: 'Scan asli / fotokopi legalisir, NIK & nama terbaca jelas',
     },
     {
       id: 'doc-akta',
@@ -222,6 +225,8 @@ const currentApplicant = reactive({
       format: 'PDF (1.1 MB)',
       status: 'Terunggah',
       isUploaded: true,
+      allowedTypes: 'PDF, JPG, PNG',
+      keterangan: 'Scan akta kelahiran resmi dari Disdukcapil',
     },
     {
       id: 'doc-skl',
@@ -232,6 +237,8 @@ const currentApplicant = reactive({
       format: 'PDF (650 KB)',
       status: 'Terunggah',
       isUploaded: true,
+      allowedTypes: 'PDF, JPG, PNG',
+      keterangan: 'Scan ijazah asli atau SKL legalisir kepala sekolah',
     },
     {
       id: 'doc-foto',
@@ -242,6 +249,8 @@ const currentApplicant = reactive({
       format: 'JPG (420 KB)',
       status: 'Terunggah',
       isUploaded: true,
+      allowedTypes: 'JPG, JPEG, PNG, WEBP',
+      keterangan: 'Foto formal berseragam / rapi background merah/biru',
     },
     {
       id: 'doc-pembayaran',
@@ -252,6 +261,8 @@ const currentApplicant = reactive({
       format: 'URL / PDF (Google Drive Dokumen)',
       status: 'Terunggah',
       isUploaded: true,
+      allowedTypes: 'PDF, JPG, PNG',
+      keterangan: 'Bukti transfer pendaftaran / bukti pengisian form',
     },
   ],
 })
@@ -350,7 +361,33 @@ const showToast = (msg) => {
   }, 3500)
 }
 
-// Document Handlers
+// Document Handlers & File Validation
+const uploadValidationError = ref('')
+const allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png', 'webp']
+const maxFileSize = 2 * 1024 * 1024 // 2 MB
+
+const validateAndSetFile = (file) => {
+  uploadValidationError.value = ''
+  if (!file) return false
+
+  const ext = file.name.split('.').pop().toLowerCase()
+  if (!allowedExtensions.includes(ext)) {
+    uploadValidationError.value = `Format file .${ext.toUpperCase()} tidak didukung. Harap pilih berkas berformat PDF, JPG, JPEG, PNG, atau WEBP.`
+    selectedFile.value = null
+    return false
+  }
+
+  if (file.size > maxFileSize) {
+    const sizeInMb = (file.size / (1024 * 1024)).toFixed(2)
+    uploadValidationError.value = `Ukuran file terlalu besar (${sizeInMb} MB). Batas maksimal ukuran dokumen adalah 2 MB.`
+    selectedFile.value = null
+    return false
+  }
+
+  selectedFile.value = file
+  return true
+}
+
 const openPreview = (doc) => {
   selectedDocForPreview.value = doc
   isPreviewModalOpen.value = true
@@ -360,12 +397,18 @@ const openUpload = (doc) => {
   selectedDocForUpload.value = doc
   selectedFile.value = null
   uploadProgress.value = 0
+  uploadValidationError.value = ''
   isUploadModalOpen.value = true
 }
 
 const onFileSelected = (e) => {
-  const f = e.target.files[0]
-  if (f) selectedFile.value = f
+  const f = e.target.files?.[0]
+  if (f) validateAndSetFile(f)
+}
+
+const onFileDropped = (e) => {
+  const f = e.dataTransfer?.files?.[0]
+  if (f) validateAndSetFile(f)
 }
 
 const handleUploadFile = () => {
@@ -1684,9 +1727,85 @@ onUnmounted(() => {
                 </div>
               </template>
 
-              <p class="text-xs text-base-content/70 mb-4">
-                Silakan unggah dokumen persyaratan dalam format <strong>PDF atau Gambar (JPG/PNG)</strong> dengan ukuran maksimal 2 MB per file.
-              </p>
+              <!-- ==================== PETUNJUK & PANDUAN UNGGAH BERKAS ==================== -->
+              <div class="mb-6 p-4 sm:p-5 rounded-2xl bg-base-200/50 border border-base-300 space-y-4">
+                <div class="flex items-start sm:items-center justify-between gap-3 flex-wrap border-b border-base-300 pb-3">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <FolderCheck class="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 class="font-bold text-sm sm:text-base text-base-content">
+                        Petunjuk & Ketentuan Unggah Berkas Persyaratan
+                      </h4>
+                      <p class="text-[11px] text-base-content/60">
+                        Harap baca panduan format dan batas ukuran dokumen berikut agar proses verifikasi berjalan lancar
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Supported Formats Badges -->
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="badge badge-sm badge-primary font-mono font-bold">.PDF</span>
+                    <span class="badge badge-sm badge-neutral font-mono font-bold">.JPG</span>
+                    <span class="badge badge-sm badge-neutral font-mono font-bold">.JPEG</span>
+                    <span class="badge badge-sm badge-neutral font-mono font-bold">.PNG</span>
+                    <span class="badge badge-sm badge-neutral font-mono font-bold">.WEBP</span>
+                    <span class="badge badge-sm badge-warning font-semibold">Maks. 2 MB</span>
+                  </div>
+                </div>
+
+                <!-- Guidance Steps Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs text-base-content/85">
+                  <div class="flex items-start gap-2.5 p-3 rounded-xl bg-base-100 border border-base-200">
+                    <div class="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">
+                      1
+                    </div>
+                    <div class="space-y-0.5">
+                      <p class="font-bold text-base-content">Format Dokumen Resmi (PDF & Gambar)</p>
+                      <p class="text-[11px] text-base-content/70 leading-relaxed">
+                        Dokumen kependudukan dan akademik (KK, Akta Kelahiran, SKL/Ijazah, Bukti Pendaftaran) disarankan dalam format <strong>PDF</strong>. Untuk Pas Foto Santri gunakan <strong>JPG/PNG/WEBP</strong> latar berwarna formal.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-start gap-2.5 p-3 rounded-xl bg-base-100 border border-base-200">
+                    <div class="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">
+                      2
+                    </div>
+                    <div class="space-y-0.5">
+                      <p class="font-bold text-base-content">Batas Ukuran & Kejernihan File</p>
+                      <p class="text-[11px] text-base-content/70 leading-relaxed">
+                        Ukuran tiap file <strong>maksimal 2 MB (2.048 KB)</strong>. Pastikan hasil scan atau foto dokumen tidak buram, teks/tulisan NIK dan nama terbaca jelas, tidak terpotong, dan stempel/tanda tangan terlihat utuh.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-start gap-2.5 p-3 rounded-xl bg-base-100 border border-base-200">
+                    <div class="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">
+                      3
+                    </div>
+                    <div class="space-y-0.5">
+                      <p class="font-bold text-base-content">Cara Unggah / Ganti Berkas</p>
+                      <p class="text-[11px] text-base-content/70 leading-relaxed">
+                        Klik tombol <strong>Unggah / Ganti</strong> pada baris berkas di tabel bawah. Anda dapat memilih file dari galeri HP / folder komputer atau menyeret (drag-and-drop) file langsung ke area unggahan.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-start gap-2.5 p-3 rounded-xl bg-base-100 border border-base-200">
+                    <div class="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">
+                      4
+                    </div>
+                    <div class="space-y-0.5">
+                      <p class="font-bold text-base-content">Pratinjau & Simpan Perubahan</p>
+                      <p class="text-[11px] text-base-content/70 leading-relaxed">
+                        Gunakan tombol <strong>Pratinjau (Ikon Mata)</strong> untuk mengecek apakah berkas yang diunggah sudah benar. Setelah seluruh berkas terunggah, tekan tombol <strong>Simpan Seluruh Data</strong> dan <strong>Cetak Tanda Terima</strong>.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               <!-- Table with Base Table / DaisyUI Zebra Style -->
               <div class="overflow-x-auto rounded-xl border border-base-300">
@@ -1710,9 +1829,15 @@ onUnmounted(() => {
                             <FileCheck2 class="w-4 h-4" />
                           </div>
                           <div>
-                            <div class="font-bold text-base-content text-xs sm:text-sm">{{ doc.name }}</div>
-                            <div class="font-mono text-[10px] text-base-content/60">
+                            <div class="flex items-center gap-2 flex-wrap">
+                              <span class="font-bold text-base-content text-xs sm:text-sm">{{ doc.name }}</span>
+                              <span class="badge badge-xs badge-outline font-mono text-[10px]">{{ doc.allowedTypes || 'PDF, JPG, PNG' }}</span>
+                            </div>
+                            <div class="font-mono text-[10px] text-base-content/60 mt-0.5">
                               {{ doc.fileName }}
+                            </div>
+                            <div v-if="doc.keterangan" class="text-[10px] text-base-content/50 italic mt-0.5">
+                              *{{ doc.keterangan }}
                             </div>
                           </div>
                         </div>
@@ -1726,8 +1851,8 @@ onUnmounted(() => {
                         </span>
                       </td>
                       <td>
-                        <BaseBadge variant="success" size="sm" class="font-bold gap-1">
-                          <Check class="w-3 h-3" />
+                        <BaseBadge :variant="doc.isUploaded ? 'success' : 'neutral'" size="sm" class="font-bold gap-1">
+                          <Check v-if="doc.isUploaded" class="w-3 h-3" />
                           {{ doc.status }}
                         </BaseBadge>
                       </td>
@@ -1747,13 +1872,13 @@ onUnmounted(() => {
                             variant="primary"
                             size="xs"
                             class="gap-1 font-semibold"
-                            title="Ganti Berkas"
+                            :title="doc.isUploaded ? 'Ganti Berkas' : 'Unggah Berkas'"
                             @click="openUpload(doc)"
                           >
                             <template #icon-left>
                               <Upload class="w-3 h-3" />
                             </template>
-                            Ganti
+                            {{ doc.isUploaded ? 'Ganti' : 'Unggah' }}
                           </BaseButton>
                         </div>
                       </td>
@@ -1903,37 +2028,61 @@ onUnmounted(() => {
       size="md"
     >
       <div v-if="selectedDocForUpload" class="space-y-4 py-2">
-        <div class="p-3 bg-base-200/60 rounded-xl text-xs space-y-1 border border-base-300">
-          <span class="text-base-content/60 font-semibold uppercase text-[10px] block">Ketentuan Berkas:</span>
-          <p class="text-base-content/80">
-            Format yang didukung: <strong>PDF, JPG, PNG</strong>. Maksimal ukuran file <strong>2 MB</strong>.
+        <!-- Petunjuk Singkat Validasi -->
+        <div class="p-3 bg-base-200/70 rounded-xl text-xs space-y-2 border border-base-300">
+          <div class="flex items-center justify-between">
+            <span class="text-base-content/70 font-bold uppercase text-[10px] tracking-wider">Ketentuan Berkas Valid:</span>
+            <span class="badge badge-xs badge-warning font-bold">Maks. 2 MB</span>
+          </div>
+          <p class="text-base-content/80 text-[11px] leading-relaxed">
+            Format yang didukung: <strong>PDF, JPG, JPEG, PNG, WEBP</strong>. Dokumen harus jelas, terbaca sempurna, dan tidak terpotong.
           </p>
+          <div class="flex flex-wrap gap-1 pt-0.5">
+            <span class="px-2 py-0.5 rounded bg-base-100 border border-base-300 font-mono text-[10px] font-bold text-primary">.pdf</span>
+            <span class="px-2 py-0.5 rounded bg-base-100 border border-base-300 font-mono text-[10px] font-bold">.jpg</span>
+            <span class="px-2 py-0.5 rounded bg-base-100 border border-base-300 font-mono text-[10px] font-bold">.jpeg</span>
+            <span class="px-2 py-0.5 rounded bg-base-100 border border-base-300 font-mono text-[10px] font-bold">.png</span>
+            <span class="px-2 py-0.5 rounded bg-base-100 border border-base-300 font-mono text-[10px] font-bold">.webp</span>
+          </div>
+        </div>
+
+        <!-- Warning / Error Alert jika format / size salah -->
+        <div v-if="uploadValidationError" class="alert alert-error shadow-xs py-2.5 px-3 rounded-xl text-xs flex items-start gap-2">
+          <AlertCircle class="w-4 h-4 shrink-0 mt-0.5" />
+          <span>{{ uploadValidationError }}</span>
         </div>
 
         <!-- File Picker -->
-        <div class="border-2 border-dashed border-base-300 hover:border-primary p-6 rounded-2xl text-center space-y-3 bg-base-100 transition-colors">
-          <Upload class="w-10 h-10 text-primary mx-auto" />
+        <div
+          class="border-2 border-dashed border-base-300 hover:border-primary p-6 rounded-2xl text-center space-y-3 bg-base-100 transition-colors cursor-pointer group"
+          @dragover.prevent
+          @drop.prevent="onFileDropped"
+        >
+          <div class="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto group-hover:scale-110 transition-transform">
+            <Upload class="w-6 h-6" />
+          </div>
           <div>
-            <label class="btn btn-sm btn-primary rounded-xl cursor-pointer text-xs">
+            <label class="btn btn-sm btn-primary rounded-xl cursor-pointer text-xs shadow-xs">
               <span>Pilih File dari Komputer / HP</span>
               <input
                 type="file"
                 class="hidden"
-                accept=".pdf,.jpg,.jpeg,.png"
+                accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
                 @change="onFileSelected"
               />
             </label>
-            <p class="text-[11px] text-base-content/50 mt-2">atau tarik file langsung ke area ini</p>
+            <p class="text-[11px] text-base-content/50 mt-2">atau tarik & lepaskan (drag and drop) file ke area ini</p>
           </div>
-          <div v-if="selectedFile" class="p-2 bg-success/10 text-success rounded-xl font-mono text-xs border border-success/20">
-            File terpilih: <strong>{{ selectedFile.name }}</strong> ({{ Math.round(selectedFile.size / 1024) }} KB)
+          <div v-if="selectedFile" class="p-2.5 bg-success/10 text-success rounded-xl font-mono text-xs border border-success/20 flex items-center justify-center gap-2">
+            <CheckCircle2 class="w-4 h-4 shrink-0" />
+            <span class="truncate max-w-[280px]">File siap diunggah: <strong>{{ selectedFile.name }}</strong> ({{ Math.round(selectedFile.size / 1024) }} KB)</span>
           </div>
         </div>
 
         <!-- Progress Indicator -->
         <div v-if="isUploading" class="space-y-1.5">
           <div class="flex justify-between text-xs font-mono">
-            <span>Mengunggah...</span>
+            <span>Mengunggah dokumen...</span>
             <span class="font-bold text-primary">{{ uploadProgress }}%</span>
           </div>
           <progress class="progress progress-primary w-full h-2" :value="uploadProgress" max="100"></progress>
@@ -1950,9 +2099,13 @@ onUnmounted(() => {
             size="sm"
             :disabled="!selectedFile || isUploading"
             :loading="isUploading"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
             @click="handleUploadFile"
           >
-            Unggah Sekarang
+            <template #icon-left>
+              <Upload class="w-4 h-4" />
+            </template>
+            <span>{{ isUploading ? 'Mengunggah...' : 'Konfirmasi & Unggah' }}</span>
           </BaseButton>
         </div>
       </template>
