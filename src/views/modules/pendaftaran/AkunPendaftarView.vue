@@ -5,6 +5,7 @@ import {
   BaseCard,
   BaseButton,
   BaseInput,
+  BaseSelect,
   BaseBadge,
   BaseTable,
   BaseModal,
@@ -22,6 +23,14 @@ import {
   Check,
   Download,
   Phone,
+  Send,
+  SquarePen,
+  Printer,
+  Trash2,
+  ChevronDown,
+  AlertTriangle,
+  ExternalLink,
+  MessageCircle,
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -186,6 +195,156 @@ const exportData = () => {
   link.click()
   document.body.removeChild(link)
 }
+
+// 1. Action: Kirim User & Password via WhatsApp
+const isSendModalOpen = ref(false)
+const selectedAccountForSend = ref(null)
+const isMsgCopied = ref(false)
+
+const getWhatsAppMessage = (account) => {
+  if (!account) return ''
+  return `Assalamu'alaikum Wr. Wb.
+Yth. Bapak/Ibu Wali dari *${account.nama_lengkap}*,
+
+Berikut informasi akun resmi Penerimaan Santri Baru (PSB) Pondok Pesantren Qomaruddin:
+• Username (NIK) : *${account.username}*
+• Password Awal  : *santri2027*
+• NISN           : ${account.nisn || '-'}
+• Tautan Login   : ${window.location.origin}/login
+
+Simpan informasi ini dengan baik untuk memantau status verifikasi berkas dan pengumuman seleksi.
+Wassalamu'alaikum Wr. Wb.
+Panitia PSB Pondok Pesantren Qomaruddin`
+}
+
+const handleSendUserPass = (account) => {
+  selectedAccountForSend.value = account
+  isMsgCopied.value = false
+  isSendModalOpen.value = true
+}
+
+const copyWhatsAppMessage = () => {
+  if (!selectedAccountForSend.value) return
+  const msg = getWhatsAppMessage(selectedAccountForSend.value)
+  navigator.clipboard.writeText(msg)
+  isMsgCopied.value = true
+  setTimeout(() => {
+    isMsgCopied.value = false
+  }, 2000)
+}
+
+const openWhatsAppWeb = () => {
+  if (!selectedAccountForSend.value) return
+  const rawPhone = String(selectedAccountForSend.value.no_wa || '').replace(/\D/g, '')
+  let formattedPhone = rawPhone
+  if (formattedPhone.startsWith('0')) {
+    formattedPhone = '62' + formattedPhone.slice(1)
+  }
+  const msg = getWhatsAppMessage(selectedAccountForSend.value)
+  const url = `https://wa.me/${formattedPhone}?text=${encodeURIComponent(msg)}`
+  window.open(url, '_blank', 'noopener,noreferrer')
+}
+
+// 2. Action: Edit User
+const isEditModalOpen = ref(false)
+const editForm = ref({
+  id: '',
+  nama_lengkap: '',
+  username: '',
+  nisn: '',
+  email: '',
+  no_wa: '',
+  status: 'AKTIF',
+  password_baru: '',
+})
+
+const openEditModal = (account) => {
+  editForm.value = {
+    id: account.id,
+    nama_lengkap: account.nama_lengkap,
+    username: account.username,
+    nisn: account.nisn,
+    email: account.email,
+    no_wa: account.no_wa,
+    status: account.status,
+    password_baru: '',
+  }
+  isEditModalOpen.value = true
+}
+
+const saveEditUser = () => {
+  const idx = accountList.value.findIndex((a) => a.id === editForm.value.id)
+  if (idx !== -1) {
+    accountList.value[idx].nama_lengkap = editForm.value.nama_lengkap.trim()
+    accountList.value[idx].username = editForm.value.username.trim()
+    accountList.value[idx].nisn = editForm.value.nisn.trim()
+    accountList.value[idx].email = editForm.value.email.trim()
+    accountList.value[idx].no_wa = editForm.value.no_wa.trim()
+    accountList.value[idx].status = editForm.value.status
+  }
+  isEditModalOpen.value = false
+}
+
+// 3. Action: Print User
+const isPrintModalOpen = ref(false)
+const selectedAccountForPrint = ref(null)
+
+const openPrintModal = (account) => {
+  selectedAccountForPrint.value = account
+  isPrintModalOpen.value = true
+}
+
+const triggerPrint = () => {
+  window.print()
+}
+
+// 4. Action: Download User
+const downloadUser = (account) => {
+  const content = `======================================================================
+YAYASAN PONDOK PESANTREN QOMARUDDIN
+KARTU KREDENSIAL AKUN SANTRI BARU (PSB)
+======================================================================
+Nama Calon Santri : ${account.nama_lengkap}
+Username (NIK)    : ${account.username}
+Password Awal     : santri2027
+NISN              : ${account.nisn || '-'}
+No. WhatsApp      : ${account.no_wa || '-'}
+Alamat Email      : ${account.email || '-'}
+Status Akun       : ${account.status}
+Tanggal Registrasi: ${account.created_at}
+----------------------------------------------------------------------
+Tautan Portal     : ${window.location.origin}/login
+Instruksi         : Simpan Username dan Password di atas dengan aman.
+                    Gunakan untuk masuk ke sistem pendaftaran santri baru.
+======================================================================`
+
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `Kredensial_Akun_${account.username}.txt`
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+}
+
+// 5. Action: Hapus User
+const isDeleteModalOpen = ref(false)
+const selectedAccountForDelete = ref(null)
+
+const openDeleteModal = (account) => {
+  selectedAccountForDelete.value = account
+  isDeleteModalOpen.value = true
+}
+
+const confirmDeleteUser = () => {
+  if (selectedAccountForDelete.value) {
+    accountList.value = accountList.value.filter((a) => a.id !== selectedAccountForDelete.value.id)
+  }
+  isDeleteModalOpen.value = false
+  selectedAccountForDelete.value = null
+}
 </script>
 
 <template>
@@ -324,31 +483,86 @@ const exportData = () => {
           </BaseBadge>
         </template>
 
-        <!-- Row Actions (Grouped DaisyUI Join matching Buku Induk style) -->
+        <!-- Row Actions (Dropdown Menu Aksi Lengkap sesuai Screenshot) -->
         <template #actions="{ item }">
-          <div class="join border border-base-300 bg-base-100 shadow-2xs">
-            <!-- Reset Password Button -->
-            <BaseButton
-              variant="ghost"
-              size="xs"
-              class="join-item btn-square hover:bg-base-200"
-              title="Reset Password Akun"
-              @click="openResetModal(item)"
+          <div class="dropdown dropdown-end">
+            <button
+              tabindex="0"
+              type="button"
+              class="btn btn-xs btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-lg font-semibold flex items-center gap-1 px-2.5 shadow-2xs transition-all"
+              title="Menu Aksi User"
             >
-              <KeyRound class="w-3.5 h-3.5 text-warning" />
-            </BaseButton>
+              <span>Aksi</span>
+              <ChevronDown class="w-3 h-3 opacity-60" />
+            </button>
+            <ul
+              tabindex="0"
+              class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-56 border border-base-200 text-xs space-y-0.5 mt-1"
+            >
+              <!-- 1. Kirim User & Password -->
+              <li>
+                <button
+                  type="button"
+                  class="flex items-center gap-3 py-2 px-3 font-semibold text-base-content hover:bg-primary/10 hover:text-primary rounded-xl transition-colors"
+                  @click="handleSendUserPass(item)"
+                >
+                  <Send class="w-4 h-4 text-primary shrink-0" />
+                  <span>Kirim User & Password</span>
+                </button>
+              </li>
 
-            <!-- Kunci / Buka Kunci Akun Button -->
-            <BaseButton
-              variant="ghost"
-              size="xs"
-              class="join-item btn-square hover:bg-base-200"
-              :class="item.status === 'AKTIF' ? 'text-error hover:bg-error/15' : 'text-success hover:bg-success/15'"
-              :title="item.status === 'AKTIF' ? 'Kunci Akun Pengguna' : 'Buka Kunci Akun'"
-              @click="toggleStatus(item)"
-            >
-              <component :is="item.status === 'AKTIF' ? Lock : Unlock" class="w-3.5 h-3.5" />
-            </BaseButton>
+              <li class="border-t border-base-200 my-1"></li>
+
+              <!-- 2. Edit User -->
+              <li>
+                <button
+                  type="button"
+                  class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                  @click="openEditModal(item)"
+                >
+                  <SquarePen class="w-4 h-4 text-base-content/75 shrink-0" />
+                  <span>Edit User</span>
+                </button>
+              </li>
+
+              <!-- 3. Print User -->
+              <li>
+                <button
+                  type="button"
+                  class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                  @click="openPrintModal(item)"
+                >
+                  <Printer class="w-4 h-4 text-base-content/75 shrink-0" />
+                  <span>Print User</span>
+                </button>
+              </li>
+
+              <!-- 4. Download User -->
+              <li>
+                <button
+                  type="button"
+                  class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                  @click="downloadUser(item)"
+                >
+                  <Download class="w-4 h-4 text-base-content/70 shrink-0" />
+                  <span>Download User</span>
+                </button>
+              </li>
+
+              <li class="border-t border-base-200 my-1"></li>
+
+              <!-- 5. Hapus User -->
+              <li>
+                <button
+                  type="button"
+                  class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                  @click="openDeleteModal(item)"
+                >
+                  <Trash2 class="w-4 h-4 text-error shrink-0" />
+                  <span>Hapus User</span>
+                </button>
+              </li>
+            </ul>
           </div>
         </template>
       </BaseTable>
@@ -388,6 +602,248 @@ const exportData = () => {
         <div class="flex justify-end gap-2">
           <BaseButton variant="ghost" size="sm" @click="isResetModalOpen = false">
             Tutup
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- Modal 1: Kirim User & Password via WhatsApp -->
+    <BaseModal
+      v-model="isSendModalOpen"
+      title="Kirim Kredensial Akun via WhatsApp"
+      size="md"
+    >
+      <div v-if="selectedAccountForSend" class="space-y-4 py-2">
+        <div class="flex items-center gap-3 p-3 bg-base-200/60 border border-base-300 rounded-2xl">
+          <div class="w-10 h-10 rounded-xl bg-success/15 text-success flex items-center justify-center shrink-0">
+            <Phone class="w-5 h-5" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <h4 class="font-bold text-sm text-base-content truncate">
+              {{ selectedAccountForSend.nama_lengkap }}
+            </h4>
+            <p class="text-xs text-base-content/65">
+              WhatsApp: <span class="font-semibold text-success">{{ selectedAccountForSend.no_wa }}</span> • NIK: {{ selectedAccountForSend.username }}
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-base-content/75 mb-1.5">
+            Pratinjau Pesan Kredensial:
+          </label>
+          <div class="p-4 rounded-2xl bg-base-200 border border-base-300 text-xs font-mono whitespace-pre-line leading-relaxed text-base-content/90 max-h-60 overflow-y-auto">
+            {{ getWhatsAppMessage(selectedAccountForSend) }}
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex flex-wrap items-center justify-between gap-2 w-full">
+          <button
+            type="button"
+            class="btn btn-sm btn-ghost gap-1.5"
+            @click="copyWhatsAppMessage"
+          >
+            <component :is="isMsgCopied ? Check : Copy" class="w-4 h-4 text-primary" />
+            <span>{{ isMsgCopied ? 'Pesan Tersalin!' : 'Salin Pesan' }}</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <BaseButton variant="ghost" size="sm" @click="isSendModalOpen = false">
+              Tutup
+            </BaseButton>
+            <button
+              type="button"
+              class="btn btn-sm btn-success text-white gap-2"
+              @click="openWhatsAppWeb"
+            >
+              <Send class="w-4 h-4" />
+              <span>Buka WhatsApp</span>
+            </button>
+          </div>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- Modal 2: Edit User Data -->
+    <BaseModal
+      v-model="isEditModalOpen"
+      title="Edit Data Akun Calon Santri"
+      size="md"
+    >
+      <form class="space-y-3.5 py-2" @submit.prevent="saveEditUser">
+        <BaseInput
+          v-model="editForm.nama_lengkap"
+          label="Nama Lengkap Calon Santri"
+          placeholder="Nama santri..."
+          required
+        />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <BaseInput
+            v-model="editForm.username"
+            label="Username (NIK)"
+            placeholder="16 digit NIK..."
+            required
+          />
+          <BaseInput
+            v-model="editForm.nisn"
+            label="NISN"
+            placeholder="10 digit NISN..."
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <BaseInput
+            v-model="editForm.no_wa"
+            label="Nomor WhatsApp"
+            placeholder="08xxxxxxxxxx"
+            required
+          />
+          <BaseInput
+            v-model="editForm.email"
+            type="email"
+            label="Alamat Email"
+            placeholder="email@contoh.com"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <BaseSelect
+            v-model="editForm.status"
+            label="Status Akun"
+            :options="['AKTIF', 'BELUM AKTIVASI', 'TERKUNCI']"
+            required
+          />
+          <BaseInput
+            v-model="editForm.password_baru"
+            type="password"
+            label="Ganti Password (Opsional)"
+            placeholder="Kosongkan jika tidak diubah"
+          />
+        </div>
+      </form>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton variant="ghost" size="sm" @click="isEditModalOpen = false">
+            Batal
+          </BaseButton>
+          <BaseButton variant="primary" size="sm" @click="saveEditUser">
+            Simpan Perubahan
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- Modal 3: Print User Slip -->
+    <BaseModal
+      v-model="isPrintModalOpen"
+      title="Cetak Kredensial Akun Calon Santri"
+      size="md"
+    >
+      <div v-if="selectedAccountForPrint" class="py-2 space-y-4">
+        <!-- Printable Slip Card -->
+        <div id="user-credential-slip" class="p-6 bg-base-100 border-2 border-dashed border-base-300 rounded-2xl space-y-4">
+          <!-- Kop Lembaga Mini -->
+          <div class="flex items-center gap-3 border-b border-base-300 pb-3">
+            <div class="w-12 h-12 rounded-xl bg-white p-1 border border-base-200 shadow-xs flex items-center justify-center shrink-0">
+              <img src="/images/Logo_Qomaruddin.png" alt="Logo PP. Qomaruddin" class="w-full h-full object-contain" />
+            </div>
+            <div>
+              <h4 class="font-black text-sm text-base-content uppercase tracking-tight">
+                PONDOK PESANTREN QOMARUDDIN
+              </h4>
+              <p class="text-[11px] font-semibold text-primary">
+                Kartu Kredensial Akun Santri Baru (PSB)
+              </p>
+            </div>
+          </div>
+
+          <!-- Data Grid -->
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div>
+              <span class="text-base-content/60 block text-[10px] uppercase font-bold">Nama Santri:</span>
+              <span class="font-bold text-base-content">{{ selectedAccountForPrint.nama_lengkap }}</span>
+            </div>
+            <div>
+              <span class="text-base-content/60 block text-[10px] uppercase font-bold">Username (NIK):</span>
+              <span class="font-mono font-bold text-base-content">{{ selectedAccountForPrint.username }}</span>
+            </div>
+            <div>
+              <span class="text-base-content/60 block text-[10px] uppercase font-bold">Password Default:</span>
+              <span class="font-mono font-bold text-primary">santri2027</span>
+            </div>
+            <div>
+              <span class="text-base-content/60 block text-[10px] uppercase font-bold">NISN:</span>
+              <span class="font-mono text-base-content">{{ selectedAccountForPrint.nisn || '-' }}</span>
+            </div>
+            <div>
+              <span class="text-base-content/60 block text-[10px] uppercase font-bold">WhatsApp:</span>
+              <span class="text-base-content">{{ selectedAccountForPrint.no_wa }}</span>
+            </div>
+            <div>
+              <span class="text-base-content/60 block text-[10px] uppercase font-bold">Status Akun:</span>
+              <span class="font-bold text-success">{{ selectedAccountForPrint.status }}</span>
+            </div>
+          </div>
+
+          <div class="p-2.5 bg-base-200/60 rounded-xl text-[10px] text-base-content/70">
+            * Kredensial ini bersifat rahasia. Gunakan untuk login ke portal resmi pendaftaran santri baru.
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton variant="ghost" size="sm" @click="isPrintModalOpen = false">
+            Tutup
+          </BaseButton>
+          <BaseButton variant="primary" size="sm" @click="triggerPrint">
+            <template #icon-left>
+              <Printer class="w-4 h-4" />
+            </template>
+            Cetak Sekarang
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- Modal 4: Konfirmasi Hapus User -->
+    <BaseModal
+      v-model="isDeleteModalOpen"
+      title="Konfirmasi Hapus Akun Calon Santri"
+      size="sm"
+    >
+      <div v-if="selectedAccountForDelete" class="space-y-3 py-2">
+        <div class="flex items-start gap-3 p-3 bg-error/10 border border-error/20 rounded-2xl text-error text-xs">
+          <AlertTriangle class="w-5 h-5 shrink-0 mt-0.5" />
+          <div>
+            <span class="font-bold block">Tindakan ini tidak dapat dibatalkan!</span>
+            <span>Akun calon santri yang dihapus akan dicabut hak akses loginnya dari portal pendaftaran.</span>
+          </div>
+        </div>
+
+        <p class="text-xs text-base-content/80">
+          Apakah Anda yakin ingin menghapus akun:
+        </p>
+        <div class="p-3 bg-base-200 rounded-xl border border-base-300 text-xs">
+          <div class="font-bold text-base-content">{{ selectedAccountForDelete.nama_lengkap }}</div>
+          <div class="text-base-content/60 font-mono text-[11px]">Username: {{ selectedAccountForDelete.username }}</div>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton variant="ghost" size="sm" @click="isDeleteModalOpen = false">
+            Batal
+          </BaseButton>
+          <BaseButton variant="error" size="sm" @click="confirmDeleteUser">
+            <template #icon-left>
+              <Trash2 class="w-4 h-4" />
+            </template>
+            Hapus Akun
           </BaseButton>
         </div>
       </template>
