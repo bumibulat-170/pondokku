@@ -489,11 +489,11 @@ const confirmDeleteUser = () => {
             <button
               tabindex="0"
               type="button"
-              class="btn btn-xs btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-lg font-semibold flex items-center gap-1 px-2.5 shadow-2xs transition-all"
+              class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
               title="Menu Aksi User"
             >
-              <span>Aksi</span>
-              <ChevronDown class="w-3 h-3 opacity-60" />
+              <span class="leading-none select-none">Aksi</span>
+              <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
             </button>
             <ul
               tabindex="0"
