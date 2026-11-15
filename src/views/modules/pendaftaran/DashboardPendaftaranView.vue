@@ -153,7 +153,7 @@ onMounted(() => {
       <div class="min-w-0">
         <div class="flex items-center gap-2 mb-1">
           <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold font-mono bg-primary/10 text-primary border border-primary/30">
-            SPMB 2027/2028
+            PSB 2027/2028
           </span>
           <span class="text-xs text-base-content/40">•</span>
           <span class="text-xs font-semibold text-base-content/65">
@@ -581,7 +581,7 @@ onMounted(() => {
           </div>
           <div class="p-2.5 rounded-xl bg-base-200/60 text-[11px] text-base-content/75 leading-relaxed">
             <span class="font-semibold block text-base-content mb-0.5">Alur Kerja Bot:</span>
-            Saat calon santri mendaftar, Bot WhatsApp otomatis mengirimkan pesan konfirmasi beserta username & password bagi wali santri untuk masuk ke portal SPMB.
+            Saat calon santri mendaftar, Bot WhatsApp otomatis mengirimkan pesan konfirmasi beserta username & password bagi wali santri untuk masuk ke portal PSB (Penerimaan Santri Baru).
           </div>
         </div>
       </div>

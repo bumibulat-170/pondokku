@@ -83,7 +83,7 @@ const iconMap = {
 
 // Dedicated submenu icon mapping to prevent plain circular fallback
 const submenuIconMap = {
-  // Pengaturan SPMB
+  // Pengaturan PSB
   'pd-set-status': Sliders,
   'pd-set-tahun': CalendarCheck,
   'pd-set-gelombang': Layers,

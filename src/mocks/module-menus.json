@@ -100,13 +100,13 @@
       },
       {
         "id": "pd-pengaturan",
-        "title": "Pengaturan SPMB",
+        "title": "Pengaturan PSB",
         "icon": "Settings",
         "path": "/modules/pendaftaran/pengaturan",
         "children": [
           {
             "id": "pd-set-status",
-            "title": "Status SPMB",
+            "title": "Status PSB",
             "icon": "Sliders",
             "path": "/modules/pendaftaran/pengaturan/status"
           },

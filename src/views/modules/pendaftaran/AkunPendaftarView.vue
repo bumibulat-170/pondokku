@@ -153,7 +153,7 @@ const openResetModal = (account) => {
   selectedAccountForReset.value = account
   // Generate friendly randomized temporary password
   const randomPin = Math.floor(100000 + Math.random() * 900000)
-  tempPassword.value = `SPMB#${randomPin}`
+  tempPassword.value = `PSB#${randomPin}`
   isCopied.value = false
   isResetModalOpen.value = true
 }
@@ -190,7 +190,7 @@ const exportData = () => {
   const encodedUri = encodeURI(csvContent)
   const link = document.createElement('a')
   link.setAttribute('href', encodedUri)
-  link.setAttribute('download', `Akun_Pendaftar_SPMB_${new Date().toISOString().slice(0, 10)}.csv`)
+  link.setAttribute('download', `Akun_Pendaftar_PSB_${new Date().toISOString().slice(0, 10)}.csv`)
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)

@@ -168,7 +168,7 @@ const getApplicantDocuments = (applicant) => {
       id: 'doc-formulir',
       name: 'Bukti Pembayaran & Formulir Online',
       category: 'Arsip Pendaftaran',
-      fileName: 'Formulir_Resmi_SPMB.pdf',
+      fileName: 'Formulir_Resmi_PSB.pdf',
       size: 'Google Drive Dokumen',
       format: 'URL / PDF',
       status: 'TERSEDIA',
@@ -727,7 +727,7 @@ onMounted(() => {
         <div class="text-xs breadcrumbs py-0 text-base-content/70">
           <ul>
             <li><router-link to="/modules/buku-induk/dashboard">Dashboard</router-link></li>
-            <li><span>SPMB</span></li>
+            <li><span>PSB</span></li>
             <li><a class="cursor-pointer" @click="handleBackToList">Verifikasi Berkas</a></li>
             <li class="font-semibold text-primary">Detail Pendaftar</li>
           </ul>
@@ -1262,7 +1262,7 @@ onMounted(() => {
                     <UserCheck class="w-4 h-4 text-primary" />
                     Catatan & Keputusan Petugas Verifikator
                   </h4>
-                  <span class="text-xs text-base-content/60">Panitia SPMB 2027/2028</span>
+                  <span class="text-xs text-base-content/60">Panitia PSB 2027/2028</span>
                 </div>
 
                 <div class="space-y-3">
@@ -1365,7 +1365,7 @@ onMounted(() => {
         <div class="text-xs breadcrumbs py-0 text-base-content/70">
           <ul>
             <li><router-link to="/modules/buku-induk/dashboard">Dashboard</router-link></li>
-            <li><span>SPMB</span></li>
+            <li><span>PSB</span></li>
             <li><a class="cursor-pointer" @click="handleBackToList">Verifikasi Berkas</a></li>
             <li class="font-semibold text-primary">Edit Santri</li>
           </ul>
@@ -1467,7 +1467,7 @@ onMounted(() => {
               <div>
                 <BaseInput
                   v-model="editForm.no_registrasi"
-                  label="Nomor Registrasi SPMB"
+                  label="Nomor Registrasi PSB"
                   disabled
                 />
               </div>
@@ -1869,7 +1869,7 @@ onMounted(() => {
                 Pondok Pesantren Qomaruddin Sampurnan
               </h3>
               <p class="text-xs text-base-content/75 font-medium">
-                Panitia Penerimaan Santri Baru (SPMB) • Tahun Ajaran 2026/2027
+                Panitia Penerimaan Santri Baru (PSB) • Tahun Ajaran 2026/2027
               </p>
               <p class="text-[11px] text-base-content/60 font-mono">
                 Jl. Sampurnan No. 01 Bungah, Gresik, Jawa Timur 61151
@@ -1955,9 +1955,9 @@ onMounted(() => {
               </div>
             </div>
             <div class="space-y-16">
-              <p class="text-base-content/70">Panitia Verifikasi SPMB,</p>
+              <p class="text-base-content/70">Panitia Verifikasi PSB,</p>
               <div class="border-t border-base-content/30 pt-1 font-bold">
-                ( Panitia SPMB Qomaruddin )
+                ( Panitia PSB Qomaruddin )
               </div>
             </div>
           </div>
@@ -1982,7 +1982,7 @@ onMounted(() => {
     <!-- MODAL 2: CETAK TANDA TERIMA PENDAFTARAN (PRINT TT) -->
     <BaseModal
       v-model="isPrintTTModalOpen"
-      title="Cetak Tanda Terima Pendaftaran (TT-SPMB)"
+      title="Cetak Tanda Terima Pendaftaran (TT-PSB)"
       size="md"
     >
       <div v-if="selectedApplicantForPrintTT" class="space-y-4 py-2">
@@ -1994,7 +1994,7 @@ onMounted(() => {
               <img :src="logoQomaruddin" alt="Logo" class="w-10 h-10 object-contain" />
               <div>
                 <h4 class="font-bold text-xs uppercase tracking-wide text-base-content">Pondok Pesantren Qomaruddin</h4>
-                <p class="text-[10px] text-base-content/60">Bukti Tanda Terima Pendaftaran (TT-SPMB)</p>
+                <p class="text-[10px] text-base-content/60">Bukti Tanda Terima Pendaftaran (TT-PSB)</p>
               </div>
             </div>
             <span class="badge badge-success badge-sm text-white font-bold">TERCATAT</span>
@@ -2025,12 +2025,12 @@ onMounted(() => {
           </div>
 
           <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-[11px] text-amber-700 dark:text-amber-300">
-            <strong>Perhatian:</strong> Simpan lembar Tanda Terima (TT-SPMB) ini untuk dibawa saat pelaksanaan verifikasi fisik dokumen & seleksi santri baru.
+            <strong>Perhatian:</strong> Simpan lembar Tanda Terima (TT-PSB) ini untuk dibawa saat pelaksanaan verifikasi fisik dokumen & seleksi santri baru.
           </div>
 
           <div class="flex items-center justify-between pt-2 text-[10px] text-base-content/50">
             <span>Dicetak otomatis oleh SI Pondok Pesantren</span>
-            <span>Validasi Panitia SPMB</span>
+            <span>Validasi Panitia PSB</span>
           </div>
         </div>
       </div>

@@ -629,9 +629,9 @@ onMounted(() => {
                   </div>
                 </div>
 
-                <!-- 8. No. Registrasi SPMB -->
+                <!-- 8. No. Registrasi PSB -->
                 <div v-if="santri.no_registrasi || santri.id_pendaftaran" class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 py-2.5 sm:py-3 items-baseline hover:bg-base-200/30 px-2.5 rounded-lg transition-colors">
-                  <div class="sm:col-span-5 lg:col-span-4 text-xs sm:text-sm text-base-content/70 font-medium">8. No. Registrasi SPMB</div>
+                  <div class="sm:col-span-5 lg:col-span-4 text-xs sm:text-sm text-base-content/70 font-medium">8. No. Registrasi PSB</div>
                   <div class="sm:col-span-7 lg:col-span-8 flex items-baseline gap-2.5 min-w-0">
                     <span class="hidden sm:inline-block font-bold text-base-content/40 select-none shrink-0">:</span>
                     <div class="flex-1 min-w-0 font-mono font-bold text-primary text-sm">

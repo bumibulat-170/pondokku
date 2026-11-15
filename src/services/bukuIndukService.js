@@ -3,11 +3,11 @@ import bukuIndukMock from '@/mocks/buku-induk.json'
 // Local state copy for mock mutations during user session
 let localBukuInduk = [...bukuIndukMock.data]
 
-// Function to sync dynamically with SPMB portal state
+// Function to sync dynamically with PSB / SPMB portal state
 const syncWithSPMB = () => {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
-      const raw = localStorage.getItem('sync_spmb_buku_induk')
+      const raw = localStorage.getItem('sync_psb_buku_induk') || localStorage.getItem('sync_spmb_buku_induk')
       if (raw) {
         const spmb = JSON.parse(raw)
         const idx = localBukuInduk.findIndex(
@@ -27,7 +27,7 @@ const syncWithSPMB = () => {
       }
     }
   } catch (err) {
-    console.warn('SPMB Sync notice:', err)
+    console.warn('PSB Sync notice:', err)
   }
 }
 syncWithSPMB()

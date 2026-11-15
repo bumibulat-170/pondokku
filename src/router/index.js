@@ -189,7 +189,7 @@ const routes = [
             path: 'pengaturan/:tab?',
             name: 'pendaftaran-pengaturan',
             component: () => import('@/views/modules/pendaftaran/PengaturanSpmbView.vue'),
-            meta: { title: 'Pengaturan SPMB', requiresAuth: true, module: 'PENDAFTARAN' },
+            meta: { title: 'Pengaturan PSB', requiresAuth: true, module: 'PENDAFTARAN' },
           },
           {
             path: 'cms',

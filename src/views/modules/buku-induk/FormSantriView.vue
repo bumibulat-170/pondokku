@@ -111,7 +111,7 @@ const form = reactive({
   tahun_masuk: '2026',
   status: 'AKTIF',
 
-  // Pendaftaran SPMB
+  // Pendaftaran PSB (Penerimaan Santri Baru)
   jenis_pendaftaran: 'Siswa Baru',
   gelombang: 'Gelombang Inden 2027/2028',
   hafalan_quran: 'Tidak',
@@ -1007,7 +1007,7 @@ onMounted(() => {
               placeholder="2026"
             />
 
-            <!-- SPMB & Registrasi Fields -->
+            <!-- PSB & Registrasi Fields -->
             <BaseSelect
               v-model="form.jenis_pendaftaran"
               label="Jenis Pendaftaran"

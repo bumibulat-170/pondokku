@@ -33,7 +33,7 @@ const router = useRouter()
 
 // Tabs definition matching launched system
 const tabs = [
-  { id: 'status', label: 'Status SPMB', icon: CircleDot, description: 'Kontrol buka/tutup pendaftaran di portal publik dan periode aktif.' },
+  { id: 'status', label: 'Status PSB', icon: CircleDot, description: 'Kontrol buka/tutup pendaftaran di portal publik dan periode aktif.' },
   { id: 'tahun-ajaran', label: 'Tahun Ajaran', icon: CalendarCheck, description: 'Kelola master tahun penerimaan santri baru.' },
   { id: 'gelombang', label: 'Gelombang Pendaftaran', icon: Layers, description: 'Atur kuota, jadwal, dan biaya setiap gelombang penerimaan.' },
   { id: 'kegiatan', label: 'Agenda & Jadwal Kegiatan', icon: BookOpen, description: 'Agenda ujian seleksi masuk, tes CBT, dan wawancara santri.' },
@@ -121,11 +121,11 @@ const gelombangList = ref([
 
 // 4. STATE KEGIATAN & JADWAL SELEKSI
 const kegiatanList = ref([
-  { id: 'keg-1', nama: 'Pendaftaran Online & Verifikasi Berkas', tgl: '01 Nov 2026 - 31 Jan 2027', lokasi: 'Portal Online SPMB', status: 'SEDANG BERJALAN' },
+  { id: 'keg-1', nama: 'Pendaftaran Online & Verifikasi Berkas', tgl: '01 Nov 2026 - 31 Jan 2027', lokasi: 'Portal Online PSB', status: 'SEDANG BERJALAN' },
   { id: 'keg-2', nama: 'Tes Potensi Akademik (CBT Online)', tgl: '07 Feb 2027', lokasi: 'Lab Komputer MTs Assa\'adah II', status: 'TERJADWAL' },
   { id: 'keg-3', nama: 'Ujian Baca Kitab & Tahfidz Al-Qur\'an', tgl: '08 Feb 2027', lokasi: 'Aula Utama Pondok', status: 'TERJADWAL' },
   { id: 'keg-4', nama: 'Wawancara Calon Santri & Orang Tua', tgl: '08 Feb 2027', lokasi: 'Ruang Tamu & Asrama', status: 'TERJADWAL' },
-  { id: 'keg-5', nama: 'Pengumuman Kelulusan Akhir', tgl: '15 Feb 2027', lokasi: 'Website Resmi SPMB', status: 'TERJADWAL' },
+  { id: 'keg-5', nama: 'Pengumuman Kelulusan Akhir', tgl: '15 Feb 2027', lokasi: 'Website Resmi PSB', status: 'TERJADWAL' },
   { id: 'keg-6', nama: 'Daftar Ulang & Pengambilan Seragam', tgl: '16 Feb - 28 Feb 2027', lokasi: 'Sekretariat Panitia', status: 'TERJADWAL' },
 ])
 
@@ -140,10 +140,10 @@ const templateList = ref([
 // Save notification
 const isSaving = ref(false)
 const showSuccessNotice = ref(false)
-const successMessage = ref('Pengaturan SPMB berhasil disimpan!')
+const successMessage = ref('Pengaturan PSB berhasil disimpan!')
 
 const triggerSuccessNotice = (msg) => {
-  successMessage.value = msg || 'Pengaturan SPMB berhasil disimpan!'
+  successMessage.value = msg || 'Pengaturan PSB berhasil disimpan!'
   showSuccessNotice.value = true
   setTimeout(() => {
     showSuccessNotice.value = false
@@ -154,7 +154,7 @@ const handleSave = () => {
   isSaving.value = true
   setTimeout(() => {
     isSaving.value = false
-    triggerSuccessNotice('Seluruh perubahan konfigurasi SPMB berhasil disimpan!')
+    triggerSuccessNotice('Seluruh perubahan konfigurasi PSB berhasil disimpan!')
   }, 400)
 }
 
@@ -314,7 +314,7 @@ const saveNewTemplate = () => {
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <div class="flex items-center gap-2 mb-1">
-          <span class="text-xs font-semibold text-base-content/50">Pengaturan SPMB</span>
+          <span class="text-xs font-semibold text-base-content/50">Pengaturan PSB</span>
           <span class="text-xs text-base-content/30">•</span>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono bg-primary/10 text-primary border border-primary/30">
             <component :is="currentTabInfo.icon" class="w-3.5 h-3.5" />
@@ -361,7 +361,7 @@ const saveNewTemplate = () => {
       </div>
     </transition>
 
-    <!-- TAB 1: STATUS SPMB -->
+    <!-- TAB 1: STATUS PSB -->
     <div v-if="activeTab === 'status'" class="space-y-4">
       <BaseCard title="Status Penerimaan Santri Baru" subtitle="Kontrol buka/tutup pendaftaran di portal publik.">
         <div class="space-y-5 pt-2">
@@ -434,7 +434,7 @@ const saveNewTemplate = () => {
 
     <!-- TAB 2: TAHUN AJARAN -->
     <div v-if="activeTab === 'tahun-ajaran'" class="space-y-4">
-      <BaseCard title="Master Tahun Ajaran SPMB" subtitle="Daftar tahun penerimaan santri.">
+      <BaseCard title="Master Tahun Ajaran PSB" subtitle="Daftar tahun penerimaan santri baru.">
         <template #header-action>
           <BaseButton
             variant="primary"

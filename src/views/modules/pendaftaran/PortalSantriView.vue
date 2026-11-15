@@ -257,7 +257,7 @@ const currentApplicant = reactive({
       no: 5,
       name: 'Bukti Pembayaran & Formulir Online',
       category: 'Arsip Pendaftaran',
-      fileName: 'Formulir_Resmi_SPMB_2026.pdf',
+      fileName: 'Formulir_Resmi_PSB_2026.pdf',
       format: 'URL / PDF (Google Drive Dokumen)',
       status: 'Terunggah',
       isUploaded: true,
@@ -510,7 +510,9 @@ const handleSaveData = () => {
       jumlah_juz: currentApplicant.jumlah_juz,
       updated_at: new Date().toISOString(),
     }
-    localStorage.setItem('sync_spmb_buku_induk', JSON.stringify(syncData))
+    const payloadStr = JSON.stringify(syncData)
+    localStorage.setItem('sync_psb_buku_induk', payloadStr)
+    localStorage.setItem('sync_spmb_buku_induk', payloadStr)
   } catch (e) {
     console.warn('Failed to sync to localStorage:', e)
   }
@@ -583,10 +585,10 @@ onUnmounted(() => {
             class="flex flex-col overflow-hidden transition-opacity duration-200"
           >
             <span class="font-bold text-sm tracking-tight text-base-content truncate group-hover:text-primary transition-colors">
-              SPMB Qomaruddin
+              PSB Qomaruddin
             </span>
             <span class="text-[11px] font-medium text-primary truncate">
-              Portal Calon Santri
+              Penerimaan Santri Baru
             </span>
           </div>
         </router-link>
@@ -718,7 +720,7 @@ onUnmounted(() => {
           <div class="hidden sm:flex items-center gap-2 pl-1">
             <span class="badge badge-ghost border-base-300 font-semibold text-xs py-3.5 px-3.5 gap-2 rounded-full">
               <span class="w-2 h-2 rounded-full bg-primary inline-block"></span>
-              Portal Calon Santri SPMB
+              Portal Calon Santri PSB
             </span>
           </div>
         </div>
@@ -882,7 +884,7 @@ onUnmounted(() => {
               </div>
               <div>
                 <h2 class="text-sm sm:text-base font-bold text-base-content">
-                  Selamat Datang di <span class="text-primary font-black">SPMB Pondok Pesantren Qomaruddin</span>
+                  Selamat Datang di <span class="text-primary font-black">PSB Pondok Pesantren Qomaruddin</span>
                 </h2>
                 <p class="text-xs text-base-content/60">
                   Tahun Ajaran 2026/2027 • {{ currentApplicant.gelombang }}
@@ -906,7 +908,7 @@ onUnmounted(() => {
                 class="flex items-center gap-3 p-4 rounded-2xl bg-warning/10 border border-warning/20 text-warning-content font-bold text-sm sm:text-base"
               >
                 <Clock class="w-6 h-6 text-warning shrink-0" />
-                <span>Berkas pendaftaran sedang dalam tahap verifikasi panitia SPMB Pondok Pesantren Qomaruddin.</span>
+                <span>Berkas pendaftaran sedang dalam tahap verifikasi panitia PSB (Penerimaan Santri Baru) Pondok Pesantren Qomaruddin.</span>
               </div>
             </div>
           </BaseCard>
@@ -1933,7 +1935,7 @@ onUnmounted(() => {
             <div>
               <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-base-content flex items-center gap-2">
                 <Megaphone class="w-6 h-6 text-primary" />
-                <span>Pengumuman & Agenda SPMB</span>
+                <span>Pengumuman & Agenda PSB</span>
               </h1>
               <p class="text-xs sm:text-sm text-base-content/70 mt-0.5">
                 Informasi jadwal pelaksanaan tes seleksi, wawancara, dan registrasi ulang santri baru.
@@ -1960,7 +1962,7 @@ onUnmounted(() => {
                   Hasil Seleksi Berkas Calon Santri Gelombang Inden 2027/2028
                 </h3>
                 <p class="text-xs text-base-content/75 leading-relaxed">
-                  Alhamdulillah, pendaftaran Ananda <strong>{{ currentApplicant.nama_lengkap }}</strong> telah dinyatakan <strong>DITERIMA</strong> pada Pondok Pesantren Qomaruddin. Silakan unduh dan cetak Bukti Tanda Terima (TT-SPMB) untuk dibawa saat tes fisik dan daftar ulang.
+                  Alhamdulillah, pendaftaran Ananda <strong>{{ currentApplicant.nama_lengkap }}</strong> telah dinyatakan <strong>DITERIMA</strong> pada Pondok Pesantren Qomaruddin. Silakan unduh dan cetak Bukti Tanda Terima (TT-PSB) untuk dibawa saat tes fisik dan daftar ulang.
                 </p>
               </div>
             </BaseCard>
@@ -1975,7 +1977,7 @@ onUnmounted(() => {
                   Pelaksanaan Ujian Masuk & Wawancara Santri / Wali
                 </h3>
                 <p class="text-xs text-base-content/75 leading-relaxed">
-                  Tes kemampuan baca Al-Qur'an dan wawancara komitmen wali santri dilaksanakan bertempat di Gedung Pusat SPMB Pondok Pesantren Qomaruddin Sampurnan Bungah Gresik pukul 08.00 WIB s.d selesai.
+                  Tes kemampuan baca Al-Qur'an dan wawancara komitmen wali santri dilaksanakan bertempat di Gedung Pusat PSB Pondok Pesantren Qomaruddin Sampurnan Bungah Gresik pukul 08.00 WIB s.d selesai.
                 </p>
               </div>
             </BaseCard>
@@ -2008,7 +2010,7 @@ onUnmounted(() => {
           <FolderCheck class="w-12 h-12 text-primary" />
           <h4 class="font-bold text-sm text-base-content">{{ selectedDocForPreview.name }}</h4>
           <p class="text-xs text-base-content/60 max-w-xs">
-            Dokumen resmi tersimpan aman di server SPMB Pondok Pesantren Qomaruddin.
+            Dokumen resmi tersimpan aman di server PSB Pondok Pesantren Qomaruddin.
           </p>
         </div>
       </div>
@@ -2111,10 +2113,10 @@ onUnmounted(() => {
       </template>
     </BaseModal>
 
-    <!-- ==================== MODAL 3: CETAK TANDA TERIMA (TT-SPMB) ==================== -->
+    <!-- ==================== MODAL 3: CETAK TANDA TERIMA (TT-PSB) ==================== -->
     <BaseModal
       v-model="isPrintReceiptOpen"
-      title="Cetak Tanda Terima Pendaftaran (TT-SPMB)"
+      title="Cetak Tanda Terima Pendaftaran (TT-PSB)"
       size="md"
     >
       <div class="p-6 bg-base-100 border-2 border-dashed border-base-300 rounded-2xl shadow-sm text-base-content text-xs font-sans space-y-4">
@@ -2124,7 +2126,7 @@ onUnmounted(() => {
             <img :src="logoQomaruddin" alt="Logo" class="w-10 h-10 object-contain" />
             <div>
               <h4 class="font-bold text-xs uppercase tracking-wide text-base-content">Pondok Pesantren Qomaruddin</h4>
-              <p class="text-[10px] text-base-content/60">Bukti Tanda Terima Pendaftaran (TT-SPMB)</p>
+              <p class="text-[10px] text-base-content/60">Bukti Tanda Terima Pendaftaran (TT-PSB)</p>
             </div>
           </div>
           <BaseBadge variant="success" size="sm" class="font-bold">TERCATAT</BaseBadge>
@@ -2155,7 +2157,7 @@ onUnmounted(() => {
         </div>
 
         <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-[11px] text-amber-700 dark:text-amber-300">
-          <strong>Perhatian:</strong> Simpan lembar Tanda Terima (TT-SPMB) ini untuk dibawa saat verifikasi fisik & pelaksanaan tes seleksi santri baru.
+          <strong>Perhatian:</strong> Simpan lembar Tanda Terima (TT-PSB) ini untuk dibawa saat verifikasi fisik & pelaksanaan tes seleksi santri baru.
         </div>
       </div>
 
