@@ -406,7 +406,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="min-h-screen bg-base-200 text-base-content font-sans antialiased selection:bg-primary/20 selection:text-primary transition-colors duration-200 overflow-x-hidden"
+    class="min-h-screen bg-base-200 dark:bg-[#070d12] text-base-content dark:text-slate-100 font-sans antialiased selection:bg-primary/20 selection:text-primary transition-colors duration-200 overflow-x-hidden"
     :style="{ fontFamily: tampilan?.font_family ? (tampilan.font_family + ', sans-serif') : undefined }"
   >
     <!-- TOP SCROLL PROGRESS BAR -->
@@ -418,10 +418,10 @@ onUnmounted(() => {
     <!-- 0. TOP ANNOUNCEMENT BAR -->
     <div
       v-if="!announcementDismissed && (pengumuman?.aktif !== false) && (tampilan?.show_announcement !== false) && (pengumuman?.teks || identitas?.marquee_announcement)"
-      class="bg-primary text-primary-content text-xs py-1.5 sm:py-2 px-3 sm:px-4 flex items-center justify-between gap-2.5 sm:gap-3 border-b border-primary/20 relative overflow-hidden"
+      class="bg-primary dark:bg-slate-950 text-primary-content dark:text-emerald-300 text-xs py-1.5 sm:py-2 px-3 sm:px-4 flex items-center justify-between gap-2.5 sm:gap-3 border-b border-primary/20 dark:border-emerald-950/60 relative overflow-hidden"
     >
       <div class="flex items-center gap-2 overflow-hidden flex-1 min-w-0 max-w-7xl mx-auto">
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider bg-white text-emerald-950 border border-white/40 shadow-xs flex-shrink-0 z-10 select-none">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider bg-white dark:bg-emerald-500/20 text-emerald-950 dark:text-emerald-300 border border-white/40 dark:border-emerald-500/40 shadow-xs flex-shrink-0 z-10 select-none">
           {{ pengumuman?.badge_text || 'INFO RESMI' }}
         </span>
         <div class="marquee-container flex-1 overflow-hidden relative cursor-default select-none min-w-0" title="Sentuh atau tahan kursor untuk menjeda">
@@ -438,7 +438,7 @@ onUnmounted(() => {
 
       <button
         type="button"
-        class="btn btn-ghost btn-circle btn-xs text-primary-content/80 hover:text-primary-content hover:bg-black/10 flex-shrink-0 z-10"
+        class="btn btn-ghost btn-circle btn-xs text-primary-content/80 dark:text-emerald-400 hover:text-primary-content hover:bg-black/10 flex-shrink-0 z-10"
         aria-label="Tutup Pengumuman"
         @click="announcementDismissed = true"
       >
@@ -447,7 +447,7 @@ onUnmounted(() => {
     </div>
 
     <!-- 1. NAVBAR -->
-    <header class="sticky top-0 z-40 bg-base-100/95 backdrop-blur-md border-b border-base-300">
+    <header class="sticky top-0 z-40 bg-base-100/95 dark:bg-[#09131a]/95 backdrop-blur-md border-b border-base-300 dark:border-slate-800/80">
       <div class="w-full max-w-7xl 2xl:max-w-(--breakpoint-2xl) mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 lg:gap-4">
         <!-- Logo & Pesantren Identity -->
         <div
@@ -739,18 +739,18 @@ onUnmounted(() => {
     <main class="pb-16 sm:pb-20">
       <!-- 2. HERO + OVERLAPPING STATS SECTION -->
       <div class="relative">
-        <section id="hero" class="relative bg-gradient-to-br from-[#064e3b] via-[#043d2e] to-[#02281e] text-white pt-10 sm:pt-16 pb-20 sm:pb-28 overflow-hidden shadow-xl reveal-on-scroll">
+        <section id="hero" class="relative bg-gradient-to-br from-[#064e3b] via-[#043d2e] to-[#02281e] dark:from-[#09151c] dark:via-[#0c1f27] dark:to-[#050f14] text-white pt-10 sm:pt-16 pb-20 sm:pb-28 overflow-hidden shadow-xl reveal-on-scroll">
           <!-- Ambient Decorative Glows & Patterns -->
-          <div class="absolute -top-32 -left-32 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
-          <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-teal-400/10 rounded-full blur-3xl pointer-events-none"></div>
-          <div class="absolute inset-0 bg-[radial-gradient(#ffffff0d_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
+          <div class="absolute -top-32 -left-32 w-96 h-96 bg-emerald-500/15 dark:bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-teal-400/10 dark:bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute inset-0 bg-[radial-gradient(#ffffff0d_1px,transparent_1px)] dark:bg-[radial-gradient(#38bdf814_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
 
           <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <!-- Left Column: Title, Badge, Description, and CTAs -->
               <div class="lg:col-span-7 space-y-6">
                 <!-- Pill Badge (Matching User Example) -->
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-emerald-100 border border-white/20 backdrop-blur-xs shadow-xs">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-emerald-100 border border-white/20 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-500/40 dark:shadow-[0_0_15px_rgba(16,185,129,0.2)] backdrop-blur-xs shadow-xs">
                   <Star class="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
                   <span>
                     {{ identitas?.hero_badge_gelombang || ('PENDAFTARAN SEDANG DIBUKA • GELOMBANG INDEN ' + (stats.tahun_ajaran || '2027/2028')) }}
@@ -758,32 +758,32 @@ onUnmounted(() => {
                 </div>
 
                 <!-- Main Headline (Crisp, High Contrast White with Emerald Accent) -->
-                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight">
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white dark:text-slate-100 leading-tight tracking-tight">
                   {{ identitas?.hero_title_prefix || 'Mulai Langkah Mulia Bersama' }}
-                  <span class="block text-emerald-300 mt-1">
+                  <span class="block text-emerald-300 dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-r dark:from-emerald-300 dark:via-teal-200 dark:to-cyan-300 mt-1">
                     {{ identitas?.hero_title_highlight || identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
                   </span>
                 </h1>
 
                 <!-- Subtitle Description -->
-                <p class="text-sm sm:text-base text-emerald-100/90 leading-relaxed max-w-2xl font-normal">
+                <p class="text-sm sm:text-base text-emerald-100/90 dark:text-slate-300 leading-relaxed max-w-2xl font-normal">
                   {{ identitas?.hero_desc || 'Pusat keunggulan pendidikan Islam salaf & modern berkarakter Ulul Albab, kurikulum madrasah diniyah terpadu, hafalan Al-Qur\'an, serta pilihan sekolah formal unggulan di bawah naungan Yayasan Pondok Pesantren Qomaruddin.' }}
                 </p>
 
-                <!-- Action CTAs (Solid White & Outline Translucent) -->
+                <!-- Action CTAs (Solid White in Day, Glowing Emerald/Teal Gradient in Dark) -->
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
                   <button
                     type="button"
-                    class="btn bg-white hover:bg-emerald-50 text-emerald-950 border-0 font-bold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all text-sm gap-2"
+                    class="btn bg-white hover:bg-emerald-50 text-emerald-950 dark:bg-gradient-to-r dark:from-emerald-400 dark:via-teal-400 dark:to-emerald-500 dark:hover:from-emerald-300 dark:hover:to-teal-300 dark:text-slate-950 border-0 font-black px-6 py-3 rounded-xl shadow-lg dark:shadow-[0_0_25px_rgba(52,211,153,0.45)] hover:shadow-xl hover:-translate-y-0.5 transition-all text-sm gap-2"
                     @click="goToRegisterPage"
                   >
-                    <Plus class="w-4 h-4 text-emerald-900" />
+                    <Plus class="w-4 h-4 text-emerald-900 dark:text-slate-950" />
                     <span>{{ identitas?.cta_primary_text || 'Daftar Sekarang' }}</span>
                   </button>
 
                   <button
                     type="button"
-                    class="btn btn-outline border-white/40 hover:border-white text-white hover:bg-white/10 font-semibold px-5 py-3 rounded-xl backdrop-blur-xs hover:-translate-y-0.5 transition-all text-sm gap-2"
+                    class="btn btn-outline border-white/40 hover:border-white text-white hover:bg-white/10 dark:border-slate-700 dark:hover:border-emerald-400 dark:text-slate-200 dark:hover:text-emerald-300 dark:hover:bg-emerald-500/10 font-semibold px-5 py-3 rounded-xl backdrop-blur-xs hover:-translate-y-0.5 transition-all text-sm gap-2"
                     @click="scrollToSection('cek-status')"
                   >
                     <Search class="w-4 h-4" />
@@ -794,16 +794,16 @@ onUnmounted(() => {
 
               <!-- Right Column: Glass Card "Ringkasan Pendaftaran" (Matching User Example) -->
               <div id="stats-counter-section" class="lg:col-span-5 reveal-on-scroll">
-                <div class="bg-white/[0.08] backdrop-blur-md border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-2xl space-y-4">
+                <div class="bg-white/[0.08] dark:bg-slate-900/80 backdrop-blur-md dark:backdrop-blur-xl border border-white/15 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-2xl dark:shadow-[0_15px_35px_rgba(0,0,0,0.6),0_0_20px_rgba(16,185,129,0.1)] space-y-4">
                   <!-- Header Card -->
-                  <div class="flex items-center justify-between pb-3.5 border-b border-white/15">
+                  <div class="flex items-center justify-between pb-3.5 border-b border-white/15 dark:border-slate-800">
                     <div class="flex items-center gap-2.5">
                       <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold">
                         <Info class="w-4 h-4" />
                       </div>
-                      <h3 class="font-bold text-base sm:text-lg text-white tracking-tight">Ringkasan Pendaftaran</h3>
+                      <h3 class="font-bold text-base sm:text-lg text-white dark:text-slate-100 tracking-tight">Ringkasan Pendaftaran</h3>
                     </div>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/30">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/25 dark:bg-emerald-950/80 text-emerald-200 dark:text-emerald-300 border border-emerald-400/30 dark:border-emerald-500/40 dark:shadow-[0_0_10px_rgba(16,185,129,0.25)]">
                       <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                       Buka 24 Jam
                     </span>
@@ -811,32 +811,32 @@ onUnmounted(() => {
 
                   <!-- Detail Rows -->
                   <div class="space-y-3 text-xs sm:text-sm">
-                    <div class="flex justify-between items-center py-1 border-b border-white/10">
-                      <span class="text-emerald-100/75">Tahun Ajaran</span>
-                      <span class="font-bold font-mono text-white">{{ stats.tahun_ajaran || '2027/2028' }}</span>
+                    <div class="flex justify-between items-center py-1 border-b border-white/10 dark:border-slate-800/80">
+                      <span class="text-emerald-100/75 dark:text-slate-400">Tahun Ajaran</span>
+                      <span class="font-bold font-mono text-white dark:text-slate-100">{{ stats.tahun_ajaran || '2027/2028' }}</span>
                     </div>
-                    <div class="flex justify-between items-center py-1 border-b border-white/10">
-                      <span class="text-emerald-100/75">Periode Gelombang</span>
-                      <span class="font-bold text-white uppercase">{{ stats.periode_gelombang || 'GELOMBANG INDEN' }}</span>
+                    <div class="flex justify-between items-center py-1 border-b border-white/10 dark:border-slate-800/80">
+                      <span class="text-emerald-100/75 dark:text-slate-400">Periode Gelombang</span>
+                      <span class="font-bold text-white dark:text-emerald-300 uppercase">{{ stats.periode_gelombang || 'GELOMBANG INDEN' }}</span>
                     </div>
-                    <div class="flex justify-between items-center py-1 border-b border-white/10">
-                      <span class="text-emerald-100/75">Status Periode</span>
+                    <div class="flex justify-between items-center py-1 border-b border-white/10 dark:border-slate-800/80">
+                      <span class="text-emerald-100/75 dark:text-slate-400">Status Periode</span>
                       <span class="inline-flex items-center gap-1.5 font-bold text-emerald-300">
                         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                         {{ stats.status_periode || 'Sedang Dibuka' }}
                       </span>
                     </div>
-                    <div class="flex justify-between items-center py-1 border-b border-white/10">
-                      <span class="text-emerald-100/75">Batas Pendaftaran</span>
-                      <span class="font-bold text-white">{{ stats.batas_pendaftaran || '31 Desember 2026' }}</span>
+                    <div class="flex justify-between items-center py-1 border-b border-white/10 dark:border-slate-800/80">
+                      <span class="text-emerald-100/75 dark:text-slate-400">Batas Pendaftaran</span>
+                      <span class="font-bold text-white dark:text-slate-100">{{ stats.batas_pendaftaran || '31 Desember 2026' }}</span>
                     </div>
                     <div class="flex justify-between items-center py-1">
-                      <span class="text-emerald-100/75">Layanan Informasi</span>
+                      <span class="text-emerald-100/75 dark:text-slate-400">Layanan Informasi</span>
                       <a
                         :href="'https://wa.me/' + String(stats.layanan_informasi || kontak?.telepon_whatsapp || '085606622660').replace(/\D/g, '')"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="font-mono font-bold text-emerald-300 hover:text-white transition-colors flex items-center gap-1"
+                        class="font-mono font-bold text-emerald-300 dark:text-emerald-400 hover:text-white dark:hover:text-teal-200 transition-colors flex items-center gap-1"
                       >
                         <span>{{ stats.layanan_informasi || kontak?.telepon_whatsapp || '085606622660' }}</span>
                         <ExternalLink class="w-3.5 h-3.5" />
@@ -845,9 +845,9 @@ onUnmounted(() => {
                   </div>
 
                   <!-- Footer Card Note -->
-                  <div class="pt-2 text-[11px] text-emerald-100/70 flex items-center justify-between border-t border-white/10">
+                  <div class="pt-2 text-[11px] text-emerald-100/70 dark:text-slate-400 flex items-center justify-between border-t border-white/10 dark:border-slate-800">
                     <span>Kantor PSB: 07.30 - 15.00 WIB</span>
-                    <span class="font-medium text-emerald-300">PP. Qomaruddin</span>
+                    <span class="font-medium text-emerald-300 dark:text-emerald-400">PP. Qomaruddin</span>
                   </div>
                 </div>
               </div>
@@ -857,46 +857,49 @@ onUnmounted(() => {
 
         <!-- OVERLAPPING STATS BANNER (Matching User Screenshot Layout) -->
         <div class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 -mt-14 sm:-mt-20 reveal-on-scroll">
-          <div class="bg-base-100 rounded-2xl shadow-xl border border-base-300/80 p-4 sm:p-6 lg:p-7">
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-base-200 text-center items-center">
+          <div class="bg-base-100 dark:bg-slate-900/95 dark:backdrop-blur-2xl rounded-2xl shadow-xl dark:shadow-[0_15px_40px_-5px_rgba(0,0,0,0.8),0_0_25px_rgba(16,185,129,0.15)] border border-base-300/80 dark:border-slate-800/90 p-4 sm:p-6 lg:p-7 relative overflow-hidden">
+            <!-- Glow Accent Line Top for Dark Mode -->
+            <div class="hidden dark:block absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400/80 to-transparent"></div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-base-200 dark:divide-slate-800/80 text-center items-center">
               <!-- 1. Total Pendaftar -->
               <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
-                <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
+                <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-br dark:from-emerald-300 dark:to-teal-300 dark:drop-shadow-[0_0_12px_rgba(52,211,153,0.35)] font-mono tracking-tight">
                   {{ displayStats.total_pendaftar }}
                 </div>
-                <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Total Pendaftar</div>
+                <div class="text-xs font-semibold text-base-content/75 dark:text-slate-400 uppercase tracking-wider">Total Pendaftar</div>
               </div>
 
               <!-- 2. Kapasitas Kuota -->
               <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
-                <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
+                <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-br dark:from-emerald-300 dark:to-teal-300 dark:drop-shadow-[0_0_12px_rgba(52,211,153,0.35)] font-mono tracking-tight">
                   {{ displayStats.kapasitas_kuota }}
                 </div>
-                <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Kapasitas Kuota</div>
+                <div class="text-xs font-semibold text-base-content/75 dark:text-slate-400 uppercase tracking-wider">Kapasitas Kuota</div>
               </div>
 
               <!-- 3. Sisa Kuota -->
               <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
-                <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
+                <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-br dark:from-emerald-300 dark:to-teal-300 dark:drop-shadow-[0_0_12px_rgba(52,211,153,0.35)] font-mono tracking-tight">
                   {{ displayStats.sisa_kuota }}
                 </div>
-                <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Sisa Kuota</div>
+                <div class="text-xs font-semibold text-base-content/75 dark:text-slate-400 uppercase tracking-wider">Sisa Kuota</div>
               </div>
 
               <!-- 4. Jalur Pendaftaran -->
               <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
-                <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
+                <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-br dark:from-emerald-300 dark:to-teal-300 dark:drop-shadow-[0_0_12px_rgba(52,211,153,0.35)] font-mono tracking-tight">
                   {{ displayStats.jalur_pendaftaran }}
                 </div>
-                <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Jalur Pendaftaran</div>
+                <div class="text-xs font-semibold text-base-content/75 dark:text-slate-400 uppercase tracking-wider">Jalur Pendaftaran</div>
               </div>
 
               <!-- 5. Unit Pendidikan -->
               <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1 col-span-2 sm:col-span-1">
-                <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
+                <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-br dark:from-emerald-300 dark:to-teal-300 dark:drop-shadow-[0_0_12px_rgba(52,211,153,0.35)] font-mono tracking-tight">
                   {{ displayStats.unit_pendidikan }}
                 </div>
-                <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Unit Pendidikan</div>
+                <div class="text-xs font-semibold text-base-content/75 dark:text-slate-400 uppercase tracking-wider">Unit Pendidikan</div>
               </div>
             </div>
           </div>
@@ -906,7 +909,7 @@ onUnmounted(() => {
       <!-- MAIN BODY SECTIONS WRAPPER -->
       <div class="space-y-12 sm:space-y-16 lg:space-y-20 mt-6 sm:mt-8">
         <!-- 3. SECTION: VISI & MISI RESMI PONDOK PESANTREN QOMARUDDIN -->
-        <section id="visi-misi" class="pt-6 sm:pt-8 pb-12 sm:pb-16 bg-gradient-to-b from-transparent via-emerald-500/[0.04] to-transparent border-y border-base-200/60 reveal-on-scroll">
+        <section id="visi-misi" class="pt-6 sm:pt-8 pb-12 sm:pb-16 bg-gradient-to-b from-transparent via-emerald-500/[0.04] to-transparent dark:via-slate-900/40 border-y border-base-200/60 dark:border-slate-800/80 reveal-on-scroll">
         <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
           <div class="max-w-3xl mb-8 space-y-1.5">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">LANDASAN KEPESANTRENAN</span>
@@ -919,7 +922,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Large Visi Dignified Card -->
-          <div class="bg-gradient-to-br from-base-100 via-emerald-50/25 to-base-100 dark:from-base-100 dark:via-emerald-950/20 dark:to-base-100 border border-emerald-500/30 border-l-4 border-l-emerald-600 rounded-2xl p-6 sm:p-8 shadow-sm mb-8">
+          <div class="bg-gradient-to-br from-base-100 via-emerald-50/25 to-base-100 dark:from-slate-900/90 dark:via-slate-900/95 dark:to-slate-900/90 border border-emerald-500/30 dark:border-slate-800 border-l-4 border-l-emerald-600 dark:border-l-emerald-400 rounded-2xl p-6 sm:p-8 shadow-sm dark:shadow-[0_10px_30px_rgba(0,0,0,0.5)] mb-8">
             <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider block mb-2">Visi Resmi Pesantren</span>
             <blockquote class="text-lg sm:text-2xl font-semibold text-base-content leading-relaxed">
               "{{ visiPesantren }}"
@@ -934,10 +937,10 @@ onUnmounted(() => {
             <div
               v-for="(item, idx) in misiPesantren"
               :key="idx"
-              class="bg-base-100 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/15 border border-base-300/80 hover:border-emerald-500/30 rounded-xl p-5 space-y-2 shadow-xs hover:shadow-md transition-all duration-200"
+              class="bg-base-100 dark:bg-slate-900/80 hover:bg-emerald-50/20 dark:hover:bg-slate-800/80 border border-base-300/80 dark:border-slate-800 hover:border-emerald-500/30 dark:hover:border-emerald-500/40 rounded-xl p-5 space-y-2 shadow-xs hover:shadow-md dark:shadow-none dark:hover:shadow-[0_0_15px_rgba(16,185,129,0.1)] transition-all duration-200"
             >
               <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded bg-emerald-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-xs">
+                <span class="w-6 h-6 rounded bg-emerald-600 dark:bg-emerald-500/20 text-white dark:text-emerald-400 dark:border dark:border-emerald-500/30 font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-xs">
                   {{ item.nomor }}
                 </span>
                 <h3 class="font-bold text-sm text-base-content">{{ item.judul }}</h3>
@@ -966,10 +969,10 @@ onUnmounted(() => {
           <div
             v-for="(card, cIdx) in keunggulanList"
             :key="cIdx"
-            class="bg-base-100 hover:bg-emerald-50/15 dark:hover:bg-emerald-950/15 border border-base-300/80 hover:border-emerald-500/40 rounded-2xl p-6 space-y-4 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group"
+            class="bg-base-100 dark:bg-slate-900/80 hover:bg-emerald-50/15 dark:hover:bg-slate-800/80 border border-base-300/80 dark:border-slate-800 hover:border-emerald-500/40 dark:hover:border-emerald-500/40 rounded-2xl p-6 space-y-4 shadow-xs hover:shadow-lg dark:shadow-none dark:hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-all duration-300 flex flex-col justify-between group"
           >
             <div class="space-y-3">
-              <div class="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-200">
+              <div class="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 dark:border dark:border-emerald-500/30 flex items-center justify-center group-hover:bg-emerald-600 dark:group-hover:bg-emerald-500 dark:group-hover:text-slate-950 transition-colors duration-200">
                 <component :is="resolveIcon(card.icon)" class="w-5 h-5" />
               </div>
               <h3 class="font-bold text-base text-base-content group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">{{ card.judul }}</h3>
@@ -978,7 +981,7 @@ onUnmounted(() => {
               </p>
             </div>
 
-            <ul class="text-xs text-base-content/70 space-y-2 pt-3 border-t border-base-200">
+            <ul class="text-xs text-base-content/70 space-y-2 pt-3 border-t border-base-200 dark:border-slate-800">
               <li v-for="(p, pIdx) in card.points" :key="pIdx" class="flex items-center gap-2">
                 <Check class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                 <span>{{ p }}</span>
@@ -989,7 +992,7 @@ onUnmounted(() => {
       </section>
 
       <!-- 5. SECTION: PROGRAM PENDIDIKAN & KEPESANTRENAN -->
-      <section id="program" class="py-12 sm:py-16 bg-gradient-to-br from-emerald-900/[0.03] via-teal-900/[0.04] to-emerald-950/[0.02] dark:from-emerald-950/30 dark:to-teal-950/20 border-y border-base-300/70 reveal-on-scroll">
+      <section id="program" class="py-12 sm:py-16 bg-gradient-to-br from-emerald-900/[0.03] via-teal-900/[0.04] to-emerald-950/[0.02] dark:from-slate-950 dark:via-slate-900/50 dark:to-slate-950 border-y border-base-300/70 dark:border-slate-800 reveal-on-scroll">
         <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
           <div class="max-w-3xl mb-8 space-y-1.5">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">KURIKULUM & PENDIDIKAN</span>
@@ -1005,10 +1008,10 @@ onUnmounted(() => {
             <div
               v-for="(item, idx) in programList"
               :key="idx"
-              class="bg-base-100 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 border border-base-300/80 hover:border-emerald-500/40 rounded-2xl p-5 space-y-3 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group"
+              class="bg-base-100 dark:bg-slate-900/80 hover:bg-emerald-50/20 dark:hover:bg-slate-800/80 border border-base-300/80 dark:border-slate-800 hover:border-emerald-500/40 dark:hover:border-emerald-500/40 rounded-2xl p-5 space-y-3 shadow-xs hover:shadow-lg dark:shadow-none dark:hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-all duration-300 flex flex-col justify-between group"
             >
               <div class="space-y-3">
-                <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white transition-all flex items-center justify-center">
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/10 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 dark:border dark:border-emerald-500/30 group-hover:bg-emerald-600 dark:group-hover:bg-emerald-500 dark:group-hover:text-slate-950 transition-all flex items-center justify-center">
                   <component :is="resolveIcon(item.icon)" class="w-5 h-5" />
                 </div>
                 <h3 class="font-bold text-base text-base-content group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">{{ item.nama }}</h3>
@@ -1041,9 +1044,9 @@ onUnmounted(() => {
           <div
             v-for="(item, idx) in fasilitasList"
             :key="item.id || idx"
-            class="bg-base-100 border border-base-300 rounded-xl overflow-hidden shadow-sm flex flex-col"
+            class="bg-base-100 dark:bg-slate-900/80 border border-base-300 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm dark:shadow-none flex flex-col"
           >
-            <div class="h-32 sm:h-40 bg-base-200 relative overflow-hidden flex items-center justify-center">
+            <div class="h-32 sm:h-40 bg-base-200 dark:bg-slate-950 relative overflow-hidden flex items-center justify-center">
               <img
                 v-if="item.image"
                 :src="item.image"
@@ -1071,7 +1074,7 @@ onUnmounted(() => {
         class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll"
       >
         <div class="max-w-3xl mb-8 space-y-1.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-primary">KESEHARIAN</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">KESEHARIAN</span>
           <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
             Aktivitas & Tradisi Santri
           </h2>
@@ -1084,9 +1087,9 @@ onUnmounted(() => {
           <div
             v-for="(item, idx) in aktivitasList"
             :key="item.id || idx"
-            class="bg-base-100 border border-base-300 rounded-xl overflow-hidden shadow-sm flex flex-col"
+            class="bg-base-100 dark:bg-slate-900/80 border border-base-300 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm dark:shadow-none flex flex-col"
           >
-            <div class="h-32 sm:h-40 bg-base-200 relative overflow-hidden flex items-center justify-center">
+            <div class="h-32 sm:h-40 bg-base-200 dark:bg-slate-950 relative overflow-hidden flex items-center justify-center">
               <img
                 v-if="item.image"
                 :src="item.image"
@@ -1114,7 +1117,7 @@ onUnmounted(() => {
         class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll"
       >
         <div class="max-w-3xl mb-8 space-y-1.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-primary">PRESTASI SANTRI</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">PRESTASI SANTRI</span>
           <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
             Capaian & Prestasi
           </h2>
@@ -1127,9 +1130,9 @@ onUnmounted(() => {
           <div
             v-for="(pItem, pIdx) in prestasiList"
             :key="pIdx"
-            class="bg-base-100 border border-base-300 rounded-xl p-4 sm:p-5 flex items-start gap-4 shadow-sm"
+            class="bg-base-100 dark:bg-slate-900/80 border border-base-300 dark:border-slate-800 rounded-xl p-4 sm:p-5 flex items-start gap-4 shadow-sm dark:shadow-none hover:border-amber-500/50 dark:hover:border-amber-400/40 transition-all duration-200"
           >
-            <div class="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+            <div class="w-9 h-9 rounded-lg bg-amber-500/10 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 dark:border dark:border-amber-500/30 flex items-center justify-center flex-shrink-0">
               <Trophy class="w-4 h-4" />
             </div>
             <div class="space-y-0.5">
@@ -1153,7 +1156,7 @@ onUnmounted(() => {
       >
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div class="max-w-2xl space-y-1.5">
-            <span class="text-xs font-bold uppercase tracking-wider text-primary">TESTIMONI</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">TESTIMONI</span>
             <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
               Pengalaman Alumni & Wali Santri
             </h2>
@@ -1197,7 +1200,7 @@ onUnmounted(() => {
           <div
             v-for="(item, idx) in testimoniList"
             :key="item.id || idx"
-            class="bg-base-100 border border-base-300 rounded-xl p-5 sm:p-6 space-y-3.5 shadow-sm flex flex-col justify-between"
+            class="bg-base-100 dark:bg-slate-900/80 border border-base-300 dark:border-slate-800 rounded-xl p-5 sm:p-6 space-y-3.5 shadow-sm dark:shadow-none flex flex-col justify-between"
           >
             <div class="space-y-3">
               <!-- Star Rating & Tanggal -->
@@ -1209,24 +1212,24 @@ onUnmounted(() => {
                     class="w-3.5 h-3.5 fill-amber-400 text-amber-400"
                   />
                 </div>
-                <span v-if="item.tanggal" class="text-[11px] text-base-content/50 font-mono">
+                <span v-if="item.tanggal" class="text-[11px] text-base-content/50 dark:text-slate-400 font-mono">
                   {{ item.tanggal }}
                 </span>
               </div>
 
               <!-- Testimonial Quote -->
-              <p class="text-xs sm:text-sm text-base-content/85 leading-relaxed italic">
+              <p class="text-xs sm:text-sm text-base-content/85 dark:text-slate-200 leading-relaxed italic">
                 "{{ item.teks || item.text }}"
               </p>
             </div>
 
-            <div class="pt-3 border-t border-base-200 flex items-center gap-3">
-              <div class="w-9 h-9 rounded-full bg-primary/15 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0">
+            <div class="pt-3 border-t border-base-200 dark:border-slate-800 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-emerald-600/15 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400 font-bold text-xs flex items-center justify-center flex-shrink-0">
                 {{ (item.nama || 'S').charAt(0).toUpperCase() }}
               </div>
               <div class="min-w-0">
                 <p class="font-bold text-xs sm:text-sm text-base-content truncate">{{ item.nama }}</p>
-                <p class="text-[11px] text-base-content/65 truncate">{{ item.angkatan || item.role }}</p>
+                <p class="text-[11px] text-base-content/65 dark:text-slate-400 truncate">{{ item.angkatan || item.role }}</p>
               </div>
             </div>
           </div>
@@ -1234,7 +1237,7 @@ onUnmounted(() => {
       </section>
 
       <!-- 10. SECTION: ALUR PENDAFTARAN (PROSES PSB) -->
-      <section id="cara-daftar" class="py-12 sm:py-16 bg-gradient-to-b from-emerald-950/[0.04] via-emerald-900/[0.02] to-transparent border-y border-base-300/70 reveal-on-scroll">
+      <section id="cara-daftar" class="py-12 sm:py-16 bg-gradient-to-b from-emerald-950/[0.04] via-emerald-900/[0.02] to-transparent dark:from-slate-950 dark:via-slate-900/50 dark:to-transparent border-y border-base-300/70 dark:border-slate-800 reveal-on-scroll">
         <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
           <div class="max-w-3xl space-y-1.5">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">TAHAPAN PENDAFTARAN</span>
@@ -1248,9 +1251,9 @@ onUnmounted(() => {
 
           <!-- 4 Step Progressive Timeline Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-base-100 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 border border-base-300/80 hover:border-emerald-500/40 rounded-2xl p-6 space-y-3.5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group">
+            <div class="bg-base-100 dark:bg-slate-900/80 hover:bg-emerald-50/20 dark:hover:bg-slate-800/80 border border-base-300/80 dark:border-slate-800 hover:border-emerald-500/40 dark:hover:border-emerald-500/40 rounded-2xl p-6 space-y-3.5 shadow-xs hover:shadow-lg dark:shadow-none dark:hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-all duration-300 flex flex-col justify-between group">
               <div class="space-y-3">
-                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-sm flex items-center justify-center shadow-md">1</span>
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:from-emerald-400 dark:to-teal-500 text-white dark:text-slate-950 font-black text-sm flex items-center justify-center shadow-md dark:shadow-[0_0_15px_rgba(52,211,153,0.4)]">1</span>
                 <h3 class="font-bold text-sm sm:text-base text-base-content group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">Pengisian Formulir</h3>
                 <p class="text-xs text-base-content/70 leading-relaxed">
                   Mengisi data diri calon santri, riwayat pendidikan, pilihan unit sekolah formal, dan data orang tua/wali melalui formulir online.
@@ -1258,9 +1261,9 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <div class="bg-base-100 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 border border-base-300/80 hover:border-emerald-500/40 rounded-2xl p-6 space-y-3.5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group">
+            <div class="bg-base-100 dark:bg-slate-900/80 hover:bg-emerald-50/20 dark:hover:bg-slate-800/80 border border-base-300/80 dark:border-slate-800 hover:border-emerald-500/40 dark:hover:border-emerald-500/40 rounded-2xl p-6 space-y-3.5 shadow-xs hover:shadow-lg dark:shadow-none dark:hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-all duration-300 flex flex-col justify-between group">
               <div class="space-y-3">
-                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-sm flex items-center justify-center shadow-md">2</span>
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:from-emerald-400 dark:to-teal-500 text-white dark:text-slate-950 font-black text-sm flex items-center justify-center shadow-md dark:shadow-[0_0_15px_rgba(52,211,153,0.4)]">2</span>
                 <h3 class="font-bold text-sm sm:text-base text-base-content group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">Unggah Berkas</h3>
                 <p class="text-xs text-base-content/70 leading-relaxed">
                   Menyiapkan dokumen persyaratan seperti Kartu Keluarga, Akta Kelahiran, NISN, surat kelulusan/raport, dan pas foto calon santri.
@@ -1268,9 +1271,9 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <div class="bg-base-100 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 border border-base-300/80 hover:border-emerald-500/40 rounded-2xl p-6 space-y-3.5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group">
+            <div class="bg-base-100 dark:bg-slate-900/80 hover:bg-emerald-50/20 dark:hover:bg-slate-800/80 border border-base-300/80 dark:border-slate-800 hover:border-emerald-500/40 dark:hover:border-emerald-500/40 rounded-2xl p-6 space-y-3.5 shadow-xs hover:shadow-lg dark:shadow-none dark:hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-all duration-300 flex flex-col justify-between group">
               <div class="space-y-3">
-                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-sm flex items-center justify-center shadow-md">3</span>
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:from-emerald-400 dark:to-teal-500 text-white dark:text-slate-950 font-black text-sm flex items-center justify-center shadow-md dark:shadow-[0_0_15px_rgba(52,211,153,0.4)]">3</span>
                 <h3 class="font-bold text-sm sm:text-base text-base-content group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">Tes Observasi Al-Qur'an</h3>
                 <p class="text-xs text-base-content/70 leading-relaxed">
                   Mengikuti uji observasi membaca Al-Qur'an dan wawancara kesiapan mondok bersama dewan penguji asatidz.
@@ -1278,9 +1281,9 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <div class="bg-base-100 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 border border-base-300/80 hover:border-emerald-500/40 rounded-2xl p-6 space-y-3.5 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group">
+            <div class="bg-base-100 dark:bg-slate-900/80 hover:bg-emerald-50/20 dark:hover:bg-slate-800/80 border border-base-300/80 dark:border-slate-800 hover:border-emerald-500/40 dark:hover:border-emerald-500/40 rounded-2xl p-6 space-y-3.5 shadow-xs hover:shadow-lg dark:shadow-none dark:hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-all duration-300 flex flex-col justify-between group">
               <div class="space-y-3">
-                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-sm flex items-center justify-center shadow-md">4</span>
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 dark:from-emerald-400 dark:to-teal-500 text-white dark:text-slate-950 font-black text-sm flex items-center justify-center shadow-md dark:shadow-[0_0_15px_rgba(52,211,153,0.4)]">4</span>
                 <h3 class="font-bold text-sm sm:text-base text-base-content group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">Daftar Ulang & Kamar</h3>
                 <p class="text-xs text-base-content/70 leading-relaxed">
                   Penyelesaian administrasi daftar ulang, penempatan kamar asrama, dan sowan masyayikh pesantren.
@@ -1307,13 +1310,13 @@ onUnmounted(() => {
 
       <!-- 10. SECTION: CEK STATUS PENDAFTARAN CEPAT -->
       <section id="cek-status" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal-on-scroll">
-        <div class="bg-gradient-to-br from-base-100 via-emerald-50/20 to-base-100 dark:from-base-100 dark:via-emerald-950/20 border border-emerald-500/30 rounded-3xl p-6 sm:p-9 shadow-lg space-y-5 relative overflow-hidden">
+        <div class="bg-gradient-to-br from-base-100 via-emerald-50/20 to-base-100 dark:from-slate-900/95 dark:via-slate-900/90 dark:to-slate-900/95 border border-emerald-500/30 dark:border-slate-800 rounded-3xl p-6 sm:p-9 shadow-lg dark:shadow-[0_15px_40px_rgba(0,0,0,0.6)] space-y-5 relative overflow-hidden">
           <div class="space-y-1">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">LAYANAN MANDIRI CALON SANTRI</span>
-            <h2 class="text-xl sm:text-2xl font-bold text-base-content tracking-tight">
+            <h2 class="text-xl sm:text-2xl font-bold text-base-content dark:text-slate-100 tracking-tight">
               Cek Status Pendaftaran & Verifikasi
             </h2>
-            <p class="text-xs sm:text-sm text-base-content/70">
+            <p class="text-xs sm:text-sm text-base-content/70 dark:text-slate-300">
               Masukkan Nomor Registrasi (contoh: <code class="font-mono text-emerald-700 dark:text-emerald-400 font-bold">REG2026001</code>) atau NIK calon santri.
             </p>
           </div>
@@ -1345,12 +1348,12 @@ onUnmounted(() => {
           <!-- Search Result Box -->
           <div
             v-if="searchStatusResult"
-            class="p-5 rounded-2xl bg-base-100 border border-base-300 shadow-xs space-y-3.5"
+            class="p-5 rounded-2xl bg-base-100 dark:bg-slate-950/90 border border-base-300 dark:border-slate-800 shadow-xs space-y-3.5"
           >
             <div class="flex items-center justify-between flex-wrap gap-2">
               <div class="flex items-center gap-2">
                 <CheckCircle2 class="w-5 h-5 text-success" />
-                <span class="font-bold text-sm text-base-content">Data Pendaftaran Ditemukan</span>
+                <span class="font-bold text-sm text-base-content dark:text-slate-100">Data Pendaftaran Ditemukan</span>
               </div>
               <BaseBadge
                 :variant="searchStatusResult?.status_verifikasi === 'TERVERIFIKASI' ? 'success' : searchStatusResult?.status_verifikasi === 'DITOLAK' ? 'error' : 'warning'"
@@ -1360,21 +1363,21 @@ onUnmounted(() => {
               </BaseBadge>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-base-200">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-base-200 dark:border-slate-800">
               <div>
-                <span class="text-base-content/65">Nomor Registrasi:</span>
-                <p class="font-mono font-bold text-base-content text-sm">{{ searchStatusResult?.no_registrasi || '-' }}</p>
+                <span class="text-base-content/65 dark:text-slate-400">Nomor Registrasi:</span>
+                <p class="font-mono font-bold text-base-content dark:text-slate-100 text-sm">{{ searchStatusResult?.no_registrasi || '-' }}</p>
               </div>
               <div>
-                <span class="text-base-content/65">Nama Lengkap:</span>
-                <p class="font-bold text-base-content text-sm">{{ searchStatusResult?.nama_lengkap || '-' }}</p>
+                <span class="text-base-content/65 dark:text-slate-400">Nama Lengkap:</span>
+                <p class="font-bold text-base-content dark:text-slate-100 text-sm">{{ searchStatusResult?.nama_lengkap || '-' }}</p>
               </div>
               <div>
-                <span class="text-base-content/65">Asal Sekolah:</span>
-                <p class="font-medium text-base-content">{{ searchStatusResult?.sekolah_asal || '-' }}</p>
+                <span class="text-base-content/65 dark:text-slate-400">Asal Sekolah:</span>
+                <p class="font-medium text-base-content dark:text-slate-200">{{ searchStatusResult?.sekolah_asal || '-' }}</p>
               </div>
               <div>
-                <span class="text-base-content/65">Pilihan Takhasus/Lembaga:</span>
+                <span class="text-base-content/65 dark:text-slate-400">Pilihan Takhasus/Lembaga:</span>
                 <p class="font-semibold text-emerald-700 dark:text-emerald-400">{{ searchStatusResult?.sekolah_tujuan || 'Takhasus Pondok' }}</p>
               </div>
             </div>
@@ -1394,15 +1397,15 @@ onUnmounted(() => {
       <section id="faq" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal-on-scroll">
         <div class="max-w-3xl mb-8 space-y-1.5">
           <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">INFORMASI</span>
-          <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
+          <h2 class="text-2xl sm:text-3xl font-bold text-base-content dark:text-slate-100 tracking-tight">
             Pertanyaan Umum (FAQ)
           </h2>
-          <p class="text-sm text-base-content/70">
+          <p class="text-sm text-base-content/70 dark:text-slate-300">
             Jawaban atas pertanyaan seputar pendaftaran santri baru di Pondok Pesantren Qomaruddin.
           </p>
         </div>
 
-        <div class="bg-base-100 border border-base-300 rounded-2xl p-5 sm:p-7 shadow-sm divide-y divide-base-300">
+        <div class="bg-base-100 dark:bg-slate-900/80 border border-base-300 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm dark:shadow-none divide-y divide-base-300 dark:divide-slate-800">
           <div
             v-for="(item, idx) in faqList"
             :key="idx"
@@ -1410,39 +1413,39 @@ onUnmounted(() => {
             @click="toggleFaq(idx)"
           >
             <div class="flex items-center justify-between gap-3">
-              <span class="font-semibold text-sm sm:text-base text-base-content hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
+              <span class="font-semibold text-sm sm:text-base text-base-content dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
                 {{ item.q }}
               </span>
-              <span class="text-base-content/50 flex-shrink-0">
+              <span class="text-base-content/50 dark:text-slate-400 flex-shrink-0">
                 <Minus v-if="openFaqIndex === idx" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <Plus v-else class="w-4 h-4" />
               </span>
             </div>
 
-            <div v-if="openFaqIndex === idx" class="pt-2 text-xs sm:text-sm text-base-content/75 leading-relaxed">
+            <div v-if="openFaqIndex === idx" class="pt-2 text-xs sm:text-sm text-base-content/75 dark:text-slate-300 leading-relaxed">
               {{ item.a }}
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 14. SECTION: CALL TO ACTION BANNER (RICH EMERALD GRADIENT) -->
+      <!-- 14. SECTION: CALL TO ACTION BANNER (RICH EMERALD GRADIENT IN DAY, MIDNIGHT OBSIDIAN IN NIGHT) -->
       <section class="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto reveal-on-scroll">
-        <div class="relative bg-gradient-to-br from-[#064e3b] via-[#043d2e] to-[#02281e] text-white rounded-3xl p-8 sm:p-12 text-center shadow-2xl space-y-6 overflow-hidden">
+        <div class="relative bg-gradient-to-br from-[#064e3b] via-[#043d2e] to-[#02281e] dark:from-[#09151c] dark:via-[#0c1f27] dark:to-[#050f14] text-white rounded-3xl p-8 sm:p-12 text-center shadow-2xl dark:shadow-[0_0_40px_rgba(16,185,129,0.2)] dark:border dark:border-emerald-500/30 space-y-6 overflow-hidden">
           <!-- Ambient Glows -->
-          <div class="absolute -top-24 -right-24 w-72 h-72 bg-emerald-400/15 rounded-full blur-2xl pointer-events-none"></div>
-          <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-teal-400/15 rounded-full blur-2xl pointer-events-none"></div>
-          <div class="absolute inset-0 bg-[radial-gradient(#ffffff0d_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
+          <div class="absolute -top-24 -right-24 w-72 h-72 bg-emerald-400/15 dark:bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-teal-400/15 dark:bg-cyan-500/15 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="absolute inset-0 bg-[radial-gradient(#ffffff0d_1px,transparent_1px)] dark:bg-[radial-gradient(#38bdf814_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
 
           <div class="relative z-10 space-y-3 max-w-2xl mx-auto">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-emerald-200 border border-white/20 backdrop-blur-xs">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-emerald-200 border border-white/20 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-500/40 backdrop-blur-xs">
               <Sparkles class="w-3.5 h-3.5 text-amber-300" />
               <span>Penerimaan Santri Baru (PSB)</span>
             </span>
-            <h2 class="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+            <h2 class="text-2xl sm:text-4xl font-black text-white dark:text-slate-100 tracking-tight leading-tight">
               {{ kontak?.cta_banner_title || ('Bergabunglah Bersama ' + (identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin')) }}
             </h2>
-            <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+            <p class="text-xs sm:text-sm text-emerald-100/90 dark:text-slate-300 leading-relaxed">
               {{ kontak?.cta_banner_desc || 'Daftarkan putra-putri Anda sekarang untuk mendapatkan pendidikan agama yang kokoh berakar pada salaf, berakhlaq karimah, dan berwawasan luas.' }}
             </p>
           </div>
@@ -1450,16 +1453,16 @@ onUnmounted(() => {
           <div class="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 pt-2">
             <button
               type="button"
-              class="btn bg-white hover:bg-emerald-50 text-emerald-950 border-0 font-bold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all text-sm gap-2"
+              class="btn bg-white hover:bg-emerald-50 text-emerald-950 dark:bg-gradient-to-r dark:from-emerald-400 dark:via-teal-400 dark:to-emerald-500 dark:hover:from-emerald-300 dark:hover:to-teal-300 dark:text-slate-950 border-0 font-black px-6 py-3 rounded-xl shadow-lg dark:shadow-[0_0_25px_rgba(52,211,153,0.45)] hover:shadow-xl hover:-translate-y-0.5 transition-all text-sm gap-2"
               @click="goToRegisterPage"
             >
-              <FileCheck class="w-4 h-4 text-emerald-900" />
+              <FileCheck class="w-4 h-4 text-emerald-900 dark:text-slate-950" />
               <span>{{ identitas?.cta_primary_text || 'Daftar Santri Baru Sekarang' }}</span>
             </button>
 
             <button
               type="button"
-              class="btn btn-outline border-white/40 hover:border-white text-white hover:bg-white/10 font-semibold px-5 py-3 rounded-xl backdrop-blur-xs hover:-translate-y-0.5 transition-all text-sm gap-2"
+              class="btn btn-outline border-white/40 hover:border-white text-white hover:bg-white/10 dark:border-slate-700 dark:hover:border-emerald-400 dark:text-slate-200 dark:hover:text-emerald-300 dark:hover:bg-emerald-500/10 font-semibold px-5 py-3 rounded-xl backdrop-blur-xs hover:-translate-y-0.5 transition-all text-sm gap-2"
               @click="router.push('/portal-santri')"
             >
               <User class="w-4 h-4" />
@@ -1468,7 +1471,7 @@ onUnmounted(() => {
 
             <button
               type="button"
-              class="btn btn-outline border-white/25 hover:border-white/50 text-white/80 hover:text-white hover:bg-white/5 font-medium px-4 py-3 rounded-xl backdrop-blur-xs text-sm gap-2"
+              class="btn btn-outline border-white/25 hover:border-white/50 text-white/80 hover:text-white hover:bg-white/5 dark:border-slate-800 dark:text-slate-400 dark:hover:text-slate-200 font-medium px-4 py-3 rounded-xl backdrop-blur-xs text-sm gap-2"
               @click="router.push('/login')"
             >
               <LogIn class="w-4 h-4" />
@@ -1476,15 +1479,15 @@ onUnmounted(() => {
             </button>
           </div>
 
-          <div class="relative z-10 pt-3 border-t border-white/15 max-w-md mx-auto">
+          <div class="relative z-10 pt-3 border-t border-white/15 dark:border-slate-800/80 max-w-md mx-auto">
             <a
               :href="'https://wa.me/' + String(stats.layanan_informasi || kontak?.telepon_whatsapp || '085606622660').replace(/\D/g, '') + '?text=Assalamu%27alaikum%20Panitia%20PSB%20' + encodeURIComponent(identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin')"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 text-xs text-emerald-200 hover:text-white transition-colors"
+              class="inline-flex items-center gap-2 text-xs text-emerald-200 dark:text-emerald-400 hover:text-white dark:hover:text-teal-200 transition-colors"
             >
-              <MessageCircle class="w-4 h-4 text-emerald-300" />
-              <span>Konsultasi Panitia PSB WhatsApp: <strong class="font-mono text-white">{{ stats.layanan_informasi || kontak?.telepon_whatsapp || '085606622660' }}</strong></span>
+              <MessageCircle class="w-4 h-4 text-emerald-300 dark:text-emerald-400" />
+              <span>Konsultasi Panitia PSB WhatsApp: <strong class="font-mono text-white dark:text-slate-100">{{ stats.layanan_informasi || kontak?.telepon_whatsapp || '085606622660' }}</strong></span>
             </a>
           </div>
         </div>
@@ -1492,13 +1495,13 @@ onUnmounted(() => {
 
       <!-- 15. CLOSING GREETING -->
       <section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center space-y-1.5 reveal-on-scroll">
-        <h3 class="text-base sm:text-lg font-bold text-base-content">
+        <h3 class="text-base sm:text-lg font-bold text-base-content dark:text-slate-100">
           Wassalamu'alaikum Warahmatullahi Wabarakatuh
         </h3>
-        <p class="text-xs sm:text-sm font-semibold text-primary">
+        <p class="text-xs sm:text-sm font-semibold text-primary dark:text-emerald-400">
           Panitia Penerimaan Santri Baru (PSB) {{ identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
         </p>
-        <p class="text-xs text-base-content/60">
+        <p class="text-xs text-base-content/60 dark:text-slate-400">
           Sampurnan, Bungah, Gresik, Jawa Timur
         </p>
       </section>
@@ -1506,29 +1509,29 @@ onUnmounted(() => {
   </main>
 
     <!-- 16. BOTTOM FOOTER BAR -->
-    <footer class="border-t border-base-300 bg-base-100 py-6 px-4 sm:px-6 lg:px-8 text-xs text-base-content/65">
+    <footer class="border-t border-base-300 dark:border-slate-900 bg-base-100 dark:bg-[#060b0e] py-6 px-4 sm:px-6 lg:px-8 text-xs text-base-content/65 dark:text-slate-400">
       <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
         <div class="flex items-center justify-center md:justify-start gap-2">
           <div class="w-6 h-6 rounded-md bg-white p-0.5 border border-base-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
             <img :src="identitas?.logo_url || '/images/Logo_Qomaruddin.png'" alt="Logo" class="w-full h-full object-contain" />
           </div>
-          <span class="font-bold text-base-content">Pondok Pesantren Qomaruddin</span>
+          <span class="font-bold text-base-content dark:text-slate-200">Pondok Pesantren Qomaruddin</span>
           <span class="hidden sm:inline text-base-content/30">•</span>
           <span class="hidden sm:inline">Penerimaan Santri Baru (PSB)</span>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-3 text-base-content/75 font-medium text-xs">
-          <button type="button" class="hover:text-primary transition-colors" @click="router.push('/login')">Login Petugas</button>
+        <div class="flex flex-wrap items-center justify-center gap-3 text-base-content/75 dark:text-slate-400 font-medium text-xs">
+          <button type="button" class="hover:text-primary dark:hover:text-emerald-400 transition-colors" @click="router.push('/login')">Login Petugas</button>
           <span>•</span>
-          <button type="button" class="hover:text-primary transition-colors" @click="goToRegisterPage">Daftar Santri</button>
+          <button type="button" class="hover:text-primary dark:hover:text-emerald-400 transition-colors" @click="goToRegisterPage">Daftar Santri</button>
           <span>•</span>
-          <button type="button" class="hover:text-primary transition-colors" @click="scrollToSection('visi-misi')">Visi & Misi</button>
+          <button type="button" class="hover:text-primary dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('visi-misi')">Visi & Misi</button>
           <span>•</span>
-          <button type="button" class="hover:text-primary transition-colors" @click="scrollToSection('program')">Program</button>
+          <button type="button" class="hover:text-primary dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('program')">Program</button>
           <span>•</span>
-          <button type="button" class="hover:text-primary transition-colors" @click="scrollToSection('cara-daftar')">Alur PSB</button>
+          <button type="button" class="hover:text-primary dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('cara-daftar')">Alur PSB</button>
           <span>•</span>
-          <button type="button" class="hover:text-primary transition-colors" @click="scrollToSection('faq')">Bantuan</button>
+          <button type="button" class="hover:text-primary dark:hover:text-emerald-400 transition-colors" @click="scrollToSection('faq')">Bantuan</button>
         </div>
 
         <p>&copy; {{ new Date().getFullYear() }} Yayasan Pondok Pesantren Qomaruddin (YPPQ).</p>
