@@ -23,6 +23,9 @@ import {
   Upload,
   Camera,
   Trash2,
+  Trophy,
+  Plus,
+  Info,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -38,6 +41,7 @@ const successToast = ref('')
 const form = reactive({
   id: '',
   nomor_induk: '',
+  no_registrasi: '',
   nisn: '',
   nik: '',
   nomor_kk: '',
@@ -46,6 +50,12 @@ const form = reactive({
   tempat_lahir: 'Gresik',
   tanggal_lahir: '',
   anak_ke: 1,
+  jumlah_saudara: 1,
+  kewarganegaraan: 'Indonesia (WNI)',
+  negara: 'Indonesia',
+  tempat_tinggal: 'Bersama Orang Tua',
+  transportasi: 'Mobil Pribadi',
+  no_whatsapp: '',
   riwayat_sakit: 'Tidak ada',
   foto_santri: '',
 
@@ -67,6 +77,9 @@ const form = reactive({
   tanggal_lahir_ayah: '',
   pekerjaan_ayah: 'Wiraswasta',
   pendidikan_ayah: 'SLTA / Sederajat',
+  status_ayah: 'Masih Hidup',
+  penghasilan_ayah: 'Rp. 2.000.000 - Rp. 4.999.999',
+  telepon_ayah: '',
 
   nama_ibu: '',
   nik_ibu: '',
@@ -74,12 +87,19 @@ const form = reactive({
   tanggal_lahir_ibu: '',
   pekerjaan_ibu: 'Ibu Rumah Tangga',
   pendidikan_ibu: 'SLTA / Sederajat',
+  status_ibu: 'Masih Hidup',
+  penghasilan_ibu: 'Tidak Berpenghasilan',
+  telepon_ibu: '',
 
+  status_wali: 'Sama dengan orang tua',
   nama_wali: '',
+  nik_wali: '',
   telepon_wali: '',
   email_wali: '',
+  pekerjaan_wali: '',
 
   // Akademik & Asal
+  sekolah_asal_kategori: 'Lainnya',
   sekolah_asal: '',
   tahun_lulus: '2026',
   sekolah_tujuan: 'MTs Assa\'adah II',
@@ -90,7 +110,34 @@ const form = reactive({
   kamar_pondok: 'Komplek Al-Fattah / Kamar A.01',
   tahun_masuk: '2026',
   status: 'AKTIF',
+
+  // Pendaftaran SPMB
+  jenis_pendaftaran: 'Siswa Baru',
+  gelombang: 'Gelombang Inden 2027/2028',
+  hafalan_quran: 'Tidak',
+  jumlah_juz: 0,
+
+  // Prestasi
+  prestasi: [],
 })
+
+const addPrestasi = () => {
+  if (!Array.isArray(form.prestasi)) form.prestasi = []
+  form.prestasi.push({
+    id: Date.now(),
+    jenis: 'Sains',
+    tingkat: 'Kabupaten',
+    nama: '',
+    tahun: new Date().getFullYear().toString(),
+    penyelenggara: '',
+  })
+}
+
+const removePrestasi = (idx) => {
+  if (Array.isArray(form.prestasi)) {
+    form.prestasi.splice(idx, 1)
+  }
+}
 
 // File Upload Handling (Native Camera / Gallery on HP or File Browser on PC)
 const fileInputRef = ref(null)
@@ -202,6 +249,7 @@ const tabs = [
   { id: 'alamat', label: '2. Alamat Domisili', icon: MapPin },
   { id: 'wali', label: '3. Orang Tua & Wali', icon: Users },
   { id: 'akademik', label: '4. Akademik & Asal', icon: GraduationCap },
+  { id: 'prestasi', label: '5. Riwayat Prestasi', icon: Trophy },
 ]
 
 // Tab navigation helpers
@@ -357,7 +405,7 @@ onMounted(() => {
     <div v-else class="card bg-base-100 border-t-4 border-t-primary border-x border-b border-base-200 shadow-sm rounded-xl overflow-hidden">
       <!-- Tabs Navigation Header -->
       <div class="bg-base-200/50 p-3 sm:p-4 border-b border-base-200">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
           <button
             v-for="t in tabs"
             :key="t.id"
@@ -444,11 +492,64 @@ onMounted(() => {
               type="date"
             />
 
+            <div class="grid grid-cols-2 gap-3">
+              <BaseInput
+                v-model="form.anak_ke"
+                label="Anak Ke-"
+                type="number"
+                placeholder="1"
+              />
+              <BaseInput
+                v-model="form.jumlah_saudara"
+                label="Jumlah Saudara"
+                type="number"
+                placeholder="2"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <BaseSelect
+                v-model="form.kewarganegaraan"
+                label="Kewarganegaraan"
+                :options="[
+                  { label: 'Indonesia (WNI)', value: 'Indonesia (WNI)' },
+                  { label: 'WNA (Asing)', value: 'WNA' }
+                ]"
+              />
+              <BaseInput
+                v-model="form.negara"
+                label="Negara"
+                placeholder="Indonesia"
+              />
+            </div>
+
+            <BaseSelect
+              v-model="form.tempat_tinggal"
+              label="Tempat Tinggal"
+              :options="[
+                { label: 'Bersama Orang Tua', value: 'Bersama Orang Tua' },
+                { label: 'Pesantren / Asrama', value: 'Pesantren / Asrama' },
+                { label: 'Wali / Saudara', value: 'Wali / Saudara' },
+                { label: 'Kost / Mandiri', value: 'Kost / Mandiri' }
+              ]"
+            />
+
+            <BaseSelect
+              v-model="form.transportasi"
+              label="Moda Transportasi"
+              :options="[
+                { label: 'Mobil Pribadi', value: 'Mobil Pribadi' },
+                { label: 'Sepeda Motor', value: 'Sepeda Motor' },
+                { label: 'Jalan Kaki', value: 'Jalan Kaki' },
+                { label: 'Angkutan Umum / Bus', value: 'Angkutan Umum' },
+                { label: 'Sepeda Onthel', value: 'Sepeda Onthel' }
+              ]"
+            />
+
             <BaseInput
-              v-model="form.anak_ke"
-              label="Anak Ke- (Dalam Keluarga)"
-              type="number"
-              placeholder="1"
+              v-model="form.no_whatsapp"
+              label="Nomor WhatsApp Santri / Ortu"
+              placeholder="Contoh: 081217629545"
             />
 
             <BaseInput
@@ -676,6 +777,21 @@ onMounted(() => {
                 type="date"
               />
 
+              <BaseInput
+                v-model="form.telepon_ayah"
+                label="Nomor HP / WhatsApp Ayah"
+                placeholder="Contoh: 081217629545"
+              />
+
+              <BaseSelect
+                v-model="form.status_ayah"
+                label="Status Ayah Kandung"
+                :options="[
+                  { label: 'Masih Hidup', value: 'Masih Hidup' },
+                  { label: 'Meninggal Dunia', value: 'Meninggal' }
+                ]"
+              />
+
               <BaseSelect
                 v-model="form.pekerjaan_ayah"
                 label="Pekerjaan Ayah"
@@ -687,6 +803,21 @@ onMounted(() => {
                 label="Pendidikan Terakhir Ayah"
                 :options="pendidikanOptions"
               />
+
+              <div class="md:col-span-2">
+                <BaseSelect
+                  v-model="form.penghasilan_ayah"
+                  label="Penghasilan Bulanan Ayah"
+                  :options="[
+                    { label: '< Rp. 1.000.000', value: '< Rp. 1.000.000' },
+                    { label: 'Rp. 1.000.000 - Rp. 1.999.999', value: 'Rp. 1.000.000 - Rp. 1.999.999' },
+                    { label: 'Rp. 2.000.000 - Rp. 4.999.999', value: 'Rp. 2.000.000 - Rp. 4.999.999' },
+                    { label: 'Rp. 5.000.000 - Rp. 9.999.999', value: 'Rp. 5.000.000 - Rp. 9.999.999' },
+                    { label: '>= Rp. 10.000.000', value: '>= Rp. 10.000.000' },
+                    { label: 'Tidak Berpenghasilan', value: 'Tidak Berpenghasilan' }
+                  ]"
+                />
+              </div>
             </div>
           </div>
 
@@ -723,6 +854,21 @@ onMounted(() => {
                 type="date"
               />
 
+              <BaseInput
+                v-model="form.telepon_ibu"
+                label="Nomor HP / WhatsApp Ibu"
+                placeholder="Contoh: 089676058662"
+              />
+
+              <BaseSelect
+                v-model="form.status_ibu"
+                label="Status Ibu Kandung"
+                :options="[
+                  { label: 'Masih Hidup', value: 'Masih Hidup' },
+                  { label: 'Meninggal Dunia', value: 'Meninggal' }
+                ]"
+              />
+
               <BaseSelect
                 v-model="form.pekerjaan_ibu"
                 label="Pekerjaan Ibu"
@@ -734,6 +880,20 @@ onMounted(() => {
                 label="Pendidikan Terakhir Ibu"
                 :options="pendidikanOptions"
               />
+
+              <div class="md:col-span-2">
+                <BaseSelect
+                  v-model="form.penghasilan_ibu"
+                  label="Penghasilan Bulanan Ibu"
+                  :options="[
+                    { label: 'Tidak Berpenghasilan', value: 'Tidak Berpenghasilan' },
+                    { label: '< Rp. 1.000.000', value: '< Rp. 1.000.000' },
+                    { label: 'Rp. 1.000.000 - Rp. 1.999.999', value: 'Rp. 1.000.000 - Rp. 1.999.999' },
+                    { label: 'Rp. 2.000.000 - Rp. 4.999.999', value: 'Rp. 2.000.000 - Rp. 4.999.999' },
+                    { label: '>= Rp. 5.000.000', value: '>= Rp. 5.000.000' }
+                  ]"
+                />
+              </div>
             </div>
           </div>
 
@@ -744,26 +904,38 @@ onMounted(() => {
               Wali Santri & Kontak WhatsApp Darurat
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <BaseInput
-                v-model="form.nama_wali"
-                label="Nama Wali (Jika Tidak Ikut Orang Tua)"
-                placeholder="Kosongkan bila ikut ayah/ibu"
+            <div class="space-y-4">
+              <BaseSelect
+                v-model="form.status_wali"
+                label="Punya Wali?"
+                :options="[
+                  { label: 'Sama dengan orang tua', value: 'Sama dengan orang tua' },
+                  { label: 'Ada Wali Khusus', value: 'Ada Wali Khusus' },
+                  { label: 'Tidak Ada Wali', value: 'Tidak Ada Wali' }
+                ]"
               />
 
-              <BaseInput
-                v-model="form.telepon_wali"
-                label="No. WhatsApp / Telepon Aktif"
-                placeholder="Contoh: 081234567890"
-                required
-              />
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <BaseInput
+                  v-model="form.nama_wali"
+                  label="Nama Wali"
+                  placeholder="Kosongkan bila ikut ayah/ibu"
+                />
 
-              <BaseInput
-                v-model="form.email_wali"
-                label="Email Orang Tua / Wali"
-                type="email"
-                placeholder="Contoh: wali.santri@gmail.com"
-              />
+                <BaseInput
+                  v-model="form.telepon_wali"
+                  label="No. WhatsApp / Telepon Aktif"
+                  placeholder="Contoh: 081234567890"
+                  required
+                />
+
+                <BaseInput
+                  v-model="form.email_wali"
+                  label="Email Orang Tua / Wali"
+                  type="email"
+                  placeholder="Contoh: wali.santri@gmail.com"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -835,6 +1007,45 @@ onMounted(() => {
               placeholder="2026"
             />
 
+            <!-- SPMB & Registrasi Fields -->
+            <BaseSelect
+              v-model="form.jenis_pendaftaran"
+              label="Jenis Pendaftaran"
+              :options="[
+                { label: 'Siswa Baru', value: 'Siswa Baru' },
+                { label: 'Pindahan', value: 'Pindahan' }
+              ]"
+            />
+
+            <BaseSelect
+              v-model="form.gelombang"
+              label="Jalur / Gelombang Pendaftaran"
+              :options="[
+                { label: 'Gelombang Inden 2027/2028', value: 'Gelombang Inden 2027/2028' },
+                { label: 'Gelombang 1 Reguler', value: 'Gelombang 1 Reguler' },
+                { label: 'Gelombang 2 Reguler', value: 'Gelombang 2 Reguler' }
+              ]"
+            />
+
+            <BaseSelect
+              v-model="form.hafalan_quran"
+              label="Hafalan Al-Qur'an"
+              :options="[
+                { label: 'Ya', value: 'Ya' },
+                { label: 'Tidak', value: 'Tidak' }
+              ]"
+            />
+
+            <BaseInput
+              v-if="form.hafalan_quran === 'Ya'"
+              v-model="form.jumlah_juz"
+              type="number"
+              label="Jumlah Juz yang Dihafal"
+              placeholder="Contoh: 2"
+              min="1"
+              max="30"
+            />
+
             <div class="md:col-span-2">
               <BaseSelect
                 v-model="form.status"
@@ -843,6 +1054,105 @@ onMounted(() => {
                 required
               />
             </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: RIWAYAT PRESTASI -->
+        <div v-show="activeTab === 'prestasi'" class="space-y-6">
+          <div class="border-b border-base-200 pb-3 flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 class="text-base font-bold text-base-content flex items-center gap-2">
+                <Trophy class="w-5 h-5 text-primary" />
+                Bagian 5: Riwayat Prestasi & Kejuaraan
+              </h3>
+              <p class="text-xs text-base-content/60">
+                Catatan prestasi santri di bidang akademik, keagamaan, olahraga, maupun seni.
+              </p>
+            </div>
+            <BaseButton variant="outline" size="xs" class="gap-1 font-semibold" @click="addPrestasi">
+              <template #icon-left>
+                <Plus class="w-3.5 h-3.5" />
+              </template>
+              Tambah Baris Prestasi
+            </BaseButton>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-base-300">
+            <table class="table w-full text-xs">
+              <thead class="bg-base-200/90 text-base-content text-[11px] uppercase font-bold border-b border-base-300">
+                <tr>
+                  <th class="w-10 text-center">#</th>
+                  <th class="min-w-[130px]">Jenis</th>
+                  <th class="min-w-[130px]">Tingkat</th>
+                  <th class="min-w-[260px]">Nama Prestasi / Lomba</th>
+                  <th class="min-w-[90px]">Tahun</th>
+                  <th class="min-w-[190px]">Penyelenggara</th>
+                  <th class="w-12 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-base-200">
+                <tr v-for="(item, idx) in form.prestasi" :key="item.id || idx" class="hover:bg-base-200/30">
+                  <td class="text-center font-bold text-base-content/60">{{ idx + 1 }}</td>
+                  <td>
+                    <select v-model="item.jenis" class="select select-bordered select-xs w-full rounded-lg">
+                      <option value="Sains">Sains</option>
+                      <option value="Keagamaan">Keagamaan</option>
+                      <option value="Olahraga">Olahraga</option>
+                      <option value="Seni & Budaya">Seni & Budaya</option>
+                      <option value="Bahasa">Bahasa</option>
+                      <option value="Lain-lain">Lain-lain</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select v-model="item.tingkat" class="select select-bordered select-xs w-full rounded-lg">
+                      <option value="Kecamatan">Kecamatan</option>
+                      <option value="Kabupaten">Kabupaten</option>
+                      <option value="Provinsi">Provinsi</option>
+                      <option value="Nasional">Nasional</option>
+                      <option value="Internasional">Internasional</option>
+                    </select>
+                  </td>
+                  <td>
+                    <input
+                      v-model="item.nama"
+                      type="text"
+                      class="input input-bordered input-xs w-full rounded-lg"
+                      placeholder="Nama kejuaraan/lomba"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      v-model="item.tahun"
+                      type="text"
+                      class="input input-bordered input-xs w-full rounded-lg text-center"
+                      placeholder="2024"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      v-model="item.penyelenggara"
+                      type="text"
+                      class="input input-bordered input-xs w-full rounded-lg"
+                      placeholder="Penyelenggara kegiatan"
+                    />
+                  </td>
+                  <td class="text-center">
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-xs btn-square text-error hover:bg-error/10"
+                      @click="removePrestasi(idx)"
+                    >
+                      <Trash2 class="w-3.5 h-3.5" />
+                    </button>
+                  </td>
+                </tr>
+                <tr v-if="!form.prestasi || form.prestasi.length === 0">
+                  <td colspan="7" class="text-center py-6 text-base-content/50">
+                    Belum ada riwayat prestasi. Klik tombol "+ Tambah Baris Prestasi" untuk menambahkan.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
 

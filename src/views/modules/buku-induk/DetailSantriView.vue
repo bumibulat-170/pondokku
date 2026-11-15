@@ -16,6 +16,7 @@ import {
   GraduationCap,
   AlertCircle,
   FileText,
+  Trophy,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -343,6 +344,41 @@ onMounted(() => {
                     </div>
                   </div>
                 </div>
+
+                <!-- 9. Kewarganegaraan -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 py-2.5 sm:py-3 items-baseline hover:bg-base-200/30 px-2.5 rounded-lg transition-colors">
+                  <div class="sm:col-span-5 lg:col-span-4 text-xs sm:text-sm text-base-content/70 font-medium">9. Kewarganegaraan</div>
+                  <div class="sm:col-span-7 lg:col-span-8 flex items-baseline gap-2.5 min-w-0">
+                    <span class="hidden sm:inline-block font-bold text-base-content/40 select-none shrink-0">:</span>
+                    <div class="flex-1 min-w-0 text-base-content text-sm">
+                      {{ santri.kewarganegaraan || 'Indonesia (WNI)' }} <span v-if="santri.negara" class="text-xs text-base-content/60">({{ santri.negara }})</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 10. Tempat Tinggal & Transportasi -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 py-2.5 sm:py-3 items-baseline hover:bg-base-200/30 px-2.5 rounded-lg transition-colors">
+                  <div class="sm:col-span-5 lg:col-span-4 text-xs sm:text-sm text-base-content/70 font-medium">10. Tempat Tinggal & Moda</div>
+                  <div class="sm:col-span-7 lg:col-span-8 flex items-baseline gap-2.5 min-w-0">
+                    <span class="hidden sm:inline-block font-bold text-base-content/40 select-none shrink-0">:</span>
+                    <div class="flex-1 min-w-0 text-base-content text-sm">
+                      {{ santri.tempat_tinggal || 'Bersama Orang Tua' }} <span v-if="santri.transportasi" class="text-xs text-base-content/70">• Transportasi: {{ santri.transportasi }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 11. Saudara Kandung & Kontak WhatsApp -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 py-2.5 sm:py-3 items-baseline hover:bg-base-200/30 px-2.5 rounded-lg transition-colors">
+                  <div class="sm:col-span-5 lg:col-span-4 text-xs sm:text-sm text-base-content/70 font-medium">11. Saudara & Kontak Santri</div>
+                  <div class="sm:col-span-7 lg:col-span-8 flex items-baseline gap-2.5 min-w-0">
+                    <span class="hidden sm:inline-block font-bold text-base-content/40 select-none shrink-0">:</span>
+                    <div class="flex-1 min-w-0 text-base-content text-sm flex flex-wrap items-center gap-2">
+                      <span>{{ santri.jumlah_saudara || 1 }} Saudara</span>
+                      <span class="text-base-content/40">•</span>
+                      <span class="font-mono text-xs">{{ santri.no_whatsapp || santri.telepon_wali || '-' }}</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -390,6 +426,15 @@ onMounted(() => {
                       <div class="flex-1 min-w-0 text-base-content text-sm">{{ santri.pendidikan_ayah || '-' }}</div>
                     </div>
                   </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 py-2.5 sm:py-3 items-baseline hover:bg-base-200/30 px-2.5 rounded-lg transition-colors">
+                    <div class="sm:col-span-5 lg:col-span-4 text-xs sm:text-sm text-base-content/70 font-medium">5. Status & Penghasilan</div>
+                    <div class="sm:col-span-7 lg:col-span-8 flex items-baseline gap-2.5 min-w-0">
+                      <span class="hidden sm:inline-block font-bold text-base-content/40 select-none shrink-0">:</span>
+                      <div class="flex-1 min-w-0 text-base-content text-sm">
+                        {{ santri.status_ayah || 'Masih Hidup' }} <span v-if="santri.penghasilan_ayah">• Penghasilan: {{ santri.penghasilan_ayah }}</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -426,6 +471,15 @@ onMounted(() => {
                     <div class="sm:col-span-7 lg:col-span-8 flex items-baseline gap-2.5 min-w-0">
                       <span class="hidden sm:inline-block font-bold text-base-content/40 select-none shrink-0">:</span>
                       <div class="flex-1 min-w-0 text-base-content text-sm">{{ santri.pendidikan_ibu || '-' }}</div>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 py-2.5 sm:py-3 items-baseline hover:bg-base-200/30 px-2.5 rounded-lg transition-colors">
+                    <div class="sm:col-span-5 lg:col-span-4 text-xs sm:text-sm text-base-content/70 font-medium">5. Status & Penghasilan</div>
+                    <div class="sm:col-span-7 lg:col-span-8 flex items-baseline gap-2.5 min-w-0">
+                      <span class="hidden sm:inline-block font-bold text-base-content/40 select-none shrink-0">:</span>
+                      <div class="flex-1 min-w-0 text-base-content text-sm">
+                        {{ santri.status_ibu || 'Masih Hidup' }} <span v-if="santri.penghasilan_ibu">• Penghasilan: {{ santri.penghasilan_ibu }}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -574,6 +628,88 @@ onMounted(() => {
                     </div>
                   </div>
                 </div>
+
+                <!-- 8. No. Registrasi SPMB -->
+                <div v-if="santri.no_registrasi || santri.id_pendaftaran" class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 py-2.5 sm:py-3 items-baseline hover:bg-base-200/30 px-2.5 rounded-lg transition-colors">
+                  <div class="sm:col-span-5 lg:col-span-4 text-xs sm:text-sm text-base-content/70 font-medium">8. No. Registrasi SPMB</div>
+                  <div class="sm:col-span-7 lg:col-span-8 flex items-baseline gap-2.5 min-w-0">
+                    <span class="hidden sm:inline-block font-bold text-base-content/40 select-none shrink-0">:</span>
+                    <div class="flex-1 min-w-0 font-mono font-bold text-primary text-sm">
+                      {{ santri.no_registrasi || santri.id_pendaftaran }}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 9. Jalur & Jenis Pendaftaran -->
+                <div v-if="santri.jenis_pendaftaran || santri.gelombang" class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 py-2.5 sm:py-3 items-baseline hover:bg-base-200/30 px-2.5 rounded-lg transition-colors">
+                  <div class="sm:col-span-5 lg:col-span-4 text-xs sm:text-sm text-base-content/70 font-medium">9. Jalur & Pendaftaran</div>
+                  <div class="sm:col-span-7 lg:col-span-8 flex items-baseline gap-2.5 min-w-0">
+                    <span class="hidden sm:inline-block font-bold text-base-content/40 select-none shrink-0">:</span>
+                    <div class="flex-1 min-w-0 text-base-content text-sm flex items-center gap-2 flex-wrap">
+                      <span class="font-medium">{{ santri.jenis_pendaftaran || 'Siswa Baru' }}</span>
+                      <span class="text-base-content/40">•</span>
+                      <span class="badge badge-sm badge-outline">{{ santri.gelombang || 'Gelombang 1' }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 10. Hafalan Al-Qur'an -->
+                <div v-if="santri.hafalan_quran" class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 py-2.5 sm:py-3 items-baseline hover:bg-base-200/30 px-2.5 rounded-lg transition-colors">
+                  <div class="sm:col-span-5 lg:col-span-4 text-xs sm:text-sm text-base-content/70 font-medium">10. Hafalan Al-Qur'an</div>
+                  <div class="sm:col-span-7 lg:col-span-8 flex items-baseline gap-2.5 min-w-0">
+                    <span class="hidden sm:inline-block font-bold text-base-content/40 select-none shrink-0">:</span>
+                    <div class="flex-1 min-w-0 text-base-content text-sm flex items-center gap-2">
+                      <span class="badge badge-sm" :class="santri.hafalan_quran === 'Ya' ? 'badge-success' : 'badge-ghost'">
+                        {{ santri.hafalan_quran === 'Ya' ? 'Memiliki Hafalan' : 'Belum Memiliki' }}
+                      </span>
+                      <span v-if="santri.hafalan_quran === 'Ya' && santri.jumlah_juz" class="font-semibold text-primary">
+                        {{ santri.jumlah_juz }} Juz
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION IV: RIWAYAT PRESTASI SANTRI -->
+            <div>
+              <div class="border-b-2 border-base-200/80 pb-3 mb-4">
+                <h3 class="text-base font-bold uppercase tracking-wider text-base-content flex items-center gap-2.5">
+                  <Trophy class="w-4 h-4 text-warning" />
+                  IV. RIWAYAT PRESTASI SANTRI
+                </h3>
+              </div>
+
+              <div v-if="santri.prestasi && santri.prestasi.length > 0" class="overflow-x-auto border border-base-200 rounded-lg">
+                <table class="table table-sm w-full text-xs">
+                  <thead class="bg-base-200/60 text-base-content/80 font-bold">
+                    <tr>
+                      <th class="w-12 text-center">No</th>
+                      <th>Jenis Prestasi</th>
+                      <th>Tingkat</th>
+                      <th>Nama Prestasi / Kejuaraan</th>
+                      <th class="text-center">Tahun</th>
+                      <th>Penyelenggara</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-base-200/50">
+                    <tr v-for="(p, idx) in santri.prestasi" :key="idx" class="hover:bg-base-200/30">
+                      <td class="text-center font-bold text-base-content/60">{{ idx + 1 }}</td>
+                      <td>
+                        <span class="badge badge-sm" :class="p.jenis === 'Sains' ? 'badge-primary' : p.jenis === 'Agama / Tahfidz' ? 'badge-success' : 'badge-neutral'">
+                          {{ p.jenis }}
+                        </span>
+                      </td>
+                      <td class="font-medium">{{ p.tingkat }}</td>
+                      <td class="font-bold text-base-content">{{ p.nama }}</td>
+                      <td class="text-center font-mono">{{ p.tahun }}</td>
+                      <td class="text-base-content/70">{{ p.penyelenggara || '-' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div v-else class="p-4 rounded-lg bg-base-200/40 text-xs text-base-content/60 italic text-center border border-dashed border-base-200">
+                Belum ada data riwayat prestasi yang dicatat.
               </div>
             </div>
           </div>

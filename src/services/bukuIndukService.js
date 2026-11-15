@@ -3,6 +3,35 @@ import bukuIndukMock from '@/mocks/buku-induk.json'
 // Local state copy for mock mutations during user session
 let localBukuInduk = [...bukuIndukMock.data]
 
+// Function to sync dynamically with SPMB portal state
+const syncWithSPMB = () => {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const raw = localStorage.getItem('sync_spmb_buku_induk')
+      if (raw) {
+        const spmb = JSON.parse(raw)
+        const idx = localBukuInduk.findIndex(
+          (item) => item.nik === spmb.nik || item.nomor_induk === spmb.nomor_induk || item.id === spmb.id
+        )
+        if (idx !== -1) {
+          localBukuInduk[idx] = { ...localBukuInduk[idx], ...spmb }
+        } else {
+          localBukuInduk.unshift({
+            id: spmb.id || 'bi-1000',
+            nomor_induk: spmb.nomor_induk || '2026000',
+            status: 'AKTIF',
+            tahun_masuk: '2026',
+            ...spmb,
+          })
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('SPMB Sync notice:', err)
+  }
+}
+syncWithSPMB()
+
 // Mock mutasi records
 let localMutasi = [
   {
@@ -43,6 +72,7 @@ export const bukuIndukService = {
   async getAll(params = {}) {
     return new Promise((resolve) => {
       setTimeout(() => {
+        syncWithSPMB()
         let results = [...localBukuInduk]
         const { search, status, tahun_masuk } = params
 
@@ -88,6 +118,7 @@ export const bukuIndukService = {
   async getById(id) {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
+        syncWithSPMB()
         const item = localBukuInduk.find((record) => record.id === id)
         if (!item) {
           reject({
