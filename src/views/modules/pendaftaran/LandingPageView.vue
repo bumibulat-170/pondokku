@@ -736,173 +736,177 @@ onUnmounted(() => {
     </header>
 
     <!-- MAIN PAGE CONTENT -->
-    <main class="space-y-12 sm:space-y-20 lg:space-y-28 pb-16 sm:pb-20">
-      <!-- 2. HERO SECTION (RICH EMERALD GRADIENT WITH GLASS CARD & OVERLAPPING STATS) -->
-      <section id="hero" class="relative bg-gradient-to-br from-[#064e3b] via-[#043d2e] to-[#02281e] text-white pt-10 sm:pt-16 pb-20 sm:pb-28 overflow-hidden shadow-xl reveal-on-scroll">
-        <!-- Ambient Decorative Glows & Patterns -->
-        <div class="absolute -top-32 -left-32 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-teal-400/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute inset-0 bg-[radial-gradient(#ffffff0d_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
+    <main class="pb-16 sm:pb-20">
+      <!-- 2. HERO + OVERLAPPING STATS SECTION -->
+      <div class="relative">
+        <section id="hero" class="relative bg-gradient-to-br from-[#064e3b] via-[#043d2e] to-[#02281e] text-white pt-10 sm:pt-16 pb-20 sm:pb-28 overflow-hidden shadow-xl reveal-on-scroll">
+          <!-- Ambient Decorative Glows & Patterns -->
+          <div class="absolute -top-32 -left-32 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-teal-400/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute inset-0 bg-[radial-gradient(#ffffff0d_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
 
-        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <!-- Left Column: Title, Badge, Description, and CTAs -->
-            <div class="lg:col-span-7 space-y-6">
-              <!-- Pill Badge (Matching User Example) -->
-              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-emerald-100 border border-white/20 backdrop-blur-xs shadow-xs">
-                <Star class="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
-                <span>
-                  {{ identitas?.hero_badge_gelombang || ('PENDAFTARAN SEDANG DIBUKA • GELOMBANG INDEN ' + (stats.tahun_ajaran || '2027/2028')) }}
-                </span>
-              </div>
-
-              <!-- Main Headline (Crisp, High Contrast White with Emerald Accent) -->
-              <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight">
-                {{ identitas?.hero_title_prefix || 'Mulai Langkah Mulia Bersama' }}
-                <span class="block text-emerald-300 mt-1">
-                  {{ identitas?.hero_title_highlight || identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
-                </span>
-              </h1>
-
-              <!-- Subtitle Description -->
-              <p class="text-sm sm:text-base text-emerald-100/90 leading-relaxed max-w-2xl font-normal">
-                {{ identitas?.hero_desc || 'Pusat keunggulan pendidikan Islam salaf & modern berkarakter Ulul Albab, kurikulum madrasah diniyah terpadu, hafalan Al-Qur\'an, serta pilihan sekolah formal unggulan di bawah naungan Yayasan Pondok Pesantren Qomaruddin.' }}
-              </p>
-
-              <!-- Action CTAs (Solid White & Outline Translucent) -->
-              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
-                <button
-                  type="button"
-                  class="btn bg-white hover:bg-emerald-50 text-emerald-950 border-0 font-bold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all text-sm gap-2"
-                  @click="goToRegisterPage"
-                >
-                  <Plus class="w-4 h-4 text-emerald-900" />
-                  <span>{{ identitas?.cta_primary_text || 'Daftar Sekarang' }}</span>
-                </button>
-
-                <button
-                  type="button"
-                  class="btn btn-outline border-white/40 hover:border-white text-white hover:bg-white/10 font-semibold px-5 py-3 rounded-xl backdrop-blur-xs hover:-translate-y-0.5 transition-all text-sm gap-2"
-                  @click="scrollToSection('cek-status')"
-                >
-                  <Search class="w-4 h-4" />
-                  <span>{{ identitas?.cta_secondary_text || 'Cek Status Pendaftaran' }}</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Right Column: Glass Card "Ringkasan Pendaftaran" (Matching User Example) -->
-            <div id="stats-counter-section" class="lg:col-span-5 reveal-on-scroll">
-              <div class="bg-white/[0.08] backdrop-blur-md border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-2xl space-y-4">
-                <!-- Header Card -->
-                <div class="flex items-center justify-between pb-3.5 border-b border-white/15">
-                  <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold">
-                      <Info class="w-4 h-4" />
-                    </div>
-                    <h3 class="font-bold text-base sm:text-lg text-white tracking-tight">Ringkasan Pendaftaran</h3>
-                  </div>
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/30">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    Buka 24 Jam
+          <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <!-- Left Column: Title, Badge, Description, and CTAs -->
+              <div class="lg:col-span-7 space-y-6">
+                <!-- Pill Badge (Matching User Example) -->
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-emerald-100 border border-white/20 backdrop-blur-xs shadow-xs">
+                  <Star class="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
+                  <span>
+                    {{ identitas?.hero_badge_gelombang || ('PENDAFTARAN SEDANG DIBUKA • GELOMBANG INDEN ' + (stats.tahun_ajaran || '2027/2028')) }}
                   </span>
                 </div>
 
-                <!-- Detail Rows -->
-                <div class="space-y-3 text-xs sm:text-sm">
-                  <div class="flex justify-between items-center py-1 border-b border-white/10">
-                    <span class="text-emerald-100/75">Tahun Ajaran</span>
-                    <span class="font-bold font-mono text-white">{{ stats.tahun_ajaran || '2027/2028' }}</span>
-                  </div>
-                  <div class="flex justify-between items-center py-1 border-b border-white/10">
-                    <span class="text-emerald-100/75">Periode Gelombang</span>
-                    <span class="font-bold text-white uppercase">{{ stats.periode_gelombang || 'GELOMBANG INDEN' }}</span>
-                  </div>
-                  <div class="flex justify-between items-center py-1 border-b border-white/10">
-                    <span class="text-emerald-100/75">Status Periode</span>
-                    <span class="inline-flex items-center gap-1.5 font-bold text-emerald-300">
-                      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                      {{ stats.status_periode || 'Sedang Dibuka' }}
+                <!-- Main Headline (Crisp, High Contrast White with Emerald Accent) -->
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight">
+                  {{ identitas?.hero_title_prefix || 'Mulai Langkah Mulia Bersama' }}
+                  <span class="block text-emerald-300 mt-1">
+                    {{ identitas?.hero_title_highlight || identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
+                  </span>
+                </h1>
+
+                <!-- Subtitle Description -->
+                <p class="text-sm sm:text-base text-emerald-100/90 leading-relaxed max-w-2xl font-normal">
+                  {{ identitas?.hero_desc || 'Pusat keunggulan pendidikan Islam salaf & modern berkarakter Ulul Albab, kurikulum madrasah diniyah terpadu, hafalan Al-Qur\'an, serta pilihan sekolah formal unggulan di bawah naungan Yayasan Pondok Pesantren Qomaruddin.' }}
+                </p>
+
+                <!-- Action CTAs (Solid White & Outline Translucent) -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+                  <button
+                    type="button"
+                    class="btn bg-white hover:bg-emerald-50 text-emerald-950 border-0 font-bold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all text-sm gap-2"
+                    @click="goToRegisterPage"
+                  >
+                    <Plus class="w-4 h-4 text-emerald-900" />
+                    <span>{{ identitas?.cta_primary_text || 'Daftar Sekarang' }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn-outline border-white/40 hover:border-white text-white hover:bg-white/10 font-semibold px-5 py-3 rounded-xl backdrop-blur-xs hover:-translate-y-0.5 transition-all text-sm gap-2"
+                    @click="scrollToSection('cek-status')"
+                  >
+                    <Search class="w-4 h-4" />
+                    <span>{{ identitas?.cta_secondary_text || 'Cek Status Pendaftaran' }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Right Column: Glass Card "Ringkasan Pendaftaran" (Matching User Example) -->
+              <div id="stats-counter-section" class="lg:col-span-5 reveal-on-scroll">
+                <div class="bg-white/[0.08] backdrop-blur-md border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-2xl space-y-4">
+                  <!-- Header Card -->
+                  <div class="flex items-center justify-between pb-3.5 border-b border-white/15">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold">
+                        <Info class="w-4 h-4" />
+                      </div>
+                      <h3 class="font-bold text-base sm:text-lg text-white tracking-tight">Ringkasan Pendaftaran</h3>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/30">
+                      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                      Buka 24 Jam
                     </span>
                   </div>
-                  <div class="flex justify-between items-center py-1 border-b border-white/10">
-                    <span class="text-emerald-100/75">Batas Pendaftaran</span>
-                    <span class="font-bold text-white">{{ stats.batas_pendaftaran || '31 Desember 2026' }}</span>
-                  </div>
-                  <div class="flex justify-between items-center py-1">
-                    <span class="text-emerald-100/75">Layanan Informasi</span>
-                    <a
-                      :href="'https://wa.me/' + String(stats.layanan_informasi || kontak?.telepon_whatsapp || '085606622660').replace(/\D/g, '')"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="font-mono font-bold text-emerald-300 hover:text-white transition-colors flex items-center gap-1"
-                    >
-                      <span>{{ stats.layanan_informasi || kontak?.telepon_whatsapp || '085606622660' }}</span>
-                      <ExternalLink class="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-                </div>
 
-                <!-- Footer Card Note -->
-                <div class="pt-2 text-[11px] text-emerald-100/70 flex items-center justify-between border-t border-white/10">
-                  <span>Kantor PSB: 07.30 - 15.00 WIB</span>
-                  <span class="font-medium text-emerald-300">PP. Qomaruddin</span>
+                  <!-- Detail Rows -->
+                  <div class="space-y-3 text-xs sm:text-sm">
+                    <div class="flex justify-between items-center py-1 border-b border-white/10">
+                      <span class="text-emerald-100/75">Tahun Ajaran</span>
+                      <span class="font-bold font-mono text-white">{{ stats.tahun_ajaran || '2027/2028' }}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-white/10">
+                      <span class="text-emerald-100/75">Periode Gelombang</span>
+                      <span class="font-bold text-white uppercase">{{ stats.periode_gelombang || 'GELOMBANG INDEN' }}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-white/10">
+                      <span class="text-emerald-100/75">Status Periode</span>
+                      <span class="inline-flex items-center gap-1.5 font-bold text-emerald-300">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        {{ stats.status_periode || 'Sedang Dibuka' }}
+                      </span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-white/10">
+                      <span class="text-emerald-100/75">Batas Pendaftaran</span>
+                      <span class="font-bold text-white">{{ stats.batas_pendaftaran || '31 Desember 2026' }}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1">
+                      <span class="text-emerald-100/75">Layanan Informasi</span>
+                      <a
+                        :href="'https://wa.me/' + String(stats.layanan_informasi || kontak?.telepon_whatsapp || '085606622660').replace(/\D/g, '')"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-mono font-bold text-emerald-300 hover:text-white transition-colors flex items-center gap-1"
+                      >
+                        <span>{{ stats.layanan_informasi || kontak?.telepon_whatsapp || '085606622660' }}</span>
+                        <ExternalLink class="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  </div>
+
+                  <!-- Footer Card Note -->
+                  <div class="pt-2 text-[11px] text-emerald-100/70 flex items-center justify-between border-t border-white/10">
+                    <span>Kantor PSB: 07.30 - 15.00 WIB</span>
+                    <span class="font-medium text-emerald-300">PP. Qomaruddin</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- OVERLAPPING STATS BANNER (Matching User Screenshot Layout) -->
-      <div class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 -mt-10 sm:-mt-14 reveal-on-scroll">
-        <div class="bg-base-100 rounded-2xl shadow-xl border border-base-300/80 p-4 sm:p-6 lg:p-7">
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-base-200 text-center items-center">
-            <!-- 1. Total Pendaftar -->
-            <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
-              <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
-                {{ displayStats.total_pendaftar }}
+        <!-- OVERLAPPING STATS BANNER (Matching User Screenshot Layout) -->
+        <div class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 -mt-14 sm:-mt-20 reveal-on-scroll">
+          <div class="bg-base-100 rounded-2xl shadow-xl border border-base-300/80 p-4 sm:p-6 lg:p-7">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-base-200 text-center items-center">
+              <!-- 1. Total Pendaftar -->
+              <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
+                <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
+                  {{ displayStats.total_pendaftar }}
+                </div>
+                <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Total Pendaftar</div>
               </div>
-              <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Total Pendaftar</div>
-            </div>
 
-            <!-- 2. Kapasitas Kuota -->
-            <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
-              <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
-                {{ displayStats.kapasitas_kuota }}
+              <!-- 2. Kapasitas Kuota -->
+              <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
+                <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
+                  {{ displayStats.kapasitas_kuota }}
+                </div>
+                <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Kapasitas Kuota</div>
               </div>
-              <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Kapasitas Kuota</div>
-            </div>
 
-            <!-- 3. Sisa Kuota -->
-            <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
-              <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
-                {{ displayStats.sisa_kuota }}
+              <!-- 3. Sisa Kuota -->
+              <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
+                <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
+                  {{ displayStats.sisa_kuota }}
+                </div>
+                <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Sisa Kuota</div>
               </div>
-              <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Sisa Kuota</div>
-            </div>
 
-            <!-- 4. Jalur Pendaftaran -->
-            <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
-              <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
-                {{ displayStats.jalur_pendaftaran }}
+              <!-- 4. Jalur Pendaftaran -->
+              <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1">
+                <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
+                  {{ displayStats.jalur_pendaftaran }}
+                </div>
+                <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Jalur Pendaftaran</div>
               </div>
-              <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Jalur Pendaftaran</div>
-            </div>
 
-            <!-- 5. Unit Pendidikan -->
-            <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1 col-span-2 sm:col-span-1">
-              <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
-                {{ displayStats.unit_pendidikan }}
+              <!-- 5. Unit Pendidikan -->
+              <div class="py-3 sm:py-0 px-2 sm:px-4 space-y-1 col-span-2 sm:col-span-1">
+                <div class="text-2xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight">
+                  {{ displayStats.unit_pendidikan }}
+                </div>
+                <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Unit Pendidikan</div>
               </div>
-              <div class="text-xs font-semibold text-base-content/75 uppercase tracking-wider">Unit Pendidikan</div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 3. SECTION: VISI & MISI RESMI PONDOK PESANTREN QOMARUDDIN -->
-      <section id="visi-misi" class="py-12 sm:py-16 bg-gradient-to-b from-transparent via-emerald-500/[0.04] to-transparent border-y border-base-200/60 reveal-on-scroll">
+      <!-- MAIN BODY SECTIONS WRAPPER -->
+      <div class="space-y-12 sm:space-y-16 lg:space-y-20 mt-6 sm:mt-8">
+        <!-- 3. SECTION: VISI & MISI RESMI PONDOK PESANTREN QOMARUDDIN -->
+        <section id="visi-misi" class="pt-6 sm:pt-8 pb-12 sm:pb-16 bg-gradient-to-b from-transparent via-emerald-500/[0.04] to-transparent border-y border-base-200/60 reveal-on-scroll">
         <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
           <div class="max-w-3xl mb-8 space-y-1.5">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">LANDASAN KEPESANTRENAN</span>
@@ -1498,7 +1502,8 @@ onUnmounted(() => {
           Sampurnan, Bungah, Gresik, Jawa Timur
         </p>
       </section>
-    </main>
+    </div>
+  </main>
 
     <!-- 16. BOTTOM FOOTER BAR -->
     <footer class="border-t border-base-300 bg-base-100 py-6 px-4 sm:px-6 lg:px-8 text-xs text-base-content/65">
