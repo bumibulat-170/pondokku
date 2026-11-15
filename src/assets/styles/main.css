@@ -53,6 +53,12 @@
   .badge {
     border-radius: var(--rounded-badge, 0.375rem);
   }
+
+  /* Prevent closed DaisyUI dropdowns inside tables from causing phantom vertical scrollbar / whitespace */
+  .table .dropdown:not(:focus-within):not(.dropdown-open) > .dropdown-content,
+  .overflow-x-auto .dropdown:not(:focus-within):not(.dropdown-open) > .dropdown-content {
+    display: none !important;
+  }
 }
 
 @layer utilities {

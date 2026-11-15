@@ -484,8 +484,8 @@ const confirmDeleteUser = () => {
         </template>
 
         <!-- Row Actions (Dropdown Menu Aksi Lengkap sesuai Screenshot) -->
-        <template #actions="{ item }">
-          <div class="dropdown dropdown-end">
+        <template #actions="{ item, index }">
+          <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
             <button
               tabindex="0"
               type="button"
@@ -497,7 +497,7 @@ const confirmDeleteUser = () => {
             </button>
             <ul
               tabindex="0"
-              class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-56 border border-base-200 text-xs space-y-0.5 mt-1"
+              class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-56 border border-base-200 text-xs space-y-0.5 my-1"
             >
               <!-- 1. Kirim User & Password -->
               <li>
@@ -850,3 +850,10 @@ const confirmDeleteUser = () => {
     </BaseModal>
   </div>
 </template>
+
+<style scoped>
+/* Prevent closed dropdowns from causing scroll overflow in table containers */
+:deep(.dropdown:not(:focus-within):not(.dropdown-open) > .dropdown-content) {
+  display: none !important;
+}
+</style>
