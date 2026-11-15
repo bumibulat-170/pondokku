@@ -71,11 +71,11 @@ Digunakan untuk menyimulasikan `POST /api/v1/auth/login`:
     "user": {
       "id": "usr-001",
       "username": "admin",
-      "name": "Budi Santoso, S.Kom",
-      "email": "budi.santoso@institusi.sch.id",
+      "name": "Abdullah Syauqillah, S.Kom.",
+      "email": "abdullah.syauqillah@institusi.sch.id",
       "role": "ADMIN_UTAMA",
       "role_label": "Administrator Akademik",
-      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Budi"
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Abdullah"
     }
   }
 }

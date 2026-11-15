@@ -440,17 +440,12 @@ onUnmounted(() => {
           class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 sm:flex-initial cursor-pointer select-none"
           @click="scrollToSection('hero')"
         >
-          <img
-            v-if="identitas?.logo_url"
-            :src="identitas.logo_url"
-            :alt="identitas?.nama_lembaga || 'Logo'"
-            class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl object-contain bg-base-100 p-0.5 border border-base-300 flex-shrink-0"
-          />
-          <div
-            v-else
-            class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-primary text-primary-content flex items-center justify-center font-bold flex-shrink-0 shadow-xs"
-          >
-            <component :is="resolveIcon(identitas?.logo_icon || 'School')" class="w-4 h-4 sm:w-6 sm:h-6" />
+          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-white p-1 border border-base-300 shadow-xs flex items-center justify-center flex-shrink-0 overflow-hidden">
+            <img
+              :src="identitas?.logo_url || '/images/Logo_Qomaruddin.png'"
+              :alt="identitas?.nama_lembaga || 'Logo Pondok Pesantren Qomaruddin'"
+              class="w-full h-full object-contain"
+            />
           </div>
 
           <div class="flex flex-col min-w-0">
@@ -1419,7 +1414,9 @@ onUnmounted(() => {
     <footer class="border-t border-base-300 bg-base-100 py-6 px-4 sm:px-6 lg:px-8 text-xs text-base-content/65">
       <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
         <div class="flex items-center justify-center md:justify-start gap-2">
-          <School class="w-4 h-4 text-primary flex-shrink-0" />
+          <div class="w-6 h-6 rounded-md bg-white p-0.5 border border-base-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
+            <img :src="identitas?.logo_url || '/images/Logo_Qomaruddin.png'" alt="Logo" class="w-full h-full object-contain" />
+          </div>
           <span class="font-bold text-base-content">Pondok Pesantren Qomaruddin</span>
           <span class="hidden sm:inline text-base-content/30">•</span>
           <span class="hidden sm:inline">Penerimaan Santri Baru (PSB)</span>

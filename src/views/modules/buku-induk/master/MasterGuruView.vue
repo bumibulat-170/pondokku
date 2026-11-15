@@ -24,6 +24,11 @@ import {
   Save,
   User,
   BookOpen,
+  Download,
+  Upload,
+  FileSpreadsheet,
+  Info,
+  X,
 } from 'lucide-vue-next'
 
 const searchQuery = ref('')
@@ -206,6 +211,77 @@ const confirmDelete = () => {
   itemToDelete.value = null
   isDeleteModalOpen.value = false
 }
+
+// Export & Import Handlers for Guru
+const handleExportGuru = () => {
+  const headers = ['NIP / NIY', 'Nama Lengkap Asatidz', 'Jenis Kelamin', 'Jabatan / Tugas', 'Bidang Studi / Kitab', 'Kontak WhatsApp', 'Status']
+  const rows = guruList.value.map((g) => [
+    `"${g.nip}"`,
+    `"${g.nama}"`,
+    g.jenis_kelamin === 'L' ? 'Laki-laki (Ustadz)' : 'Perempuan (Ustadzah)',
+    `"${g.jabatan}"`,
+    `"${g.mapel}"`,
+    `"${g.telepon || ''}"`,
+    g.status,
+  ])
+
+  const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n')
+  const encodedUri = encodeURI(csvContent)
+  const link = document.createElement('a')
+  link.setAttribute('href', encodedUri)
+  link.setAttribute('download', `master_guru_asatidz_${new Date().toISOString().split('T')[0]}.csv`)
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+const isImportModalOpen = ref(false)
+const selectedImportFile = ref(null)
+const isImporting = ref(false)
+const fileInputRef = ref(null)
+
+const handleFileSelected = (e) => {
+  const file = e.target.files?.[0]
+  if (file) {
+    selectedImportFile.value = file
+  }
+}
+
+const formatFileSize = (bytes) => {
+  if (!bytes) return '0 B'
+  const k = 1024
+  const sizes = ['B', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i]
+}
+
+const handleDownloadTemplate = () => {
+  const headers = ['NIP / NIY', 'Nama Lengkap Asatidz', 'Jenis Kelamin (L/P)', 'Jabatan / Tugas', 'Bidang Studi / Kitab', 'Kontak WhatsApp', 'Status (AKTIF/CUTI/MUTASI)']
+  const sampleRow = ['198801012015', 'Ustadz Fulan Al-Hafidz, S.Pd.', 'L', 'Guru Mapel Fiqih', 'Fiqih Syafi\'i & Ushul Fiqih', '081234567890', 'AKTIF']
+  const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), sampleRow.join(',')].join('\n')
+  const encodedUri = encodeURI(csvContent)
+  const link = document.createElement('a')
+  link.setAttribute('href', encodedUri)
+  link.setAttribute('download', 'template_import_master_guru.csv')
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+const handleProcessImport = async () => {
+  if (!selectedImportFile.value) return
+  isImporting.value = true
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    showNotification(`Berhasil mengimpor berkas "${selectedImportFile.value.name}". Data siap disinkronkan backend.`)
+    isImportModalOpen.value = false
+    selectedImportFile.value = null
+  } catch (err) {
+    alert(err.message || 'Gagal memproses berkas impor.')
+  } finally {
+    isImporting.value = false
+  }
+}
 </script>
 
 <template>
@@ -240,11 +316,25 @@ const confirmDelete = () => {
             Master Data Guru & Asatidz
           </h1>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Manajemen data ustadz, asatidz pengampu, dan tenaga pendidik pesantren. Total: <strong>{{ guruList.length }} Asatidz</strong>.
+            Data ustadz, asatidz pengampu, dan tenaga pendidik.
           </p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center flex-wrap gap-2">
+          <BaseButton variant="outline" size="sm" @click="handleExportGuru">
+            <template #icon-left>
+              <Download class="w-4 h-4" />
+            </template>
+            Ekspor Data
+          </BaseButton>
+
+          <BaseButton variant="outline" size="sm" @click="isImportModalOpen = true">
+            <template #icon-left>
+              <Upload class="w-4 h-4" />
+            </template>
+            Impor Data
+          </BaseButton>
+
           <BaseButton variant="primary" size="sm" @click="handleOpenCreate">
             <template #icon-left>
               <Plus class="w-4 h-4" />
@@ -256,7 +346,7 @@ const confirmDelete = () => {
 
       <!-- Quick Stats -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
           <div class="w-10 h-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
             <GraduationCap class="w-5 h-5" />
           </div>
@@ -266,7 +356,7 @@ const confirmDelete = () => {
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
           <div class="w-10 h-10 rounded-xl bg-info/15 text-info flex items-center justify-center shrink-0">
             <User class="w-5 h-5" />
           </div>
@@ -278,7 +368,7 @@ const confirmDelete = () => {
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
           <div class="w-10 h-10 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
             <User class="w-5 h-5" />
           </div>
@@ -290,7 +380,7 @@ const confirmDelete = () => {
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
           <div class="w-10 h-10 rounded-xl bg-success/15 text-success flex items-center justify-center shrink-0">
             <CheckCircle2 class="w-5 h-5" />
           </div>
@@ -529,7 +619,7 @@ const confirmDelete = () => {
             {{ isEdit ? `Ubah Data: ${form.nama}` : 'Tambah Guru & Asatidz Baru' }}
           </h1>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Formulir pendataan tenaga pendidik, ustadz pengajar kitab, dan musyrif pondok.
+            Lengkapi data pokok dan riwayat pendidik pesantren.
           </p>
         </div>
 
@@ -680,6 +770,108 @@ const confirmDelete = () => {
               <Trash2 class="w-4 h-4" />
             </template>
             Ya, Hapus Guru
+          </BaseButton>
+        </div>
+      </div>
+    </BaseModal>
+
+    <!-- Modal Impor Data Guru (Excel / CSV) -->
+    <BaseModal
+      v-model="isImportModalOpen"
+      title="Impor Master Data Guru & Asatidz"
+      max-width="lg"
+      @close="isImportModalOpen = false; selectedImportFile = null"
+    >
+      <div class="space-y-4">
+        <!-- Panduan & Format Template -->
+        <div class="p-4 rounded-2xl bg-base-200/50 border border-base-300 text-xs space-y-2">
+          <div class="flex items-start gap-2.5 text-base-content/85">
+            <Info class="w-4 h-4 text-primary shrink-0 mt-0.5" />
+            <div class="flex-1">
+              <span class="font-bold text-base-content block text-xs">Petunjuk Pengunggahan Berkas</span>
+              <p class="text-base-content/70 mt-0.5 leading-relaxed">
+                Pastikan berkas memuat data NIP/NIY, nama lengkap, bidang studi, dan nomor WhatsApp aktif sesuai format kolom master guru.
+              </p>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-base-300/60 flex items-center justify-between">
+            <span class="text-[11px] text-base-content/60">Format didukung: <strong>.xlsx, .xls, .csv</strong></span>
+            <button
+              type="button"
+              class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+              @click="handleDownloadTemplate"
+            >
+              <Download class="w-3.5 h-3.5" />
+              Unduh Template Guru
+            </button>
+          </div>
+        </div>
+
+        <!-- File Upload Area -->
+        <div
+          class="border-2 border-dashed border-base-300 hover:border-primary/60 rounded-2xl p-6 text-center transition-all bg-base-100 hover:bg-base-200/40 cursor-pointer"
+          @click="fileInputRef?.click()"
+        >
+          <input
+            ref="fileInputRef"
+            type="file"
+            accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+            class="hidden"
+            @change="handleFileSelected"
+          />
+          <div class="flex flex-col items-center justify-center gap-2">
+            <div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+              <Upload class="w-6 h-6" />
+            </div>
+            <div>
+              <p class="font-bold text-sm text-base-content">
+                Pilih atau Tarik Berkas ke Sini
+              </p>
+              <p class="text-xs text-base-content/60 mt-0.5">
+                Maksimal ukuran file 10 MB (.xlsx, .xls, .csv)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- File Preview Badge -->
+        <div
+          v-if="selectedImportFile"
+          class="p-3 rounded-xl bg-success/10 border border-success/30 flex items-center justify-between gap-3"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            <FileSpreadsheet class="w-5 h-5 text-success shrink-0" />
+            <div class="min-w-0">
+              <p class="font-bold text-xs text-base-content truncate">{{ selectedImportFile.name }}</p>
+              <p class="text-[10px] text-base-content/60 font-mono">{{ formatFileSize(selectedImportFile.size) }} • Siap diproses</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs btn-circle text-base-content/50 hover:text-error"
+            title="Hapus berkas"
+            @click="selectedImportFile = null"
+          >
+            <X class="w-4 h-4" />
+          </button>
+        </div>
+
+        <!-- Modal Action Footer -->
+        <div class="modal-action border-t border-base-200 pt-3">
+          <BaseButton variant="ghost" size="sm" @click="isImportModalOpen = false; selectedImportFile = null">
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            :disabled="!selectedImportFile"
+            :loading="isImporting"
+            @click="handleProcessImport"
+          >
+            <template #icon-left>
+              <Upload class="w-4 h-4" />
+            </template>
+            Mulai Impor Data
           </BaseButton>
         </div>
       </div>

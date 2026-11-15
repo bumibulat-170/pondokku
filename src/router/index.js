@@ -167,10 +167,22 @@ const routes = [
             meta: { title: 'Dashboard Pendaftaran', requiresAuth: true, module: 'PENDAFTARAN' },
           },
           {
+            path: 'akun',
+            name: 'pendaftaran-akun',
+            component: () => import('@/views/modules/pendaftaran/AkunPendaftarView.vue'),
+            meta: { title: 'Akun Pendaftar', requiresAuth: true, module: 'PENDAFTARAN' },
+          },
+          {
             path: 'verifikasi',
             name: 'pendaftaran-verifikasi',
             component: () => import('@/views/modules/pendaftaran/VerifikasiPendaftarView.vue'),
-            meta: { title: 'Data Calon Pendaftar', requiresAuth: true, module: 'PENDAFTARAN' },
+            meta: { title: 'Biodata Pendaftar', requiresAuth: true, module: 'PENDAFTARAN' },
+          },
+          {
+            path: 'pengaturan/:tab?',
+            name: 'pendaftaran-pengaturan',
+            component: () => import('@/views/modules/pendaftaran/PengaturanSpmbView.vue'),
+            meta: { title: 'Pengaturan SPMB', requiresAuth: true, module: 'PENDAFTARAN' },
           },
           {
             path: 'cms',
@@ -236,7 +248,10 @@ router.beforeEach((to, from, next) => {
     next()
   } catch (err) {
     console.error('[Router Guard Error]:', err)
-    // In case of an unexpected store error, allow or route to fallback safely
+    // Fail-closed: If route requires authentication, redirect to login safely
+    if (to.meta && to.meta.requiresAuth) {
+      return next({ name: 'login' })
+    }
     next()
   }
 })

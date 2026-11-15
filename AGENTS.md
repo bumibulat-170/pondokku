@@ -14,3 +14,12 @@ If the mode is unresolved, ask during/after and end the response; wait for the a
 To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` and pick Overwrite them.
 <!-- antislop:end -->
 
+<!-- security-audit:start -->
+## security-audit
+For security questions, vulnerability reviews, penetration testing, authentication audits, or defensive hardening, read the installed skill files directly:
+- Core guidance: `security-audit`: `.agents/skills/security-audit/SKILL.md`
+- Client-side & browser hunting: `.agents/skills/security-audit/CLIENT-SIDE.md`
+- Web protocol & auth: `.agents/skills/security-audit/WEB-PROTOCOL-AND-AUTH.md`
+- Attack classes: `.agents/skills/security-audit/ATTACK-CLASSES.md`
+<!-- security-audit:end -->
+

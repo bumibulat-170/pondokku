@@ -203,7 +203,7 @@ const confirmDelete = () => {
             Master Tahun Ajaran
           </h1>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Pengaturan periode akademik aktif pesantren. Tahun ajaran aktif: <strong>2026/2027</strong>.
+            Arsip periode akademik dan tahun ajaran aktif.
           </p>
         </div>
 
@@ -218,7 +218,7 @@ const confirmDelete = () => {
       </div>
 
       <!-- Active Banner Card -->
-      <div class="p-5 rounded-3xl glass-panel bg-info/10 border border-info/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="p-5 rounded-2xl bg-info/10 border border-info/30 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 rounded-2xl bg-info text-info-content flex items-center justify-center font-bold shrink-0">
             <CalendarCheck class="w-6 h-6" />
@@ -312,7 +312,7 @@ const confirmDelete = () => {
             {{ isEdit ? `Ubah Periode: ${form.tahun} (${form.semester})` : 'Tambah Periode Akademik Baru' }}
           </h1>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Tentukan kalender masa studi dan rentang waktu aktif semester pesantren.
+            Atur rentang semester dan periode akademik aktif.
           </p>
         </div>
 

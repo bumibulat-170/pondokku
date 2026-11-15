@@ -5,7 +5,12 @@ import { safeGetItem, safeSetItem, safeRemoveItem, safeGetJSON, safeSetJSON } fr
 
 export const useAuthStore = defineStore('auth', {
   state: () => {
-    const storedUser = safeGetJSON('user_profile', null)
+    let storedUser = safeGetJSON('user_profile', null)
+    if (storedUser && storedUser.name && (storedUser.name.includes('Budi') || storedUser.name.includes('Santoso'))) {
+      storedUser.name = 'Abdullah Syauqillah, S.Kom.'
+      storedUser.avatar = 'https://api.dicebear.com/7.x/avataaars/svg?seed=Abdullah'
+      safeSetJSON('user_profile', storedUser)
+    }
     const storedToken = safeGetItem('access_token', null)
     const storedRefreshToken = safeGetItem('refresh_token', null)
 
@@ -21,7 +26,7 @@ export const useAuthStore = defineStore('auth', {
   getters: {
     isAuthenticated: (state) => !!state.token,
     userRole: (state) => state.user?.role || 'guest',
-    userName: (state) => state.user?.name || 'Pengguna',
+    userName: (state) => state.user?.name || 'Abdullah Syauqillah, S.Kom.',
     userRoleLabel: (state) => state.user?.role_label || 'Tamu',
     userAvatar: (state) =>
       state.user?.avatar ||

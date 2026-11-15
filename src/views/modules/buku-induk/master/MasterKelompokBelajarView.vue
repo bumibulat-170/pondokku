@@ -29,11 +29,16 @@ import {
   UserMinus,
   Check,
   Filter,
+  Download,
+  Upload,
+  FileSpreadsheet,
+  Info,
+  X,
 } from 'lucide-vue-next'
 
 const router = useRouter()
 
-// 12 Kelas Madin resmi PP. Qomaruddin (Total: 301 Santri Terdistribusi) - No 'kode'
+// 12 Kelas Madin resmi PP. Qomaruddin - Fleksibel alokasi santri
 const kelasMadinList = ref([
   {
     id: 'km-01',
@@ -42,7 +47,7 @@ const kelasMadinList = ref([
     gender_group: 'PA',
     wali_kelas: 'Ustadz Hasan Basri, Lc.',
     kuota: 30,
-    terisi: 26,
+    terisi: 0,
     ruangan: 'Gedung Madin Putra Lt. 1',
   },
   {
@@ -52,7 +57,7 @@ const kelasMadinList = ref([
     gender_group: 'PI',
     wali_kelas: 'Ustadzah Nurul Izzah, S.Si.',
     kuota: 30,
-    terisi: 25,
+    terisi: 0,
     ruangan: 'Gedung Madin Putri Lt. 1',
   },
   {
@@ -62,7 +67,7 @@ const kelasMadinList = ref([
     gender_group: 'PA',
     wali_kelas: 'Ustadz Nur Hidayat, S.Pd.',
     kuota: 30,
-    terisi: 24,
+    terisi: 0,
     ruangan: 'Gedung Madin Putra Lt. 1',
   },
   {
@@ -72,7 +77,7 @@ const kelasMadinList = ref([
     gender_group: 'PI',
     wali_kelas: 'Ustadzah Fatimah, M.Pd.',
     kuota: 30,
-    terisi: 25,
+    terisi: 0,
     ruangan: 'Gedung Madin Putri Lt. 1',
   },
   {
@@ -82,7 +87,7 @@ const kelasMadinList = ref([
     gender_group: 'PA',
     wali_kelas: 'Ustadz Zainal Abidin, S.Ag.',
     kuota: 30,
-    terisi: 28,
+    terisi: 0,
     ruangan: 'Gedung Madin Putra Lt. 2',
   },
   {
@@ -92,7 +97,7 @@ const kelasMadinList = ref([
     gender_group: 'PI',
     wali_kelas: 'Ustadzah Aminah, S.Pd.I.',
     kuota: 30,
-    terisi: 24,
+    terisi: 0,
     ruangan: 'Gedung Madin Putri Lt. 2',
   },
   {
@@ -102,7 +107,7 @@ const kelasMadinList = ref([
     gender_group: 'PA',
     wali_kelas: 'Ustadz M. Yusuf, S.Th.I.',
     kuota: 30,
-    terisi: 25,
+    terisi: 0,
     ruangan: 'Gedung Madin Putra Lt. 2',
   },
   {
@@ -112,7 +117,7 @@ const kelasMadinList = ref([
     gender_group: 'PI',
     wali_kelas: 'Ustadzah Halimah, M.Ag.',
     kuota: 30,
-    terisi: 24,
+    terisi: 0,
     ruangan: 'Gedung Madin Putri Lt. 2',
   },
   {
@@ -122,7 +127,7 @@ const kelasMadinList = ref([
     gender_group: 'PA',
     wali_kelas: 'Ustadz Dahlan, Lc.',
     kuota: 30,
-    terisi: 26,
+    terisi: 0,
     ruangan: 'Gedung Madin Putra Lt. 3',
   },
   {
@@ -132,7 +137,7 @@ const kelasMadinList = ref([
     gender_group: 'PI',
     wali_kelas: 'Ustadzah Siti Maryam, M.Pd.',
     kuota: 30,
-    terisi: 25,
+    terisi: 0,
     ruangan: 'Gedung Madin Putri Lt. 3',
   },
   {
@@ -142,7 +147,7 @@ const kelasMadinList = ref([
     gender_group: 'PA',
     wali_kelas: 'Ustadz Syukri, M.A.',
     kuota: 30,
-    terisi: 27,
+    terisi: 0,
     ruangan: 'Gedung Madin Putra Lt. 3',
   },
   {
@@ -152,7 +157,7 @@ const kelasMadinList = ref([
     gender_group: 'Campur',
     wali_kelas: 'Ustadz Bilal, M.Pd.',
     kuota: 30,
-    terisi: 22,
+    terisi: 0,
     ruangan: 'Gedung Madin Utama Lt. 1',
   },
 ])
@@ -205,12 +210,12 @@ const totalSantriTerdistribusi = computed(() =>
 
 // Columns (No 'kode' column as requested)
 const columns = [
-  { key: 'nama', label: 'Nama Kelas Madin', class: 'font-bold whitespace-nowrap min-w-[160px]' },
-  { key: 'tingkat', label: 'Tingkat / Marhalah', class: 'whitespace-nowrap min-w-[160px]' },
-  { key: 'gender_group', label: 'Kelompok Santri', class: 'whitespace-nowrap min-w-[140px]' },
-  { key: 'wali_kelas', label: 'Wali Kelas / Ustadz', class: 'whitespace-nowrap min-w-[200px]' },
-  { key: 'terisi', label: 'Jumlah Santri', class: 'font-bold whitespace-nowrap min-w-[130px]' },
-  { key: 'ruangan', label: 'Ruang Belajar', class: 'whitespace-nowrap min-w-[240px]' },
+  { key: 'nama', label: 'Nama Kelas', class: 'font-bold whitespace-nowrap min-w-[150px]' },
+  { key: 'tingkat', label: 'Jenjang Madin', class: 'whitespace-nowrap min-w-[130px]' },
+  { key: 'gender_group', label: 'Rombel', class: 'whitespace-nowrap min-w-[80px]' },
+  { key: 'wali_kelas', label: 'Wali Kelas / Ustadz', class: 'whitespace-nowrap min-w-[160px]' },
+  { key: 'terisi', label: 'Santri / Kuota', class: 'font-bold whitespace-nowrap min-w-[100px]' },
+  { key: 'ruangan', label: 'Ruang Belajar', class: 'whitespace-nowrap min-w-[150px]' },
 ]
 
 // Form State (No 'kode' field)
@@ -357,12 +362,12 @@ const classRoster = ref([])
 const loadingRoster = ref(false)
 
 const rosterColumns = [
-  { key: 'nomor_induk', label: 'NIS / No. Induk', class: 'font-mono text-xs font-bold whitespace-nowrap min-w-[120px]' },
-  { key: 'nama_lengkap', label: 'Nama Lengkap Santri', class: 'font-bold whitespace-nowrap min-w-[200px]' },
-  { key: 'jenis_kelamin', label: 'L/P', class: 'text-center whitespace-nowrap min-w-[60px]' },
-  { key: 'tahun_masuk', label: 'Tahun Masuk', class: 'text-center whitespace-nowrap min-w-[100px]' },
-  { key: 'desa', label: 'Asal Daerah / Desa', class: 'whitespace-nowrap min-w-[160px]' },
-  { key: 'status', label: 'Status Santri', class: 'whitespace-nowrap min-w-[100px]' },
+  { key: 'nomor_induk', label: 'No. Induk', class: 'font-mono text-xs font-bold whitespace-nowrap min-w-[90px]' },
+  { key: 'nama_lengkap', label: 'Nama Santri', class: 'font-bold whitespace-nowrap min-w-[170px]' },
+  { key: 'jenis_kelamin', label: 'Gender', class: 'text-center whitespace-nowrap min-w-[70px]' },
+  { key: 'tahun_masuk', label: 'Masuk', class: 'text-center whitespace-nowrap min-w-[80px]' },
+  { key: 'desa', label: 'Asal Daerah', class: 'whitespace-nowrap min-w-[120px]' },
+  { key: 'status', label: 'Status', class: 'whitespace-nowrap min-w-[80px]' },
 ]
 
 // Load Roster for Selected Kelas from Master Data Santri
@@ -497,6 +502,77 @@ const removeSantriFromKelas = async (santri) => {
   }
 }
 
+// Export & Import Handlers for Kelas Madin
+const handleExportKelas = () => {
+  const headers = ['Nama Kelas Madin', 'Jenjang Tingkat', 'Kelompok Santri', 'Wali Kelas / Pengampu', 'Ruangan Belajar', 'Kapasitas Kuota', 'Santri Terisi']
+  const rows = kelasMadinList.value.map((k) => [
+    `"${k.nama}"`,
+    `"${k.tingkat}"`,
+    k.gender_group === 'PA' ? 'Putra (PA)' : 'Putri (PI)',
+    `"${k.wali_kelas}"`,
+    `"${k.ruangan}"`,
+    k.kuota,
+    k.terisi,
+  ])
+
+  const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n')
+  const encodedUri = encodeURI(csvContent)
+  const link = document.createElement('a')
+  link.setAttribute('href', encodedUri)
+  link.setAttribute('download', `master_kelas_madin_${new Date().toISOString().split('T')[0]}.csv`)
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+const isImportModalOpen = ref(false)
+const selectedImportFile = ref(null)
+const isImporting = ref(false)
+const fileInputRef = ref(null)
+
+const handleFileSelected = (e) => {
+  const file = e.target.files?.[0]
+  if (file) {
+    selectedImportFile.value = file
+  }
+}
+
+const formatFileSize = (bytes) => {
+  if (!bytes) return '0 B'
+  const k = 1024
+  const sizes = ['B', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i]
+}
+
+const handleDownloadTemplate = () => {
+  const headers = ['Nama Kelas Madin', 'Jenjang Tingkat', 'Kelompok (PA/PI)', 'Wali Kelas / Pengampu', 'Ruangan Belajar', 'Kapasitas Kuota']
+  const sampleRow = ['1 Wustho A PA', 'Wustho (Menengah)', 'PA', 'Ustadz Ahmad Dahlan, Lc.', 'Gedung Madin Putra Lt. 2', '30']
+  const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), sampleRow.join(',')].join('\n')
+  const encodedUri = encodeURI(csvContent)
+  const link = document.createElement('a')
+  link.setAttribute('href', encodedUri)
+  link.setAttribute('download', 'template_import_master_kelas_madin.csv')
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+const handleProcessImport = async () => {
+  if (!selectedImportFile.value) return
+  isImporting.value = true
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    showNotification(`Berhasil mengimpor berkas "${selectedImportFile.value.name}". Data siap disinkronkan backend.`)
+    isImportModalOpen.value = false
+    selectedImportFile.value = null
+  } catch (err) {
+    alert(err.message || 'Gagal memproses berkas impor.')
+  } finally {
+    isImporting.value = false
+  }
+}
+
 // Initialize count from Master Data on mount
 onMounted(async () => {
   try {
@@ -504,9 +580,7 @@ onMounted(async () => {
     const allSantri = res.data || []
     kelasMadinList.value.forEach((k) => {
       const count = allSantri.filter((s) => s.kelas_madin === k.nama || s.kelas_rombel === k.nama).length
-      if (count > 0) {
-        k.terisi = count
-      }
+      k.terisi = count
     })
   } catch (err) {
     console.error('Initial count sync:', err)
@@ -551,11 +625,25 @@ onMounted(async () => {
             </BaseBadge>
           </div>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Struktur jenjang Madrasah Diniyah (Sifir, Ula, Wustho, Ulya), pembagian kelompok santri (PA/PI), dan ustadz pengampu.
+            Struktur jenjang madin, rombel santri, dan ustadz pengampu.
           </p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center flex-wrap gap-2">
+          <BaseButton variant="outline" size="sm" @click="handleExportKelas">
+            <template #icon-left>
+              <Download class="w-4 h-4" />
+            </template>
+            Ekspor Data
+          </BaseButton>
+
+          <BaseButton variant="outline" size="sm" @click="isImportModalOpen = true">
+            <template #icon-left>
+              <Upload class="w-4 h-4" />
+            </template>
+            Impor Data
+          </BaseButton>
+
           <BaseButton variant="primary" size="sm" @click="handleOpenCreate">
             <template #icon-left>
               <Plus class="w-4 h-4" />
@@ -566,8 +654,8 @@ onMounted(async () => {
       </div>
 
       <!-- Quick Distribution Summary Cards -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
           <div class="w-10 h-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
             <School class="w-5 h-5" />
           </div>
@@ -577,7 +665,7 @@ onMounted(async () => {
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
           <div class="w-10 h-10 rounded-xl bg-info/15 text-info flex items-center justify-center shrink-0">
             <Users class="w-5 h-5" />
           </div>
@@ -587,7 +675,7 @@ onMounted(async () => {
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
           <div class="w-10 h-10 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
             <Users class="w-5 h-5" />
           </div>
@@ -597,7 +685,7 @@ onMounted(async () => {
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
           <div class="w-10 h-10 rounded-xl bg-success/15 text-success flex items-center justify-center shrink-0">
             <CheckCircle2 class="w-5 h-5" />
           </div>
@@ -651,89 +739,87 @@ onMounted(async () => {
       </BaseCard>
 
       <!-- Main Kelas Table Card -->
-      <BaseCard no-padding>
-        <div class="p-4 sm:p-5">
-          <BaseTable
-            :columns="columns"
-            :items="filteredKelasList"
-            paginated
-            :page-size="10"
-            :page-size-options="[5, 10, 20]"
-            empty-text="Tidak ada data kelas madin yang sesuai dengan filter atau kata kunci pencarian."
-          >
-            <!-- Custom Cell Nama (Clickable to Roster) -->
-            <template #cell-nama="{ value, item }">
+      <BaseCard
+        title="Daftar Rombel Kelas Madin"
+        subtitle="Rombel santri aktif dan kuota per jenjang madin."
+      >
+        <BaseTable
+          :columns="columns"
+          :items="filteredKelasList"
+          paginated
+          :page-size="10"
+          :page-size-options="[5, 10, 20]"
+          empty-text="Tidak ada data kelas madin yang sesuai dengan filter atau kata kunci pencarian."
+        >
+          <!-- Custom Cell Nama (Clickable to Roster) -->
+          <template #cell-nama="{ value, item }">
+            <button
+              type="button"
+              class="font-bold text-left text-base-content hover:text-primary transition-colors cursor-pointer"
+              title="Klik untuk melihat & mengelola santri di kelas ini"
+              @click="openRosterKelas(item)"
+            >
+              {{ value }}
+            </button>
+          </template>
+
+          <!-- Custom Tingkat Badge -->
+          <template #cell-tingkat="{ value }">
+            <BaseBadge :variant="resolveTingkatVariant(value)" size="sm">
+              {{ value }}
+            </BaseBadge>
+          </template>
+
+          <!-- Custom Gender Group -->
+          <template #cell-gender_group="{ value }">
+            <BaseBadge variant="ghost" size="sm" class="font-mono">
+              {{ resolveGenderLabel(value) }}
+            </BaseBadge>
+          </template>
+
+          <!-- Custom Terisi -->
+          <template #cell-terisi="{ value, item }">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-base-content">{{ value }}</span>
+              <span class="text-xs text-base-content/60">/ {{ item.kuota }} santri</span>
+            </div>
+          </template>
+
+          <!-- Actions Slot: Detail Santri, Ubah, Hapus -->
+          <template #actions="{ item }">
+            <div class="flex items-center justify-end gap-1.5">
+              <!-- View & Manage Santri in Class -->
               <button
                 type="button"
-                class="font-bold text-left text-base-content hover:text-primary transition-colors cursor-pointer"
-                title="Klik untuk melihat & mengelola santri di kelas ini"
+                class="btn btn-ghost btn-xs btn-square border border-base-300 bg-base-100 hover:bg-primary/10 hover:border-primary/40 text-primary"
+                title="Kelola & Tambah Santri di Kelas Ini"
                 @click="openRosterKelas(item)"
               >
-                {{ value }}
+                <Users class="w-3.5 h-3.5" />
               </button>
-            </template>
 
-            <!-- Custom Tingkat Badge -->
-            <template #cell-tingkat="{ value }">
-              <BaseBadge :variant="resolveTingkatVariant(value)" size="sm">
-                {{ value }}
-              </BaseBadge>
-            </template>
+              <!-- Edit Button -->
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs btn-square border border-base-300 bg-base-100 hover:bg-warning/10 hover:border-warning/40 text-warning"
+                title="Ubah Data Kelas"
+                @click="handleOpenEdit(item)"
+              >
+                <Edit class="w-3.5 h-3.5" />
+              </button>
 
-            <!-- Custom Gender Group -->
-            <template #cell-gender_group="{ value }">
-              <BaseBadge variant="ghost" size="sm" class="font-mono">
-                {{ resolveGenderLabel(value) }}
-              </BaseBadge>
-            </template>
-
-            <!-- Custom Terisi -->
-            <template #cell-terisi="{ value, item }">
-              <div class="flex items-center gap-1.5">
-                <span class="font-bold text-base-content">{{ value }}</span>
-                <span class="text-xs text-base-content/60">/ {{ item.kuota }} santri</span>
-              </div>
-            </template>
-
-            <!-- Actions Slot: Detail Santri, Ubah, Hapus -->
-            <template #actions="{ item }">
-              <div class="join border border-base-300 bg-base-100 shadow-2xs">
-                <!-- View & Manage Santri in Class -->
-                <BaseButton
-                  variant="ghost"
-                  size="xs"
-                  class="join-item btn-square hover:bg-base-200"
-                  title="Kelola & Tambah Santri di Kelas Ini"
-                  @click="openRosterKelas(item)"
-                >
-                  <Users class="w-3.5 h-3.5 text-primary" />
-                </BaseButton>
-
-                <!-- Edit Button -->
-                <BaseButton
-                  variant="ghost"
-                  size="xs"
-                  class="join-item btn-square hover:bg-base-200"
-                  title="Ubah Data Kelas"
-                  @click="handleOpenEdit(item)"
-                >
-                  <Edit class="w-3.5 h-3.5 text-warning" />
-                </BaseButton>
-
-                <!-- Delete Button -->
-                <BaseButton
-                  variant="ghost"
-                  size="xs"
-                  class="join-item btn-square text-error hover:bg-error/15"
-                  title="Hapus Kelas Ini"
-                  @click.stop="promptDelete(item)"
-                >
-                  <Trash2 class="w-3.5 h-3.5" />
-                </BaseButton>
-              </div>
-            </template>
-          </BaseTable>
-        </div>
+              <!-- Delete Button -->
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs btn-square border border-base-300 bg-base-100 hover:bg-error/10 hover:border-error/40 text-error"
+                title="Hapus Kelas Ini"
+                @click.stop="promptDelete(item)"
+              >
+                <Trash2 class="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </template>
+        </BaseTable>
       </BaseCard>
     </template>
 
@@ -758,7 +844,7 @@ onMounted(async () => {
             {{ isEdit ? `Ubah Data: ${form.nama}` : 'Tambah Kelas Madin Baru' }}
           </h1>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Formulir resmi struktur kelas Madrasah Diniyah tanpa kode kelas rumit.
+            Konfigurasi jenjang, ruang, dan kuota rombel santri.
           </p>
         </div>
 
@@ -869,55 +955,55 @@ onMounted(async () => {
     <!-- View 3: Roster Mode -->
     <template v-else-if="viewMode === 'roster' && selectedKelas">
       <!-- Navigation Header -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-base-200">
-        <div>
+      <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-3 border-b border-base-200">
+        <div class="min-w-0 flex-1 space-y-1">
           <!-- Breadcrumb Navigation -->
-          <div class="breadcrumbs text-xs text-base-content/60">
+          <div class="breadcrumbs text-xs text-base-content/60 py-0">
             <ul>
               <li><router-link to="/modules/buku-induk/dashboard">Dashboard</router-link></li>
               <li><span>Master</span></li>
               <li><button type="button" class="hover:underline cursor-pointer" @click="backToClassList">Kelas Madin</button></li>
-              <li class="font-semibold text-primary">Roster {{ selectedKelas.nama }}</li>
+              <li class="font-semibold text-primary truncate max-w-[200px] sm:max-w-xs">{{ selectedKelas.nama }}</li>
             </ul>
           </div>
-          <div class="flex items-center gap-2 mt-1">
+          <div class="flex flex-wrap items-center gap-2 pt-0.5">
             <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
-              <BookOpen class="w-6 h-6 text-primary" />
-              Roster Santri: {{ selectedKelas.nama }}
+              <BookOpen class="w-6 h-6 text-primary shrink-0" />
+              <span>{{ selectedKelas.nama }}</span>
             </h1>
             <BaseBadge
               variant="ghost"
               size="sm"
-              class="font-mono"
+              class="font-mono shrink-0"
             >
               {{ resolveGenderLabel(selectedKelas.gender_group) }}
             </BaseBadge>
           </div>
-          <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
+          <p class="text-xs sm:text-sm text-base-content/65">
             Wali Kelas: <strong>{{ selectedKelas.wali_kelas }}</strong> • Ruang: <strong>{{ selectedKelas.ruangan }}</strong> • Kapasitas: <strong>{{ classRoster.length }} / {{ selectedKelas.kuota }} Santri</strong>
           </p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
           <BaseButton variant="ghost" size="sm" @click="backToClassList">
             <template #icon-left>
               <ArrowLeft class="w-4 h-4" />
             </template>
-            Kembali ke Daftar Kelas
+            Kembali
           </BaseButton>
 
           <BaseButton variant="primary" size="sm" @click="openAddSantriModal">
             <template #icon-left>
               <UserPlus class="w-4 h-4" />
             </template>
-            Tambah Santri dari Master
+            Tambah Santri
           </BaseButton>
         </div>
       </div>
 
       <!-- Quick Metrics Summary -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
             <Users class="w-5 h-5" />
           </div>
@@ -927,7 +1013,7 @@ onMounted(async () => {
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-info/15 text-info flex items-center justify-center shrink-0">
             <School class="w-5 h-5" />
           </div>
@@ -937,7 +1023,7 @@ onMounted(async () => {
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-success/15 text-success flex items-center justify-center shrink-0">
             <CheckCircle2 class="w-5 h-5" />
           </div>
@@ -947,89 +1033,88 @@ onMounted(async () => {
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-accent/15 text-accent flex items-center justify-center shrink-0">
             <BookOpen class="w-5 h-5" />
           </div>
-          <div>
+          <div class="min-w-0">
             <span class="text-[11px] text-base-content/60 font-semibold block uppercase">Marhalah / Tingkat</span>
-            <span class="text-sm font-bold text-base-content truncate block">{{ selectedKelas.tingkat }}</span>
+            <span class="text-xs font-bold text-base-content truncate block" :title="selectedKelas.tingkat">{{ selectedKelas.tingkat }}</span>
           </div>
         </div>
       </div>
 
       <!-- Roster Santri Table Card -->
-      <BaseCard no-padding>
-        <div class="p-4 sm:p-5">
-          <BaseTable
-            :columns="rosterColumns"
-            :items="classRoster"
-            :loading="loadingRoster"
-            searchable
-            search-placeholder="Cari santri di kelas ini berdasarkan nama, NIS..."
-            paginated
-            :page-size="10"
-            empty-text="Belum ada santri terdaftar di kelas ini. Klik 'Tambah Santri dari Master' untuk menambahkan santri dari buku induk."
-          >
-            <!-- NIS Cell -->
-            <template #cell-nomor_induk="{ value }">
-              <span class="font-mono text-xs font-bold text-primary px-2 py-0.5 rounded bg-primary/10">
-                {{ value }}
-              </span>
-            </template>
+      <BaseCard
+        title="Daftar Santri di Kelas"
+        subtitle="Santri aktif yang terdaftar dalam rombel ini."
+      >
+        <BaseTable
+          :columns="rosterColumns"
+          :items="classRoster"
+          :loading="loadingRoster"
+          searchable
+          search-placeholder="Cari santri di kelas ini berdasarkan nama, NIS..."
+          paginated
+          :page-size="10"
+          empty-text="Belum ada santri terdaftar di kelas ini. Klik 'Tambah Santri' untuk menambahkan santri dari buku induk."
+        >
+          <!-- NIS Cell -->
+          <template #cell-nomor_induk="{ value }">
+            <span class="font-mono text-xs font-bold text-primary px-2 py-0.5 rounded bg-primary/10">
+              {{ value }}
+            </span>
+          </template>
 
-            <!-- Nama Lengkap Cell -->
-            <template #cell-nama_lengkap="{ value, item }">
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-base-content">{{ value }}</span>
-                <span v-if="item.nisn" class="text-[10px] font-mono text-base-content/50">NISN: {{ item.nisn }}</span>
-              </div>
-            </template>
+          <!-- Nama Lengkap Cell -->
+          <template #cell-nama_lengkap="{ value, item }">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-base-content">{{ value }}</span>
+              <span v-if="item.nisn" class="text-[10px] font-mono text-base-content/50">NISN: {{ item.nisn }}</span>
+            </div>
+          </template>
 
-            <!-- Jenis Kelamin -->
-            <template #cell-jenis_kelamin="{ value }">
-              <BaseBadge
-                variant="ghost"
-                size="sm"
-                class="font-mono"
+          <!-- Jenis Kelamin -->
+          <template #cell-jenis_kelamin="{ value }">
+            <BaseBadge
+              variant="ghost"
+              size="sm"
+              class="font-mono"
+            >
+              {{ value === 'L' ? 'L (PA)' : 'P (PI)' }}
+            </BaseBadge>
+          </template>
+
+          <!-- Status Cell -->
+          <template #cell-status="{ value }">
+            <BaseBadge :variant="value === 'AKTIF' ? 'success' : 'neutral'" size="sm">
+              {{ value || 'AKTIF' }}
+            </BaseBadge>
+          </template>
+
+          <!-- Table Actions: Detail & Keluarkan -->
+          <template #actions="{ item }">
+            <div class="flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs btn-square border border-base-300 bg-base-100 hover:bg-primary/10 hover:border-primary/40 text-primary"
+                title="Lihat Detail Profil Santri"
+                @click="router.push(`/modules/buku-induk/data-pokok/detail/${item.id}`)"
               >
-                {{ value === 'L' ? 'L (PA)' : 'P (PI)' }}
-              </BaseBadge>
-            </template>
+                <Eye class="w-3.5 h-3.5" />
+              </button>
 
-            <!-- Status Cell -->
-            <template #cell-status="{ value }">
-              <BaseBadge :variant="value === 'AKTIF' ? 'success' : 'neutral'" size="sm">
-                {{ value || 'AKTIF' }}
-              </BaseBadge>
-            </template>
-
-            <!-- Table Actions: Detail & Keluarkan -->
-            <template #actions="{ item }">
-              <div class="join border border-base-300 bg-base-100 shadow-2xs">
-                <BaseButton
-                  variant="ghost"
-                  size="xs"
-                  class="join-item btn-square hover:bg-base-200"
-                  title="Lihat Detail Profil Santri"
-                  @click="router.push(`/modules/buku-induk/data-pokok/detail/${item.id}`)"
-                >
-                  <Eye class="w-3.5 h-3.5 text-primary" />
-                </BaseButton>
-
-                <BaseButton
-                  variant="ghost"
-                  size="xs"
-                  class="join-item btn-square text-error hover:bg-error/15"
-                  title="Keluarkan dari Kelas Ini"
-                  @click="removeSantriFromKelas(item)"
-                >
-                  <UserMinus class="w-3.5 h-3.5" />
-                </BaseButton>
-              </div>
-            </template>
-          </BaseTable>
-        </div>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs btn-square border border-base-300 bg-base-100 hover:bg-error/10 hover:border-error/40 text-error"
+                title="Keluarkan dari Kelas Ini"
+                @click="removeSantriFromKelas(item)"
+              >
+                <UserMinus class="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </template>
+        </BaseTable>
       </BaseCard>
     </template>
 
@@ -1200,6 +1285,108 @@ onMounted(async () => {
               <Trash2 class="w-4 h-4" />
             </template>
             Ya, Hapus Kelas
+          </BaseButton>
+        </div>
+      </div>
+    </BaseModal>
+
+    <!-- Modal Impor Data Kelas Madin (Excel / CSV) -->
+    <BaseModal
+      v-model="isImportModalOpen"
+      title="Impor Master Data Kelas Madin"
+      max-width="lg"
+      @close="isImportModalOpen = false; selectedImportFile = null"
+    >
+      <div class="space-y-4">
+        <!-- Panduan & Format Template -->
+        <div class="p-4 rounded-2xl bg-base-200/50 border border-base-300 text-xs space-y-2">
+          <div class="flex items-start gap-2.5 text-base-content/85">
+            <Info class="w-4 h-4 text-primary shrink-0 mt-0.5" />
+            <div class="flex-1">
+              <span class="font-bold text-base-content block text-xs">Petunjuk Pengunggahan Berkas</span>
+              <p class="text-base-content/70 mt-0.5 leading-relaxed">
+                Pastikan berkas memuat nama kelas, jenjang madin (Sifir/Ula/Wustho/Ulya), kelompok PA/PI, nama wali kelas, dan kuota standar.
+              </p>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-base-300/60 flex items-center justify-between">
+            <span class="text-[11px] text-base-content/60">Format didukung: <strong>.xlsx, .xls, .csv</strong></span>
+            <button
+              type="button"
+              class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+              @click="handleDownloadTemplate"
+            >
+              <Download class="w-3.5 h-3.5" />
+              Unduh Template Kelas
+            </button>
+          </div>
+        </div>
+
+        <!-- File Upload Area -->
+        <div
+          class="border-2 border-dashed border-base-300 hover:border-primary/60 rounded-2xl p-6 text-center transition-all bg-base-100 hover:bg-base-200/40 cursor-pointer"
+          @click="fileInputRef?.click()"
+        >
+          <input
+            ref="fileInputRef"
+            type="file"
+            accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+            class="hidden"
+            @change="handleFileSelected"
+          />
+          <div class="flex flex-col items-center justify-center gap-2">
+            <div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+              <Upload class="w-6 h-6" />
+            </div>
+            <div>
+              <p class="font-bold text-sm text-base-content">
+                Pilih atau Tarik Berkas ke Sini
+              </p>
+              <p class="text-xs text-base-content/60 mt-0.5">
+                Maksimal ukuran file 10 MB (.xlsx, .xls, .csv)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- File Preview Badge -->
+        <div
+          v-if="selectedImportFile"
+          class="p-3 rounded-xl bg-success/10 border border-success/30 flex items-center justify-between gap-3"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            <FileSpreadsheet class="w-5 h-5 text-success shrink-0" />
+            <div class="min-w-0">
+              <p class="font-bold text-xs text-base-content truncate">{{ selectedImportFile.name }}</p>
+              <p class="text-[10px] text-base-content/60 font-mono">{{ formatFileSize(selectedImportFile.size) }} • Siap diproses</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs btn-circle text-base-content/50 hover:text-error"
+            title="Hapus berkas"
+            @click="selectedImportFile = null"
+          >
+            <X class="w-4 h-4" />
+          </button>
+        </div>
+
+        <!-- Modal Action Footer -->
+        <div class="modal-action border-t border-base-200 pt-3">
+          <BaseButton variant="ghost" size="sm" @click="isImportModalOpen = false; selectedImportFile = null">
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            :disabled="!selectedImportFile"
+            :loading="isImporting"
+            @click="handleProcessImport"
+          >
+            <template #icon-left>
+              <Upload class="w-4 h-4" />
+            </template>
+            Mulai Impor Data
           </BaseButton>
         </div>
       </div>

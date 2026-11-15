@@ -74,42 +74,129 @@
             "path": "/modules/buku-induk/set-data/kelompok"
           }
         ]
-      },
-      {
-        "id": "bi-cetak",
-        "title": "Cetak & Ekspor Arsip",
-        "icon": "Printer",
-        "path": "/modules/buku-induk/cetak",
-        "children": []
       }
     ],
     "PENDAFTARAN": [
       {
-        "id": "pd-01",
-        "title": "Dashboard Pendaftaran",
-        "icon": "BarChart3",
+        "id": "pd-beranda",
+        "title": "Beranda",
+        "icon": "LayoutDashboard",
         "path": "/modules/pendaftaran/dashboard",
         "children": []
       },
       {
-        "id": "pd-02",
-        "title": "Data Calon Pendaftar",
+        "id": "pd-akun",
+        "title": "Akun Pendaftar",
+        "icon": "Users",
+        "path": "/modules/pendaftaran/akun",
+        "children": []
+      },
+      {
+        "id": "pd-biodata",
+        "title": "Biodata Pendaftar",
         "icon": "FileCheck2",
         "path": "/modules/pendaftaran/verifikasi",
         "children": []
       },
       {
-        "id": "pd-03",
-        "title": "Pengaturan Web (CMS)",
-        "icon": "PenSquare",
-        "path": "/modules/pendaftaran/cms",
-        "children": []
+        "id": "pd-pengaturan",
+        "title": "Pengaturan SPMB",
+        "icon": "Settings",
+        "path": "/modules/pendaftaran/pengaturan",
+        "children": [
+          {
+            "id": "pd-set-status",
+            "title": "Status SPMB",
+            "icon": "Sliders",
+            "path": "/modules/pendaftaran/pengaturan/status"
+          },
+          {
+            "id": "pd-set-tahun",
+            "title": "Tahun Ajaran",
+            "icon": "CalendarCheck",
+            "path": "/modules/pendaftaran/pengaturan/tahun-ajaran"
+          },
+          {
+            "id": "pd-set-gelombang",
+            "title": "Gelombang",
+            "icon": "Layers",
+            "path": "/modules/pendaftaran/pengaturan/gelombang"
+          },
+          {
+            "id": "pd-set-kegiatan",
+            "title": "Kegiatan",
+            "icon": "Calendar",
+            "path": "/modules/pendaftaran/pengaturan/kegiatan"
+          },
+          {
+            "id": "pd-set-info",
+            "title": "Informasi & Template",
+            "icon": "FileText",
+            "path": "/modules/pendaftaran/pengaturan/informasi"
+          }
+        ]
       },
       {
-        "id": "pd-04",
-        "title": "Lihat Landing Page",
+        "id": "pd-konten",
+        "title": "Konten Web",
         "icon": "Globe",
-        "path": "/pendaftaran",
+        "path": "/modules/pendaftaran/cms",
+        "children": [
+          {
+            "id": "pd-cms-judul",
+            "title": "Judul Web",
+            "icon": "Type",
+            "path": "/modules/pendaftaran/cms?tab=hero"
+          },
+          {
+            "id": "pd-cms-jadwal",
+            "title": "Jadwal Penting",
+            "icon": "Bell",
+            "path": "/modules/pendaftaran/cms?tab=pengumuman"
+          },
+          {
+            "id": "pd-cms-program",
+            "title": "Program Pendidikan",
+            "icon": "BookOpen",
+            "path": "/modules/pendaftaran/cms?tab=program"
+          },
+          {
+            "id": "pd-cms-fasilitas",
+            "title": "Fasilitas Sekolah",
+            "icon": "School",
+            "path": "/modules/pendaftaran/cms?tab=fasilitas"
+          },
+          {
+            "id": "pd-cms-kegiatan",
+            "title": "Kegiatan Siswa",
+            "icon": "Sparkles",
+            "path": "/modules/pendaftaran/cms?tab=aktivitas"
+          },
+          {
+            "id": "pd-cms-prestasi",
+            "title": "Prestasi",
+            "icon": "Trophy",
+            "path": "/modules/pendaftaran/cms?tab=prestasi_testimoni"
+          },
+          {
+            "id": "pd-cms-testimoni",
+            "title": "Testimoni",
+            "icon": "MessageSquare",
+            "path": "/modules/pendaftaran/cms?tab=prestasi_testimoni"
+          },
+          {
+            "id": "pd-cms-faq",
+            "title": "FAQ",
+            "icon": "HelpCircle",
+            "path": "/modules/pendaftaran/cms?tab=faq_kontak"
+          }
+        ]
+      },
+      {
+        "id": "pd-user-admin",
+        "title": "User Admin",
+        "icon": "ShieldCheck",
+        "path": "/modules/buku-induk/master/user",
         "children": []
       }
     ]

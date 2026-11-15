@@ -19,7 +19,7 @@ export const defaultLandingContent = {
       'Lembaga pendidikan Islam salaf-modern terpadu di bawah naungan Yayasan Pondok Pesantren Qomaruddin (YPPQ). Melestarikan tradisi keilmuan turots dan mencetak generasi Ulul Albab berakhlaqul karimah.',
     cta_primary_text: 'Daftar Santri Baru',
     cta_secondary_text: 'Cek Status Pendaftaran',
-    logo_url: '', // Base64 data URL if custom logo is uploaded from gallery/camera
+    logo_url: '/images/Logo_Qomaruddin.png', // Official logo from assets
     logo_icon: 'School', // Fallback icon name if no custom logo image
     logo_color: 'emerald', // emerald, amber, sky, teal, indigo, rose
     hero_image_url: '', // Base64 custom campus / pesantren photo
@@ -410,6 +410,10 @@ export const useLandingPageCmsStore = defineStore('landingPageCms', {
           tampilan: { ...defaultLandingContent.tampilan, ...(stored.tampilan || {}) },
         }
       : JSON.parse(JSON.stringify(defaultLandingContent))
+
+    if (!content.identitas.logo_url) {
+      content.identitas.logo_url = '/images/Logo_Qomaruddin.png'
+    }
 
     return {
       content,

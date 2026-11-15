@@ -1,6 +1,6 @@
 <script setup>
-import { ref, reactive, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useLandingPageCmsStore } from '@/stores/landingPageCmsStore'
 import { compressImage } from '@/utils/imageHelper'
 import {
@@ -50,8 +50,10 @@ import {
   Bell,
   Sliders,
   Layers,
+  Globe,
 } from 'lucide-vue-next'
 
+const route = useRoute()
 const router = useRouter()
 const cmsStore = useLandingPageCmsStore()
 
@@ -70,17 +72,43 @@ const saveSuccess = ref(false)
 const saveMessage = ref('')
 
 const tabs = [
-  { id: 'hero', label: 'Identitas & Logo', icon: Building },
-  { id: 'pengumuman', label: 'Bar Pengumuman', icon: Bell },
-  { id: 'stats', label: 'Statistik Kilat', icon: Trophy },
-  { id: 'visi_misi', label: 'Visi & Misi', icon: Sparkles },
-  { id: 'program', label: 'Program & Keunggulan', icon: BookOpen },
-  { id: 'fasilitas', label: 'Fasilitas (+Foto)', icon: School },
-  { id: 'aktivitas', label: 'Aktivitas (+Foto)', icon: Activity },
-  { id: 'prestasi_testimoni', label: 'Prestasi & Testimoni', icon: Award },
-  { id: 'faq_kontak', label: 'Kontak & FAQ', icon: HelpCircle },
-  { id: 'tampilan', label: 'Warna, Font & Tampilan', icon: Palette },
+  { id: 'hero', label: 'Judul Web, Identitas & Logo', icon: Building, desc: 'Kelola nama lembaga, logo resmi, dan teks sambutan utama.' },
+  { id: 'pengumuman', label: 'Jadwal Penting & Pengumuman', icon: Bell, desc: 'Pita pengumuman berjalan dan jadwal penting pendaftaran.' },
+  { id: 'stats', label: 'Statistik Kilat', icon: Trophy, desc: 'Angka capaian, jumlah santri, alumni, dan akreditasi.' },
+  { id: 'visi_misi', label: 'Visi & Misi', icon: Sparkles, desc: 'Visi, misi, dan pilar pendidikan pesantren.' },
+  { id: 'program', label: 'Program Pendidikan & Keunggulan', icon: BookOpen, desc: 'Program pendidikan, kurikulum madin, dan keunggulan santri.' },
+  { id: 'fasilitas', label: 'Fasilitas Sekolah (+Foto)', icon: School, desc: 'Sarana, gedung asrama, lab komputer, dan ruang belajar.' },
+  { id: 'aktivitas', label: 'Kegiatan Siswa (+Foto)', icon: Activity, desc: 'Kegiatan harian, ekstra kurikuler, dan rutinitas santri.' },
+  { id: 'prestasi_testimoni', label: 'Prestasi & Testimoni', icon: Award, desc: 'Daftar kejuaraan, piagam penghargaan, dan ulasan wali santri.' },
+  { id: 'faq_kontak', label: 'FAQ & Kontak Informasi', icon: HelpCircle, desc: 'Tanya jawab seputar pendaftaran, alamat, dan narahubung.' },
+  { id: 'tampilan', label: 'Warna, Font & Tampilan', icon: Palette, desc: 'Pengaturan tema warna, tipografi, dan gaya visual web.' },
 ]
+
+// Current active tab information
+const currentTabInfo = computed(() => {
+  return tabs.find((t) => t.id === activeTab.value) || tabs[0]
+})
+
+// Sync query parameter with active tab
+const syncTabFromQuery = () => {
+  const queryTab = route.query.tab
+  if (queryTab && tabs.some((t) => t.id === queryTab)) {
+    activeTab.value = queryTab
+  } else {
+    activeTab.value = 'hero'
+  }
+}
+
+onMounted(() => {
+  syncTabFromQuery()
+})
+
+watch(
+  () => route.query.tab,
+  () => {
+    syncTabFromQuery()
+  }
+)
 
 // Common Lucide Icon Options for pickers
 const iconOptions = [
@@ -372,21 +400,54 @@ const openPublicLandingPage = () => {
 
 <template>
   <div class="space-y-6 pb-8">
-    <!-- Header Section -->
-    <div>
-      <div class="breadcrumbs text-xs text-base-content/60">
-        <ul>
-          <li><router-link to="/modules/pendaftaran/dashboard">Dashboard PSB</router-link></li>
-          <li class="font-semibold text-primary">Pengaturan Web (CMS)</li>
-        </ul>
+    <!-- Header Section (Dynamic section title directly reflecting sidebar menu) -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <router-link to="/modules/pendaftaran/dashboard" class="text-xs text-base-content/50 hover:underline">
+            Dashboard PSB
+          </router-link>
+          <span class="text-xs text-base-content/30">•</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono bg-primary/10 text-primary border border-primary/30">
+            <component :is="currentTabInfo.icon" class="w-3.5 h-3.5" />
+            {{ currentTabInfo.label }}
+          </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
+          <span>{{ currentTabInfo.label }}</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
+          {{ currentTabInfo.desc }}
+        </p>
       </div>
-      <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2 mt-0.5">
-        <PenSquare class="w-6 h-6 text-primary" />
-        Pengaturan Konten Web Landing Page (CMS)
-      </h1>
-      <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-        Kelola logo, foto utama hero, teks, fasilitas (upload foto galeri), aktivitas, warna ikon, dan font langsung dari panel admin tanpa ubah kode sumber.
-      </p>
+
+      <!-- Header Action Controls -->
+      <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+        <BaseButton
+          variant="outline"
+          size="sm"
+          class="rounded-full"
+          @click="openPublicLandingPage"
+        >
+          <template #icon-left>
+            <Globe class="w-3.5 h-3.5" />
+          </template>
+          Buka Web Publik
+        </BaseButton>
+
+        <BaseButton
+          variant="primary"
+          size="sm"
+          class="rounded-full shadow-sm"
+          :loading="isSaving"
+          @click="handleSaveAll"
+        >
+          <template #icon-left>
+            <Save class="w-3.5 h-3.5" />
+          </template>
+          Simpan Konten
+        </BaseButton>
+      </div>
     </div>
 
     <!-- Success Feedback Alert -->
@@ -416,25 +477,6 @@ const openPublicLandingPage = () => {
         </button>
       </div>
     </transition>
-
-    <!-- Navigation Tabs Pill Bar -->
-    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none border-b border-base-300">
-      <button
-        v-for="t in tabs"
-        :key="t.id"
-        type="button"
-        class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap"
-        :class="
-          activeTab === t.id
-            ? 'bg-primary text-primary-content shadow-xs'
-            : 'bg-base-100 text-base-content/70 hover:bg-base-200 hover:text-base-content border border-base-300'
-        "
-        @click="activeTab = t.id"
-      >
-        <component :is="t.icon" class="w-4 h-4" />
-        <span>{{ t.label }}</span>
-      </button>
-    </div>
 
     <!-- ==================== TAB 1: IDENTITAS, LOGO & HERO ==================== -->
     <div v-show="activeTab === 'hero'" class="space-y-6">

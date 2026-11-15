@@ -73,8 +73,12 @@ onMounted(() => {
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
         <!-- Logo & Title -->
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-primary text-primary-content flex items-center justify-center shadow-sm font-bold flex-shrink-0">
-            <Layers class="w-5 h-5" />
+          <div class="w-10 h-10 rounded-xl bg-white p-1 shadow-xs border border-base-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
+            <img
+              src="/images/Logo_Qomaruddin.png"
+              alt="Logo Pondok Pesantren Qomaruddin"
+              class="w-full h-full object-contain"
+            />
           </div>
           <div>
             <h1 class="font-bold text-sm sm:text-base text-base-content leading-tight">

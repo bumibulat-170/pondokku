@@ -50,13 +50,26 @@ const handleLogin = async () => {
       password: form.value.password,
     })
 
-    const redirectPath = route.query.redirect || '/portal'
+    const redirectPath = getSafeRedirect(route.query.redirect)
     router.push(redirectPath)
   } catch (err) {
     errorMessage.value = err.message || 'Login gagal. Periksa username dan password.'
   } finally {
     loading.value = false
   }
+}
+
+const getSafeRedirect = (redirect) => {
+  if (typeof redirect !== 'string') return '/portal'
+  // Disallow non-relative paths, protocol-relative (//), or external schemes
+  if (!redirect.startsWith('/') || redirect.startsWith('//') || redirect.includes('://')) {
+    return '/portal'
+  }
+  // Prevent redirect loop back to login
+  if (redirect.startsWith('/login')) {
+    return '/portal'
+  }
+  return redirect
 }
 
 const fillDemoAccount = () => {
@@ -98,8 +111,12 @@ const fillDemoAccount = () => {
     <!-- Center Login Card Box -->
     <main class="w-full max-w-md mx-auto my-auto py-8">
       <div class="text-center mb-6 space-y-2">
-        <div class="w-14 h-14 rounded-2xl bg-primary text-primary-content flex items-center justify-center mx-auto shadow-md">
-          <BookOpen class="w-7 h-7" />
+        <div class="w-16 h-16 rounded-2xl bg-white p-2 shadow-sm border border-base-200 flex items-center justify-center mx-auto overflow-hidden">
+          <img
+            src="/images/Logo_Qomaruddin.png"
+            alt="Logo Pondok Pesantren Qomaruddin"
+            class="w-full h-full object-contain"
+          />
         </div>
         <h1 class="text-2xl font-extrabold text-base-content tracking-tight">
           Masuk ke Sistem

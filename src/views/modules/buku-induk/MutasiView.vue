@@ -264,7 +264,7 @@ onMounted(() => {
             Riwayat & Mutasi Santri
           </h1>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Pencatatan resmi mutasi masuk dari lembaga lain dan mutasi keluar santri pondok.
+            Pencatatan resmi mutasi masuk dan keluar santri.
           </p>
         </div>
 
@@ -502,7 +502,7 @@ onMounted(() => {
             {{ isEdit ? `Ubah Surat Mutasi: ${mutasiForm.nomor_surat}` : 'Catat Surat Mutasi Baru' }}
           </h1>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Dokumentasi resmi surat perpindahan masuk atau keluar santri pesantren.
+            Dokumentasi resmi surat perpindahan dan mutasi santri.
           </p>
         </div>
 

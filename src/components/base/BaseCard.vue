@@ -52,7 +52,7 @@ const cardClasses = computed(() => {
       <!-- Card Header (if title, subtitle, or header-action slot exists) -->
       <div
         v-if="title || subtitle || $slots['header-action']"
-        class="flex items-start justify-between gap-4 mb-4"
+        :class="['flex items-start justify-between gap-4 mb-4', noPadding ? 'p-5 sm:p-6 pb-2' : '']"
       >
         <div>
           <h3 v-if="title" class="card-title text-base sm:text-lg font-semibold text-base-content leading-snug">
@@ -74,7 +74,7 @@ const cardClasses = computed(() => {
       <!-- Footer Slot -->
       <div
         v-if="$slots.footer"
-        class="card-actions justify-end mt-4 pt-4 border-t border-base-200"
+        :class="['card-actions justify-end mt-4 pt-4 border-t border-base-200', noPadding ? 'p-5 sm:p-6 pt-4' : '']"
       >
         <slot name="footer" />
       </div>

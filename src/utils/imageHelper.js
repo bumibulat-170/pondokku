@@ -18,6 +18,11 @@ export function compressImage(file, maxWidth = 1000, maxHeight = 750, quality = 
       return
     }
 
+    if (file.size > 10 * 1024 * 1024) {
+      reject(new Error('Ukuran berkas gambar maksimal 10 MB.'))
+      return
+    }
+
     const reader = new FileReader()
     reader.onload = (e) => {
       const img = new Image()

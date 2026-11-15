@@ -27,6 +27,17 @@ import {
   CalendarCheck,
   Home,
   CheckCircle2,
+  Settings,
+  Circle,
+  Sliders,
+  Calendar,
+  Type,
+  Bell,
+  School,
+  Sparkles,
+  Trophy,
+  MessageSquare,
+  HelpCircle,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -55,11 +66,62 @@ const iconMap = {
   CalendarCheck,
   Home,
   CheckCircle2,
+  Settings,
+  Circle,
+  CircleDot,
+  FileText,
+  Sliders,
+  Calendar,
+  Type,
+  Bell,
+  School,
+  Sparkles,
+  Trophy,
+  MessageSquare,
+  HelpCircle,
 }
 
-// Resolve Lucide icon component dynamically from string name
-const resolveIcon = (iconName) => {
-  if (!iconName) return CircleDot
+// Dedicated submenu icon mapping to prevent plain circular fallback
+const submenuIconMap = {
+  // Pengaturan SPMB
+  'pd-set-status': Sliders,
+  'pd-set-tahun': CalendarCheck,
+  'pd-set-gelombang': Layers,
+  'pd-set-kegiatan': Calendar,
+  'pd-set-info': FileText,
+
+  // Konten Web
+  'pd-cms-judul': Type,
+  'pd-cms-jadwal': Bell,
+  'pd-cms-program': BookOpen,
+  'pd-cms-fasilitas': School,
+  'pd-cms-kegiatan': Sparkles,
+  'pd-cms-prestasi': Trophy,
+  'pd-cms-testimoni': MessageSquare,
+  'pd-cms-faq': HelpCircle,
+
+  // Master Buku Induk
+  'bi-master-user': ShieldCheck,
+  'bi-master-santri': GraduationCap,
+  'bi-master-guru': Award,
+  'bi-master-tahun': CalendarCheck,
+  'bi-master-rombel': BookOpen,
+  'bi-master-kamar': Home,
+  'bi-set-status': CheckCircle2,
+  'bi-set-kelompok': Layers,
+}
+
+// Resolve Lucide icon component dynamically from string name or item ID
+const resolveIcon = (iconName, itemId = null) => {
+  if (itemId && submenuIconMap[itemId]) {
+    return submenuIconMap[itemId]
+  }
+  if (!iconName || iconName === 'Circle' || iconName === 'CircleDot') {
+    if (itemId && submenuIconMap[itemId]) {
+      return submenuIconMap[itemId]
+    }
+    return FileText
+  }
   return iconMap[iconName] || FileText
 }
 
@@ -71,34 +133,51 @@ const activeModuleName = computed(() => {
   return 'Sistem Pondok'
 })
 
-// Auto-expand submenu if current route matches child
-const syncSubmenuState = () => {
-  ;(appStore.sidebarMenus || []).forEach((menu) => {
-    if (menu?.children && Array.isArray(menu.children) && menu.children.length > 0) {
-      const hasActiveChild = menu.children.some((child) => route?.path === child?.path)
-      if (hasActiveChild && menu.id) {
-        openSubmenus.value[menu.id] = true
-      }
-    }
-  })
+// Match path or fullPath (for query parameters)
+const isPathActive = (targetPath) => {
+  if (!targetPath) return false
+  if (targetPath.includes('?')) {
+    return route.fullPath === targetPath
+  }
+  return route.path === targetPath
 }
 
-// Toggle submenu dropdown accordion
+const isChildActive = (child) => isPathActive(child?.path)
+
+// Auto-expand only the parent menu containing the active route
+const syncSubmenuState = () => {
+  const activeMenu = (appStore.sidebarMenus || []).find((menu) => {
+    return menu?.children && Array.isArray(menu.children) && menu.children.some((child) => isChildActive(child))
+  })
+  if (activeMenu?.id) {
+    // Keep only the active menu open, closing all others
+    openSubmenus.value = { [activeMenu.id]: true }
+  }
+}
+
+// Toggle submenu dropdown accordion (Accordion: Only one open at a time)
 const toggleSubmenu = (menuId) => {
   // If sidebar is collapsed, expanding a submenu should extend sidebar
   if (appStore.isSidebarCollapsed) {
     appStore.setSidebarCollapsed(false)
-    openSubmenus.value[menuId] = true
+    openSubmenus.value = { [menuId]: true }
     return
   }
-  openSubmenus.value[menuId] = !openSubmenus.value[menuId]
+  const isCurrentlyOpen = !!openSubmenus.value[menuId]
+  if (isCurrentlyOpen) {
+    // If clicking the open menu, close it
+    openSubmenus.value = {}
+  } else {
+    // Close any other open menu and open this menu only
+    openSubmenus.value = { [menuId]: true }
+  }
 }
 
 // Check if a menu item is active
 const isMenuActive = (menu) => {
-  if (route.path === menu.path) return true
+  if (isPathActive(menu.path)) return true
   if (menu.children && menu.children.length > 0) {
-    return menu.children.some((child) => route.path === child.path)
+    return menu.children.some((child) => isChildActive(child))
   }
   return false
 }
@@ -120,16 +199,14 @@ const handleResize = () => {
 // Ensure active menus are loaded if direct URL visit occurs
 onMounted(async () => {
   window.addEventListener('resize', handleResize)
-  if (appStore.sidebarMenus.length === 0) {
-    const currentModuleCode = route.meta.module || (route.path.includes('pendaftaran') ? 'PENDAFTARAN' : 'BUKU_INDUK')
-    if (!appStore.activeModule) {
-      appStore.activeModule = {
-        code: currentModuleCode,
-        name: currentModuleCode === 'BUKU_INDUK' ? 'Modul Buku Induk' : 'Modul Pendaftaran',
-      }
+  const currentModuleCode = route.meta.module || (route.path.includes('pendaftaran') ? 'PENDAFTARAN' : 'BUKU_INDUK')
+  if (!appStore.activeModule || appStore.activeModule.code !== currentModuleCode) {
+    appStore.activeModule = {
+      code: currentModuleCode,
+      name: currentModuleCode === 'BUKU_INDUK' ? 'Modul Buku Induk' : 'Modul Pendaftaran',
     }
-    await appStore.loadMenusForActiveModule()
   }
+  await appStore.loadMenusForActiveModule()
   syncSubmenuState()
 })
 
@@ -138,7 +215,7 @@ onUnmounted(() => {
 })
 
 watch(
-  () => route.path,
+  () => route.fullPath,
   () => {
     syncSubmenuState()
   }
@@ -198,8 +275,12 @@ watch(
           :title="activeModuleName"
           @click="handleNavClick"
         >
-          <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center flex-shrink-0 shadow-sm font-bold">
-            <BookOpen class="w-5 h-5 text-white" />
+          <div class="w-10 h-10 rounded-xl bg-white p-1 shadow-xs border border-base-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
+            <img
+              src="/images/Logo_Qomaruddin.png"
+              alt="Logo Pondok Pesantren Qomaruddin"
+              class="w-full h-full object-contain"
+            />
           </div>
 
           <div
@@ -274,7 +355,7 @@ watch(
                 @click="toggleSubmenu(menu.id)"
               >
                 <component
-                  :is="resolveIcon(menu.icon)"
+                  :is="resolveIcon(menu.icon, menu.id)"
                   :class="['w-5 h-5 flex-shrink-0', isMenuActive(menu) ? '!text-white' : '']"
                 />
               </button>
@@ -294,7 +375,7 @@ watch(
             >
               <div class="flex items-center gap-3 truncate">
                 <component
-                  :is="resolveIcon(menu.icon)"
+                  :is="resolveIcon(menu.icon, menu.id)"
                   :class="['w-5 h-5 flex-shrink-0', isMenuActive(menu) ? 'text-primary' : 'text-base-content/60']"
                 />
                 <span class="truncate">{{ menu.title }}</span>
@@ -318,20 +399,20 @@ watch(
                 :to="sub.path"
                 :class="[
                   'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors group',
-                  route.path === sub.path
+                  isPathActive(sub.path)
                     ? 'bg-primary !text-white font-semibold shadow-xs'
                     : 'text-base-content/75 hover:bg-base-200 hover:text-base-content',
                 ]"
                 @click="handleNavClick"
               >
                 <component
-                  :is="resolveIcon(sub.icon)"
+                  :is="resolveIcon(sub.icon, sub.id)"
                   :class="[
-                    'w-4 h-4 flex-shrink-0 transition-colors',
-                    route.path === sub.path ? '!text-white' : 'text-primary/75 group-hover:text-primary',
+                    'w-3.5 h-3.5 flex-shrink-0 transition-colors',
+                    isPathActive(sub.path) ? '!text-white' : 'text-primary/75 group-hover:text-primary',
                   ]"
                 />
-                <span class="truncate" :class="{ '!text-white': route.path === sub.path }">{{ sub.title }}</span>
+                <span class="truncate" :class="{ '!text-white': isPathActive(sub.path) }">{{ sub.title }}</span>
               </router-link>
             </div>
           </div>
@@ -348,15 +429,15 @@ watch(
                 :to="menu.path"
                 :class="[
                   'w-full flex items-center justify-center p-3 rounded-xl transition-all duration-200',
-                  route.path === menu.path
+                  isPathActive(menu.path)
                     ? 'bg-primary !text-white shadow-sm'
                     : 'text-base-content/70 hover:bg-base-200 hover:text-base-content',
                 ]"
                 @click="handleNavClick"
               >
                 <component
-                  :is="resolveIcon(menu.icon)"
-                  :class="['w-5 h-5 flex-shrink-0', route.path === menu.path ? '!text-white' : '']"
+                  :is="resolveIcon(menu.icon, menu.id)"
+                  :class="['w-5 h-5 flex-shrink-0', isPathActive(menu.path) ? '!text-white' : '']"
                 />
               </router-link>
             </div>
@@ -367,20 +448,20 @@ watch(
               :to="menu.path"
               :class="[
                 'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
-                route.path === menu.path
+                isPathActive(menu.path)
                   ? 'bg-primary !text-white shadow-sm font-semibold'
                   : 'text-base-content/75 hover:bg-base-200 hover:text-base-content',
               ]"
               @click="handleNavClick"
             >
               <component
-                :is="resolveIcon(menu.icon)"
+                :is="resolveIcon(menu.icon, menu.id)"
                 :class="[
                   'w-5 h-5 flex-shrink-0',
-                  route.path === menu.path ? '!text-white' : 'text-base-content/60',
+                  isPathActive(menu.path) ? '!text-white' : 'text-base-content/60',
                 ]"
               />
-              <span class="truncate" :class="{ '!text-white': route.path === menu.path }">{{ menu.title }}</span>
+              <span class="truncate" :class="{ '!text-white': isPathActive(menu.path) }">{{ menu.title }}</span>
             </router-link>
           </div>
         </template>

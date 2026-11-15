@@ -211,7 +211,7 @@ const confirmDelete = () => {
             Set Data - Status Santri
           </h1>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Pengaturan status aktif, kelulusan, dan riwayat mutasi santri keluar.
+            Penetapan status santri aktif, mutasi, dan alumni.
           </p>
         </div>
 
@@ -238,7 +238,7 @@ const confirmDelete = () => {
         <div
           v-for="item in statusSummary"
           :key="item.status"
-          class="rounded-3xl p-5 glass-panel bg-base-200/40 border border-base-300 shadow-md flex items-center justify-between cursor-pointer hover:border-primary/50 transition-all"
+          class="rounded-2xl p-5 bg-base-100 border border-base-300 shadow-sm flex items-center justify-between cursor-pointer hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5 transition-all"
           @click="router.push({ path: '/modules/buku-induk/data-pokok/list', query: { status: item.status } })"
         >
           <div class="space-y-1">
@@ -246,7 +246,7 @@ const confirmDelete = () => {
             <span class="text-3xl font-black text-base-content">{{ item.count }} Santri</span>
             <p class="text-[11px] text-base-content/60 pt-1">{{ item.desc }}</p>
           </div>
-          <div class="w-12 h-12 rounded-2xl bg-base-300/60 flex items-center justify-center flex-shrink-0 text-primary">
+          <div class="w-12 h-12 rounded-2xl bg-base-200/80 flex items-center justify-center flex-shrink-0 text-primary">
             <component :is="item.icon" class="w-6 h-6" />
           </div>
         </div>
@@ -254,18 +254,16 @@ const confirmDelete = () => {
 
       <!-- Table of Status Updates -->
       <BaseCard
-        title="Daftar Perubahan Status & Mutasi Santri"
-        subtitle="Arsip penetapan status santri aktif, alumni, dan mutasi keluar"
-        no-padding
+        title="Riwayat Status Santri"
+        subtitle="Riwayat penetapan status dan mutasi santri."
       >
-        <div class="p-4 sm:p-5">
-          <BaseTable
-            :columns="columns"
-            :items="statusRecords"
-            paginated
-            :page-size="10"
-            :page-size-options="[5, 10, 20]"
-          >
+        <BaseTable
+          :columns="columns"
+          :items="statusRecords"
+          paginated
+          :page-size="10"
+          :page-size-options="[5, 10, 20]"
+        >
             <template #cell-status_sekarang="{ value }">
               <BaseBadge
                 :variant="value === 'AKTIF' ? 'success' : value === 'LULUS' ? 'info' : 'warning'"
@@ -302,7 +300,6 @@ const confirmDelete = () => {
               </div>
             </template>
           </BaseTable>
-        </div>
       </BaseCard>
     </template>
 
@@ -327,7 +324,7 @@ const confirmDelete = () => {
             {{ isEdit ? `Ubah Rekam Status: ${form.nama}` : 'Penetapan Status Baru Santri' }}
           </h1>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Dokumentasi nomor SK atau surat pindah mutasi keluar resmi.
+            Pencatatan surat keputusan status dan mutasi santri.
           </p>
         </div>
 

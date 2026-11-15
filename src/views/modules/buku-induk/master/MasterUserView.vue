@@ -29,7 +29,7 @@ const userList = ref([
   {
     id: 'usr-01',
     username: 'admin',
-    nama: 'Budi Santoso, S.Kom.',
+    nama: 'Abdullah Syauqillah, S.Kom.',
     email: 'admin@institusi.sch.id',
     role: 'ADMIN',
     role_label: 'Administrator Sistem',
@@ -269,7 +269,7 @@ const confirmDelete = () => {
             Master Manajemen User
           </h1>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Kelola akun staf pengelola, administrator sistem, dan hak akses buku induk.
+            Kelola akun pengguna dan hak akses sistem.
           </p>
         </div>
 
@@ -285,7 +285,7 @@ const confirmDelete = () => {
 
       <!-- Quick Roles Summary -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
           <div class="w-10 h-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
             <Users class="w-5 h-5" />
           </div>
@@ -295,7 +295,7 @@ const confirmDelete = () => {
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
           <div class="w-10 h-10 rounded-xl bg-info/15 text-info flex items-center justify-center shrink-0">
             <Key class="w-5 h-5" />
           </div>
@@ -307,7 +307,7 @@ const confirmDelete = () => {
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
           <div class="w-10 h-10 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
             <UserCheck class="w-5 h-5" />
           </div>
@@ -319,7 +319,7 @@ const confirmDelete = () => {
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl glass-panel bg-base-200/40 border border-base-300 shadow-xs flex items-center gap-3">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
           <div class="w-10 h-10 rounded-xl bg-success/15 text-success flex items-center justify-center shrink-0">
             <CheckCircle2 class="w-5 h-5" />
           </div>
@@ -437,7 +437,7 @@ const confirmDelete = () => {
             {{ isEdit ? `Ubah Akun: ${form.nama}` : 'Tambah Akun Pengguna Baru' }}
           </h1>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Lengkapi informasi identitas, hak akses login, dan email resmi staf.
+            Pengaturan identitas dan hak akses akun.
           </p>
         </div>
 
@@ -470,7 +470,7 @@ const confirmDelete = () => {
               <BaseInput
                 v-model="form.nama"
                 label="Nama Lengkap Pengguna *"
-                placeholder="Contoh: Budi Santoso, S.Kom."
+                placeholder="Contoh: Abdullah Syauqillah, S.Kom."
                 required
               />
             </div>
@@ -480,7 +480,7 @@ const confirmDelete = () => {
               <BaseInput
                 v-model="form.username"
                 label="Username Login (Unik) *"
-                placeholder="Contoh: budi_akademik"
+                placeholder="Contoh: abdullah_akademik"
                 required
               />
             </div>
@@ -491,7 +491,7 @@ const confirmDelete = () => {
                 v-model="form.email"
                 type="email"
                 label="Email Resmi Pengguna"
-                placeholder="budi@institusi.sch.id"
+                placeholder="abdullah@institusi.sch.id"
               />
             </div>
 

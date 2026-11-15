@@ -2,6 +2,8 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAppStore } from '@/stores/appStore'
+import { useAuthStore } from '@/stores/authStore'
+import { useLandingPageCmsStore } from '@/stores/landingPageCmsStore'
 import { pendaftaranService } from '@/services/pendaftaranService'
 import { sanitizeObject } from '@/utils/security'
 import {
@@ -12,6 +14,7 @@ import {
 } from '@/components/base'
 import {
   School,
+  Building,
   User,
   Users,
   MapPin,
@@ -33,10 +36,39 @@ import {
   AlertCircle,
   FileCheck,
   LogIn,
+  BookOpen,
+  Award,
+  Layers,
+  HeartHandshake,
+  Star,
 } from 'lucide-vue-next'
 
 const router = useRouter()
 const appStore = useAppStore()
+const authStore = useAuthStore()
+const cmsStore = useLandingPageCmsStore()
+
+// CMS Data
+const identitas = computed(() => cmsStore.content.identitas || {})
+const stats = computed(() => cmsStore.content.stats || {})
+
+const iconMap = {
+  School,
+  Building,
+  GraduationCap,
+  BookOpen,
+  Award,
+  Layers,
+  HeartHandshake,
+  ShieldCheck,
+  Star,
+}
+
+const resolveIcon = (icon) => {
+  if (typeof icon === 'object' && icon !== null) return icon
+  if (typeof icon === 'string' && iconMap[icon]) return iconMap[icon]
+  return School
+}
 
 // Step System: 1 (Identitas), 2 (Alamat), 3 (Wali), 4 (Akademik), 5 (Sukses)
 const currentStep = ref(1)
@@ -338,38 +370,51 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-base-200/60 text-base-content font-sans antialiased selection:bg-emerald-600 selection:text-white transition-colors duration-200 pb-20">
+  <div class="min-h-screen w-full max-w-full overflow-x-hidden bg-base-200/60 text-base-content font-sans antialiased selection:bg-primary selection:text-white transition-colors duration-200 pb-20">
     <!-- 1. TOP HEADER BAR -->
-    <header class="sticky top-0 z-40 bg-base-100/95 backdrop-blur-md border-b border-base-300 transition-colors print:hidden">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
-        <!-- Back to Home Button -->
-        <button
-          type="button"
-          class="btn btn-ghost btn-sm gap-2 text-xs sm:text-sm font-semibold text-base-content/80 hover:text-emerald-600"
+    <header class="sticky top-0 z-40 w-full bg-base-100/95 backdrop-blur-md border-b border-base-300 transition-colors print:hidden">
+      <div class="w-full max-w-7xl 2xl:max-w-(--breakpoint-2xl) mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+        <!-- Brand Identity (Left-aligned, harmonious with Landing Page) -->
+        <div
+          class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 sm:flex-initial cursor-pointer select-none group"
           @click="router.push('/pendaftaran')"
         >
-          <ArrowLeft class="w-4 h-4" />
-          <span class="hidden sm:inline">Kembali ke Beranda</span>
-          <span class="sm:hidden">Beranda</span>
-        </button>
-
-        <!-- Brand Title -->
-        <div class="flex items-center gap-2.5 sm:gap-3 flex-shrink-0 cursor-pointer" @click="router.push('/pendaftaran')">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md font-bold flex-shrink-0">
-            <School class="w-5 h-5" />
+          <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-white p-1 border border-base-300 shadow-xs flex items-center justify-center flex-shrink-0 overflow-hidden transition-transform group-hover:scale-105">
+            <img
+              :src="identitas?.logo_url || '/images/Logo_Qomaruddin.png'"
+              :alt="identitas?.nama_lembaga || 'Logo Pondok Pesantren Qomaruddin'"
+              class="w-full h-full object-contain"
+            />
           </div>
-          <div class="flex flex-col text-left">
-            <span class="font-bold text-xs sm:text-base tracking-tight leading-tight text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
-              Pondok Pesantren Qomaruddin
+
+          <div class="flex flex-col min-w-0 text-left">
+            <span class="font-bold text-xs sm:text-base tracking-tight leading-tight text-base-content group-hover:text-primary transition-colors truncate">
+              {{ identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
             </span>
-            <span class="text-[10px] sm:text-xs text-base-content/65 whitespace-nowrap hidden sm:block">
-              Penerimaan Santri Baru (PSB) Tahun Ajaran 2027/2028
+            <span class="text-[10px] sm:text-xs text-base-content/65 font-medium whitespace-nowrap hidden sm:block">
+              Penerimaan Santri Baru (PSB) Tahun Ajaran {{ stats?.tahun_ajaran || '2027/2028' }}
             </span>
           </div>
         </div>
 
-        <!-- Right Controls -->
-        <div class="flex items-center gap-2">
+        <!-- Right Controls: Back to Home + Theme Toggle + Portal Login -->
+        <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+          <!-- Back to Home Action -->
+          <BaseButton
+            variant="ghost"
+            size="sm"
+            class="text-xs sm:text-sm font-semibold text-base-content/80 hover:text-primary hover:bg-base-200/80 px-2 sm:px-3"
+            @click="router.push('/pendaftaran')"
+          >
+            <template #icon-left>
+              <ArrowLeft class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary" />
+            </template>
+            <span class="hidden md:inline">Kembali ke Beranda</span>
+            <span class="md:hidden">Beranda</span>
+          </BaseButton>
+
+          <div class="h-5 w-px bg-base-300 hidden sm:block mx-0.5"></div>
+
           <!-- Theme Toggle -->
           <button
             type="button"
@@ -381,29 +426,32 @@ onMounted(() => {
             <Moon v-else class="w-4 h-4 text-base-content/80" />
           </button>
 
-          <!-- Login Button -->
-          <button
-            type="button"
-            class="btn btn-sm btn-outline rounded-full px-3 text-xs font-semibold border-base-300 text-base-content hover:bg-base-200 hidden sm:inline-flex"
-            @click="router.push('/login')"
+          <!-- Login / Portal Button -->
+          <BaseButton
+            variant="outline"
+            size="sm"
+            class="text-xs font-semibold hidden sm:inline-flex border-base-300 hover:border-primary hover:bg-primary/10"
+            @click="router.push(authStore?.isAuthenticated ? '/portal' : '/login')"
           >
-            <LogIn class="w-3.5 h-3.5 mr-1" />
-            <span>Portal Login</span>
-          </button>
+            <template #icon-left>
+              <LogIn class="w-3.5 h-3.5" />
+            </template>
+            <span>{{ authStore?.isAuthenticated ? 'Portal' : 'Portal Login' }}</span>
+          </BaseButton>
         </div>
       </div>
     </header>
 
     <!-- 2. MAIN CONTAINER -->
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10">
+    <main class="w-full max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-10">
       <!-- HERO HEADER TITLE (Hidden on Step 5 / Receipt) -->
-      <div v-if="currentStep < 5" class="text-center space-y-2 mb-8 sm:mb-10">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[11px] font-bold uppercase tracking-wider">
-          <Sparkles class="w-3.5 h-3.5" />
-          <span>Formulir Pendaftaran Online Mandiri</span>
+      <div v-if="currentStep < 5" class="text-center space-y-2 mb-6 sm:mb-10">
+        <div class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider max-w-full">
+          <Sparkles class="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" />
+          <span class="truncate">Formulir Pendaftaran Online Mandiri</span>
         </div>
-        <h1 class="text-xl sm:text-3xl font-extrabold text-base-content tracking-tight">
-          Pendaftaran Santri Baru <span class="text-emerald-600 dark:text-emerald-400">Pondok Pesantren Qomaruddin</span>
+        <h1 class="text-lg sm:text-2xl md:text-3xl font-extrabold text-base-content tracking-tight leading-snug">
+          Pendaftaran Santri Baru <span class="text-primary">{{ identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}</span>
         </h1>
         <p class="text-xs sm:text-sm text-base-content/75 max-w-2xl mx-auto leading-relaxed">
           Silakan lengkapi formulir pendaftaran di bawah ini sesuai dokumen resmi (Kartu Keluarga, Akta Kelahiran, dan Ijazah/SKL). Data terintegrasi langsung dengan panitia seleksi PSB.
@@ -411,39 +459,45 @@ onMounted(() => {
       </div>
 
       <!-- 3. STEP PROGRESS INDICATOR (Steps 1-4) -->
-      <div v-if="currentStep < 5" class="mb-8">
-        <div class="bg-base-100 border border-base-300 rounded-2xl p-3 sm:p-4 shadow-sm">
-          <div class="grid grid-cols-4 gap-2 sm:gap-4">
+      <div v-if="currentStep < 5" class="mb-6 sm:mb-8">
+        <div class="bg-base-100 border border-base-300 rounded-2xl p-2.5 sm:p-4 shadow-sm">
+          <!-- Mobile step active banner -->
+          <div class="sm:hidden flex items-center justify-between text-xs font-semibold px-1 pb-2 mb-2 border-b border-base-200">
+            <span class="text-base-content/65">Langkah {{ currentStep }} dari 4</span>
+            <span class="text-primary font-bold truncate max-w-[170px]">{{ steps.find(s => s.id === currentStep)?.title }}</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1 sm:gap-3">
             <button
               v-for="step in steps"
               :key="step.id"
               type="button"
-              class="flex flex-col sm:flex-row items-center sm:items-center justify-center gap-1.5 sm:gap-3 p-2 rounded-xl transition-all text-center sm:text-left"
+              class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 p-1.5 sm:p-2.5 rounded-xl transition-all text-center sm:text-left min-w-0 overflow-hidden w-full"
               :class="[
                 currentStep === step.id
-                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-500/30'
+                  ? 'bg-primary/10 text-primary font-bold border border-primary/30 shadow-2xs'
                   : currentStep > step.id
-                  ? 'text-emerald-600 hover:bg-base-200/60'
+                  ? 'text-primary hover:bg-base-200/60'
                   : 'text-base-content/45 hover:bg-base-200/30'
               ]"
               @click="currentStep > step.id ? (currentStep = step.id) : null"
             >
               <div
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-colors flex-shrink-0"
+                class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-[11px] sm:text-xs font-bold transition-colors flex-shrink-0"
                 :class="[
                   currentStep === step.id
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-primary text-primary-content shadow-xs'
                     : currentStep > step.id
-                    ? 'bg-emerald-500/20 text-emerald-600'
+                    ? 'bg-primary/20 text-primary'
                     : 'bg-base-200 text-base-content/60'
                 ]"
               >
-                <Check v-if="currentStep > step.id" class="w-4 h-4 stroke-[3]" />
+                <Check v-if="currentStep > step.id" class="w-3.5 h-3.5 stroke-[3]" />
                 <span v-else>{{ step.id }}</span>
               </div>
-              <div class="min-w-0">
+              <div class="min-w-0 overflow-hidden w-full">
                 <p class="text-[10px] uppercase font-bold tracking-wider opacity-70 hidden sm:block">Langkah {{ step.id }}</p>
-                <p class="text-[11px] sm:text-xs font-semibold truncate">{{ step.short }}</p>
+                <p class="text-[10px] sm:text-xs font-semibold truncate block w-full">{{ step.short }}</p>
               </div>
             </button>
           </div>
@@ -463,14 +517,14 @@ onMounted(() => {
       </div>
 
       <!-- 4. STEP FORMS CARD -->
-      <div v-if="currentStep < 5" class="bg-base-100 border border-base-300 rounded-2xl sm:rounded-3xl shadow-sm p-5 sm:p-8 space-y-6">
+      <div v-if="currentStep < 5" class="bg-base-100 border border-base-300 rounded-2xl sm:rounded-3xl shadow-sm p-4 sm:p-8 space-y-6">
         <!-- ============================================== -->
         <!-- STEP 1: IDENTITAS SANTRI                       -->
         <!-- ============================================== -->
         <div v-if="currentStep === 1" class="space-y-6">
           <div class="border-b border-base-300 pb-4">
             <h2 class="text-base sm:text-lg font-bold text-base-content flex items-center gap-2">
-              <User class="w-5 h-5 text-emerald-600" />
+              <User class="w-5 h-5 text-primary" />
               <span>Bagian 1: Identitas Calon Santri</span>
             </h2>
             <p class="text-xs text-base-content/70 mt-1">
@@ -599,7 +653,7 @@ onMounted(() => {
         <div v-if="currentStep === 2" class="space-y-6">
           <div class="border-b border-base-300 pb-4">
             <h2 class="text-base sm:text-lg font-bold text-base-content flex items-center gap-2">
-              <MapPin class="w-5 h-5 text-emerald-600" />
+              <MapPin class="w-5 h-5 text-primary" />
               <span>Bagian 2: Alamat Domisili Tempat Tinggal</span>
             </h2>
             <p class="text-xs text-base-content/70 mt-1">
@@ -680,7 +734,7 @@ onMounted(() => {
         <div v-if="currentStep === 3" class="space-y-6">
           <div class="border-b border-base-300 pb-4">
             <h2 class="text-base sm:text-lg font-bold text-base-content flex items-center gap-2">
-              <Users class="w-5 h-5 text-emerald-600" />
+              <Users class="w-5 h-5 text-primary" />
               <span>Bagian 3: Data Orang Tua & Wali Santri</span>
             </h2>
             <p class="text-xs text-base-content/70 mt-1">
@@ -690,7 +744,7 @@ onMounted(() => {
 
           <!-- Data Ayah -->
           <div class="p-4 rounded-2xl bg-base-200/50 border border-base-300/80 space-y-4">
-            <h3 class="font-bold text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
+            <h3 class="font-bold text-xs sm:text-sm text-primary flex items-center gap-2">
               <span>Data Ayah Kandung</span>
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
@@ -721,7 +775,7 @@ onMounted(() => {
 
           <!-- Data Ibu -->
           <div class="p-4 rounded-2xl bg-base-200/50 border border-base-300/80 space-y-4">
-            <h3 class="font-bold text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
+            <h3 class="font-bold text-xs sm:text-sm text-primary flex items-center gap-2">
               <span>Data Ibu Kandung</span>
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
@@ -751,8 +805,8 @@ onMounted(() => {
           </div>
 
           <!-- Kontak Wali & WhatsApp Notifikasi -->
-          <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 space-y-4">
-            <h3 class="font-bold text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
+          <div class="p-4 rounded-2xl bg-primary/10 border border-primary/20 space-y-4">
+            <h3 class="font-bold text-xs sm:text-sm text-primary flex items-center gap-2">
               <MessageCircle class="w-4 h-4" />
               <span>Kontak Notifikasi Resmi (WhatsApp Panitia)</span>
             </h3>
@@ -787,7 +841,7 @@ onMounted(() => {
         <div v-if="currentStep === 4" class="space-y-6">
           <div class="border-b border-base-300 pb-4">
             <h2 class="text-base sm:text-lg font-bold text-base-content flex items-center gap-2">
-              <GraduationCap class="w-5 h-5 text-emerald-600" />
+              <GraduationCap class="w-5 h-5 text-primary" />
               <span>Bagian 4: Akademik & Pilihan Unit Kepesantrenan</span>
             </h2>
             <p class="text-xs text-base-content/70 mt-1">
@@ -857,38 +911,46 @@ onMounted(() => {
 
         <!-- FORM NAVIGATION CONTROLS -->
         <div class="flex items-center justify-between pt-6 border-t border-base-300/80">
-          <button
+          <BaseButton
             v-if="currentStep > 1"
-            type="button"
-            class="btn btn-outline border-base-300 text-xs sm:text-sm font-semibold rounded-xl gap-2"
+            variant="outline"
+            size="sm"
+            class="text-xs sm:text-sm font-semibold rounded-xl"
             @click="goToPrevStep"
           >
-            <ArrowLeft class="w-4 h-4" />
+            <template #icon-left>
+              <ArrowLeft class="w-4 h-4" />
+            </template>
             <span>Sebelumnya</span>
-          </button>
+          </BaseButton>
           <div v-else></div>
 
-          <button
+          <BaseButton
             v-if="currentStep < 4"
-            type="button"
-            class="btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold gap-2 border-none shadow-md"
+            variant="primary"
+            size="sm"
+            class="text-xs sm:text-sm font-semibold rounded-xl shadow-xs"
             @click="goToNextStep"
           >
             <span>Lanjutkan</span>
-            <ArrowRight class="w-4 h-4" />
-          </button>
+            <template #icon-right>
+              <ArrowRight class="w-4 h-4" />
+            </template>
+          </BaseButton>
 
-          <button
+          <BaseButton
             v-else
-            type="button"
-            class="btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold gap-2 border-none shadow-md"
-            :disabled="isSubmitting"
+            variant="primary"
+            size="sm"
+            class="text-xs sm:text-sm font-semibold rounded-xl shadow-xs"
+            :loading="isSubmitting"
             @click="handleSubmit"
           >
-            <span v-if="isSubmitting" class="loading loading-spinner loading-xs"></span>
-            <FileCheck v-else class="w-4 h-4" />
+            <template #icon-left>
+              <FileCheck class="w-4 h-4" />
+            </template>
             <span>Kirim Pendaftaran Santri Baru</span>
-          </button>
+          </BaseButton>
         </div>
       </div>
 
@@ -898,30 +960,34 @@ onMounted(() => {
       <div v-else class="space-y-6">
         <!-- Success Banner -->
         <div class="text-center space-y-3 print:hidden">
-          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto shadow-sm">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary/15 text-primary flex items-center justify-center mx-auto shadow-sm">
             <CheckCircle2 class="w-10 h-10 sm:w-12 sm:h-12" />
           </div>
           <h1 class="text-xl sm:text-3xl font-extrabold text-base-content tracking-tight">
             Alhamdulillah! Pendaftaran Berhasil Dikirim
           </h1>
           <p class="text-xs sm:text-sm text-base-content/75 max-w-xl mx-auto leading-relaxed">
-            Data calon santri telah tersimpan secara resmi di sistem PSB Pondok Pesantren Qomaruddin. Silakan simpan dan cetak bukti tanda terima di bawah ini:
+            Data calon santri telah tersimpan secara resmi di sistem PSB {{ identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}. Silakan simpan dan cetak bukti tanda terima di bawah ini:
           </p>
         </div>
 
         <!-- Official Receipt Card (A4 Printable Layout) -->
         <div class="bg-base-100 border border-base-300 rounded-3xl p-6 sm:p-10 shadow-md space-y-6 print:border-none print:shadow-none print:p-0">
           <!-- Kop Surat Resmi PP. Qomaruddin -->
-          <div class="border-b-2 border-emerald-600/40 pb-5 flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold flex-shrink-0">
-              <School class="w-8 h-8" />
+          <div class="border-b-2 border-primary/40 pb-5 flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-white p-1.5 border border-base-300 shadow-xs flex items-center justify-center flex-shrink-0 overflow-hidden">
+              <img
+                :src="identitas?.logo_url || '/images/Logo_Qomaruddin.png'"
+                :alt="identitas?.nama_lembaga || 'Logo Pondok Pesantren Qomaruddin'"
+                class="w-full h-full object-contain"
+              />
             </div>
             <div class="flex-1">
-              <h2 class="text-sm sm:text-lg font-black uppercase tracking-tight text-emerald-700 dark:text-emerald-400">
-                Pondok Pesantren Qomaruddin
+              <h2 class="text-sm sm:text-lg font-black uppercase tracking-tight text-primary">
+                {{ identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}
               </h2>
               <p class="text-xs font-semibold text-base-content">
-                Panitia Penerimaan Santri Baru (PSB) Tahun Ajaran 2027/2028
+                Panitia Penerimaan Santri Baru (PSB) Tahun Ajaran {{ stats?.tahun_ajaran || '2027/2028' }}
               </p>
               <p class="text-[11px] text-base-content/65">
                 Dusun Sampurnan, Desa Bungah, Kec. Bungah, Kab. Gresik, Jawa Timur 61152
@@ -930,25 +996,28 @@ onMounted(() => {
           </div>
 
           <!-- Registration Number Highlight -->
-          <div class="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+          <div class="p-5 rounded-2xl bg-primary/10 border border-primary/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
             <div>
-              <p class="text-xs text-emerald-700 dark:text-emerald-400 font-bold uppercase tracking-wider">
+              <p class="text-xs text-primary font-bold uppercase tracking-wider">
                 Nomor Registrasi Santri (Simpan Nomor Ini)
               </p>
-              <p class="text-2xl sm:text-3xl font-mono font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
+              <p class="text-2xl sm:text-3xl font-mono font-extrabold text-primary mt-1">
                 {{ registrationResult?.no_registrasi }}
               </p>
             </div>
             <div class="flex items-center gap-2 print:hidden">
-              <button
-                type="button"
-                class="btn btn-sm btn-outline border-base-300 text-xs font-semibold rounded-xl gap-1.5"
+              <BaseButton
+                variant="outline"
+                size="sm"
+                class="text-xs font-semibold rounded-xl"
                 @click="copyRegNumber"
               >
-                <Check v-if="copySuccess" class="w-4 h-4 text-emerald-600" />
-                <Copy v-else class="w-4 h-4" />
+                <template #icon-left>
+                  <Check v-if="copySuccess" class="w-4 h-4 text-primary" />
+                  <Copy v-else class="w-4 h-4" />
+                </template>
                 <span>{{ copySuccess ? 'Tersalin!' : 'Salin Nomor' }}</span>
-              </button>
+              </BaseButton>
               <BaseBadge variant="warning" size="md">
                 {{ registrationResult?.status_verifikasi || 'MENUNGGU VERIFIKASI' }}
               </BaseBadge>
@@ -984,7 +1053,7 @@ onMounted(() => {
 
             <div class="p-3.5 rounded-xl bg-base-200/50 space-y-1">
               <span class="text-base-content/60 text-xs block">Pilihan Lembaga YPPQ:</span>
-              <strong class="text-emerald-600 dark:text-emerald-400 font-bold">{{ registrationResult?.sekolah_tujuan }}</strong>
+              <strong class="text-primary font-bold">{{ registrationResult?.sekolah_tujuan }}</strong>
             </div>
 
             <div class="p-3.5 rounded-xl bg-base-200/50 space-y-1">
@@ -1001,53 +1070,60 @@ onMounted(() => {
           <!-- Petunjuk Langkah Selanjutnya -->
           <div class="p-4 rounded-2xl bg-base-200/60 border border-base-300 text-xs space-y-2">
             <p class="font-bold text-base-content flex items-center gap-2">
-              <ShieldCheck class="w-4 h-4 text-emerald-600" />
+              <ShieldCheck class="w-4 h-4 text-primary" />
               <span>Petunjuk Langkah Selanjutnya:</span>
             </p>
             <ol class="list-decimal list-inside space-y-1 text-base-content/75 leading-relaxed">
               <li>Simpan nomor registrasi di atas untuk melakukan pengecekan status kelulusan di portal PSB.</li>
               <li>Panitia PSB akan melakukan verifikasi dokumen dan menghubungi nomor WhatsApp orang tua untuk jadwal tes observasi baca Al-Qur'an.</li>
-              <li>Bila ada pertanyaan teknis, silakan konfirmasi langsung melalui sekretariat PSB Pondok Pesantren Qomaruddin.</li>
+              <li>Bila ada pertanyaan teknis, silakan konfirmasi langsung melalui sekretariat PSB {{ identitas?.nama_lembaga || 'Pondok Pesantren Qomaruddin' }}.</li>
             </ol>
           </div>
 
           <!-- Receipt Action Buttons -->
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-base-300 print:hidden">
             <div class="flex items-center gap-2 w-full sm:w-auto">
-              <button
-                type="button"
-                class="btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold gap-2 border-none flex-1 sm:flex-none shadow-sm"
+              <BaseButton
+                variant="primary"
+                size="sm"
+                class="rounded-xl text-xs font-semibold flex-1 sm:flex-none shadow-xs"
                 @click="printReceipt"
               >
-                <Printer class="w-4 h-4" />
+                <template #icon-left>
+                  <Printer class="w-4 h-4" />
+                </template>
                 <span>Cetak Lembar Bukti (PDF)</span>
-              </button>
+              </BaseButton>
+
               <a
                 :href="`https://wa.me/6281234567890?text=Halo%20Panitia%20PSB%20Pondok%20Pesantren%20Qomaruddin,%20saya%20telah%20mendaftar%20dengan%20Nomor%20Registrasi%20${registrationResult?.no_registrasi}%20atas%20nama%20${encodeURIComponent(registrationResult?.nama_lengkap)}`"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn btn-outline border-emerald-500/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 rounded-xl text-xs font-semibold gap-2 flex-1 sm:flex-none"
+                class="btn btn-sm btn-outline border-primary/40 text-primary hover:bg-primary/10 rounded-xl text-xs font-semibold gap-2 flex-1 sm:flex-none"
               >
-                <MessageCircle class="w-4 h-4 text-emerald-600" />
+                <MessageCircle class="w-4 h-4 text-primary" />
                 <span>Konfirmasi WhatsApp</span>
               </a>
             </div>
 
             <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-              <button
-                type="button"
-                class="btn btn-ghost text-xs font-semibold text-base-content/75"
+              <BaseButton
+                variant="ghost"
+                size="sm"
+                class="text-xs font-semibold text-base-content/75"
                 @click="resetAndRegisterAgain"
               >
                 Daftar Santri Lainnya
-              </button>
-              <button
-                type="button"
-                class="btn btn-neutral rounded-xl text-xs font-semibold"
+              </BaseButton>
+
+              <BaseButton
+                variant="neutral"
+                size="sm"
+                class="rounded-xl text-xs font-semibold"
                 @click="router.push('/pendaftaran')"
               >
                 Selesai & Ke Beranda
-              </button>
+              </BaseButton>
             </div>
           </div>
         </div>

@@ -74,7 +74,7 @@ onMounted(() => {
             Cetak Lembar Buku Induk
           </h1>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Pratinjau dan cetak formulir arsip lembar buku induk resmi peserta didik (standar A4 siap cetak).
+            Pratinjau dan cetak formulir arsip resmi buku induk santri.
           </p>
         </div>
 
@@ -125,8 +125,8 @@ onMounted(() => {
     >
       <!-- Kop Lembaga Resmi -->
       <div class="border-b-2 border-slate-900 pb-4 mb-6 flex items-center justify-between gap-4">
-        <div class="w-16 h-16 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold flex-shrink-0">
-          <BookOpen class="w-8 h-8" />
+        <div class="w-16 h-16 rounded-xl bg-white p-1 border border-slate-300 flex items-center justify-center font-bold flex-shrink-0 overflow-hidden">
+          <img src="/images/Logo_Qomaruddin.png" alt="Logo Pondok Pesantren Qomaruddin" class="w-full h-full object-contain" />
         </div>
         <div class="text-center flex-1 space-y-0.5">
           <h2 class="text-xs uppercase tracking-widest font-semibold text-slate-600">YAYASAN PONDOK PESANTREN QOMARUDDIN</h2>

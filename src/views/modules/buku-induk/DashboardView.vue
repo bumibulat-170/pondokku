@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { bukuIndukService } from '@/services/bukuIndukService'
@@ -16,15 +16,10 @@ import {
   BookOpen,
   School,
   UserX,
-  Plus,
-  Printer,
   Eye,
   Calendar,
-  ArrowRight,
-  Sparkles,
   Award,
   Layers,
-  Search,
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -48,21 +43,6 @@ const loadingActivities = ref(true)
 // Active Period Filter
 const selectedPeriod = ref('Tahun Ajaran 2026/2027')
 const periodOptions = ['Tahun Ajaran 2026/2027', 'Semester Ganjil 2026', 'Semester Genap 2025']
-
-// Detail Modals state
-const selectedSantri = ref(null)
-const isDetailModalOpen = ref(false)
-const isGuruModalOpen = ref(false)
-
-// Sample list of Asatidz / Dewan Guru
-const dewanGuruList = [
-  { nama: 'K.H. Abdullah Syukri, M.A.', role: 'Pengasuh & Dewan Pembina', mapel: 'Tafsir Jalalain & Hadits Arbain', status: 'Aktif Mengajar' },
-  { nama: 'Ustadz Ahmad Dahlan, Lc.', role: 'Kepala Madrasah Aliyah', mapel: 'Ushul Fiqih & Fiqih Syafi\'i', status: 'Aktif Mengajar' },
-  { nama: 'Ustadzah Hj. Siti Aminah, S.Pd.I.', role: 'Kepala Madrasah Tsanawiyah', mapel: 'Bahasa Arab & Nahwu Sharaf', status: 'Aktif Mengajar' },
-  { nama: 'Ustadz Muhammad Yusuf, S.Th.I.', role: 'Koordinator Tahfidz', mapel: 'Tahfidzul Qur\'an 30 Juz', status: 'Aktif Mengajar' },
-  { nama: 'Ustadz Ridwan Kamil, S.Kom.', role: 'Kepala Lab & Data Pokok', mapel: 'Teknologi Informasi & EMIS', status: 'Aktif Mengajar' },
-  { nama: 'Ustadzah Fatimah Azzahra, M.Pd.', role: 'Waka Kesiswaan', mapel: 'Aqidah Akhlak & Tarikh Islam', status: 'Aktif Mengajar' },
-]
 
 // Table Columns for BaseTable
 const columns = [
@@ -89,7 +69,7 @@ const rombelList = ref([
   { id: 'tahfidz', label: 'Tahfidz', count: 25, height: '83%' },
 ])
 
-const activeHoveredBar = ref(rombelList.value.find((r) => r.highlighted) || rombelList.value[3])
+const activeHoveredBar = ref(null)
 
 // Donut Chart Segment Breakdown (Total: 301 Aktif + 196 Alumni + 37 Mutasi = 534)
 const donutSegments = [
@@ -134,20 +114,13 @@ const handleOpenDetail = (item) => {
   }
 }
 
-const scrollToRombel = () => {
-  const el = document.getElementById('section-rombel')
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth' })
-  }
-}
-
 onMounted(() => {
   loadDashboardData()
 })
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4 sm:space-y-5">
     <!-- Top Greeting Banner & Controls -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
@@ -155,7 +128,7 @@ onMounted(() => {
           <span>Hello, {{ authStore.userName }}!</span>
         </h1>
         <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-          Pusat kendali informasi akademik dan buku induk santri pondok pesantren.
+          Pusat kendali informasi akademik dan buku induk santri.
         </p>
       </div>
 
@@ -166,7 +139,7 @@ onMounted(() => {
           <div
             tabindex="0"
             role="button"
-            class="btn btn-sm rounded-full glass-panel bg-base-200/70 border-base-300 text-xs font-medium hover:bg-base-200 flex items-center gap-2"
+            class="btn btn-sm rounded-full bg-base-100 border-base-300 text-xs font-medium hover:bg-base-200/60 shadow-xs flex items-center gap-2"
           >
             <Calendar class="w-3.5 h-3.5 text-primary" />
             <span>{{ selectedPeriod }}</span>
@@ -185,40 +158,14 @@ onMounted(() => {
             </li>
           </ul>
         </div>
-
-        <!-- Quick Print Action -->
-        <BaseButton
-          variant="outline"
-          size="sm"
-          class="rounded-full"
-          @click="router.push('/modules/buku-induk/cetak')"
-        >
-          <template #icon-left>
-            <Printer class="w-3.5 h-3.5" />
-          </template>
-          Cetak Arsip
-        </BaseButton>
-
-        <!-- Quick Add Santri -->
-        <BaseButton
-          variant="primary"
-          size="sm"
-          class="rounded-full shadow-md shadow-primary/20"
-          @click="router.push('/modules/buku-induk/data-pokok/list')"
-        >
-          <template #icon-left>
-            <Plus class="w-3.5 h-3.5" />
-          </template>
-          Buka Data Pokok
-        </BaseButton>
       </div>
     </div>
 
-    <!-- 6 CORE INSTITUTIONAL METRIC CARDS (MATCHING LIVE APP CONTENT & OUR SLEEK THEME) -->
+    <!-- 6 CORE INSTITUTIONAL METRIC CARDS (CONSISTENT SOLID WHITE BG-BASE-100 AS REQUESTED) -->
     <div class="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-6 gap-3 sm:gap-4">
       <!-- 1. TAHUN AJARAN (Cyan / Light Blue) -->
       <div
-        class="rounded-2xl p-3.5 sm:p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-info/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 sm:gap-3.5 group cursor-pointer"
+        class="rounded-2xl p-3.5 sm:p-4 bg-base-100 border border-base-300 shadow-sm hover:border-info/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 sm:gap-3.5 group cursor-pointer"
         title="Klik untuk membuka Master Tahun Ajaran"
         @click="router.push('/modules/buku-induk/master/tahun-ajaran')"
       >
@@ -237,7 +184,7 @@ onMounted(() => {
 
       <!-- 2. SANTRI (Red / Coral) -->
       <div
-        class="rounded-2xl p-3.5 sm:p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-rose-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 sm:gap-3.5 group cursor-pointer"
+        class="rounded-2xl p-3.5 sm:p-4 bg-base-100 border border-base-300 shadow-sm hover:border-rose-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 sm:gap-3.5 group cursor-pointer"
         title="Klik untuk membuka Data Pokok Santri"
         @click="router.push('/modules/buku-induk/data-pokok/list')"
       >
@@ -256,7 +203,7 @@ onMounted(() => {
 
       <!-- 3. GURU (Green / Success) -->
       <div
-        class="rounded-2xl p-3.5 sm:p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-emerald-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 sm:gap-3.5 group cursor-pointer"
+        class="rounded-2xl p-3.5 sm:p-4 bg-base-100 border border-base-300 shadow-sm hover:border-emerald-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 sm:gap-3.5 group cursor-pointer"
         title="Klik untuk melihat Master Dewan Guru & Asatidz"
         @click="router.push('/modules/buku-induk/master/guru')"
       >
@@ -275,7 +222,7 @@ onMounted(() => {
 
       <!-- 4. KELAS MADIN (Amber / Orange) -->
       <div
-        class="rounded-2xl p-3.5 sm:p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-amber-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 sm:gap-3.5 group cursor-pointer"
+        class="rounded-2xl p-3.5 sm:p-4 bg-base-100 border border-base-300 shadow-sm hover:border-amber-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 sm:gap-3.5 group cursor-pointer"
         title="Klik untuk melihat Master Kelas Madin (12 Kelas)"
         @click="router.push('/modules/buku-induk/master/kelompok-belajar')"
       >
@@ -294,7 +241,7 @@ onMounted(() => {
 
       <!-- 5. ALUMNI LULUS (Dark Blue / Sky) -->
       <div
-        class="rounded-2xl p-3.5 sm:p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-sky-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 sm:gap-3.5 group cursor-pointer"
+        class="rounded-2xl p-3.5 sm:p-4 bg-base-100 border border-base-300 shadow-sm hover:border-sky-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 sm:gap-3.5 group cursor-pointer"
         title="Klik untuk melihat arsip Alumni Lulus"
         @click="router.push({ path: '/modules/buku-induk/data-pokok/list', query: { status: 'LULUS' } })"
       >
@@ -313,7 +260,7 @@ onMounted(() => {
 
       <!-- 6. SANTRI KELUAR (Slate / Grey) -->
       <div
-        class="rounded-2xl p-3.5 sm:p-4 glass-panel bg-base-200/40 border border-base-300/80 shadow-sm hover:border-slate-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 sm:gap-3.5 group cursor-pointer"
+        class="rounded-2xl p-3.5 sm:p-4 bg-base-100 border border-base-300 shadow-sm hover:border-slate-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 sm:gap-3.5 group cursor-pointer"
         title="Klik untuk melihat Status Santri & Riwayat Keluar"
         @click="router.push('/modules/buku-induk/set-data/status')"
       >
@@ -331,35 +278,36 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- MAIN BENTO ANALYTICS: 12 Rombel Bar Chart + Donut Status Chart -->
-    <div id="section-rombel" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- MAIN BENTO ANALYTICS: 12 Rombel Bar Chart + Donut Status Chart (Compact & Balanced Spacing) -->
+    <div id="section-rombel" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
       <!-- Left Column: Vertical Rounded Bar Chart (12 Rombel) (7 cols) -->
       <div
-        class="lg:col-span-7 rounded-3xl p-4 sm:p-6 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between relative"
+        class="lg:col-span-7 rounded-2xl sm:rounded-3xl p-4 sm:p-5 bg-base-100 border border-base-300 shadow-sm flex flex-col justify-between relative"
+        @mouseleave="activeHoveredBar = null"
       >
         <!-- Bar Chart Header (Clean, Responsive, No Overlaps) -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2.5">
           <div class="min-w-0 flex-1">
             <h3 class="font-bold text-sm sm:text-base text-base-content flex items-center gap-2">
               <Layers class="w-4 h-4 text-primary shrink-0" />
               <span class="truncate">Distribusi Santri per Kelas Madin</span>
             </h3>
             <p class="text-xs text-base-content/60 mt-0.5">
-              Statistik kuota & santri terdaftar per jenjang Sifir, Ula, Wustho, Ulya (2026/2027)
+              Distribusi kuota dan santri aktif per rombel madin.
             </p>
           </div>
           <div class="shrink-0 self-start sm:self-auto">
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold font-mono bg-primary/10 text-primary border border-primary/30 whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold font-mono bg-primary/10 text-primary border border-primary/30 whitespace-nowrap">
               12 Kelas Madin
             </span>
           </div>
         </div>
 
-        <!-- Vertical Bar Chart Area (Scrollable on small mobile to avoid cramped bars with safe top clearance) -->
-        <div class="overflow-x-auto scrollbar-thin pt-2 pb-2 -mx-1 px-1">
-          <div class="min-w-[480px] sm:min-w-0 relative pt-12 sm:pt-14 pb-2">
+        <!-- Vertical Bar Chart Area (Compact, Scrollable on mobile, Clean top clearance) -->
+        <div class="overflow-x-auto scrollbar-thin py-1 -mx-1 px-1" @mouseleave="activeHoveredBar = null">
+          <div class="min-w-[480px] sm:min-w-0 relative pt-7 sm:pt-8 pb-1">
             <!-- Chart Graph Area with Y-axis guide lines -->
-            <div class="relative h-44 sm:h-52 flex items-end justify-between gap-1.5 sm:gap-2 px-1 border-b border-base-300/70">
+            <div class="relative h-32 sm:h-36 flex items-end justify-between gap-1.5 sm:gap-2 px-1 border-b border-base-300/70">
               <!-- Background Horizontal Gridlines -->
               <div class="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-20">
                 <div class="border-b border-base-content/30 w-full"></div>
@@ -374,6 +322,7 @@ onMounted(() => {
                 :key="rombel.id"
                 class="relative flex-1 flex flex-col items-center h-full justify-end group cursor-pointer z-10"
                 @mouseenter="activeHoveredBar = rombel"
+                @click="activeHoveredBar = (activeHoveredBar?.id === rombel.id ? null : rombel)"
               >
                 <!-- Floating Tooltip Pill for active/hovered bar (With safe clearance, never clipped) -->
                 <transition
@@ -385,8 +334,8 @@ onMounted(() => {
                   leave-to-class="opacity-0 translate-y-1 scale-95"
                 >
                   <div
-                    v-if="activeHoveredBar.id === rombel.id"
-                    class="absolute -top-8 z-30 px-2 py-0.5 rounded-full bg-base-100 text-base-content text-[10px] font-bold shadow-lg border border-base-300 flex items-center gap-1 whitespace-nowrap pointer-events-none"
+                    v-if="activeHoveredBar?.id === rombel.id"
+                    class="absolute -top-7 z-30 px-2 py-0.5 rounded-full bg-base-100 text-base-content text-[10px] font-bold shadow-lg border border-base-300 flex items-center gap-1 whitespace-nowrap pointer-events-none"
                   >
                     <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
                     {{ rombel.count }} santri
@@ -395,27 +344,27 @@ onMounted(() => {
 
                 <!-- Rounded Glowing Bar -->
                 <div
-                  class="w-full max-w-[22px] sm:max-w-[24px] rounded-full transition-all duration-300 relative overflow-hidden"
+                  class="w-full max-w-[20px] sm:max-w-[22px] rounded-full transition-all duration-300 relative overflow-hidden"
                   :style="{ height: rombel.height }"
                   :class="[
-                    activeHoveredBar.id === rombel.id
+                    activeHoveredBar?.id === rombel.id
                       ? 'bg-gradient-to-t from-primary via-primary to-secondary shadow-lg shadow-primary/30 scale-105'
                       : 'bg-primary/35 hover:bg-primary/50'
                   ]"
                 >
                   <!-- Highlight on top of bar -->
-                  <div class="absolute inset-x-0 top-0 h-2 bg-white/40 rounded-full"></div>
+                  <div class="absolute inset-x-0 top-0 h-1.5 bg-white/40 rounded-full"></div>
                 </div>
               </div>
             </div>
 
-            <!-- X-Axis Labels (No awkward truncation with ...) -->
-            <div class="flex justify-between gap-1 sm:gap-1.5 px-0.5 pt-2 text-[8px] sm:text-[10px] font-semibold text-base-content/70">
+            <!-- X-Axis Labels (Single-line fit, clear typography) -->
+            <div class="flex justify-between gap-1 sm:gap-1.5 px-0.5 pt-1.5 text-[8.5px] sm:text-[9.5px] font-semibold text-base-content/70">
               <span
                 v-for="rombel in rombelList"
                 :key="'label-' + rombel.id"
-                class="flex-1 text-center transition-colors leading-tight"
-                :class="{ 'text-primary font-bold': activeHoveredBar.id === rombel.id }"
+                class="flex-1 text-center transition-colors leading-tight whitespace-nowrap"
+                :class="{ 'text-primary font-bold': activeHoveredBar?.id === rombel.id }"
               >
                 {{ rombel.label }}
               </span>
@@ -424,10 +373,18 @@ onMounted(() => {
         </div>
 
         <!-- Bar Chart Footer Legend & Total Capacity -->
-        <div class="pt-3 border-t border-base-300/60 flex flex-wrap items-center justify-between gap-2 text-xs text-base-content/70">
+        <div class="pt-2.5 border-t border-base-300/60 flex flex-wrap items-center justify-between gap-2 text-xs text-base-content/70 mt-1">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-primary to-secondary"></span>
-            <span class="text-[11px]">Rombel Terpilih: <strong>{{ activeHoveredBar.label }} ({{ activeHoveredBar.count }} santri)</strong></span>
+            <span
+              class="w-2 h-2 rounded-full transition-colors"
+              :class="activeHoveredBar ? 'bg-gradient-to-tr from-primary to-secondary' : 'bg-base-content/30'"
+            ></span>
+            <span v-if="activeHoveredBar" class="text-[11px]">
+              Rombel Terpilih: <strong>{{ activeHoveredBar?.label }} ({{ activeHoveredBar?.count }} santri)</strong>
+            </span>
+            <span v-else class="text-[11px] text-base-content/60">
+              Arahkan kursor pada batang grafik untuk melihat detail rombel
+            </span>
           </div>
           <span class="text-[11px] font-semibold text-primary">Total: 301 Santri</span>
         </div>
@@ -435,7 +392,7 @@ onMounted(() => {
 
       <!-- Right Column: Donut Chart Komposisi Status Santri (5 cols) -->
       <div
-        class="lg:col-span-5 rounded-3xl p-4 sm:p-6 glass-panel bg-base-200/40 border border-base-300/80 shadow-md flex flex-col justify-between"
+        class="lg:col-span-5 rounded-2xl sm:rounded-3xl p-4 sm:p-5 bg-base-100 border border-base-300 shadow-sm flex flex-col justify-between"
       >
         <!-- Header -->
         <div class="flex items-center justify-between mb-2">
@@ -444,14 +401,14 @@ onMounted(() => {
               <Award class="w-4 h-4 text-secondary" />
               <span>Komposisi Status Santri</span>
             </h3>
-            <p class="text-xs text-base-content/60">Rekapitulasi total santri aktif, alumni, dan mutasi</p>
+            <p class="text-xs text-base-content/60 mt-0.5">Rekapitulasi status santri aktif, alumni, dan mutasi.</p>
           </div>
         </div>
 
-        <!-- Donut & Legends Container (Responsive column on mobile, row on tablet/desktop) -->
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 my-auto py-2">
+        <!-- Donut & Legends Container -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 my-auto py-1">
           <!-- Circular SVG Donut Chart -->
-          <div class="relative w-32 h-32 flex-shrink-0 flex items-center justify-center">
+          <div class="relative w-28 h-28 sm:w-32 sm:h-32 flex-shrink-0 flex items-center justify-center">
             <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
               <!-- Background Ring -->
               <circle
@@ -485,83 +442,38 @@ onMounted(() => {
           </div>
 
           <!-- Legend Items -->
-          <div class="space-y-2 w-full sm:flex-1 min-w-0 text-xs">
+          <div class="space-y-1.5 w-full sm:flex-1 min-w-0 text-xs">
             <div
               v-for="(seg, idx) in donutSegments"
               :key="'legend-' + idx"
-              class="flex items-center justify-between gap-2 p-1.5 rounded-xl hover:bg-base-200/60 transition-colors"
+              class="flex items-center justify-between gap-2 py-1 px-2 rounded-xl hover:bg-base-200/60 transition-colors"
             >
               <div class="flex items-center gap-2 truncate">
                 <span
-                  class="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                  class="w-2 h-2 rounded-full flex-shrink-0"
                   :style="{ backgroundColor: seg.color }"
                 ></span>
-                <span class="truncate text-base-content/75 font-medium">{{ seg.label }}</span>
+                <span class="truncate text-base-content/75 font-medium text-xs">{{ seg.label }}</span>
               </div>
               <div class="text-right flex-shrink-0">
-                <span class="font-bold text-base-content">{{ seg.count }}</span>
+                <span class="font-bold text-base-content text-xs">{{ seg.count }}</span>
                 <span class="text-[10px] text-base-content/60 ml-1">({{ seg.percentage }}%)</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="pt-3 border-t border-base-300/60 text-xs text-base-content/60 flex items-center justify-between">
+        <div class="pt-2.5 border-t border-base-300/60 text-xs text-base-content/60 flex items-center justify-between mt-1">
           <span>Kelengkapan Berkas Fisik:</span>
           <span class="font-bold text-success">{{ stats.kelengkapan_berkas_persen }}% Terverifikasi</span>
         </div>
       </div>
     </div>
 
-    <!-- QUICK MODULE NAVIGATION CARDS -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <BaseCard
-        title="Daftar Data Pokok Induk"
-        subtitle="Kelola arsip santri, biodata, dan orang tua"
-        hoverable
-        @click="router.push('/modules/buku-induk/data-pokok/list')"
-      >
-        <template #header-action>
-          <BaseBadge variant="primary" size="sm">Data Pokok</BaseBadge>
-        </template>
-        <p class="text-xs text-base-content/75">
-          Pencarian menyeluruh, filter rombel, dan formulir pendataan santri lengkap.
-        </p>
-      </BaseCard>
-
-      <BaseCard
-        title="Riwayat Mutasi Santri"
-        subtitle="Dokumentasi mutasi masuk & keluar resmi"
-        hoverable
-        @click="router.push('/modules/buku-induk/data-pokok/mutasi')"
-      >
-        <template #header-action>
-          <BaseBadge variant="warning" size="sm">Mutasi</BaseBadge>
-        </template>
-        <p class="text-xs text-base-content/75">
-          Catat nomor surat pindah, asal/tujuan lembaga, dan alasan kepindahan santri.
-        </p>
-      </BaseCard>
-
-      <BaseCard
-        title="Cetak & Ekspor Lembar Arsip"
-        subtitle="Format siap cetak standar buku induk"
-        hoverable
-        @click="router.push('/modules/buku-induk/cetak')"
-      >
-        <template #header-action>
-          <BaseBadge variant="secondary" size="sm">Cetak</BaseBadge>
-        </template>
-        <p class="text-xs text-base-content/75">
-          Cetak lembar buku induk resmi per individu atau ekspor rekapitulasi data.
-        </p>
-      </BaseCard>
-    </div>
-
     <!-- BOTTOM ROW: RECENT ACTIVITIES TABLE SECTION -->
     <BaseCard
-      title="Aktivitas Pembaruan Terakhir Buku Induk"
-      subtitle="5 data santri yang baru diperbarui oleh staf akademik"
+      title="Aktivitas Pembaruan Terakhir"
+      subtitle="Pembaruan data santri terkini."
     >
       <BaseTable
         :columns="columns"

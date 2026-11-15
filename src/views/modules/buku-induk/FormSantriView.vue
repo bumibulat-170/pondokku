@@ -302,7 +302,7 @@ onMounted(() => {
           <span class="text-primary font-semibold text-xl sm:text-2xl">Santri</span>
         </div>
         <p class="text-xs sm:text-sm text-base-content/70 mt-0.5">
-          Formulir isian biodata lengkap santri sesuai standar kementerian dan buku induk
+          Lengkapi formulir biodata dan data keluarga santri.
         </p>
       </div>
 
