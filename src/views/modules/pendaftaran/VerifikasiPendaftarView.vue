@@ -44,6 +44,7 @@ import {
   Trash2,
   AlertTriangle,
   Save,
+  Users,
 } from 'lucide-vue-next'
 
 const filters = reactive({
@@ -220,6 +221,7 @@ const handleOpenDetail = (applicant) => {
 const handleBackToList = () => {
   viewMode.value = 'list'
   selectedApplicant.value = null
+  selectedApplicantForEdit.value = null
 }
 
 const handleApproveAndMigrate = async () => {
@@ -320,33 +322,94 @@ const triggerPrintTT = () => {
   window.print()
 }
 
-// --- MODAL 3: EDIT DATA CALON SANTRI ---
-const isEditModalOpen = ref(false)
+// --- DEDICATED VIEW: EDIT DATA CALON SANTRI ---
+const activeEditTab = ref('identitas') // 'identitas' | 'alamat' | 'wali' | 'akademik'
 const selectedApplicantForEdit = ref(null)
 const editForm = reactive({
+  id: '',
   nama_lengkap: '',
   no_registrasi: '',
   nik: '',
   nisn: '',
+  nomor_kk: '',
   jenis_kelamin: 'L',
-  sekolah_asal: '',
-  sekolah_tujuan: "MTs Assa'adah II",
+  tempat_lahir: 'Gresik',
+  tanggal_lahir: '',
+  anak_ke: 1,
+  riwayat_sakit: 'TIDAK ADA',
+
+  // Alamat & Domisili
+  alamat: '',
+  rt: '',
+  rw: '',
+  dusun: '',
+  desa: '',
+  kecamatan: '',
+  kabupaten: 'Gresik',
+  provinsi: 'Jawa Timur',
+  kode_pos: '61151',
+
+  // Data Orang Tua / Wali
   nama_ayah: '',
+  nik_ayah: '',
+  pekerjaan_ayah: 'Swasta',
+  nama_ibu: '',
+  nik_ibu: '',
+  pekerjaan_ibu: 'Ibu Rumah Tangga',
+  nama_wali: '',
   telepon_wali: '',
+  email_wali: '',
+
+  // Akademik & Pilihan
+  sekolah_asal: '',
+  tahun_lulus: '2026',
+  sekolah_tujuan: "MTs Assa'adah II",
+  status_verifikasi: 'MENUNGGU',
 })
 
-const openEditModal = (applicant) => {
+const openEditView = (applicant) => {
   selectedApplicantForEdit.value = applicant
+  activeEditTab.value = 'identitas'
+
+  editForm.id = applicant.id || ''
   editForm.nama_lengkap = applicant.nama_lengkap || ''
   editForm.no_registrasi = applicant.no_registrasi || ''
   editForm.nik = applicant.nik || ''
   editForm.nisn = applicant.nisn || ''
+  editForm.nomor_kk = applicant.nomor_kk || ''
   editForm.jenis_kelamin = applicant.jenis_kelamin || 'L'
-  editForm.sekolah_asal = applicant.sekolah_asal || ''
-  editForm.sekolah_tujuan = applicant.sekolah_tujuan || "MTs Assa'adah II"
-  editForm.nama_ayah = applicant.nama_ayah || applicant.nama_wali || ''
+  editForm.tempat_lahir = applicant.tempat_lahir || 'Gresik'
+  editForm.tanggal_lahir = applicant.tanggal_lahir || ''
+  editForm.anak_ke = applicant.anak_ke || 1
+  editForm.riwayat_sakit = applicant.riwayat_sakit || 'TIDAK ADA'
+
+  editForm.alamat = applicant.alamat || ''
+  editForm.rt = applicant.rt || ''
+  editForm.rw = applicant.rw || ''
+  editForm.dusun = applicant.dusun || ''
+  editForm.desa = applicant.desa || ''
+  editForm.kecamatan = applicant.kecamatan || ''
+  editForm.kabupaten = applicant.kabupaten || 'Gresik'
+  editForm.provinsi = applicant.provinsi || 'Jawa Timur'
+  editForm.kode_pos = applicant.kode_pos || '61151'
+
+  editForm.nama_ayah = applicant.nama_ayah || ''
+  editForm.nik_ayah = applicant.nik_ayah || ''
+  editForm.pekerjaan_ayah = applicant.pekerjaan_ayah || 'Swasta'
+  editForm.nama_ibu = applicant.nama_ibu || ''
+  editForm.nik_ibu = applicant.nik_ibu || ''
+  editForm.pekerjaan_ibu = applicant.pekerjaan_ibu || 'Ibu Rumah Tangga'
+  editForm.nama_wali = applicant.nama_wali || applicant.nama_ayah || ''
   editForm.telepon_wali = applicant.telepon_wali || ''
-  isEditModalOpen.value = true
+  editForm.email_wali = applicant.email_wali || ''
+
+  editForm.sekolah_asal = applicant.sekolah_asal || ''
+  editForm.tahun_lulus = applicant.tahun_lulus || '2026'
+  editForm.sekolah_tujuan = applicant.sekolah_tujuan || "MTs Assa'adah II"
+  editForm.status_verifikasi = applicant.status_verifikasi || 'MENUNGGU'
+
+  viewMode.value = 'edit'
+  window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 const handleSaveEdit = async () => {
@@ -359,18 +422,19 @@ const handleSaveEdit = async () => {
   isProcessing.value = true
   try {
     await pendaftaranService.update(selectedApplicantForEdit.value.id, {
+      ...editForm,
       nama_lengkap: editForm.nama_lengkap.trim(),
       nik: editForm.nik.trim(),
       nisn: editForm.nisn.trim(),
-      jenis_kelamin: editForm.jenis_kelamin,
+      nomor_kk: editForm.nomor_kk.trim(),
       sekolah_asal: editForm.sekolah_asal.trim(),
-      sekolah_tujuan: editForm.sekolah_tujuan,
       nama_ayah: editForm.nama_ayah.trim(),
-      nama_wali: editForm.nama_ayah.trim(),
+      nama_wali: editForm.nama_wali.trim() || editForm.nama_ayah.trim(),
       telepon_wali: editForm.telepon_wali.trim(),
     })
     showNotification(`Data calon santri ${editForm.nama_lengkap} berhasil diperbarui.`)
-    isEditModalOpen.value = false
+    viewMode.value = 'list'
+    selectedApplicantForEdit.value = null
     await loadApplicants()
   } catch (err) {
     alert(err.message || 'Gagal memperbarui data calon santri')
@@ -605,7 +669,7 @@ onMounted(() => {
                     <button
                       type="button"
                       class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                      @click="openEditModal(item)"
+                      @click="openEditView(item)"
                     >
                       <SquarePen class="w-4 h-4 text-base-content/75 shrink-0" />
                       <span>Edit</span>
@@ -1283,6 +1347,455 @@ onMounted(() => {
       </div>
     </template>
 
+    <!-- ==================== VIEW 3: DEDICATED EDIT CALON SANTRI MODE ==================== -->
+    <template v-else-if="viewMode === 'edit' && selectedApplicantForEdit">
+      <!-- Top Header Navigation & Action Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-2xl font-bold tracking-tight text-base-content">Edit Formulir</h1>
+            <span class="text-primary font-semibold text-xl">Calon Santri</span>
+          </div>
+          <p class="text-xs text-base-content/70 mt-0.5">
+            Perbarui data pendaftaran calon santri baru secara lengkap dan terstruktur.
+          </p>
+        </div>
+
+        <!-- Breadcrumbs Navigation -->
+        <div class="text-xs breadcrumbs py-0 text-base-content/70">
+          <ul>
+            <li><router-link to="/modules/buku-induk/dashboard">Dashboard</router-link></li>
+            <li><span>SPMB</span></li>
+            <li><a class="cursor-pointer" @click="handleBackToList">Verifikasi Berkas</a></li>
+            <li class="font-semibold text-primary">Edit Santri</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Main Edit Card -->
+      <div class="card bg-base-100 border border-base-300 shadow-sm rounded-2xl overflow-hidden">
+        <!-- Card Top Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-4 bg-base-100 border-b border-base-200">
+          <div class="flex items-center gap-3">
+            <BaseButton
+              variant="ghost"
+              size="sm"
+              class="btn-square hover:bg-base-200"
+              title="Kembali ke Daftar Pendaftar"
+              @click="handleBackToList"
+            >
+              <ArrowLeft class="w-4 h-4 text-base-content/70" />
+            </BaseButton>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-base-content tracking-tight flex items-center gap-2">
+                <SquarePen class="w-5 h-5 text-primary" />
+                <span>{{ editForm.nama_lengkap || 'Edit Data Calon Santri' }}</span>
+              </h2>
+              <span class="text-xs text-base-content/60 font-mono">
+                No. Registrasi: {{ editForm.no_registrasi }}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <BaseBadge
+              :variant="editForm.status_verifikasi === 'TERVERIFIKASI' ? 'success' : editForm.status_verifikasi === 'DITOLAK' ? 'error' : 'warning'"
+              size="sm"
+            >
+              {{ editForm.status_verifikasi }}
+            </BaseBadge>
+          </div>
+        </div>
+
+        <!-- Section Navigation Tabs -->
+        <div class="px-6 pt-3 bg-base-200/40 border-b border-base-300">
+          <div class="tabs tabs-bordered -mb-px flex flex-wrap gap-2">
+            <button
+              type="button"
+              :class="['tab tab-bordered gap-2 font-medium text-xs sm:text-sm py-2 px-4 transition-all', activeEditTab === 'identitas' ? 'tab-active font-bold text-primary border-primary' : 'text-base-content/70']"
+              @click="activeEditTab = 'identitas'"
+            >
+              <User class="w-4 h-4" />
+              <span>1. Identitas Santri</span>
+            </button>
+            <button
+              type="button"
+              :class="['tab tab-bordered gap-2 font-medium text-xs sm:text-sm py-2 px-4 transition-all', activeEditTab === 'alamat' ? 'tab-active font-bold text-primary border-primary' : 'text-base-content/70']"
+              @click="activeEditTab = 'alamat'"
+            >
+              <MapPin class="w-4 h-4" />
+              <span>2. Alamat & Domisili</span>
+            </button>
+            <button
+              type="button"
+              :class="['tab tab-bordered gap-2 font-medium text-xs sm:text-sm py-2 px-4 transition-all', activeEditTab === 'wali' ? 'tab-active font-bold text-primary border-primary' : 'text-base-content/70']"
+              @click="activeEditTab = 'wali'"
+            >
+              <Users class="w-4 h-4" />
+              <span>3. Orang Tua / Wali</span>
+            </button>
+            <button
+              type="button"
+              :class="['tab tab-bordered gap-2 font-medium text-xs sm:text-sm py-2 px-4 transition-all', activeEditTab === 'akademik' ? 'tab-active font-bold text-primary border-primary' : 'text-base-content/70']"
+              @click="activeEditTab = 'akademik'"
+            >
+              <GraduationCap class="w-4 h-4" />
+              <span>4. Akademik & Pilihan</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Form Content -->
+        <form @submit.prevent="handleSaveEdit" class="p-6 sm:p-8">
+          <!-- TAB 1: IDENTITAS -->
+          <div v-show="activeEditTab === 'identitas'" class="space-y-6">
+            <div class="border-b border-base-200 pb-3">
+              <h3 class="text-sm font-bold text-base-content uppercase tracking-wider">Identitas Pribadi Calon Santri</h3>
+              <p class="text-xs text-base-content/60">Data pokok kependudukan dan identitas calon santri baru.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div class="sm:col-span-2">
+                <BaseInput
+                  v-model="editForm.nama_lengkap"
+                  label="Nama Lengkap Calon Santri"
+                  placeholder="Nama sesuai akta kelahiran / KK"
+                  required
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.no_registrasi"
+                  label="Nomor Registrasi SPMB"
+                  disabled
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.nik"
+                  label="Nomor Induk Kependudukan (NIK)"
+                  placeholder="16 digit NIK calon santri"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.nisn"
+                  label="Nomor Induk Siswa Nasional (NISN)"
+                  placeholder="10 digit NISN"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.nomor_kk"
+                  label="Nomor Kartu Keluarga (KK)"
+                  placeholder="16 digit nomor KK"
+                />
+              </div>
+
+              <div>
+                <BaseSelect
+                  v-model="editForm.jenis_kelamin"
+                  label="Jenis Kelamin"
+                  :options="[
+                    { label: 'Laki-laki (PA)', value: 'L' },
+                    { label: 'Perempuan (PI)', value: 'P' },
+                  ]"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.tempat_lahir"
+                  label="Tempat Lahir"
+                  placeholder="Contoh: Gresik"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.tanggal_lahir"
+                  label="Tanggal Lahir"
+                  placeholder="DD/MM/YYYY atau YYYY-MM-DD"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.anak_ke"
+                  type="number"
+                  label="Anak Ke-"
+                  placeholder="1"
+                />
+              </div>
+
+              <div class="sm:col-span-2">
+                <BaseInput
+                  v-model="editForm.riwayat_sakit"
+                  label="Riwayat Penyakit Khusus"
+                  placeholder="Isi 'TIDAK ADA' jika sehat normal"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: ALAMAT -->
+          <div v-show="activeEditTab === 'alamat'" class="space-y-6">
+            <div class="border-b border-base-200 pb-3">
+              <h3 class="text-sm font-bold text-base-content uppercase tracking-wider">Alamat & Domisili Tempat Tinggal</h3>
+              <p class="text-xs text-base-content/60">Alamat lengkap domisili santri dan orang tua.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div class="sm:col-span-3">
+                <BaseInput
+                  v-model="editForm.alamat"
+                  label="Alamat Jalan / Blok / Nomor Rumah"
+                  placeholder="Contoh: Jl. Raya Sampurnan No. 12"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.rt"
+                  label="RT"
+                  placeholder="Contoh: 02"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.rw"
+                  label="RW"
+                  placeholder="Contoh: 01"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.dusun"
+                  label="Dusun / Lingkungan"
+                  placeholder="Contoh: Sampurnan"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.desa"
+                  label="Desa / Kelurahan"
+                  placeholder="Contoh: Bungah"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.kecamatan"
+                  label="Kecamatan"
+                  placeholder="Contoh: Bungah"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.kabupaten"
+                  label="Kabupaten / Kota"
+                  placeholder="Contoh: Gresik"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.provinsi"
+                  label="Provinsi"
+                  placeholder="Contoh: Jawa Timur"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.kode_pos"
+                  label="Kode Pos"
+                  placeholder="61151"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: ORANG TUA / WALI -->
+          <div v-show="activeEditTab === 'wali'" class="space-y-6">
+            <div class="border-b border-base-200 pb-3">
+              <h3 class="text-sm font-bold text-base-content uppercase tracking-wider">Data Orang Tua & Kontak Wali</h3>
+              <p class="text-xs text-base-content/60">Informasi orang tua kandung serta kontak darurat wali santri.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <!-- Ayah -->
+              <div>
+                <BaseInput
+                  v-model="editForm.nama_ayah"
+                  label="Nama Lengkap Ayah"
+                  placeholder="Nama Ayah Kandung"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.nik_ayah"
+                  label="NIK Ayah"
+                  placeholder="16 digit NIK Ayah"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.pekerjaan_ayah"
+                  label="Pekerjaan Ayah"
+                  placeholder="Contoh: Wiraswasta / PNS / Guru"
+                />
+              </div>
+
+              <!-- Ibu -->
+              <div>
+                <BaseInput
+                  v-model="editForm.nama_ibu"
+                  label="Nama Lengkap Ibu"
+                  placeholder="Nama Ibu Kandung"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.nik_ibu"
+                  label="NIK Ibu"
+                  placeholder="16 digit NIK Ibu"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.pekerjaan_ibu"
+                  label="Pekerjaan Ibu"
+                  placeholder="Contoh: Ibu Rumah Tangga / PNS"
+                />
+              </div>
+
+              <!-- Wali & Kontak -->
+              <div>
+                <BaseInput
+                  v-model="editForm.nama_wali"
+                  label="Nama Wali (Jika Beda dengan Ayah)"
+                  placeholder="Nama Wali Santri"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.telepon_wali"
+                  label="No. Kontak WhatsApp Wali"
+                  placeholder="08xxxxxxxxxx"
+                  required
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.email_wali"
+                  type="email"
+                  label="Alamat Email Wali"
+                  placeholder="contoh@gmail.com"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: AKADEMIK & PILIHAN -->
+          <div v-show="activeEditTab === 'akademik'" class="space-y-6">
+            <div class="border-b border-base-200 pb-3">
+              <h3 class="text-sm font-bold text-base-content uppercase tracking-wider">Pendidikan Asal & Sekolah Tujuan</h3>
+              <p class="text-xs text-base-content/60">Pilihan madrasah formal dan latar belakang sekolah asal.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div class="sm:col-span-2">
+                <BaseInput
+                  v-model="editForm.sekolah_asal"
+                  label="Nama Asal Sekolah / Madrasah"
+                  placeholder="Contoh: SD NU Nurul Ishlah"
+                />
+              </div>
+
+              <div>
+                <BaseInput
+                  v-model="editForm.tahun_lulus"
+                  label="Tahun Kelulusan"
+                  placeholder="2026"
+                />
+              </div>
+
+              <div class="sm:col-span-2">
+                <BaseSelect
+                  v-model="editForm.sekolah_tujuan"
+                  label="Pilihan Madrasah / Sekolah Formal di Pondok"
+                  :options="[
+                    { label: 'MTs Assa\'adah II (Tsanawiyah)', value: 'MTs Assa\'adah II' },
+                    { label: 'SMP Assa\'adah', value: 'SMP Assa\'adah' },
+                    { label: 'MA Assa\'adah (Aliyah)', value: 'MA Assa\'adah' },
+                    { label: 'SMA Assa\'adah', value: 'SMA Assa\'adah' },
+                    { label: 'SMK Assa\'adah', value: 'SMK Assa\'adah' },
+                  ]"
+                />
+              </div>
+
+              <div>
+                <BaseSelect
+                  v-model="editForm.status_verifikasi"
+                  label="Status Verifikasi Berkas"
+                  :options="[
+                    { label: 'Menunggu Verifikasi', value: 'MENUNGGU' },
+                    { label: 'Terverifikasi (Disetujui)', value: 'TERVERIFIKASI' },
+                    { label: 'Ditolak', value: 'DITOLAK' },
+                  ]"
+                />
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- Card Footer Action Toolbar -->
+        <div class="px-6 py-4 bg-base-200/50 border-t border-base-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <BaseButton
+            variant="ghost"
+            size="md"
+            class="justify-center"
+            @click="handleBackToList"
+          >
+            <template #icon-left>
+              <ArrowLeft class="w-4 h-4" />
+            </template>
+            Batal & Kembali ke Daftar
+          </BaseButton>
+
+          <div class="flex items-center gap-3">
+            <BaseButton
+              variant="primary"
+              size="md"
+              class="w-full sm:w-auto justify-center font-bold shadow-sm"
+              :loading="isProcessing"
+              @click="handleSaveEdit"
+            >
+              <template #icon-left>
+                <Save class="w-4 h-4" />
+              </template>
+              Simpan Perubahan Data Santri
+            </BaseButton>
+          </div>
+        </div>
+      </div>
+    </template>
+
     <!-- DOCUMENT PREVIEW MODAL -->
     <BaseModal
       v-model="isDocPreviewOpen"
@@ -1532,118 +2045,6 @@ onMounted(() => {
               <Printer class="w-4 h-4" />
             </template>
             Cetak Tanda Terima (TT)
-          </BaseButton>
-        </div>
-      </template>
-    </BaseModal>
-
-    <!-- MODAL 3: EDIT DATA CALON SANTRI -->
-    <BaseModal
-      v-model="isEditModalOpen"
-      title="Edit Data Calon Santri"
-      size="lg"
-    >
-      <form v-if="selectedApplicantForEdit" @submit.prevent="handleSaveEdit" class="space-y-4 py-2">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="sm:col-span-2">
-            <BaseInput
-              v-model="editForm.nama_lengkap"
-              label="Nama Lengkap Calon Santri"
-              placeholder="Contoh: Muhammad Rizky Pratama"
-              required
-            />
-          </div>
-
-          <div>
-            <BaseInput
-              v-model="editForm.no_registrasi"
-              label="Nomor Registrasi"
-              disabled
-            />
-          </div>
-
-          <div>
-            <BaseSelect
-              v-model="editForm.jenis_kelamin"
-              label="Jenis Kelamin"
-              :options="[
-                { label: 'Laki-laki (PA)', value: 'L' },
-                { label: 'Perempuan (PI)', value: 'P' },
-              ]"
-            />
-          </div>
-
-          <div>
-            <BaseInput
-              v-model="editForm.nik"
-              label="NIK Calon Santri"
-              placeholder="16 Digit NIK"
-            />
-          </div>
-
-          <div>
-            <BaseInput
-              v-model="editForm.nisn"
-              label="NISN"
-              placeholder="10 Digit NISN"
-            />
-          </div>
-
-          <div>
-            <BaseInput
-              v-model="editForm.sekolah_asal"
-              label="Asal Sekolah"
-              placeholder="Contoh: MI Al-Falah"
-            />
-          </div>
-
-          <div>
-            <BaseSelect
-              v-model="editForm.sekolah_tujuan"
-              label="Pilihan Madrasah / Sekolah"
-              :options="[
-                { label: 'MTs Assa\'adah II', value: 'MTs Assa\'adah II' },
-                { label: 'SMP Assa\'adah', value: 'SMP Assa\'adah' },
-                { label: 'MA Assa\'adah', value: 'MA Assa\'adah' },
-                { label: 'SMA Assa\'adah', value: 'SMA Assa\'adah' },
-                { label: 'SMK Assa\'adah', value: 'SMK Assa\'adah' },
-              ]"
-            />
-          </div>
-
-          <div>
-            <BaseInput
-              v-model="editForm.nama_ayah"
-              label="Nama Orang Tua / Wali"
-              placeholder="Nama Lengkap Wali"
-            />
-          </div>
-
-          <div>
-            <BaseInput
-              v-model="editForm.telepon_wali"
-              label="No. Kontak WhatsApp Wali"
-              placeholder="08xxxxxxxxxx"
-            />
-          </div>
-        </div>
-      </form>
-
-      <template #footer>
-        <div class="flex justify-end gap-2">
-          <BaseButton variant="ghost" size="sm" @click="isEditModalOpen = false">
-            Batal
-          </BaseButton>
-          <BaseButton
-            variant="primary"
-            size="sm"
-            :loading="isProcessing"
-            @click="handleSaveEdit"
-          >
-            <template #icon-left>
-              <Save class="w-4 h-4" />
-            </template>
-            Simpan Perubahan
           </BaseButton>
         </div>
       </template>
