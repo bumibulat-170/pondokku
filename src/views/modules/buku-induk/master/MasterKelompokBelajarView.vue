@@ -176,7 +176,6 @@ const columns = [
   { key: 'materi', label: 'Fokus Materi / Kitab', class: 'whitespace-nowrap min-w-[190px]' },
   { key: 'jadwal', label: 'Waktu Kajian', class: 'whitespace-nowrap min-w-[150px]' },
   { key: 'terisi', label: 'Santri / Kuota', class: 'font-bold whitespace-nowrap min-w-[100px]' },
-  { key: 'ruangan', label: 'Tempat / Lokasi', class: 'whitespace-nowrap min-w-[150px]' },
 ]
 
 // Form State
@@ -678,14 +677,6 @@ onMounted(async () => {
               >
                 {{ item.terisi >= item.kuota ? 'Penuh' : `${item.kuota - item.terisi} Sisa` }}
               </BaseBadge>
-            </div>
-          </template>
-
-          <!-- Cell Ruangan -->
-          <template #cell-ruangan="{ value }">
-            <div class="flex items-center gap-1 text-xs text-base-content/70">
-              <MapPin class="w-3.5 h-3.5 text-base-content/50 shrink-0" />
-              <span>{{ value }}</span>
             </div>
           </template>
 
