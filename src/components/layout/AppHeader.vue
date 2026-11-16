@@ -121,7 +121,7 @@ const handleGoToDesignSystem = () => {
         <!-- Dropdown Menu Content -->
         <div
           tabindex="0"
-          class="dropdown-content menu p-0 shadow-2xl bg-base-100 rounded-2xl -right-12 sm:right-0 w-[calc(100vw-2rem)] sm:w-96 border border-base-300 z-50 overflow-hidden mt-2"
+          class="dropdown-content notification-dropdown-box menu p-0 shadow-2xl bg-base-100 rounded-2xl border border-base-300 z-50 overflow-hidden mt-2 sm:right-0 sm:w-96"
         >
           <!-- Notification Header -->
           <div class="flex items-center justify-between px-4 py-3 bg-base-200/50 border-b border-base-300">
@@ -143,7 +143,7 @@ const handleGoToDesignSystem = () => {
           </div>
 
           <!-- Notification Items List -->
-          <div class="max-h-[calc(100vh-8rem)] sm:max-h-72 overflow-y-auto divide-y divide-base-200">
+          <div class="max-h-[calc(100dvh-8rem)] sm:max-h-72 overflow-y-auto divide-y divide-base-200">
             <template v-if="appStore.notifications && appStore.notifications.length > 0">
               <div
                 v-for="notif in appStore.notifications"
@@ -154,9 +154,9 @@ const handleGoToDesignSystem = () => {
                 ]"
               >
                 <div class="mt-0.5 w-2 h-2 rounded-full flex-shrink-0" :class="!notif.read ? 'bg-primary' : 'bg-transparent'"></div>
-                <div class="flex-1 space-y-1">
+                <div class="flex-1 space-y-1 min-w-0">
                   <p class="font-semibold text-base-content">{{ notif.title }}</p>
-                  <p class="text-base-content/70 leading-relaxed">{{ notif.message }}</p>
+                  <p class="text-base-content/70 leading-relaxed break-words">{{ notif.message }}</p>
                   <p class="text-[10px] text-base-content/40 pt-0.5">{{ notif.time }}</p>
                 </div>
               </div>
@@ -238,3 +238,23 @@ const handleGoToDesignSystem = () => {
     </div>
   </header>
 </template>
+
+<style scoped>
+/* Responsive Mobile Floating Notification Popover:
+ * Uses fixed positioning with margin auto to center seamlessly on all mobile screens (<640px)
+ * without being overridden by DaisyUI's (0,2,0) .dropdown-end .dropdown-content inset-inline-end rule.
+ */
+@media (max-width: 639px) {
+  .notification-dropdown-box {
+    position: fixed !important;
+    left: 0.75rem !important;
+    right: 0.75rem !important;
+    top: 4.25rem !important;
+    width: auto !important;
+    max-width: 24rem !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    inset-inline-end: auto !important;
+  }
+}
+</style>

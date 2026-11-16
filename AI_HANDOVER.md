@@ -158,7 +158,7 @@ Proyek ini dikembangkan menggunakan git worktree terisolasi. Setiap perubahan ko
 
 ### 4. Responsivitas Header & Dropdown Popover (`src/components/layout/AppHeader.vue`)
 - **Penanganan Mobile Dropdown**:
-  - Dropdown Notifikasi pada layar HP diposisikan dengan `-right-12 sm:right-0 w-[calc(100vw-2rem)] sm:w-96`, menjamin menu mengambang simetris 16px dari tepi kiri dan kanan layar ponsel tanpa terpotong (*overflow*) dan tanpa menciut/gepeng vertikal.
+  - Dropdown Notifikasi pada layar HP menggunakan kelas `.notification-dropdown-box` yang diproteksi dengan CSS media query `@media (max-width: 639px)` (`position: fixed !important`, `left: 0.75rem`, `right: 0.75rem`, `max-width: 24rem`, `margin: 0 auto`, `inset-inline-end: auto !important`). Hal ini menjamin dropdown mengambang simetris dan presisi di tengah layar ponsel tanpa terpotong di tepi kiri (*zero overflow/cut-off*) dan mengatasi spesifisitas CSS bawaan DaisyUI `inset-inline-end: 0px`.
   - Dropdown Profil dilindungi dengan `max-w-[calc(100vw-2rem)]` agar pas di seluruh varian resolusi smartphone (iPhone SE, Galaxy, Redmi, dll).
 
 ---
