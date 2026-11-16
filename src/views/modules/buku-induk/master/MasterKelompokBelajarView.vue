@@ -169,12 +169,6 @@ const filteredKelompokList = computed(() => {
 const totalSantriTerdistribusi = computed(() =>
   kelompokList.value.reduce((total, k) => total + (Number(k.terisi) || 0), 0)
 )
-const halaqahKitabCount = computed(
-  () => kelompokList.value.filter((k) => k.jenis.includes('Kitab')).length
-)
-const halaqahTahfidzCount = computed(
-  () => kelompokList.value.filter((k) => k.jenis === 'Tahfidz').length
-)
 
 // Table columns
 const columns = [
@@ -555,15 +549,10 @@ onMounted(async () => {
       <!-- Header -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
-              <Users class="w-6 h-6 text-primary" />
-              Master Kelompok Belajar
-            </h1>
-            <BaseBadge variant="primary" size="sm">
-              {{ kelompokList.length }} Kelompok
-            </BaseBadge>
-          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
+            <Users class="w-6 h-6 text-primary" />
+            Master Kelompok Belajar
+          </h1>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
             Manajemen kelompok belajar, halaqah kitab kuning, tahfidz, dan alokasi santri massal.
           </p>
@@ -594,7 +583,7 @@ onMounted(async () => {
       </div>
 
       <!-- Summary Stat Cards -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         <BaseCard class="border border-base-200 shadow-2xs">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -615,30 +604,6 @@ onMounted(async () => {
             <div>
               <p class="text-xs text-base-content/60 font-medium">Santri Ditempatkan</p>
               <h3 class="text-lg sm:text-xl font-bold text-success">{{ totalSantriTerdistribusi }}</h3>
-            </div>
-          </div>
-        </BaseCard>
-
-        <BaseCard class="border border-base-200 shadow-2xs">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-info/10 text-info flex items-center justify-center shrink-0">
-              <BookOpen class="w-5 h-5" />
-            </div>
-            <div>
-              <p class="text-xs text-base-content/60 font-medium">Halaqah Kitab</p>
-              <h3 class="text-lg sm:text-xl font-bold text-info">{{ halaqahKitabCount }}</h3>
-            </div>
-          </div>
-        </BaseCard>
-
-        <BaseCard class="border border-base-200 shadow-2xs">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center shrink-0">
-              <Sparkles class="w-5 h-5" />
-            </div>
-            <div>
-              <p class="text-xs text-base-content/60 font-medium">Halaqah Tahfidz</p>
-              <h3 class="text-lg sm:text-xl font-bold text-accent">{{ halaqahTahfidzCount }}</h3>
             </div>
           </div>
         </BaseCard>
