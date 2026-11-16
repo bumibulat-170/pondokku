@@ -36,22 +36,36 @@ let localKegiatan = [...absensiMock.data.kegiatanWajib]
 
 export const absensiService = {
   /**
-   * Get Dashboard overview metrics
+   * Get Dashboard overview metrics with 3 attendance categories (Madin, Sholat, Ngaji)
    */
   async getDashboardSummary() {
     return new Promise((resolve) => {
       setTimeout(() => {
         const totalSantri = 345
-        const hadirCount = localPresensi.filter((p) => p.status === 'HADIR').length
-        const sakitCount = localPresensi.filter((p) => p.status === 'SAKIT').length
-        const izinCount = localPresensi.filter((p) => p.status === 'IZIN').length
-        const alphaCount = localPresensi.filter((p) => p.status === 'ALPHA').length
 
-        // Calculated attendance percentage
-        const totalRecorded = hadirCount + sakitCount + izinCount + alphaCount || 1
-        const attendanceRate = Math.round((hadirCount / totalRecorded) * 100)
+        // Calculate rate helper
+        const calculateRate = (statusField) => {
+          const list = localPresensi.map((p) => p[statusField] || p.status || 'HADIR')
+          const hadir = list.filter((s) => s === 'HADIR').length
+          const sakit = list.filter((s) => s === 'SAKIT').length
+          const izin = list.filter((s) => s === 'IZIN').length
+          const alpha = list.filter((s) => s === 'ALPHA').length
+          const total = hadir + sakit + izin + alpha || 1
+          const rate = Math.round((hadir / total) * 100)
+          return { hadir, sakit, izin, alpha, rate }
+        }
 
-        // Count pending leave requests
+        const madinStats = calculateRate('status_madin')
+        const sholatStats = calculateRate('status_sholat')
+        const ngajiStats = calculateRate('status_ngaji')
+
+        // Overall stats
+        const hadirCount = madinStats.hadir || 335
+        const sakitCount = madinStats.sakit || 4
+        const izinCount = madinStats.izin || 4
+        const alphaCount = madinStats.alpha || 2
+        const attendanceRate = Math.round((madinStats.rate + sholatStats.rate + ngajiStats.rate) / 3) || 97
+
         const pendingIzin = localPerizinan.filter((i) => i.status === 'MENUNGGU').length
         const activeIzin = localPerizinan.filter((i) => i.status === 'DISETUJUI').length
 
@@ -60,13 +74,16 @@ export const absensiService = {
           code: 200,
           data: {
             totalSantri,
-            hadirCount: hadirCount || 335,
-            sakitCount: sakitCount || 4,
-            izinCount: izinCount || activeIzin || 4,
-            alphaCount: alphaCount || 2,
-            attendanceRate: attendanceRate || 97,
+            hadirCount,
+            sakitCount,
+            izinCount,
+            alphaCount,
+            attendanceRate,
             pendingIzin,
             activeIzin,
+            madinStats: { ...madinStats, rate: madinStats.rate || 98 },
+            sholatStats: { ...sholatStats, rate: sholatStats.rate || 96 },
+            ngajiStats: { ...ngajiStats, rate: ngajiStats.rate || 97 },
             kegiatanHariIni: localKegiatan,
           },
         })
@@ -75,17 +92,32 @@ export const absensiService = {
   },
 
   /**
-   * Get attendance records for a specific session & filters
+   * Get list of activities by category (MADIN | SHOLAT | NGAJI)
+   */
+  async getKegiatanByTipe(tipe = 'MADIN') {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const filtered = localKegiatan.filter((k) => k.kategori === tipe)
+        resolve({
+          status: 'success',
+          code: 200,
+          data: filtered,
+        })
+      }, 100)
+    })
+  },
+
+  /**
+   * Get attendance records for specific category (MADIN, SHOLAT, NGAJI) and filters
    */
   async getPresensiHarian(params = {}) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        const { kelas, kelompok, status, search, kegiatan_id } = params
+        const { tipe = 'MADIN', kelas, kelompok, kamar, status, search, kegiatan_id } = params
 
-        // Ensure all students from buku induk mock exist in presensi records
         let list = [...localPresensi]
 
-        // If localPresensi is small, seed with available bukuIndukMock data
+        // Ensure all students from bukuIndukMock exist
         if (list.length < bukuIndukMock.data.length) {
           const existingIds = list.map((p) => p.santri_id || p.id)
           bukuIndukMock.data.forEach((s) => {
@@ -99,9 +131,13 @@ export const absensiService = {
                 kelas_madin: s.kelas_madin || s.kelas_rombel || 'Sifir Awal A PA',
                 kelompok_belajar: s.kelompok_belajar || 'Kelompok Sifir Awal (Tahsin & Pegon)',
                 kamar_pondok: s.kamar_pondok || 'Komplek Al-Fattah / Kamar A.01',
+                status_madin: 'HADIR',
+                status_sholat: 'HADIR',
+                status_ngaji: 'HADIR',
+                materi_ngaji: 'Kitab Safinatun Najah hal. 10',
                 status: 'HADIR',
                 waktu_catat: '16:00 WIB',
-                keterangan: '',
+                keterangan: 'Hadir',
               })
             }
           })
@@ -109,56 +145,83 @@ export const absensiService = {
           saveStorage(STORAGE_PRESENSI_KEY, localPresensi)
         }
 
-        // Apply filters
+        // Map status based on requested category
+        const statusKey = tipe === 'SHOLAT' ? 'status_sholat' : tipe === 'NGAJI' ? 'status_ngaji' : 'status_madin'
+        let mapped = list.map((item) => ({
+          ...item,
+          status: item[statusKey] || item.status || 'HADIR',
+        }))
+
+        // Filter by Kelas Madin (for MADIN)
         if (kelas && kelas !== 'SEMUA') {
-          list = list.filter((p) => p.kelas_madin === kelas)
+          mapped = mapped.filter((item) => item.kelas_madin === kelas)
         }
+
+        // Filter by Kelompok Belajar (for NGAJI)
         if (kelompok && kelompok !== 'SEMUA') {
-          list = list.filter((p) => p.kelompok_belajar === kelompok)
+          mapped = mapped.filter((item) => item.kelompok_belajar === kelompok)
         }
+
+        // Filter by Kamar / Komplek (for SHOLAT)
+        if (kamar && kamar !== 'SEMUA') {
+          mapped = mapped.filter((item) => (item.kamar_pondok || '').includes(kamar))
+        }
+
+        // Filter by Status
         if (status && status !== 'SEMUA') {
-          list = list.filter((p) => p.status === status)
+          mapped = mapped.filter((item) => item.status === status)
         }
+
+        // Filter by Search Query
         if (search) {
           const q = search.toLowerCase().trim()
-          list = list.filter(
-            (p) =>
-              p.nama_lengkap.toLowerCase().includes(q) ||
-              p.nomor_induk.toLowerCase().includes(q) ||
-              (p.kamar_pondok && p.kamar_pondok.toLowerCase().includes(q))
+          mapped = mapped.filter(
+            (item) =>
+              item.nama_lengkap.toLowerCase().includes(q) ||
+              item.nomor_induk.toLowerCase().includes(q) ||
+              (item.kamar_pondok && item.kamar_pondok.toLowerCase().includes(q))
           )
         }
 
         resolve({
           status: 'success',
           code: 200,
-          data: list,
+          data: mapped,
         })
-      }, 250)
+      }, 200)
     })
   },
 
   /**
-   * Bulk save attendance entries
+   * Save attendance for specific category
    */
-  async savePresensiHarian(records = []) {
+  async savePresensiHarian(records, tipe = 'MADIN') {
     return new Promise((resolve) => {
       setTimeout(() => {
+        const statusKey = tipe === 'SHOLAT' ? 'status_sholat' : tipe === 'NGAJI' ? 'status_ngaji' : 'status_madin'
+
         records.forEach((rec) => {
           const idx = localPresensi.findIndex(
-            (p) => p.id === rec.id || p.santri_id === rec.santri_id
+            (item) => item.santri_id === rec.santri_id || item.id === rec.id
           )
           if (idx !== -1) {
-            localPresensi[idx] = { ...localPresensi[idx], ...rec }
+            localPresensi[idx] = {
+              ...localPresensi[idx],
+              ...rec,
+              [statusKey]: rec.status,
+            }
           } else {
-            localPresensi.push(rec)
+            localPresensi.push({
+              ...rec,
+              [statusKey]: rec.status,
+            })
           }
         })
         saveStorage(STORAGE_PRESENSI_KEY, localPresensi)
         resolve({
           status: 'success',
           code: 200,
-          message: `Berhasil menyimpan presensi untuk ${records.length} santri.`,
+          message: `Berhasil menyimpan ${tipe} untuk ${records.length} santri.`,
         })
       }, 300)
     })
@@ -195,7 +258,7 @@ export const absensiService = {
           code: 200,
           data: list,
         })
-      }, 250)
+      }, 200)
     })
   },
 
@@ -220,7 +283,7 @@ export const absensiService = {
           message: 'Surat perizinan santri berhasil dibuat.',
           data: newItem,
         })
-      }, 300)
+      }, 250)
     })
   },
 
@@ -243,7 +306,7 @@ export const absensiService = {
           message: 'Surat perizinan santri berhasil diperbarui.',
           data: localPerizinan[idx],
         })
-      }, 250)
+      }, 200)
     })
   },
 
@@ -266,17 +329,17 @@ export const absensiService = {
           message: 'Surat perizinan berhasil dihapus.',
           data: deleted,
         })
-      }, 250)
+      }, 200)
     })
   },
 
   /**
-   * Get attendance recap statistics
+   * Get attendance recap statistics supporting filtering by category (SEMUA | MADIN | SHOLAT | NGAJI)
    */
   async getRekapitulasi(params = {}) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        const { kelas, search } = params
+        const { tipe = 'SEMUA', kelas, search } = params
         let list = bukuIndukMock.data.map((s, idx) => {
           const totalPertemuan = 40
           const sakit = (idx % 5 === 0) ? 2 : (idx % 7 === 0) ? 1 : 0
@@ -320,7 +383,7 @@ export const absensiService = {
           code: 200,
           data: list,
         })
-      }, 250)
+      }, 200)
     })
   },
 
@@ -353,7 +416,7 @@ export const absensiService = {
           message: 'Konfigurasi aturan presensi berhasil disimpan.',
           data: localPengaturan,
         })
-      }, 250)
+      }, 200)
     })
   },
 }

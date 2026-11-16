@@ -5,18 +5,9 @@
   "data": {
     "kegiatanWajib": [
       {
-        "id": "kg-01",
-        "kode": "SHUBUM",
-        "nama": "Sholat Shubuh Berjamaah",
-        "waktu": "04:30 - 05:15",
-        "lokasi": "Masjid Jami' PP. Qomaruddin",
-        "pengawas": "Ustadz Zainal Abidin, S.Ag.",
-        "wajib_santri": "Santri Mukim (PA & PI)",
-        "status_hari_ini": "SELESAI"
-      },
-      {
-        "id": "kg-02",
+        "id": "md-01",
         "kode": "MADIN_SORE",
+        "kategori": "MADIN",
         "nama": "Madrasah Diniyah Sore",
         "waktu": "16:00 - 17:30",
         "lokasi": "Gedung Madin Putra & Putri",
@@ -25,24 +16,92 @@
         "status_hari_ini": "BERLANGSUNG"
       },
       {
-        "id": "kg-03",
-        "kode": "HALAQAH_MALAM",
-        "nama": "Halaqah Kitab Kuning / Tahfidz",
-        "waktu": "18:30 - 19:45",
-        "lokasi": "Serambi Masjid & Gedung Tahfidz",
-        "pengawas": "Musyrif Halaqah",
-        "wajib_santri": "Seluruh Santri",
+        "id": "md-02",
+        "kode": "MADIN_PAGI",
+        "kategori": "MADIN",
+        "nama": "Madrasah Diniyah Pagi / Wustho",
+        "waktu": "07:30 - 09:00",
+        "lokasi": "Gedung Diniyah Kampus Utama",
+        "pengawas": "Ustadz H. Ridwan",
+        "wajib_santri": "Santri Kelas Wustho & Ulya",
+        "status_hari_ini": "SELESAI"
+      },
+      {
+        "id": "sh-01",
+        "kode": "SHOLAT_SHUBUH",
+        "kategori": "SHOLAT",
+        "nama": "Sholat Shubuh Berjamaah",
+        "waktu": "04:30 - 05:15",
+        "lokasi": "Masjid Jami' PP. Qomaruddin",
+        "pengawas": "Ustadz Zainal Abidin, S.Ag.",
+        "wajib_santri": "Seluruh Santri Mukim",
+        "status_hari_ini": "SELESAI"
+      },
+      {
+        "id": "sh-02",
+        "kode": "SHOLAT_ASHAR",
+        "kategori": "SHOLAT",
+        "nama": "Sholat Ashar Berjamaah",
+        "waktu": "15:15 - 15:45",
+        "lokasi": "Masjid Jami' PP. Qomaruddin",
+        "pengawas": "Musyrif Keamanan Asrama",
+        "wajib_santri": "Seluruh Santri Mukim",
+        "status_hari_ini": "SELESAI"
+      },
+      {
+        "id": "sh-03",
+        "kode": "SHOLAT_MAGHRIB",
+        "kategori": "SHOLAT",
+        "nama": "Sholat Maghrib Berjamaah",
+        "waktu": "17:45 - 18:20",
+        "lokasi": "Masjid Jami' PP. Qomaruddin",
+        "pengawas": "Imam Rawatib & Musyrif",
+        "wajib_santri": "Seluruh Santri Mukim",
         "status_hari_ini": "MENUNGGU"
       },
       {
-        "id": "kg-04",
-        "kode": "APEL_MALAM",
+        "id": "sh-04",
+        "kode": "SHOLAT_ISYA",
+        "kategori": "SHOLAT",
         "nama": "Sholat Isya & Absen Asrama Malam",
-        "waktu": "20:30 - 21:30",
-        "lokasi": "Komplek Asrama Santri",
+        "waktu": "19:15 - 20:15",
+        "lokasi": "Masjid Jami' & Komplek Asrama",
         "pengawas": "Pengurus Keamanan Asrama",
-        "wajib_santri": "Santri Mukim",
+        "wajib_santri": "Seluruh Santri Mukim",
         "status_hari_ini": "MENUNGGU"
+      },
+      {
+        "id": "ng-01",
+        "kode": "NGAJI_MAGHRIB",
+        "kategori": "NGAJI",
+        "nama": "Ngaji Kitab Kuning Ba'da Maghrib",
+        "waktu": "18:30 - 19:45",
+        "lokasi": "Serambi Masjid & Aula Putra/Putri",
+        "pengawas": "Musyrif Halaqah & Asatidz",
+        "wajib_santri": "Seluruh Kelompok Belajar",
+        "status_hari_ini": "MENUNGGU"
+      },
+      {
+        "id": "ng-02",
+        "kode": "NGAJI_SHUBUH",
+        "kategori": "NGAJI",
+        "nama": "Ngaji Tahfidz & Sorogan Ba'da Shubuh",
+        "waktu": "05:30 - 06:30",
+        "lokasi": "Gedung Tahfidz & Serambi Masjid",
+        "pengawas": "Ustadz Hasan Basri, Lc.",
+        "wajib_santri": "Santri Tahfidz & I'dadiyah",
+        "status_hari_ini": "SELESAI"
+      },
+      {
+        "id": "ng-03",
+        "kode": "NGAJI_ASHAR",
+        "kategori": "NGAJI",
+        "nama": "Bimbingan Tahsin & Pegon Makna Gandul",
+        "waktu": "16:00 - 17:00",
+        "lokasi": "Ruang Halaqah Sifir Awal",
+        "pengawas": "Ustadzah Fatimah, M.Pd.",
+        "wajib_santri": "Santri Tingkat Persiapan (Sifir)",
+        "status_hari_ini": "BERLANGSUNG"
       }
     ],
     "presensiHariIni": [
@@ -55,9 +114,12 @@
         "kelas_madin": "Sifir Awal A PA",
         "kelompok_belajar": "Kelompok Sifir Awal (Tahsin & Pegon)",
         "kamar_pondok": "Komplek Al-Fattah / Kamar A.01",
-        "status": "HADIR",
+        "status_madin": "HADIR",
+        "status_sholat": "HADIR",
+        "status_ngaji": "HADIR",
+        "materi_ngaji": "Kitab Safinatun Najah hal. 14 (Syarat Sah Wudhu)",
         "waktu_catat": "16:02 WIB",
-        "keterangan": "Hadir tepat waktu"
+        "keterangan": "Hadir tepat waktu di saf terdepan"
       },
       {
         "id": "pres-02",
@@ -68,9 +130,12 @@
         "kelas_madin": "Sifir Awal B PI",
         "kelompok_belajar": "Kelompok Sifir Awal (Tahsin & Pegon)",
         "kamar_pondok": "Komplek Khadijah / Kamar D.01",
-        "status": "HADIR",
+        "status_madin": "HADIR",
+        "status_sholat": "HADIR",
+        "status_ngaji": "HADIR",
+        "materi_ngaji": "Tahsin Al-Qur'an Juz 30 (Surah An-Naba)",
         "waktu_catat": "16:05 WIB",
-        "keterangan": "Hadir tepat waktu"
+        "keterangan": "Hadir tepat waktu di musholla putri"
       },
       {
         "id": "pres-03",
@@ -81,9 +146,12 @@
         "kelas_madin": "1 Wustho PA",
         "kelompok_belajar": "Halaqah Kitab Fathul Qorib",
         "kamar_pondok": "Komplek Al-Fattah / Kamar A.01",
-        "status": "IZIN",
+        "status_madin": "IZIN",
+        "status_sholat": "IZIN",
+        "status_ngaji": "IZIN",
+        "materi_ngaji": "-",
         "waktu_catat": "08:15 WIB",
-        "keterangan": "Izin pulang - Surat No. SIP/PPQ/2026/088"
+        "keterangan": "Izin pulang resmi - Surat No. SIP/PPQ/2026/088"
       },
       {
         "id": "pres-04",
@@ -94,7 +162,10 @@
         "kelas_madin": "Sifir Tsani PI",
         "kelompok_belajar": "Kelompok Sifir Tsani (I'dadiyah)",
         "kamar_pondok": "Komplek Khadijah / Kamar D.02",
-        "status": "SAKIT",
+        "status_madin": "SAKIT",
+        "status_sholat": "SAKIT",
+        "status_ngaji": "SAKIT",
+        "materi_ngaji": "-",
         "waktu_catat": "15:40 WIB",
         "keterangan": "Istirahat di Poskestren (demam)"
       },
@@ -107,9 +178,12 @@
         "kelas_madin": "2 Ula PA",
         "kelompok_belajar": "Halaqah Kitab Safinatun Najah",
         "kamar_pondok": "Komplek Al-Ghazali / Kamar B.01",
-        "status": "IZIN",
+        "status_madin": "IZIN",
+        "status_sholat": "IZIN",
+        "status_ngaji": "IZIN",
+        "materi_ngaji": "-",
         "waktu_catat": "09:00 WIB",
-        "keterangan": "Izin periksa dokter rujukan"
+        "keterangan": "Izin periksa ke dokter RS Semen Gresik"
       },
       {
         "id": "pres-06",
@@ -120,7 +194,10 @@
         "kelas_madin": "1 Ula B PI",
         "kelompok_belajar": "Halaqah Kitab Safinatun Najah",
         "kamar_pondok": "Komplek Khadijah / Kamar D.01",
-        "status": "HADIR",
+        "status_madin": "HADIR",
+        "status_sholat": "HADIR",
+        "status_ngaji": "HADIR",
+        "materi_ngaji": "Kitab Mabadi Fiqhiyah Juz 1 hal. 8",
         "waktu_catat": "16:01 WIB",
         "keterangan": "Hadir tepat waktu"
       },
@@ -133,7 +210,10 @@
         "kelas_madin": "Sifir Tsani PA",
         "kelompok_belajar": "Kelompok Sifir Tsani (I'dadiyah)",
         "kamar_pondok": "Komplek Al-Ghazali / Kamar B.02",
-        "status": "ALPHA",
+        "status_madin": "ALPHA",
+        "status_sholat": "ALPHA",
+        "status_ngaji": "ALPHA",
+        "materi_ngaji": "-",
         "waktu_catat": "-",
         "keterangan": "Tidak ada keterangan / belum hadir"
       }

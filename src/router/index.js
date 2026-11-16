@@ -216,10 +216,26 @@ const routes = [
             meta: { title: 'Dashboard Presensi', requiresAuth: true, module: 'ABSENSI' },
           },
           {
+            path: 'madin',
+            name: 'absensi-madin',
+            component: () => import('@/views/modules/absensi/AbsenMadinView.vue'),
+            meta: { title: 'Absen Madrasah Diniyah', requiresAuth: true, module: 'ABSENSI' },
+          },
+          {
+            path: 'sholat',
+            name: 'absensi-sholat',
+            component: () => import('@/views/modules/absensi/AbsenSholatView.vue'),
+            meta: { title: 'Absen Sholat Berjamaah', requiresAuth: true, module: 'ABSENSI' },
+          },
+          {
+            path: 'ngaji',
+            name: 'absensi-ngaji',
+            component: () => import('@/views/modules/absensi/AbsenNgajiView.vue'),
+            meta: { title: 'Absen Pengajian Kitab & Tahfidz', requiresAuth: true, module: 'ABSENSI' },
+          },
+          {
             path: 'harian',
-            name: 'absensi-harian',
-            component: () => import('@/views/modules/absensi/PresensiHarianView.vue'),
-            meta: { title: 'Presensi Harian Santri', requiresAuth: true, module: 'ABSENSI' },
+            redirect: '/modules/absensi/madin',
           },
           {
             path: 'perizinan',

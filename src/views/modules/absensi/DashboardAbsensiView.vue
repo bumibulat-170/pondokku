@@ -22,6 +22,8 @@ import {
   MapPin,
   User,
   ShieldAlert,
+  GraduationCap,
+  BookOpen,
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -37,6 +39,9 @@ const summary = ref({
   attendanceRate: 97,
   pendingIzin: 1,
   activeIzin: 3,
+  madinStats: { hadir: 338, sakit: 3, izin: 3, alpha: 1, rate: 98 },
+  sholatStats: { hadir: 332, sakit: 4, izin: 4, alpha: 5, rate: 96 },
+  ngajiStats: { hadir: 335, sakit: 3, izin: 4, alpha: 3, rate: 97 },
   kegiatanHariIni: [],
 })
 
@@ -127,11 +132,14 @@ const getStatusBadgeVariant = (status) => {
   }
 }
 
-const navigateToPresensi = (kegiatanId) => {
-  router.push({
-    path: '/modules/absensi/harian',
-    query: kegiatanId ? { kegiatan: kegiatanId } : {},
-  })
+const navigateToPresensi = (kegiatan) => {
+  if (kegiatan?.kategori === 'SHOLAT') {
+    router.push('/modules/absensi/sholat')
+  } else if (kegiatan?.kategori === 'NGAJI') {
+    router.push('/modules/absensi/ngaji')
+  } else {
+    router.push('/modules/absensi/madin')
+  }
 }
 
 onMounted(() => {
@@ -151,138 +159,201 @@ onMounted(() => {
           </span>
         </h1>
         <p class="text-xs sm:text-sm text-base-content/70 mt-0.5">
-          Pusat pemantauan presensi sholat, madrasah diniyah, halaqah, dan perizinan santri.
+          Monitoring 3 presensi utama santri: <strong>Absen Madin</strong>, <strong>Absen Sholat</strong>, dan <strong>Absen Ngaji</strong>.
         </p>
       </div>
 
-      <!-- Quick Actions -->
-      <div class="flex items-center flex-wrap gap-2.5">
+      <!-- Quick Actions for 3 Absensi Types -->
+      <div class="flex items-center flex-wrap gap-2">
         <BaseButton
           variant="outline"
           size="sm"
           class="gap-1.5"
-          @click="router.push('/modules/absensi/perizinan')"
+          @click="router.push('/modules/absensi/madin')"
         >
-          <FileCheck2 class="w-4 h-4" />
-          <span>Surat Izin Santri</span>
-          <span v-if="summary.pendingIzin > 0" class="badge badge-warning badge-xs">
-            {{ summary.pendingIzin }}
-          </span>
+          <GraduationCap class="w-4 h-4 text-primary" />
+          <span>Absen Madin</span>
+        </BaseButton>
+
+        <BaseButton
+          variant="outline"
+          size="sm"
+          class="gap-1.5"
+          @click="router.push('/modules/absensi/sholat')"
+        >
+          <Clock class="w-4 h-4 text-accent" />
+          <span>Absen Sholat</span>
+        </BaseButton>
+
+        <BaseButton
+          variant="outline"
+          size="sm"
+          class="gap-1.5"
+          @click="router.push('/modules/absensi/ngaji')"
+        >
+          <BookOpen class="w-4 h-4 text-secondary" />
+          <span>Absen Ngaji</span>
         </BaseButton>
 
         <BaseButton
           variant="primary"
           size="sm"
           class="gap-1.5"
-          @click="navigateToPresensi()"
+          @click="router.push('/modules/absensi/perizinan')"
         >
-          <CalendarCheck class="w-4 h-4" />
-          <span>Catat Presensi Harian</span>
+          <FileCheck2 class="w-4 h-4" />
+          <span>Surat Izin</span>
+          <span v-if="summary.pendingIzin > 0" class="badge badge-warning badge-xs">
+            {{ summary.pendingIzin }}
+          </span>
         </BaseButton>
       </div>
     </div>
 
-    <!-- Stat Metric Cards (5 Cards) -->
-    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
-      <!-- Tingkat Kehadiran -->
-      <BaseCard class="p-4 border border-base-200">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-medium text-base-content/70">Persentase Hadir</span>
-          <div class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600">
-            <CalendarCheck class="w-4 h-4" />
+    <!-- 3 Utama Absensi Cards (Madin, Sholat, Ngaji) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- 1. Absen Madin Card -->
+      <BaseCard class="p-4 border-2 border-primary/20 hover:border-primary/50 transition-all bg-base-100">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
+              <GraduationCap class="w-5 h-5" />
+            </div>
+            <div>
+              <h3 class="font-bold text-sm text-base-content">Absen Madin</h3>
+              <p class="text-[11px] text-base-content/60">Madrasah Diniyah Santri</p>
+            </div>
+          </div>
+          <span class="badge badge-primary badge-sm font-bold">
+            {{ summary.madinStats?.rate || 98 }}% Hadir
+          </span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 text-center text-xs py-2 bg-base-200/50 rounded-xl mb-3 font-mono">
+          <div>
+            <div class="text-[10px] text-emerald-600 font-bold">Hadir</div>
+            <div class="font-black text-sm text-base-content">{{ summary.madinStats?.hadir || 338 }}</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-sky-600 font-bold">Sakit</div>
+            <div class="font-black text-sm text-base-content">{{ summary.madinStats?.sakit || 3 }}</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-amber-600 font-bold">Izin</div>
+            <div class="font-black text-sm text-base-content">{{ summary.madinStats?.izin || 3 }}</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-rose-600 font-bold">Alpha</div>
+            <div class="font-black text-sm text-base-content">{{ summary.madinStats?.alpha || 1 }}</div>
           </div>
         </div>
-        <div class="flex items-baseline gap-2">
-          <span class="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-            {{ summary.attendanceRate }}%
-          </span>
-          <span class="text-[11px] font-medium text-emerald-600">Sangat Baik</span>
-        </div>
-        <p class="text-[11px] text-base-content/60 mt-1">
-          Rata-rata 345 santri
-        </p>
+        <BaseButton
+          variant="primary"
+          size="sm"
+          block
+          class="gap-1.5 text-xs"
+          @click="router.push('/modules/absensi/madin')"
+        >
+          <GraduationCap class="w-4 h-4" />
+          <span>Buka Absen Madin</span>
+        </BaseButton>
       </BaseCard>
 
-      <!-- Hadir Hari Ini -->
-      <BaseCard class="p-4 border border-base-200">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-medium text-base-content/70">Hadir Hari Ini</span>
-          <div class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600">
-            <CheckCircle2 class="w-4 h-4" />
+      <!-- 2. Absen Sholat Card -->
+      <BaseCard class="p-4 border-2 border-accent/20 hover:border-accent/50 transition-all bg-base-100">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-xl bg-accent/10 text-accent flex items-center justify-center font-bold">
+              <Clock class="w-5 h-5" />
+            </div>
+            <div>
+              <h3 class="font-bold text-sm text-base-content">Absen Sholat</h3>
+              <p class="text-[11px] text-base-content/60">Sholat Berjamaah 5 Waktu</p>
+            </div>
+          </div>
+          <span class="badge badge-accent badge-sm font-bold">
+            {{ summary.sholatStats?.rate || 96 }}% Hadir
+          </span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 text-center text-xs py-2 bg-base-200/50 rounded-xl mb-3 font-mono">
+          <div>
+            <div class="text-[10px] text-emerald-600 font-bold">Saf</div>
+            <div class="font-black text-sm text-base-content">{{ summary.sholatStats?.hadir || 332 }}</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-sky-600 font-bold">Sakit</div>
+            <div class="font-black text-sm text-base-content">{{ summary.sholatStats?.sakit || 4 }}</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-amber-600 font-bold">Izin</div>
+            <div class="font-black text-sm text-base-content">{{ summary.sholatStats?.izin || 4 }}</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-rose-600 font-bold">Masbuq</div>
+            <div class="font-black text-sm text-base-content">{{ summary.sholatStats?.alpha || 5 }}</div>
           </div>
         </div>
-        <div class="flex items-baseline gap-2">
-          <span class="text-2xl font-black text-base-content">
-            {{ summary.hadirCount }}
-          </span>
-          <span class="text-xs text-base-content/60">Santri</span>
-        </div>
-        <p class="text-[11px] text-base-content/60 mt-1">
-          Mengikuti kegiatan aktif
-        </p>
+        <BaseButton
+          variant="outline"
+          size="sm"
+          block
+          class="gap-1.5 text-xs text-accent border-accent hover:bg-accent hover:text-white"
+          @click="router.push('/modules/absensi/sholat')"
+        >
+          <Clock class="w-4 h-4" />
+          <span>Buka Absen Sholat</span>
+        </BaseButton>
       </BaseCard>
 
-      <!-- Sakit -->
-      <BaseCard class="p-4 border border-base-200">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-medium text-base-content/70">Sakit / Poskestren</span>
-          <div class="w-7 h-7 rounded-lg bg-sky-50 dark:bg-sky-950/40 flex items-center justify-center text-sky-600">
-            <AlertCircle class="w-4 h-4" />
+      <!-- 3. Absen Ngaji Card -->
+      <BaseCard class="p-4 border-2 border-secondary/20 hover:border-secondary/50 transition-all bg-base-100">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center font-bold">
+              <BookOpen class="w-5 h-5" />
+            </div>
+            <div>
+              <h3 class="font-bold text-sm text-base-content">Absen Ngaji</h3>
+              <p class="text-[11px] text-base-content/60">Kitab Kuning & Tahfidz</p>
+            </div>
+          </div>
+          <span class="badge badge-secondary badge-sm font-bold">
+            {{ summary.ngajiStats?.rate || 97 }}% Hadir
+          </span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 text-center text-xs py-2 bg-base-200/50 rounded-xl mb-3 font-mono">
+          <div>
+            <div class="text-[10px] text-emerald-600 font-bold">Halaqah</div>
+            <div class="font-black text-sm text-base-content">{{ summary.ngajiStats?.hadir || 335 }}</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-sky-600 font-bold">Sakit</div>
+            <div class="font-black text-sm text-base-content">{{ summary.ngajiStats?.sakit || 3 }}</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-amber-600 font-bold">Izin</div>
+            <div class="font-black text-sm text-base-content">{{ summary.ngajiStats?.izin || 4 }}</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-rose-600 font-bold">Alpha</div>
+            <div class="font-black text-sm text-base-content">{{ summary.ngajiStats?.alpha || 3 }}</div>
           </div>
         </div>
-        <div class="flex items-baseline gap-2">
-          <span class="text-2xl font-black text-sky-600 dark:text-sky-400">
-            {{ summary.sakitCount }}
-          </span>
-          <span class="text-xs text-base-content/60">Santri</span>
-        </div>
-        <p class="text-[11px] text-base-content/60 mt-1">
-          Dalam rawatan asrama
-        </p>
-      </BaseCard>
-
-      <!-- Izin Pulang -->
-      <BaseCard class="p-4 border border-base-200">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-medium text-base-content/70">Izin Resmi</span>
-          <div class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/40 flex items-center justify-center text-amber-600">
-            <FileCheck2 class="w-4 h-4" />
-          </div>
-        </div>
-        <div class="flex items-baseline gap-2">
-          <span class="text-2xl font-black text-amber-600 dark:text-amber-400">
-            {{ summary.izinCount }}
-          </span>
-          <span class="text-xs text-base-content/60">Santri</span>
-        </div>
-        <p class="text-[11px] text-base-content/60 mt-1">
-          Surat izin terbit
-        </p>
-      </BaseCard>
-
-      <!-- Alpha / Belum Tercatat -->
-      <BaseCard class="p-4 border border-base-200 col-span-2 lg:col-span-1">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-medium text-base-content/70">Alpha / Ghoib</span>
-          <div class="w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/40 flex items-center justify-center text-rose-600">
-            <XCircle class="w-4 h-4" />
-          </div>
-        </div>
-        <div class="flex items-baseline gap-2">
-          <span class="text-2xl font-black text-rose-600 dark:text-rose-400">
-            {{ summary.alphaCount }}
-          </span>
-          <span class="text-xs text-base-content/60">Santri</span>
-        </div>
-        <p class="text-[11px] text-rose-600 font-medium mt-1">
-          Perlu konfirmasi musyriq
-        </p>
+        <BaseButton
+          variant="outline"
+          size="sm"
+          block
+          class="gap-1.5 text-xs text-secondary border-secondary hover:bg-secondary hover:text-white"
+          @click="router.push('/modules/absensi/ngaji')"
+        >
+          <BookOpen class="w-4 h-4" />
+          <span>Buka Absen Ngaji</span>
+        </BaseButton>
       </BaseCard>
     </div>
 
     <!-- 2 Column Layout -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-      <!-- Left Column: Jadwal Kegiatan & Daftar Ketidakhadiran (2 Cols) -->
+      <!-- Left Column: Jadwal Kegiatan & Ketidakhadiran (2 Cols) -->
       <div class="lg:col-span-2 space-y-5">
         <!-- Jadwal Kegiatan Presensi Wajib Hari Ini -->
         <BaseCard class="p-5 border border-base-200">
@@ -293,7 +364,7 @@ onMounted(() => {
                 <span>Jadwal Kegiatan & Presensi Wajib Hari Ini</span>
               </h2>
               <p class="text-xs text-base-content/65 mt-0.5">
-                4 Sesi kegiatan harian terpadu Pondok Pesantren Qomaruddin
+                Sesi Madin, Sholat Berjamaah, dan Halaqah Ngaji terintegrasi
               </p>
             </div>
             <BaseButton
@@ -317,6 +388,18 @@ onMounted(() => {
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-bold text-sm text-base-content">
                     {{ kegiatan.nama }}
+                  </span>
+                  <span
+                    class="badge badge-xs font-bold"
+                    :class="
+                      kegiatan.kategori === 'MADIN'
+                        ? 'badge-primary text-white'
+                        : kegiatan.kategori === 'SHOLAT'
+                          ? 'badge-accent text-white'
+                          : 'badge-secondary text-white'
+                    "
+                  >
+                    {{ kegiatan.kategori || 'UMUM' }}
                   </span>
                   <BaseBadge
                     :variant="getKegiatanBadgeVariant(kegiatan.status_hari_ini)"
@@ -346,10 +429,10 @@ onMounted(() => {
                   :variant="kegiatan.status_hari_ini === 'BERLANGSUNG' ? 'primary' : 'outline'"
                   size="sm"
                   class="gap-1 text-xs"
-                  @click="navigateToPresensi(kegiatan.id)"
+                  @click="navigateToPresensi(kegiatan)"
                 >
                   <CalendarCheck class="w-3.5 h-3.5" />
-                  <span>{{ kegiatan.status_hari_ini === 'SELESAI' ? 'Lihat Rekap' : 'Buka Presensi' }}</span>
+                  <span>{{ kegiatan.status_hari_ini === 'SELESAI' ? 'Lihat Absen' : 'Catat Absen' }}</span>
                 </BaseButton>
               </div>
             </div>
@@ -372,7 +455,7 @@ onMounted(() => {
               variant="ghost"
               size="xs"
               class="gap-1 text-primary"
-              @click="router.push('/modules/absensi/harian')"
+              @click="router.push('/modules/absensi/madin')"
             >
               <span>Semua Data</span>
               <ChevronRight class="w-3.5 h-3.5" />
@@ -460,28 +543,28 @@ onMounted(() => {
           </div>
         </BaseCard>
 
-        <!-- Standar Kedisiplinan & Aturan -->
+        <!-- Standar Kedisiplinan 3 Absen -->
         <BaseCard class="p-5 border border-base-200 bg-gradient-to-br from-base-100 to-base-200/50">
           <div class="flex items-center gap-2 text-primary font-bold text-sm mb-2">
             <Bell class="w-4 h-4" />
-            <span>Pedoman Presensi Pesantren</span>
+            <span>Pedoman 3 Absensi Pesantren</span>
           </div>
           <ul class="space-y-2 text-xs text-base-content/75">
             <li class="flex items-start gap-1.5">
               <span class="text-primary font-bold">•</span>
-              <span>Presensi harian dibuka 30 menit sebelum sesi dimulai.</span>
+              <span><strong>Absen Madin:</strong> Dicatat oleh asatidz per kelas madin sebelum materi dimulai.</span>
             </li>
             <li class="flex items-start gap-1.5">
-              <span class="text-primary font-bold">•</span>
-              <span>Toleransi keterlambatan maksimal 15 menit dari jadwal adzan/masuk.</span>
+              <span class="text-accent font-bold">•</span>
+              <span><strong>Absen Sholat:</strong> Dicatat saat sholat berjamaah di masjid dan apel malam santri.</span>
             </li>
             <li class="flex items-start gap-1.5">
-              <span class="text-primary font-bold">•</span>
-              <span>Santri yang tidak hadir 3x berturut-turut otomatis memicu notifikasi peringatan.</span>
+              <span class="text-secondary font-bold">•</span>
+              <span><strong>Absen Ngaji:</strong> Dicatat oleh musyrif halaqah kajian kitab kuning & tahfidz.</span>
             </li>
             <li class="flex items-start gap-1.5">
-              <span class="text-primary font-bold">•</span>
-              <span>Surat izin keluar pondok wajib divalidasi bagian keamanan.</span>
+              <span class="text-rose-500 font-bold">•</span>
+              <span>Santri alpha di salah satu sesi memicu akumulasi poin peringatan kedisiplinan.</span>
             </li>
           </ul>
 

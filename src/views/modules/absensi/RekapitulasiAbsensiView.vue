@@ -28,6 +28,7 @@ const recapList = ref([])
 
 // Filters
 const selectedPeriode = ref('Bulan Ini (November 2026)')
+const selectedKategori = ref('SEMUA')
 const selectedKelas = ref('SEMUA')
 const searchQuery = ref('')
 
@@ -230,6 +231,42 @@ onMounted(() => {
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <!-- 3 Absen Category Tabs -->
+          <div class="join border border-base-200 rounded-xl bg-base-100 p-0.5">
+            <button
+              type="button"
+              class="join-item btn btn-xs border-0"
+              :class="selectedKategori === 'SEMUA' ? 'btn-primary text-white' : 'btn-ghost text-base-content/70'"
+              @click="selectedKategori = 'SEMUA'"
+            >
+              Semua Absen
+            </button>
+            <button
+              type="button"
+              class="join-item btn btn-xs border-0"
+              :class="selectedKategori === 'MADIN' ? 'btn-primary text-white' : 'btn-ghost text-base-content/70'"
+              @click="selectedKategori = 'MADIN'"
+            >
+              Absen Madin
+            </button>
+            <button
+              type="button"
+              class="join-item btn btn-xs border-0"
+              :class="selectedKategori === 'SHOLAT' ? 'btn-primary text-white' : 'btn-ghost text-base-content/70'"
+              @click="selectedKategori = 'SHOLAT'"
+            >
+              Absen Sholat
+            </button>
+            <button
+              type="button"
+              class="join-item btn btn-xs border-0"
+              :class="selectedKategori === 'NGAJI' ? 'btn-primary text-white' : 'btn-ghost text-base-content/70'"
+              @click="selectedKategori = 'NGAJI'"
+            >
+              Absen Ngaji
+            </button>
+          </div>
+
           <!-- Periode Selector -->
           <select
             v-model="selectedPeriode"

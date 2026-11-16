@@ -215,10 +215,24 @@
         "children": []
       },
       {
-        "id": "ab-harian",
-        "title": "Presensi Harian",
-        "icon": "CheckCircle2",
-        "path": "/modules/absensi/harian",
+        "id": "ab-madin",
+        "title": "Absen Madin",
+        "icon": "GraduationCap",
+        "path": "/modules/absensi/madin",
+        "children": []
+      },
+      {
+        "id": "ab-sholat",
+        "title": "Absen Sholat",
+        "icon": "Clock",
+        "path": "/modules/absensi/sholat",
+        "children": []
+      },
+      {
+        "id": "ab-ngaji",
+        "title": "Absen Ngaji",
+        "icon": "BookOpen",
+        "path": "/modules/absensi/ngaji",
         "children": []
       },
       {

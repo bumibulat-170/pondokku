@@ -36,16 +36,8 @@ const config = ref({
 
 const jadwalKegiatan = ref([
   {
-    id: 'kg-01',
-    nama: 'Sholat Shubuh Berjamaah',
-    waktu_mulai: '04:30',
-    waktu_selesai: '05:15',
-    lokasi: "Masjid Jami' PP. Qomaruddin",
-    pengawas: 'Ustadz Zainal Abidin, S.Ag.',
-    wajib_untuk: 'Santri Mukim (PA & PI)',
-  },
-  {
-    id: 'kg-02',
+    id: 'md-01',
+    kategori: 'MADIN',
     nama: 'Madrasah Diniyah Sore',
     waktu_mulai: '16:00',
     waktu_selesai: '17:30',
@@ -54,22 +46,64 @@ const jadwalKegiatan = ref([
     wajib_untuk: 'Seluruh Santri',
   },
   {
-    id: 'kg-03',
-    nama: 'Halaqah Kitab Kuning / Tahfidz',
-    waktu_mulai: '18:30',
-    waktu_selesai: '19:45',
-    lokasi: 'Serambi Masjid & Gedung Tahfidz',
-    pengawas: 'Musyrif Halaqah',
-    wajib_untuk: 'Seluruh Santri',
+    id: 'md-02',
+    kategori: 'MADIN',
+    nama: 'Madrasah Diniyah Pagi / Wustho',
+    waktu_mulai: '07:30',
+    waktu_selesai: '09:00',
+    lokasi: 'Gedung Diniyah Kampus Utama',
+    pengawas: 'Ustadz H. Ridwan',
+    wajib_untuk: 'Santri Wustho & Ulya',
   },
   {
-    id: 'kg-04',
-    nama: 'Sholat Isya & Absen Asrama Malam',
-    waktu_mulai: '20:30',
-    waktu_selesai: '21:30',
-    lokasi: 'Komplek Asrama Santri',
+    id: 'sh-01',
+    kategori: 'SHOLAT',
+    nama: 'Sholat Shubuh Berjamaah',
+    waktu_mulai: '04:30',
+    waktu_selesai: '05:15',
+    lokasi: "Masjid Jami' PP. Qomaruddin",
+    pengawas: 'Ustadz Zainal Abidin, S.Ag.',
+    wajib_untuk: 'Santri Mukim (PA & PI)',
+  },
+  {
+    id: 'sh-02',
+    kategori: 'SHOLAT',
+    nama: 'Sholat Ashar Berjamaah',
+    waktu_mulai: '15:15',
+    waktu_selesai: '15:45',
+    lokasi: "Masjid Jami' PP. Qomaruddin",
+    pengawas: 'Musyrif Keamanan Asrama',
+    wajib_untuk: 'Santri Mukim',
+  },
+  {
+    id: 'sh-03',
+    kategori: 'SHOLAT',
+    nama: 'Sholat Maghrib & Isya Berjamaah',
+    waktu_mulai: '17:45',
+    waktu_selesai: '20:00',
+    lokasi: "Masjid Jami' & Komplek Asrama",
     pengawas: 'Pengurus Keamanan Asrama',
     wajib_untuk: 'Santri Mukim',
+  },
+  {
+    id: 'ng-01',
+    kategori: 'NGAJI',
+    nama: 'Ngaji Kitab Kuning Ba\'da Maghrib',
+    waktu_mulai: '18:30',
+    waktu_selesai: '19:45',
+    lokasi: 'Serambi Masjid & Aula',
+    pengawas: 'Musyrif Halaqah Kitab',
+    wajib_untuk: 'Seluruh Kelompok Halaqah',
+  },
+  {
+    id: 'ng-02',
+    kategori: 'NGAJI',
+    nama: 'Ngaji Tahfidz & Sorogan Ba\'da Shubuh',
+    waktu_mulai: '05:30',
+    waktu_selesai: '06:30',
+    lokasi: 'Gedung Tahfidz & Serambi Masjid',
+    pengawas: 'Ustadz Hasan Basri, Lc.',
+    wajib_untuk: 'Santri Tahfidz & I\'dadiyah',
   },
 ])
 
@@ -180,9 +214,23 @@ onMounted(() => {
                   </span>
                   <span>{{ item.nama }}</span>
                 </div>
-                <span class="badge badge-sm badge-outline text-[11px] font-medium">
-                  {{ item.wajib_untuk }}
-                </span>
+                <div class="flex items-center gap-1.5">
+                  <span
+                    class="badge badge-xs font-bold"
+                    :class="
+                      item.kategori === 'MADIN'
+                        ? 'badge-primary text-white'
+                        : item.kategori === 'SHOLAT'
+                          ? 'badge-accent text-white'
+                          : 'badge-secondary text-white'
+                    "
+                  >
+                    {{ item.kategori }}
+                  </span>
+                  <span class="badge badge-sm badge-outline text-[11px] font-medium">
+                    {{ item.wajib_untuk }}
+                  </span>
+                </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
