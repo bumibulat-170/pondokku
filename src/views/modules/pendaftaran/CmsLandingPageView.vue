@@ -50,7 +50,6 @@ import {
   Bell,
   Sliders,
   Layers,
-  Globe,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -419,34 +418,6 @@ const openPublicLandingPage = () => {
         <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
           {{ currentTabInfo.desc }}
         </p>
-      </div>
-
-      <!-- Header Action Controls -->
-      <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-        <BaseButton
-          variant="outline"
-          size="sm"
-          class="rounded-full"
-          @click="openPublicLandingPage"
-        >
-          <template #icon-left>
-            <Globe class="w-3.5 h-3.5" />
-          </template>
-          Buka Web Publik
-        </BaseButton>
-
-        <BaseButton
-          variant="primary"
-          size="sm"
-          class="rounded-full shadow-sm"
-          :loading="isSaving"
-          @click="handleSaveAll"
-        >
-          <template #icon-left>
-            <Save class="w-3.5 h-3.5" />
-          </template>
-          Simpan Konten
-        </BaseButton>
       </div>
     </div>
 
