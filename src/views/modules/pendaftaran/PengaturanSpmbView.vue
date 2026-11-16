@@ -446,7 +446,7 @@ const saveNewTemplate = () => {
 }
 
 const isEditTemplateModalOpen = ref(false)
-const formEditTemplate = ref({ id: '', judul: '', format: 'PDF', size: '100 KB', deskripsi: '' })
+const formEditTemplate = ref({ id: '', judul: '', format: 'PDF', size: '100 KB', deskripsi: '', fileName: '' })
 
 const openEditTemplateModal = (item) => {
   formEditTemplate.value = { ...item }
@@ -462,6 +462,51 @@ const saveEditTemplate = () => {
     triggerSuccessNotice(`Dokumen template "${judul}" berhasil diperbarui.`)
   }
   isEditTemplateModalOpen.value = false
+}
+
+// File Upload Handler for Templates
+const templateFileInputRef = ref(null)
+const targetUploadTemplate = ref(null)
+
+const triggerDirectUpload = (tpl) => {
+  targetUploadTemplate.value = tpl
+  if (templateFileInputRef.value) {
+    templateFileInputRef.value.value = ''
+    templateFileInputRef.value.click()
+  }
+}
+
+const onDirectFileChange = (e) => {
+  const file = e.target.files?.[0]
+  if (!file) return
+  const sizeKb = Math.round(file.size / 1024)
+  const sizeStr = sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`
+  const ext = file.name.split('.').pop()?.toUpperCase() || 'PDF'
+
+  if (targetUploadTemplate.value) {
+    const idx = templateList.value.findIndex(t => t.id === targetUploadTemplate.value.id)
+    if (idx !== -1) {
+      templateList.value[idx].size = sizeStr
+      templateList.value[idx].format = ext
+      templateList.value[idx].fileName = file.name
+      triggerSuccessNotice(`Berkas "${file.name}" (${sizeStr}) berhasil diunggah untuk "${templateList.value[idx].judul}".`)
+    }
+    targetUploadTemplate.value = null
+  }
+}
+
+const onModalFileChange = (e, formRef) => {
+  const file = e.target.files?.[0]
+  if (!file) return
+  const sizeKb = Math.round(file.size / 1024)
+  const sizeStr = sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`
+  const ext = file.name.split('.').pop()?.toUpperCase() || 'PDF'
+  formRef.size = sizeStr
+  if (['PDF', 'DOCX', 'XLSX'].includes(ext)) {
+    formRef.format = ext
+  }
+  formRef.fileName = file.name
+  triggerSuccessNotice(`File "${file.name}" terpilih (${sizeStr}).`)
 }
 
 // ==================== 5. EDIT STATUS LOG ====================
@@ -1121,15 +1166,26 @@ const confirmDelete = () => {
             </div>
 
             <div class="flex items-center justify-between pt-2 border-t border-base-200">
-              <button
-                type="button"
-                class="btn btn-xs btn-outline btn-primary gap-1"
-                title="Unduh Template"
-                @click="triggerSuccessNotice(`Memulai pengunduhan ${tpl.judul}...`)"
-              >
-                <Download class="w-3.5 h-3.5" />
-                Unduh
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  class="btn btn-xs btn-outline btn-primary gap-1"
+                  title="Unduh Berkas Template"
+                  @click="triggerSuccessNotice(`Memulai pengunduhan ${tpl.judul}...`)"
+                >
+                  <Download class="w-3.5 h-3.5" />
+                  Unduh
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-xs btn-outline btn-accent gap-1"
+                  title="Upload / Ganti File Template"
+                  @click="triggerDirectUpload(tpl)"
+                >
+                  <Upload class="w-3.5 h-3.5" />
+                  Upload
+                </button>
+              </div>
 
               <div class="dropdown dropdown-end">
                 <button
@@ -1181,6 +1237,15 @@ const confirmDelete = () => {
             </div>
           </div>
         </div>
+
+        <!-- Hidden file input for direct card template upload -->
+        <input
+          ref="templateFileInputRef"
+          type="file"
+          accept=".pdf,.docx,.doc,.xlsx,.xls"
+          class="hidden"
+          @change="onDirectFileChange"
+        />
       </BaseCard>
     </div>
 
@@ -1798,6 +1863,17 @@ const confirmDelete = () => {
           required
         />
 
+        <div>
+          <label class="label py-1 text-xs font-semibold text-base-content/80">File Dokumen Template (Unggah Berkas)</label>
+          <input
+            type="file"
+            accept=".pdf,.docx,.doc,.xlsx,.xls"
+            class="file-input file-input-bordered file-input-sm w-full rounded-xl text-xs"
+            @change="(e) => onModalFileChange(e, formTemplate)"
+          />
+          <p class="text-[10px] text-base-content/50 mt-1">Mendukung file format PDF, DOCX, atau Excel (Maks. 5 MB).</p>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="label py-1 text-xs font-semibold text-base-content/80">Format File</label>
@@ -1856,6 +1932,17 @@ const confirmDelete = () => {
           placeholder="Judul dokumen"
           required
         />
+
+        <div>
+          <label class="label py-1 text-xs font-semibold text-base-content/80">File Dokumen Template (Unggah Berkas Baru)</label>
+          <input
+            type="file"
+            accept=".pdf,.docx,.doc,.xlsx,.xls"
+            class="file-input file-input-bordered file-input-sm w-full rounded-xl text-xs"
+            @change="(e) => onModalFileChange(e, formEditTemplate)"
+          />
+          <p class="text-[10px] text-base-content/50 mt-1">Mendukung file format PDF, DOCX, atau Excel (Maks. 5 MB).</p>
+        </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>

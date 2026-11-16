@@ -284,8 +284,8 @@ const confirmDelete = () => {
                       <span>Edit Periode</span>
                     </button>
                   </li>
-                  <li v-if="item.status !== 'AKTIF'" class="border-t border-base-200 my-1"></li>
-                  <li v-if="item.status !== 'AKTIF'">
+                  <li class="border-t border-base-200 my-1"></li>
+                  <li>
                     <button
                       type="button"
                       class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"

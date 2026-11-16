@@ -65,7 +65,6 @@ const showNotification = (msg) => {
 const columns = [
   { key: 'nama_kelompok', label: 'Nama Kamar / Gedung', class: 'font-bold whitespace-nowrap min-w-[170px]' },
   { key: 'tipe', label: 'Jenis Alokasi', class: 'whitespace-nowrap min-w-[110px]' },
-  { key: 'pembina', label: 'Musyrif / Pembina', class: 'whitespace-nowrap min-w-[150px]' },
   { key: 'terisi', label: 'Penghuni', class: 'whitespace-nowrap min-w-[100px]' },
   { key: 'status', label: 'Status Kuota', class: 'whitespace-nowrap min-w-[90px]' },
 ]

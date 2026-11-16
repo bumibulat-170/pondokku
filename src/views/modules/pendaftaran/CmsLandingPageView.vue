@@ -580,56 +580,6 @@ const openPublicLandingPage = () => {
         </div>
       </BaseCard>
 
-      <!-- Card Upload Foto Hero / Kampus Pesantren -->
-      <BaseCard title="Foto Utama Kampus Pesantren (Hero Showcase)">
-        <div class="space-y-4">
-          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-            <!-- Hero Photo Preview -->
-            <div class="w-full sm:w-60 h-36 rounded-2xl border-2 border-dashed border-base-300 bg-base-200/50 flex items-center justify-center overflow-hidden flex-shrink-0 relative group">
-              <img
-                v-if="form.identitas.hero_image_url"
-                :src="form.identitas.hero_image_url"
-                alt="Hero Photo Preview"
-                class="w-full h-full object-cover"
-              />
-              <div v-else class="text-center p-3 text-base-content/40">
-                <ImageIcon class="w-8 h-8 mx-auto mb-1 text-base-content/30" />
-                <span class="text-xs font-semibold block">Kartu Statistik Bawaan</span>
-              </div>
-            </div>
-
-            <!-- Hero Photo Controls -->
-            <div class="space-y-3 flex-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <label class="btn btn-sm btn-primary rounded-xl gap-2 cursor-pointer shadow-xs">
-                  <Upload class="w-4 h-4" />
-                  <span>Upload Foto Gedung / Santri</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    class="hidden"
-                    @change="handleHeroImageUpload"
-                  />
-                </label>
-
-                <button
-                  v-if="form.identitas.hero_image_url"
-                  type="button"
-                  class="btn btn-sm btn-ghost text-error hover:bg-error/10 rounded-xl gap-1"
-                  @click="removeHeroImage"
-                >
-                  <Trash2 class="w-4 h-4" />
-                  <span>Gunakan Kartu Statistik Standar</span>
-                </button>
-              </div>
-              <p class="text-xs text-base-content/60">
-                Jika diunggah, foto kampus/gerbang pondok akan tampil gagah di sebelah kanan judul utama dengan efek gradasi dan badge identitas.
-              </p>
-            </div>
-          </div>
-        </div>
-      </BaseCard>
-
       <!-- Identitas Lembaga & Teks Hero -->
       <BaseCard title="Teks Identitas Lembaga & Hero Banner">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -52,7 +52,6 @@ const columns = [
   { key: 'nama_lengkap', label: 'Nama Lengkap' },
   { key: 'kelas_rombel', label: 'Kelas / Rombel' },
   { key: 'status', label: 'Status' },
-  { key: 'waktu', label: 'Waktu Update', class: 'text-xs text-base-content/60' },
 ]
 
 // 12 Kelas Madin (exactly matching total_kelas: 12 and sum: 301 students)
