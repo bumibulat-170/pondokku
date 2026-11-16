@@ -30,6 +30,21 @@
         "PANITIA_PENDAFTARAN"
       ],
       "is_active": true
+    },
+    {
+      "id": "mod-03",
+      "code": "ABSENSI",
+      "name": "Modul Absensi",
+      "description": "Presensi harian santri, kehadiran kelas madin, kegiatan sholat berjamaah & halaqah kitab, perizinan pulang, dan rekapitulasi kehadiran.",
+      "icon": "CalendarCheck",
+      "route": "/modules/absensi/dashboard",
+      "badge": "Presensi & Disiplin",
+      "allowed_roles": [
+        "ADMIN_UTAMA",
+        "PENGURUS_ASRAMA",
+        "GURU_MADIN"
+      ],
+      "is_active": true
     }
   ]
 }

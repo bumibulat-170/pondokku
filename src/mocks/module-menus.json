@@ -205,6 +205,43 @@
         "path": "/modules/buku-induk/master/user",
         "children": []
       }
+    ],
+    "ABSENSI": [
+      {
+        "id": "ab-dashboard",
+        "title": "Dashboard",
+        "icon": "LayoutDashboard",
+        "path": "/modules/absensi/dashboard",
+        "children": []
+      },
+      {
+        "id": "ab-harian",
+        "title": "Presensi Harian",
+        "icon": "CheckCircle2",
+        "path": "/modules/absensi/harian",
+        "children": []
+      },
+      {
+        "id": "ab-perizinan",
+        "title": "Perizinan Santri",
+        "icon": "FileCheck2",
+        "path": "/modules/absensi/perizinan",
+        "children": []
+      },
+      {
+        "id": "ab-rekapitulasi",
+        "title": "Rekapitulasi",
+        "icon": "BarChart3",
+        "path": "/modules/absensi/rekapitulasi",
+        "children": []
+      },
+      {
+        "id": "ab-pengaturan",
+        "title": "Pengaturan Presensi",
+        "icon": "Settings",
+        "path": "/modules/absensi/pengaturan",
+        "children": []
+      }
     ]
   }
 }

@@ -8,6 +8,7 @@ import { BaseCard, BaseButton, BaseBadge } from '@/components/base'
 import {
   BookOpen,
   UserPlus,
+  CalendarCheck,
   Sparkles,
   ArrowRight,
   LogOut,
@@ -232,7 +233,7 @@ onMounted(() => {
             <!-- Badge in Header Slot -->
             <template #header-action>
               <BaseBadge
-                :variant="mod.code === 'BUKU_INDUK' ? 'primary' : 'secondary'"
+                :variant="mod.code === 'BUKU_INDUK' ? 'primary' : mod.code === 'ABSENSI' ? 'accent' : 'secondary'"
                 size="sm"
               >
                 {{ mod.badge }}
@@ -243,10 +244,17 @@ onMounted(() => {
             <div class="space-y-4 flex-1">
               <div
                 class="w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg"
-                :class="mod.code === 'BUKU_INDUK' ? 'bg-primary/10 text-primary' : 'bg-secondary/10 text-secondary'"
+                :class="
+                  mod.code === 'BUKU_INDUK'
+                    ? 'bg-primary/10 text-primary'
+                    : mod.code === 'ABSENSI'
+                    ? 'bg-accent/10 text-accent'
+                    : 'bg-secondary/10 text-secondary'
+                "
               >
                 <BookOpen v-if="mod.icon === 'BookOpen'" class="w-6 h-6" />
                 <UserPlus v-else-if="mod.icon === 'UserPlus'" class="w-6 h-6" />
+                <CalendarCheck v-else-if="mod.icon === 'CalendarCheck'" class="w-6 h-6" />
                 <Layers v-else class="w-6 h-6" />
               </div>
 

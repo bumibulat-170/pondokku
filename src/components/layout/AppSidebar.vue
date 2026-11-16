@@ -134,6 +134,7 @@ const activeModuleName = computed(() => {
   if (appStore.activeModule?.name) return appStore.activeModule.name
   if (route.meta.module === 'BUKU_INDUK') return 'Buku Induk'
   if (route.meta.module === 'PENDAFTARAN') return 'Pendaftaran'
+  if (route.meta.module === 'ABSENSI') return 'Absensi'
   return 'Sistem Pondok'
 })
 
@@ -203,11 +204,16 @@ const handleResize = () => {
 // Ensure active menus are loaded if direct URL visit occurs
 onMounted(async () => {
   window.addEventListener('resize', handleResize)
-  const currentModuleCode = route.meta.module || (route.path.includes('pendaftaran') ? 'PENDAFTARAN' : 'BUKU_INDUK')
+  const currentModuleCode = route.meta.module || (route.path.includes('absensi') ? 'ABSENSI' : route.path.includes('pendaftaran') ? 'PENDAFTARAN' : 'BUKU_INDUK')
   if (!appStore.activeModule || appStore.activeModule.code !== currentModuleCode) {
+    const moduleName = currentModuleCode === 'BUKU_INDUK'
+      ? 'Modul Buku Induk'
+      : currentModuleCode === 'ABSENSI'
+        ? 'Modul Absensi'
+        : 'Modul Pendaftaran'
     appStore.activeModule = {
       code: currentModuleCode,
-      name: currentModuleCode === 'BUKU_INDUK' ? 'Modul Buku Induk' : 'Modul Pendaftaran',
+      name: moduleName,
     }
   }
   await appStore.loadMenusForActiveModule()
@@ -229,9 +235,14 @@ watch(
   () => route.meta.module,
   async (newModule) => {
     if (newModule && appStore.activeModule?.code !== newModule) {
+      const moduleName = newModule === 'BUKU_INDUK'
+        ? 'Modul Buku Induk'
+        : newModule === 'ABSENSI'
+          ? 'Modul Absensi'
+          : 'Modul Pendaftaran'
       appStore.activeModule = {
         code: newModule,
-        name: newModule === 'BUKU_INDUK' ? 'Modul Buku Induk' : 'Modul Pendaftaran',
+        name: moduleName,
       }
       await appStore.loadMenusForActiveModule()
     }

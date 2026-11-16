@@ -1,0 +1,223 @@
+{
+  "status": "success",
+  "code": 200,
+  "message": "Data master absensi berhasil dimuat",
+  "data": {
+    "kegiatanWajib": [
+      {
+        "id": "kg-01",
+        "kode": "SHUBUM",
+        "nama": "Sholat Shubuh Berjamaah",
+        "waktu": "04:30 - 05:15",
+        "lokasi": "Masjid Jami' PP. Qomaruddin",
+        "pengawas": "Ustadz Zainal Abidin, S.Ag.",
+        "wajib_santri": "Santri Mukim (PA & PI)",
+        "status_hari_ini": "SELESAI"
+      },
+      {
+        "id": "kg-02",
+        "kode": "MADIN_SORE",
+        "nama": "Madrasah Diniyah Sore",
+        "waktu": "16:00 - 17:30",
+        "lokasi": "Gedung Madin Putra & Putri",
+        "pengawas": "Dewan Asatidz Madin",
+        "wajib_santri": "Seluruh Santri",
+        "status_hari_ini": "BERLANGSUNG"
+      },
+      {
+        "id": "kg-03",
+        "kode": "HALAQAH_MALAM",
+        "nama": "Halaqah Kitab Kuning / Tahfidz",
+        "waktu": "18:30 - 19:45",
+        "lokasi": "Serambi Masjid & Gedung Tahfidz",
+        "pengawas": "Musyrif Halaqah",
+        "wajib_santri": "Seluruh Santri",
+        "status_hari_ini": "MENUNGGU"
+      },
+      {
+        "id": "kg-04",
+        "kode": "APEL_MALAM",
+        "nama": "Sholat Isya & Absen Asrama Malam",
+        "waktu": "20:30 - 21:30",
+        "lokasi": "Komplek Asrama Santri",
+        "pengawas": "Pengurus Keamanan Asrama",
+        "wajib_santri": "Santri Mukim",
+        "status_hari_ini": "MENUNGGU"
+      }
+    ],
+    "presensiHariIni": [
+      {
+        "id": "pres-01",
+        "santri_id": "bi-1001",
+        "nomor_induk": "2026001",
+        "nama_lengkap": "Ahmad Fauzi Ridwan",
+        "jenis_kelamin": "L",
+        "kelas_madin": "Sifir Awal A PA",
+        "kelompok_belajar": "Kelompok Sifir Awal (Tahsin & Pegon)",
+        "kamar_pondok": "Komplek Al-Fattah / Kamar A.01",
+        "status": "HADIR",
+        "waktu_catat": "16:02 WIB",
+        "keterangan": "Hadir tepat waktu"
+      },
+      {
+        "id": "pres-02",
+        "santri_id": "bi-1002",
+        "nomor_induk": "2026002",
+        "nama_lengkap": "Siti Aisyah Wardani",
+        "jenis_kelamin": "P",
+        "kelas_madin": "Sifir Awal B PI",
+        "kelompok_belajar": "Kelompok Sifir Awal (Tahsin & Pegon)",
+        "kamar_pondok": "Komplek Khadijah / Kamar D.01",
+        "status": "HADIR",
+        "waktu_catat": "16:05 WIB",
+        "keterangan": "Hadir tepat waktu"
+      },
+      {
+        "id": "pres-03",
+        "santri_id": "bi-1003",
+        "nomor_induk": "2024089",
+        "nama_lengkap": "Dimas Aditya Nugroho",
+        "jenis_kelamin": "L",
+        "kelas_madin": "1 Wustho PA",
+        "kelompok_belajar": "Halaqah Kitab Fathul Qorib",
+        "kamar_pondok": "Komplek Al-Fattah / Kamar A.01",
+        "status": "IZIN",
+        "waktu_catat": "08:15 WIB",
+        "keterangan": "Izin pulang - Surat No. SIP/PPQ/2026/088"
+      },
+      {
+        "id": "pres-04",
+        "santri_id": "bi-1004",
+        "nomor_induk": "2026004",
+        "nama_lengkap": "Dewi Sartika Putri",
+        "jenis_kelamin": "P",
+        "kelas_madin": "Sifir Tsani PI",
+        "kelompok_belajar": "Kelompok Sifir Tsani (I'dadiyah)",
+        "kamar_pondok": "Komplek Khadijah / Kamar D.02",
+        "status": "SAKIT",
+        "waktu_catat": "15:40 WIB",
+        "keterangan": "Istirahat di Poskestren (demam)"
+      },
+      {
+        "id": "pres-05",
+        "santri_id": "bi-1005",
+        "nomor_induk": "2026005",
+        "nama_lengkap": "Muhammad Rizky Maulana",
+        "jenis_kelamin": "L",
+        "kelas_madin": "2 Ula PA",
+        "kelompok_belajar": "Halaqah Kitab Safinatun Najah",
+        "kamar_pondok": "Komplek Al-Ghazali / Kamar B.01",
+        "status": "IZIN",
+        "waktu_catat": "09:00 WIB",
+        "keterangan": "Izin periksa dokter rujukan"
+      },
+      {
+        "id": "pres-06",
+        "santri_id": "bi-1006",
+        "nomor_induk": "2026006",
+        "nama_lengkap": "Zahra Amelia Putri",
+        "jenis_kelamin": "P",
+        "kelas_madin": "1 Ula B PI",
+        "kelompok_belajar": "Halaqah Kitab Safinatun Najah",
+        "kamar_pondok": "Komplek Khadijah / Kamar D.01",
+        "status": "HADIR",
+        "waktu_catat": "16:01 WIB",
+        "keterangan": "Hadir tepat waktu"
+      },
+      {
+        "id": "pres-07",
+        "santri_id": "bi-1007",
+        "nomor_induk": "2026007",
+        "nama_lengkap": "Fauzan Azhim",
+        "jenis_kelamin": "L",
+        "kelas_madin": "Sifir Tsani PA",
+        "kelompok_belajar": "Kelompok Sifir Tsani (I'dadiyah)",
+        "kamar_pondok": "Komplek Al-Ghazali / Kamar B.02",
+        "status": "ALPHA",
+        "waktu_catat": "-",
+        "keterangan": "Tidak ada keterangan / belum hadir"
+      }
+    ],
+    "perizinanSantri": [
+      {
+        "id": "iz-001",
+        "nomor_surat": "SIP/PPQ/2026/088",
+        "santri_id": "bi-1003",
+        "nama_santri": "Dimas Aditya Nugroho",
+        "nomor_induk": "2024089",
+        "jenis_kelamin": "L",
+        "kelas_madin": "1 Wustho PA",
+        "kamar_pondok": "Komplek Al-Fattah / Kamar A.01",
+        "jenis_izin": "Izin Pulang Keluarga",
+        "tanggal_mulai": "2026-11-15",
+        "tanggal_kembali": "2026-11-18",
+        "alasan": "Pernikahan saudara kandung di Kediri",
+        "penjemput": "Bapak Joko Susilo (Ayah Kandung)",
+        "no_hp_wali": "081234567890",
+        "status": "DISETUJUI",
+        "keterangan": "Surat izin resmi disahkan Pengurus Keamanan Pesantren."
+      },
+      {
+        "id": "iz-002",
+        "nomor_surat": "SIP/PPQ/2026/089",
+        "santri_id": "bi-1005",
+        "nama_santri": "Muhammad Rizky Maulana",
+        "nomor_induk": "2026005",
+        "jenis_kelamin": "L",
+        "kelas_madin": "2 Ula PA",
+        "kamar_pondok": "Komplek Al-Ghazali / Kamar B.01",
+        "jenis_izin": "Izin Sakit / Berobat",
+        "tanggal_mulai": "2026-11-16",
+        "tanggal_kembali": "2026-11-19",
+        "alasan": "Pemeriksaan rawat jalan spesialis THT di RS Semen Gresik",
+        "penjemput": "Ibu Siti Aminah (Ibu Kandung)",
+        "no_hp_wali": "085678901234",
+        "status": "DISETUJUI",
+        "keterangan": "Surat rujukan dokter telah dilampirkan ke poskestren."
+      },
+      {
+        "id": "iz-003",
+        "nomor_surat": "SIP/PPQ/2026/090",
+        "santri_id": "bi-1006",
+        "nama_santri": "Zahra Amelia Putri",
+        "nomor_induk": "2026006",
+        "jenis_kelamin": "P",
+        "kelas_madin": "1 Ula B PI",
+        "kamar_pondok": "Komplek Khadijah / Kamar D.01",
+        "jenis_izin": "Izin Kepentingan Keluarga",
+        "tanggal_mulai": "2026-11-17",
+        "tanggal_kembali": "2026-11-20",
+        "alasan": "Keluarga tertimpa musibah darurat di Bojonegoro",
+        "penjemput": "Paman (Sdr. H. Rahmat)",
+        "no_hp_wali": "081345678912",
+        "status": "MENUNGGU",
+        "keterangan": "Menunggu konfirmasi pimpinan asrama putri."
+      },
+      {
+        "id": "iz-004",
+        "nomor_surat": "SIP/PPQ/2026/080",
+        "santri_id": "bi-1001",
+        "nama_santri": "Ahmad Fauzi Ridwan",
+        "nomor_induk": "2026001",
+        "jenis_kelamin": "L",
+        "kelas_madin": "Sifir Awal A PA",
+        "kamar_pondok": "Komplek Al-Fattah / Kamar A.01",
+        "jenis_izin": "Izin Pulang Sambang",
+        "tanggal_mulai": "2026-11-08",
+        "tanggal_kembali": "2026-11-10",
+        "alasan": "Acara syukuran keluarga",
+        "penjemput": "Bapak H. Ridwan",
+        "no_hp_wali": "081299887766",
+        "status": "KEMBALI",
+        "keterangan": "Kembali tepat waktu tanggal 10 Nov pukul 16:30 WIB."
+      }
+    ],
+    "pengaturanPresensi": {
+      "toleransi_terlambat_menit": 15,
+      "waktu_buka_presensi_menit": 30,
+      "sanksi_alpha_berturut": "Panggilan Wali Santri & Takzir Kebersihan Lingkungan",
+      "notifikasi_wali_santri": true,
+      "metode_presensi": "MANUAL_DAN_SCANNER"
+    }
+  }
+}

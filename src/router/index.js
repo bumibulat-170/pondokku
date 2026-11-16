@@ -205,6 +205,42 @@ const routes = [
           },
         ],
       },
+      {
+        path: 'absensi',
+        redirect: '/modules/absensi/dashboard',
+        children: [
+          {
+            path: 'dashboard',
+            name: 'absensi-dashboard',
+            component: () => import('@/views/modules/absensi/DashboardAbsensiView.vue'),
+            meta: { title: 'Dashboard Presensi', requiresAuth: true, module: 'ABSENSI' },
+          },
+          {
+            path: 'harian',
+            name: 'absensi-harian',
+            component: () => import('@/views/modules/absensi/PresensiHarianView.vue'),
+            meta: { title: 'Presensi Harian Santri', requiresAuth: true, module: 'ABSENSI' },
+          },
+          {
+            path: 'perizinan',
+            name: 'absensi-perizinan',
+            component: () => import('@/views/modules/absensi/PerizinanSantriView.vue'),
+            meta: { title: 'Perizinan Santri', requiresAuth: true, module: 'ABSENSI' },
+          },
+          {
+            path: 'rekapitulasi',
+            name: 'absensi-rekapitulasi',
+            component: () => import('@/views/modules/absensi/RekapitulasiAbsensiView.vue'),
+            meta: { title: 'Rekapitulasi Kehadiran', requiresAuth: true, module: 'ABSENSI' },
+          },
+          {
+            path: 'pengaturan',
+            name: 'absensi-pengaturan',
+            component: () => import('@/views/modules/absensi/PengaturanAbsensiView.vue'),
+            meta: { title: 'Pengaturan Presensi', requiresAuth: true, module: 'ABSENSI' },
+          },
+        ],
+      },
     ],
   },
   {
