@@ -121,7 +121,7 @@ const handleGoToDesignSystem = () => {
         <!-- Dropdown Menu Content -->
         <div
           tabindex="0"
-          class="dropdown-content menu p-0 shadow-2xl bg-base-100 rounded-2xl fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-16 sm:top-full mt-2 w-auto sm:w-96 max-w-[calc(100vw-1.5rem)] border border-base-300 z-50 overflow-hidden"
+          class="dropdown-content menu p-0 shadow-2xl bg-base-100 rounded-2xl -right-12 sm:right-0 w-[calc(100vw-2rem)] sm:w-96 border border-base-300 z-50 overflow-hidden mt-2"
         >
           <!-- Notification Header -->
           <div class="flex items-center justify-between px-4 py-3 bg-base-200/50 border-b border-base-300">
