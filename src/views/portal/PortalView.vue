@@ -130,7 +130,7 @@ onMounted(() => {
 
             <ul
               tabindex="0"
-              class="dropdown-content menu p-2 shadow-2xl bg-base-100 rounded-2xl w-60 border border-base-300 z-50 text-xs space-y-1 mt-2"
+              class="dropdown-content menu p-2 shadow-2xl bg-base-100 rounded-2xl w-60 max-w-[calc(100vw-2rem)] border border-base-300 z-50 text-xs space-y-1 mt-2"
             >
               <li class="menu-title px-3 py-2 border-b border-base-200 mb-1">
                 <div class="flex flex-col gap-0.5">

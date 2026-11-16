@@ -757,7 +757,7 @@ onUnmounted(() => {
             </label>
             <ul
               tabindex="0"
-              class="dropdown-content menu z-50 p-2 shadow-2xl bg-base-100 rounded-2xl w-64 border border-base-300 text-xs space-y-1 mt-2"
+              class="dropdown-content menu z-50 p-2 shadow-2xl bg-base-100 rounded-2xl w-64 max-w-[calc(100vw-2rem)] border border-base-300 text-xs space-y-1 mt-2"
             >
               <li class="menu-title px-2 py-1 text-[10px] text-base-content/50 uppercase font-bold">
                 Pilih Calon Santri Demo
@@ -808,7 +808,7 @@ onUnmounted(() => {
             <!-- Menu Content -->
             <ul
               tabindex="0"
-              class="dropdown-content menu p-2 shadow-2xl bg-base-100 rounded-2xl w-60 border border-base-300 z-50 text-xs space-y-1 mt-2"
+              class="dropdown-content menu p-2 shadow-2xl bg-base-100 rounded-2xl w-60 max-w-[calc(100vw-2rem)] border border-base-300 z-50 text-xs space-y-1 mt-2"
             >
               <li class="px-3 py-2 bg-base-200/50 rounded-xl mb-1">
                 <span class="font-bold text-xs text-base-content block">{{ currentApplicant.nama_lengkap }}</span>
