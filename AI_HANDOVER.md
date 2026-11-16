@@ -161,6 +161,26 @@ Proyek ini dikembangkan menggunakan git worktree terisolasi. Setiap perubahan ko
   - Dropdown Notifikasi pada layar HP menggunakan kelas `.notification-dropdown-box` yang diproteksi dengan CSS media query `@media (max-width: 639px)` (`position: fixed !important`, `left: 0.75rem`, `right: 0.75rem`, `max-width: 24rem`, `margin: 0 auto`, `inset-inline-end: auto !important`). Hal ini menjamin dropdown mengambang simetris dan presisi di tengah layar ponsel tanpa terpotong di tepi kiri (*zero overflow/cut-off*) dan mengatasi spesifisitas CSS bawaan DaisyUI `inset-inline-end: 0px`.
   - Dropdown Profil dilindungi dengan `max-w-[calc(100vw-2rem)]` agar pas di seluruh varian resolusi smartphone (iPhone SE, Galaxy, Redmi, dll).
 
+### 5. Modul Absensi & Kedisiplinan Santri (`src/views/modules/absensi/`)
+- **Rute Utama**: `/modules/absensi/...`
+- **Dashboard Presensi (`DashboardAbsensiView.vue`)**:
+  - 3 Kartu statistik performa kehadiran: Absen Madin (98%), Absen Sholat (96%), dan Absen Ngaji (97%).
+  - Jadwal sesi wajib harian dengan status langsung dan shortcut pencatatan cepat.
+- **3 Jenis Presensi Harian Utama**:
+  1. **Absen Madin (`AbsenMadinView.vue`)**: Presensi Madrasah Diniyah terintegrasi dengan filter kelas madin.
+  2. **Absen Sholat (`AbsenSholatView.vue`)**: Presensi sholat fardhu berjamaah 5 waktu di masjid & apel malam santri mukim.
+  3. **Absen Ngaji (`AbsenNgajiView.vue`)**: Presensi pengajian kitab kuning & tahfidz terintegrasi dengan kelompok belajar / halaqah.
+  - Dilengkapi *Top Tab Switcher 1-Klik* untuk berpindah antar absensi secara instan.
+- **Perizinan Santri & Keluar Masuk (`PerizinanSantriView.vue`)**:
+  - Formulir izin santri terhubung dengan data Buku Induk.
+  - Cetak Surat Izin Keluar Pondok (SIP) dengan kop resmi PP. Qomaruddin.
+  - Fitur konfirmasi kembali santri ke pondok.
+- **Rekapitulasi Kehadiran (`RekapitulasiAbsensiView.vue`)**:
+  - Akumulasi total pertemuan, H, S, I, A, persentase %, dan filter kategori (Madin, Sholat, Ngaji).
+  - Ekspor laporan presensi ke CSV / Excel.
+- **Pengaturan Presensi (`PengaturanAbsensiView.vue`)**:
+  - Konfigurasi jadwal kegiatan wajib, toleransi keterlambatan, dan integrasi WhatsApp wali santri.
+
 ---
 
 ## 6. DAFTAR RUTE & FILE KOMPONEN (ROUTE DIRECTORY)
@@ -175,29 +195,47 @@ Proyek ini dikembangkan menggunakan git worktree terisolasi. Setiap perubahan ko
 | `/login` | `LoginView.vue` | Login Petugas / Santri |
 | `/design-system` | `DesignSystemView.vue` | Showcase Base Components & Token |
 | `/modules/buku-induk/dashboard` | `DashboardView.vue` | Dashboard Buku Induk |
-| `/modules/buku-induk/santri` | `DataPokokListView.vue` | Data Pokok Santri Buku Induk |
+| `/modules/buku-induk/santri` | `DataPokokListView.vue` | Data Pokok Santri (VIP, Reguler, Biasa) |
 | `/modules/buku-induk/santri/:id` | `DetailSantriView.vue` | Lembar Rincian Santri Buku Induk |
 | `/modules/buku-induk/santri/tambah`| `FormSantriView.vue` | Tambah Santri Baru Buku Induk |
 | `/modules/buku-induk/mutasi` | `MutasiView.vue` | Kelola Mutasi Masuk/Keluar |
+| `/modules/buku-induk/master/user` | `MasterUserView.vue` | Master User Admin |
 | `/modules/buku-induk/master/guru` | `MasterGuruView.vue` | Master Data Guru/Ustadz |
 | `/modules/buku-induk/master/kamar`| `MasterKamarAsramaView.vue` | Master Kamar Asrama Santri |
-| `/modules/buku-induk/master/kelompok`| `MasterKelompokBelajarView.vue` | Master Kelas / Kelompok Belajar |
+| `/modules/buku-induk/master/kelas-madin`| `MasterKelasMadinView.vue` | Master Kelas Madin & Alokasi Santri |
+| `/modules/buku-induk/master/kelompok`| `MasterKelompokBelajarView.vue` | Master Kelompok Belajar / Halaqah Kitab |
 | `/modules/buku-induk/master/tahun-ajaran`| `MasterTahunAjaranView.vue` | Master Tahun Akademik |
+| `/modules/buku-induk/set-data/status`| `SetDataStatusView.vue` | Set Status Santri Aktif/Nonaktif |
+| `/modules/buku-induk/set-data/kelompok`| `SetDataKelompokView.vue` | Set Kelompok Kamar Santri |
 | `/modules/pendaftaran/dashboard`| `DashboardPendaftaranView.vue` | Dashboard PSB Admin |
 | `/modules/pendaftaran/verifikasi`| `VerifikasiPendaftarView.vue` | Verifikasi & Seleksi Berkas |
 | `/modules/pendaftaran/akun` | `AkunPendaftarView.vue` | Akun Calon Santri |
 | `/modules/pendaftaran/pengaturan`| `PengaturanSpmbView.vue` | Pengaturan Gelombang & Status |
 | `/modules/pendaftaran/cms` | `CmsLandingPageView.vue` | CMS Pengaturan Landing Page |
+| `/modules/absensi/dashboard` | `DashboardAbsensiView.vue` | Dashboard Presensi & Kedisiplinan |
+| `/modules/absensi/madin` | `AbsenMadinView.vue` | Absen Madrasah Diniyah (Kelas Madin) |
+| `/modules/absensi/sholat` | `AbsenSholatView.vue` | Absen Sholat Berjamaah (Kamar Asrama) |
+| `/modules/absensi/ngaji` | `AbsenNgajiView.vue` | Absen Pengajian Kitab & Tahfidz |
+| `/modules/absensi/perizinan` | `PerizinanSantriView.vue` | Kelola Surat Izin Keluar Pondok (SIP) |
+| `/modules/absensi/rekapitulasi` | `RekapitulasiAbsensiView.vue` | Rekapitulasi Presensi & Disiplin Santri |
+| `/modules/absensi/pengaturan` | `PengaturanAbsensiView.vue` | Pengaturan Jam Sesi & Toleransi |
 
 ---
 
 ## 7. CATATAN KUNCI DARI USER YANG TIDAK BOLEH DILUPAKAN
 
 1. **Gunakan Istilah PSB (Penerimaan Santri Baru), Bukan SPMB**:
-   - Karena aplikasi ini diperuntukkan bagi Pondok Pesantren Qomaruddin, seluruh teks publik dan administrasi menggunakan istilah **PSB** / **Penerimaan Santri Baru**. Jangan pernah mengembalikan ke singkatan SPMB.
-2. **Karakter Visual yang Bervariasi, Jangan Monoton Putih Polos**:
+   - Seluruh teks publik dan administrasi menggunakan istilah **PSB** / **Penerimaan Santri Baru**.
+2. **Kategori Santri (VIP, REGULER, BIASA) untuk Modul Pembayaran**:
+   - Di data santri telah ditambahkan penandaan kategori santri. Hal ini disiapkan secara khusus untuk menentukan tarif tagihan SPP/syahriah, uang asrama, katering, dan fasilitas pada modul pembayaran berikutnya.
+3. **3 Jenis Absensi Terpadu (Absen Madin, Absen Sholat, Absen Ngaji)**:
+   - Presensi pondok pesantren dibagi ke dalam 3 jenis kegiatan: Madin (berbasis kelas), Sholat (berbasis kamar/asrama), dan Ngaji (berbasis kelompok halaqah).
+4. **Pemisahan Menu Master Kelas Madin & Kelompok Belajar**:
+   - Menu alokasi santri dibuat terpisah dari form santri agar admin tidak lelah memasukkan satu per satu. Alokasi santri di master otomatis merefleksikan perubahan di tabel santri dan formulir.
+5. **Karakter Visual yang Bervariasi, Jangan Monoton Putih Polos**:
    - User menginginkan variasi visual yang hidup: ada kontras antara hero section, kartu banner, kartu visi-misi, dan seksi program. Jangan membuat halaman menjadi dinding putih polos tanpa pembatas.
-3. **Integrasi Data Pendaftaran dengan Buku Induk**:
+6. **Backend Dikelola Terpisah oleh Tim User**:
+   - Tugas AI berfokus pada kesempurnaan frontend: struktur reaktif, penanganan error form, validasi visual, responsiveness mobile/tablet/desktop, dan integrasi store/service. Backend API sesungguhnya akan disambungkan oleh tim developer user.
    - Kolom dan data isian di formulir pendaftaran harus seirama (*seamless*) dengan tabel data santri di Buku Induk agar saat proses migrasi di backend nanti, data langsung cocok (*1-to-1 mapping*).
 4. **Backend Dikelola Terpisah oleh Tim User**:
    - Tugas AI berfokus pada kesempurnaan frontend: struktur reaktif, penanganan error form, validasi visual, responsiveness mobile/tablet/desktop, dan integrasi store/service. Backend API sesungguhnya akan disambungkan oleh tim developer user.

@@ -138,3 +138,48 @@ Struktur data santri telah diselaraskan dengan Google Form Pendaftaran Santri Ba
   ]
 }
 ```
+
+---
+
+## MODUL 3: Modul Absensi & Kedisiplinan (`module-absensi`)
+
+### 3.1. Dashboard Presensi (`/modules/absensi/dashboard`)
+- 3 Kartu statistik performa kehadiran: Absen Madin (98%), Absen Sholat (96%), Absen Ngaji (97%).
+- Jadwal 4 sesi kegiatan wajib hari ini beserta status (*Selesai*, *Berlangsung*, *Menunggu*).
+- Daftar penanganan khusus santri sakit, izin resmi, dan alpha.
+
+### 3.2. Tiga Jenis Absensi Harian Santri
+1. **Absen Madin (`/modules/absensi/madin`)**:
+   - Presensi kelas Madrasah Diniyah (Diniyah Sore & Diniyah Pagi).
+   - Filter utama: Kelas Madin (*Sifir Awal, 1 Ula, 1 Wustho, dll.*).
+   - Kolom catatan materi dan keaktifan santri.
+2. **Absen Sholat (`/modules/absensi/sholat`)**:
+   - Presensi Sholat Fardhu Berjamaah 5 Waktu (*Shubuh, Ashar, Maghrib, Isya*) di Masjid Jami' & apel malam santri mukim.
+   - Filter utama: Komplek Asrama & Kamar Santri serta gender PA/PI.
+   - Kolom catatan ketertiban, uzur syar'i, dan masbuq di saf.
+3. **Absen Ngaji (`/modules/absensi/ngaji`)**:
+   - Presensi kajian kitab kuning ba'da maghrib, tahfidz Al-Qur'an ba'da shubuh, dan sorogan.
+   - Filter utama: Kelompok Belajar / Halaqah Kitab.
+   - Kolom capaian bab/halaman kitab yang dikaji.
+
+### 3.3. Perizinan Santri & Keluar Masuk (`/modules/absensi/perizinan`)
+- Penerbitan Surat Izin Keluar Pondok (SIP) terintegrasi dengan data Buku Induk.
+- Validasi penjemput/wali dan pratinjau cetak surat izin resmi berkop PP. Qomaruddin.
+- Aksi konfirmasi santri kembali ke pondok.
+
+### 3.4. Rekapitulasi Presensi (`/modules/absensi/rekapitulasi`)
+- Akumulasi total sesi, H, S, I, A, persentase %, dan kategori disiplin santri.
+- Tab filter kategori (*Semua Absen*, *Absen Madin*, *Absen Sholat*, *Absen Ngaji*).
+- Ekspor laporan ke CSV / Excel.
+
+---
+
+## MODUL 4: Modul Pembayaran & Keuangan Santri (`module-pembayaran`) — *Prioritas Roadmap Berikutnya*
+
+1. **Struktur Tarif Berbasis Kategori Santri**:
+   - VIP (Kamar AC, katering khusus, laundry terpadu, madin reguler).
+   - REGULER (Standar asrama mukim, makan 3x sehari, madin, listrik).
+   - BIASA (Santri non-mukim/kalong: madin dan iuran pengembangan).
+2. **Billing Generator**: Penerbitan invoice bulanan syahriah dan pos tagihan lainnya.
+3. **Kasir Loket Pesantren**: Pencatatan setoran tunai dan non-tunai (QRIS / Transfer Bank) serta cetak kwitansi resmi.
+4. **Buku Piutang & Rekap Tunggakan**: Pemantauan tagihan belum terbayar dan surat pemberitahuan wali santri.
