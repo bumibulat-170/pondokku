@@ -38,6 +38,7 @@ import {
   Trophy,
   MessageSquare,
   HelpCircle,
+  Target,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -79,6 +80,7 @@ const iconMap = {
   Trophy,
   MessageSquare,
   HelpCircle,
+  Target,
 }
 
 // Dedicated submenu icon mapping to prevent plain circular fallback
@@ -93,6 +95,7 @@ const submenuIconMap = {
   // Konten Web
   'pd-cms-judul': Type,
   'pd-cms-jadwal': Bell,
+  'pd-cms-visi-misi': Target,
   'pd-cms-program': BookOpen,
   'pd-cms-fasilitas': School,
   'pd-cms-kegiatan': Sparkles,

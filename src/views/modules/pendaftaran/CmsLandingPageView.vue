@@ -32,6 +32,8 @@ import {
   Image as ImageIcon,
   Check,
   Eye,
+  EyeOff,
+  Target,
   Type,
   FileText,
   Star,
@@ -63,6 +65,30 @@ const form = reactive(JSON.parse(JSON.stringify(cmsStore.content)))
 if (!form.identitas) form.identitas = {}
 if (!form.pengumuman) form.pengumuman = {}
 if (!form.tampilan) form.tampilan = {}
+if (!form.visi_misi) form.visi_misi = { visi: '', misi: [] }
+if (!Array.isArray(form.visi_misi.misi)) form.visi_misi.misi = []
+
+const tampilanDefaults = {
+  show_announcement: true,
+  show_hero_stats: true,
+  show_stats: true,
+  show_visi_misi: true,
+  show_keunggulan: true,
+  show_program: true,
+  show_fasilitas: true,
+  show_aktivitas: true,
+  show_prestasi: true,
+  show_testimoni: true,
+  show_alur: true,
+  show_cek_status: true,
+  show_faq: true,
+  show_cta: true,
+}
+for (const [key, val] of Object.entries(tampilanDefaults)) {
+  if (form.tampilan[key] === undefined) {
+    form.tampilan[key] = val
+  }
+}
 
 // Active Tab navigation
 const activeTab = ref('hero')
@@ -73,8 +99,8 @@ const saveMessage = ref('')
 const tabs = [
   { id: 'hero', label: 'Judul Web, Identitas & Logo', icon: Building, desc: 'Kelola nama lembaga, logo resmi, dan teks sambutan utama.' },
   { id: 'pengumuman', label: 'Jadwal Penting & Pengumuman', icon: Bell, desc: 'Pita pengumuman berjalan dan jadwal penting pendaftaran.' },
+  { id: 'visi_misi', label: 'Visi & Misi', icon: Target, desc: 'Visi, misi, dan landasan kepesantrenan.' },
   { id: 'stats', label: 'Statistik Kilat', icon: Trophy, desc: 'Angka capaian, jumlah santri, alumni, dan akreditasi.' },
-  { id: 'visi_misi', label: 'Visi & Misi', icon: Sparkles, desc: 'Visi, misi, dan pilar pendidikan pesantren.' },
   { id: 'program', label: 'Program Pendidikan & Keunggulan', icon: BookOpen, desc: 'Program pendidikan, kurikulum madin, dan keunggulan santri.' },
   { id: 'fasilitas', label: 'Fasilitas Sekolah (+Foto)', icon: School, desc: 'Sarana, gedung asrama, lab komputer, dan ruang belajar.' },
   { id: 'aktivitas', label: 'Kegiatan Siswa (+Foto)', icon: Activity, desc: 'Kegiatan harian, ekstra kurikuler, dan rutinitas santri.' },
@@ -451,6 +477,46 @@ const openPublicLandingPage = () => {
 
     <!-- ==================== TAB 1: IDENTITAS, LOGO & HERO ==================== -->
     <div v-show="activeTab === 'hero'" class="space-y-6">
+      <!-- Toggle Card Penayangan Banner Statistik Hero -->
+      <div
+        class="p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        :class="form.tampilan.show_hero_stats !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
+      >
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div
+            class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+            :class="form.tampilan.show_hero_stats !== false ? 'bg-emerald-600 text-white shadow-xs' : 'bg-base-300 text-base-content/50'"
+          >
+            <Eye v-if="form.tampilan.show_hero_stats !== false" class="w-5 h-5" />
+            <EyeOff v-else class="w-5 h-5" />
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-sm sm:text-base text-base-content">Kartu Ringkasan Statistik Hero</h3>
+              <span
+                class="badge badge-sm font-bold"
+                :class="form.tampilan.show_hero_stats !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+              >
+                {{ form.tampilan.show_hero_stats !== false ? 'Aktif di Web' : 'Nonaktif (Disembunyikan)' }}
+              </span>
+            </div>
+            <p class="text-xs text-base-content/65 mt-0.5">
+              {{ form.tampilan.show_hero_stats !== false ? 'Kartu angka pendaftar & kuota PSB ditampilkan mengambang di bawah banner hero utama.' : 'Kartu angka statistik di bawah hero disembunyikan dari penayangan web publik.' }}
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 self-end sm:self-auto flex-shrink-0">
+          <span class="text-xs font-semibold text-base-content/70">
+            {{ form.tampilan.show_hero_stats !== false ? 'Tampilkan' : 'Sembunyikan' }}
+          </span>
+          <input
+            v-model="form.tampilan.show_hero_stats"
+            type="checkbox"
+            class="toggle toggle-primary toggle-md"
+          />
+        </div>
+      </div>
+
       <!-- Card Upload Logo Resmi Pesantren -->
       <BaseCard title="Logo Resmi Lembaga / Pesantren">
         <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
@@ -623,21 +689,50 @@ const openPublicLandingPage = () => {
 
     <!-- ==================== TAB 2: BAR PENGUMUMAN ==================== -->
     <div v-show="activeTab === 'pengumuman'" class="space-y-6">
-      <BaseCard title="Pengaturan Bar Pengumuman (Top Banner)">
-        <div class="space-y-5">
-          <div class="flex items-center justify-between p-4 bg-base-200/50 rounded-2xl border border-base-300">
-            <div>
-              <p class="font-bold text-sm text-base-content">Tampilkan Bar Pengumuman di Atas Navbar</p>
-              <p class="text-xs text-base-content/65">Jika aktif, bar pengumuman elegan akan muncul di posisi teratas landing page.</p>
-            </div>
-            <input
-              v-model="form.pengumuman.aktif"
-              type="checkbox"
-              class="toggle toggle-primary"
-            />
+      <!-- Toggle Card Penayangan Pita Pengumuman -->
+      <div
+        class="p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        :class="(form.tampilan.show_announcement !== false && form.pengumuman.aktif !== false) ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
+      >
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div
+            class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+            :class="(form.tampilan.show_announcement !== false && form.pengumuman.aktif !== false) ? 'bg-emerald-600 text-white shadow-xs' : 'bg-base-300 text-base-content/50'"
+          >
+            <Eye v-if="(form.tampilan.show_announcement !== false && form.pengumuman.aktif !== false)" class="w-5 h-5" />
+            <EyeOff v-else class="w-5 h-5" />
           </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-sm sm:text-base text-base-content">Status Penayangan Pita Pengumuman</h3>
+              <span
+                class="badge badge-sm font-bold"
+                :class="(form.tampilan.show_announcement !== false && form.pengumuman.aktif !== false) ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+              >
+                {{ (form.tampilan.show_announcement !== false && form.pengumuman.aktif !== false) ? 'Aktif di Web' : 'Nonaktif (Disembunyikan)' }}
+              </span>
+            </div>
+            <p class="text-xs text-base-content/65 mt-0.5">
+              {{ (form.tampilan.show_announcement !== false && form.pengumuman.aktif !== false) ? 'Pita teks pengumuman penting berjalan ditampilkan di bagian paling atas website publik.' : 'Pita teks pengumuman disembunyikan sepenuhnya dari website publik.' }}
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 self-end sm:self-auto flex-shrink-0">
+          <span class="text-xs font-semibold text-base-content/70">
+            {{ (form.tampilan.show_announcement !== false && form.pengumuman.aktif !== false) ? 'Tampilkan' : 'Sembunyikan' }}
+          </span>
+          <input
+            :checked="form.tampilan.show_announcement !== false && form.pengumuman.aktif !== false"
+            type="checkbox"
+            class="toggle toggle-primary toggle-md"
+            @change="e => { form.tampilan.show_announcement = e.target.checked; form.pengumuman.aktif = e.target.checked; }"
+          />
+        </div>
+      </div>
 
-          <div v-if="form.pengumuman.aktif" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <BaseCard title="Pengaturan Konten Bar Pengumuman">
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <BaseSelect
               v-model="form.pengumuman.style"
               label="Tema & Warna Bar Pengumuman"
@@ -662,8 +757,144 @@ const openPublicLandingPage = () => {
       </BaseCard>
     </div>
 
-    <!-- ==================== TAB 3: STATISTIK ==================== -->
+    <!-- ==================== TAB 3: VISI & MISI ==================== -->
+    <div v-show="activeTab === 'visi_misi'" class="space-y-6">
+      <!-- Toggle Card Penayangan Visi & Misi -->
+      <div
+        class="p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        :class="form.tampilan.show_visi_misi !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
+      >
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div
+            class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+            :class="form.tampilan.show_visi_misi !== false ? 'bg-emerald-600 text-white shadow-xs' : 'bg-base-300 text-base-content/50'"
+          >
+            <Eye v-if="form.tampilan.show_visi_misi !== false" class="w-5 h-5" />
+            <EyeOff v-else class="w-5 h-5" />
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-sm sm:text-base text-base-content">Status Penayangan Bagian Visi & Misi</h3>
+              <span
+                class="badge badge-sm font-bold"
+                :class="form.tampilan.show_visi_misi !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+              >
+                {{ form.tampilan.show_visi_misi !== false ? 'Aktif di Web' : 'Nonaktif (Disembunyikan)' }}
+              </span>
+            </div>
+            <p class="text-xs text-base-content/65 mt-0.5">
+              {{ form.tampilan.show_visi_misi !== false ? 'Bagian Visi & Misi beserta tombol menu navigasinya ditampilkan di website publik.' : 'Bagian Visi & Misi dan tombol menu navigasinya disembunyikan sepenuhnya dari web publik.' }}
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 self-end sm:self-auto flex-shrink-0">
+          <span class="text-xs font-semibold text-base-content/70">
+            {{ form.tampilan.show_visi_misi !== false ? 'Tampilkan' : 'Sembunyikan' }}
+          </span>
+          <input
+            v-model="form.tampilan.show_visi_misi"
+            type="checkbox"
+            class="toggle toggle-primary toggle-md"
+          />
+        </div>
+      </div>
+
+      <BaseCard title="Rumusan Visi Pesantren">
+        <label class="label text-xs font-semibold text-base-content/70">Rumusan Visi Pondok Pesantren Qomaruddin</label>
+        <textarea
+          v-model="form.visi_misi.visi"
+          rows="3"
+          class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
+          placeholder="Tuliskan rumusan visi pesantren..."
+        />
+      </BaseCard>
+
+      <BaseCard title="Daftar Butir Misi Pesantren (Dinamis)">
+        <p class="text-xs text-base-content/65 mb-4">
+          Kelola butir-butir misi pesantren secara fleksibel. Anda dapat menambah, mengubah, atau menghapus butir misi kapan saja.
+        </p>
+        <div class="space-y-4">
+          <div
+            v-for="(misi, idx) in form.visi_misi.misi"
+            :key="idx"
+            class="p-4 bg-base-200/50 rounded-2xl border border-base-300 relative space-y-3"
+          >
+            <div class="flex items-center justify-between">
+              <BaseBadge variant="primary" size="sm">Misi {{ misi.nomor || (idx + 1) }}</BaseBadge>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs text-error hover:bg-error/10"
+                @click="removeMisi(idx)"
+              >
+                <Trash2 class="w-3.5 h-3.5" />
+                <span>Hapus</span>
+              </button>
+            </div>
+            <BaseInput
+              v-model="misi.judul"
+              label="Judul Pokok Misi"
+              placeholder="Contoh: Kemantapan Aqidah & Keluhuran Akhlaq"
+            />
+            <div>
+              <label class="label text-xs font-semibold text-base-content/70">Uraian Butir Misi</label>
+              <textarea
+                v-model="misi.desc"
+                rows="2"
+                class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
+                placeholder="Penjelasan rincian misi pesantren..."
+              />
+            </div>
+          </div>
+
+          <BaseButton variant="outline" size="sm" @click="addMisi">
+            <template #icon-left><Plus class="w-4 h-4" /></template>
+            Tambah Butir Misi Baru
+          </BaseButton>
+        </div>
+      </BaseCard>
+    </div>
+
+    <!-- ==================== TAB 4: STATISTIK ==================== -->
     <div v-show="activeTab === 'stats'" class="space-y-6">
+      <!-- Toggle Card Penayangan Statistik -->
+      <div
+        class="p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        :class="form.tampilan.show_stats !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
+      >
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div
+            class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+            :class="form.tampilan.show_stats !== false ? 'bg-emerald-600 text-white shadow-xs' : 'bg-base-300 text-base-content/50'"
+          >
+            <Eye v-if="form.tampilan.show_stats !== false" class="w-5 h-5" />
+            <EyeOff v-else class="w-5 h-5" />
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-sm sm:text-base text-base-content">Status Penayangan Ringkasan Statistik</h3>
+              <span
+                class="badge badge-sm font-bold"
+                :class="form.tampilan.show_stats !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+              >
+                {{ form.tampilan.show_stats !== false ? 'Aktif di Web' : 'Nonaktif (Disembunyikan)' }}
+              </span>
+            </div>
+            <p class="text-xs text-base-content/65 mt-0.5">
+              {{ form.tampilan.show_stats !== false ? 'Angka metrik pendaftar, kuota, alumni, dan asatidz aktif ditampilkan di web publik.' : 'Data angka statistik PSB disembunyikan dari penayangan web publik.' }}
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 self-end sm:self-auto flex-shrink-0">
+          <span class="text-xs font-semibold text-base-content/70">
+            {{ form.tampilan.show_stats !== false ? 'Tampilkan' : 'Sembunyikan' }}
+          </span>
+          <input
+            v-model="form.tampilan.show_stats"
+            type="checkbox"
+            class="toggle toggle-primary toggle-md"
+          />
+        </div>
+      </div>
       <BaseCard title="Angka Metrik & Statistik Utama">
         <p class="text-xs text-base-content/65 mb-4">
           Statistik ini ditampilkan di kartu sorotan Hero dengan animasi penghitung angka otomatis.
@@ -738,59 +969,74 @@ const openPublicLandingPage = () => {
       </BaseCard>
     </div>
 
-    <!-- ==================== TAB 4: VISI & MISI ==================== -->
-    <div v-show="activeTab === 'visi_misi'" class="space-y-6">
-      <BaseCard title="Visi Pesantren">
-        <label class="label text-xs font-semibold text-base-content/70">Rumusan Visi Pondok Pesantren Qomaruddin</label>
-        <textarea
-          v-model="form.visi_misi.visi"
-          rows="3"
-          class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
-        />
-      </BaseCard>
-
-      <BaseCard title="Daftar Butir Misi Pesantren">
-        <div class="space-y-4">
-          <div
-            v-for="(misi, idx) in form.visi_misi.misi"
-            :key="idx"
-            class="p-4 bg-base-200/50 rounded-2xl border border-base-300 relative space-y-3"
-          >
-            <div class="flex items-center justify-between">
-              <BaseBadge variant="primary" size="sm">Misi {{ misi.nomor || (idx + 1) }}</BaseBadge>
-              <button
-                type="button"
-                class="btn btn-ghost btn-xs text-error"
-                @click="removeMisi(idx)"
-              >
-                <Trash2 class="w-3.5 h-3.5" />
-                <span>Hapus</span>
-              </button>
-            </div>
-            <BaseInput
-              v-model="misi.judul"
-              label="Judul Pokok Misi"
-            />
-            <div>
-              <label class="label text-xs font-semibold text-base-content/70">Uraian Misi</label>
-              <textarea
-                v-model="misi.desc"
-                rows="2"
-                class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
-              />
-            </div>
-          </div>
-
-          <BaseButton variant="outline" size="sm" @click="addMisi">
-            <template #icon-left><Plus class="w-4 h-4" /></template>
-            Tambah Butir Misi
-          </BaseButton>
-        </div>
-      </BaseCard>
-    </div>
-
     <!-- ==================== TAB 5: PROGRAM & KEUNGGULAN ==================== -->
     <div v-show="activeTab === 'program'" class="space-y-6">
+      <!-- Dual Toggle Card Program & Keunggulan -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div
+          class="p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-4"
+          :class="form.tampilan.show_program !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+              :class="form.tampilan.show_program !== false ? 'bg-emerald-600 text-white shadow-xs' : 'bg-base-300 text-base-content/50'"
+            >
+              <Eye v-if="form.tampilan.show_program !== false" class="w-4 h-4" />
+              <EyeOff v-else class="w-4 h-4" />
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="font-bold text-xs sm:text-sm text-base-content">Program Pendidikan</h4>
+                <span
+                  class="badge badge-xs font-bold"
+                  :class="form.tampilan.show_program !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+                >
+                  {{ form.tampilan.show_program !== false ? 'Aktif' : 'Nonaktif' }}
+                </span>
+              </div>
+              <p class="text-[11px] text-base-content/65">Kurikulum madin & tahfidz Qur'an</p>
+            </div>
+          </div>
+          <input
+            v-model="form.tampilan.show_program"
+            type="checkbox"
+            class="toggle toggle-primary toggle-sm"
+          />
+        </div>
+
+        <div
+          class="p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-4"
+          :class="form.tampilan.show_keunggulan !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+              :class="form.tampilan.show_keunggulan !== false ? 'bg-emerald-600 text-white shadow-xs' : 'bg-base-300 text-base-content/50'"
+            >
+              <Eye v-if="form.tampilan.show_keunggulan !== false" class="w-4 h-4" />
+              <EyeOff v-else class="w-4 h-4" />
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="font-bold text-xs sm:text-sm text-base-content">Keunggulan Pesantren</h4>
+                <span
+                  class="badge badge-xs font-bold"
+                  :class="form.tampilan.show_keunggulan !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+                >
+                  {{ form.tampilan.show_keunggulan !== false ? 'Aktif' : 'Nonaktif' }}
+                </span>
+              </div>
+              <p class="text-[11px] text-base-content/65">Nilai utama & sanad keilmuan</p>
+            </div>
+          </div>
+          <input
+            v-model="form.tampilan.show_keunggulan"
+            type="checkbox"
+            class="toggle toggle-primary toggle-sm"
+          />
+        </div>
+      </div>
       <!-- Program Unggulan -->
       <BaseCard title="Program Pendidikan Unggulan">
         <div class="space-y-4">
@@ -900,6 +1146,46 @@ const openPublicLandingPage = () => {
 
     <!-- ==================== TAB 6: FASILITAS (+UPLOAD FOTO GALERI) ==================== -->
     <div v-show="activeTab === 'fasilitas'" class="space-y-6">
+      <!-- Toggle Card Penayangan Fasilitas -->
+      <div
+        class="p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        :class="form.tampilan.show_fasilitas !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
+      >
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div
+            class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+            :class="form.tampilan.show_fasilitas !== false ? 'bg-emerald-600 text-white shadow-xs' : 'bg-base-300 text-base-content/50'"
+          >
+            <Eye v-if="form.tampilan.show_fasilitas !== false" class="w-5 h-5" />
+            <EyeOff v-else class="w-5 h-5" />
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-sm sm:text-base text-base-content">Status Penayangan Fasilitas Sekolah</h3>
+              <span
+                class="badge badge-sm font-bold"
+                :class="form.tampilan.show_fasilitas !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+              >
+                {{ form.tampilan.show_fasilitas !== false ? 'Aktif di Web' : 'Nonaktif (Disembunyikan)' }}
+              </span>
+            </div>
+            <p class="text-xs text-base-content/65 mt-0.5">
+              {{ form.tampilan.show_fasilitas !== false ? 'Galeri fasilitas (masjid, asrama, lab komputer, dll) aktif ditampilkan di web publik.' : 'Bagian sarana fasilitas dan menu navigasinya disembunyikan dari web publik.' }}
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 self-end sm:self-auto flex-shrink-0">
+          <span class="text-xs font-semibold text-base-content/70">
+            {{ form.tampilan.show_fasilitas !== false ? 'Tampilkan' : 'Sembunyikan' }}
+          </span>
+          <input
+            v-model="form.tampilan.show_fasilitas"
+            type="checkbox"
+            class="toggle toggle-primary toggle-md"
+          />
+        </div>
+      </div>
+
       <BaseCard title="Fasilitas Pondok Pesantren (Bisa Upload Foto dari Galeri)">
         <p class="text-xs text-base-content/65 mb-4">
           Anda dapat memilih foto asli fasilitas dari galeri laptop atau kamera smartphone. Gambar otomatis dikompresi agar ringan dan tampil estetik. Jika foto tidak diunggah, sistem otomatis menampilkan ikon vektor yang Anda pilih.
@@ -1019,6 +1305,46 @@ const openPublicLandingPage = () => {
 
     <!-- ==================== TAB 7: AKTIVITAS (+UPLOAD FOTO GALERI) ==================== -->
     <div v-show="activeTab === 'aktivitas'" class="space-y-6">
+      <!-- Toggle Card Penayangan Aktivitas Santri -->
+      <div
+        class="p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        :class="form.tampilan.show_aktivitas !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
+      >
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div
+            class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+            :class="form.tampilan.show_aktivitas !== false ? 'bg-emerald-600 text-white shadow-xs' : 'bg-base-300 text-base-content/50'"
+          >
+            <Eye v-if="form.tampilan.show_aktivitas !== false" class="w-5 h-5" />
+            <EyeOff v-else class="w-5 h-5" />
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-sm sm:text-base text-base-content">Status Penayangan Kegiatan Siswa</h3>
+              <span
+                class="badge badge-sm font-bold"
+                :class="form.tampilan.show_aktivitas !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+              >
+                {{ form.tampilan.show_aktivitas !== false ? 'Aktif di Web' : 'Nonaktif (Disembunyikan)' }}
+              </span>
+            </div>
+            <p class="text-xs text-base-content/65 mt-0.5">
+              {{ form.tampilan.show_aktivitas !== false ? 'Aktivitas santri (kajian salaf, shalawat, olahraga) aktif ditampilkan di web publik.' : 'Bagian kegiatan santri dan menu navigasinya disembunyikan dari web publik.' }}
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 self-end sm:self-auto flex-shrink-0">
+          <span class="text-xs font-semibold text-base-content/70">
+            {{ form.tampilan.show_aktivitas !== false ? 'Tampilkan' : 'Sembunyikan' }}
+          </span>
+          <input
+            v-model="form.tampilan.show_aktivitas"
+            type="checkbox"
+            class="toggle toggle-primary toggle-md"
+          />
+        </div>
+      </div>
+
       <BaseCard title="Aktivitas & Tradisi Keseharian Santri (Bisa Upload Foto dari Galeri)">
         <p class="text-xs text-base-content/65 mb-4">
           Unggah dokumentasi nyata pengajian kitab, ziarah, seni hadrah, atau kegiatan santri lainnya dari memori perangkat.
@@ -1138,6 +1464,73 @@ const openPublicLandingPage = () => {
 
     <!-- ==================== TAB 8: PRESTASI & TESTIMONI ==================== -->
     <div v-show="activeTab === 'prestasi_testimoni'" class="space-y-6">
+      <!-- Dual Toggle Card Prestasi & Testimoni -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div
+          class="p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-4"
+          :class="form.tampilan.show_prestasi !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+              :class="form.tampilan.show_prestasi !== false ? 'bg-emerald-600 text-white shadow-xs' : 'bg-base-300 text-base-content/50'"
+            >
+              <Eye v-if="form.tampilan.show_prestasi !== false" class="w-4 h-4" />
+              <EyeOff v-else class="w-4 h-4" />
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="font-bold text-xs sm:text-sm text-base-content">Prestasi Santri</h4>
+                <span
+                  class="badge badge-xs font-bold"
+                  :class="form.tampilan.show_prestasi !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+                >
+                  {{ form.tampilan.show_prestasi !== false ? 'Aktif' : 'Nonaktif' }}
+                </span>
+              </div>
+              <p class="text-[11px] text-base-content/65">Capaian juara MQK, MHQ, olimpiade</p>
+            </div>
+          </div>
+          <input
+            v-model="form.tampilan.show_prestasi"
+            type="checkbox"
+            class="toggle toggle-primary toggle-sm"
+          />
+        </div>
+
+        <div
+          class="p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-4"
+          :class="form.tampilan.show_testimoni !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+              :class="form.tampilan.show_testimoni !== false ? 'bg-emerald-600 text-white shadow-xs' : 'bg-base-300 text-base-content/50'"
+            >
+              <Eye v-if="form.tampilan.show_testimoni !== false" class="w-4 h-4" />
+              <EyeOff v-else class="w-4 h-4" />
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="font-bold text-xs sm:text-sm text-base-content">Testimoni Alumni & Wali</h4>
+                <span
+                  class="badge badge-xs font-bold"
+                  :class="form.tampilan.show_testimoni !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+                >
+                  {{ form.tampilan.show_testimoni !== false ? 'Aktif' : 'Nonaktif' }}
+                </span>
+              </div>
+              <p class="text-[11px] text-base-content/65">Ulasan pengalaman santri & alumni</p>
+            </div>
+          </div>
+          <input
+            v-model="form.tampilan.show_testimoni"
+            type="checkbox"
+            class="toggle toggle-primary toggle-sm"
+          />
+        </div>
+      </div>
+
       <BaseCard title="Prestasi Santri & Ma'had">
         <div class="space-y-4">
           <div
@@ -1237,6 +1630,73 @@ const openPublicLandingPage = () => {
 
     <!-- ==================== TAB 9: KONTAK & FAQ ==================== -->
     <div v-show="activeTab === 'faq_kontak'" class="space-y-6">
+      <!-- Multi Toggle Grid FAQ, Alur, Cek Status & CTA -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div
+          class="p-4 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3"
+          :class="form.tampilan.show_faq !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
+        >
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h4 class="font-bold text-xs text-base-content truncate">Tanya Jawab FAQ</h4>
+              <span class="badge badge-xs font-bold" :class="form.tampilan.show_faq !== false ? 'badge-success text-white' : 'badge-ghost'">
+                {{ form.tampilan.show_faq !== false ? 'Aktif' : 'Off' }}
+              </span>
+            </div>
+            <p class="text-[10px] text-base-content/60 truncate">Accordion tanya jawab PSB</p>
+          </div>
+          <input v-model="form.tampilan.show_faq" type="checkbox" class="toggle toggle-primary toggle-sm" />
+        </div>
+
+        <div
+          class="p-4 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3"
+          :class="form.tampilan.show_alur !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
+        >
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h4 class="font-bold text-xs text-base-content truncate">Alur Pendaftaran</h4>
+              <span class="badge badge-xs font-bold" :class="form.tampilan.show_alur !== false ? 'badge-success text-white' : 'badge-ghost'">
+                {{ form.tampilan.show_alur !== false ? 'Aktif' : 'Off' }}
+              </span>
+            </div>
+            <p class="text-[10px] text-base-content/60 truncate">4 langkah proses PSB</p>
+          </div>
+          <input v-model="form.tampilan.show_alur" type="checkbox" class="toggle toggle-primary toggle-sm" />
+        </div>
+
+        <div
+          class="p-4 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3"
+          :class="form.tampilan.show_cek_status !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
+        >
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h4 class="font-bold text-xs text-base-content truncate">Cek Status Mandiri</h4>
+              <span class="badge badge-xs font-bold" :class="form.tampilan.show_cek_status !== false ? 'badge-success text-white' : 'badge-ghost'">
+                {{ form.tampilan.show_cek_status !== false ? 'Aktif' : 'Off' }}
+              </span>
+            </div>
+            <p class="text-[10px] text-base-content/60 truncate">Form cek NIK/No. Reg</p>
+          </div>
+          <input v-model="form.tampilan.show_cek_status" type="checkbox" class="toggle toggle-primary toggle-sm" />
+        </div>
+
+        <div
+          class="p-4 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3"
+          :class="form.tampilan.show_cta !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
+        >
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h4 class="font-bold text-xs text-base-content truncate">Banner Ajakan (CTA)</h4>
+              <span class="badge badge-xs font-bold" :class="form.tampilan.show_cta !== false ? 'badge-success text-white' : 'badge-ghost'">
+                {{ form.tampilan.show_cta !== false ? 'Aktif' : 'Off' }}
+              </span>
+            </div>
+            <p class="text-[10px] text-base-content/60 truncate">Banner ajakan daftar bawah</p>
+          </div>
+          <input v-model="form.tampilan.show_cta" type="checkbox" class="toggle toggle-primary toggle-sm" />
+        </div>
+      </div>
+
       <BaseCard title="Kontak Sekretariat Panitia PSB">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <BaseInput
@@ -1372,11 +1832,82 @@ const openPublicLandingPage = () => {
         </div>
       </BaseCard>
 
-      <BaseCard title="Saklar Visibilitas Komponen Landing Page">
-        <div class="space-y-3">
+      <BaseCard title="Pusat Kontrol Visibilitas Komponen Website Publik">
+        <p class="text-xs text-base-content/65 mb-4">
+          Atur penayangan seluruh bagian website publik secara fleksibel. Ketika saklar dinonaktifkan, bagian tersebut beserta navigasinya akan disembunyikan otomatis dari pengunjung website publik.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- 1. Pita Pengumuman -->
           <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
             <div>
-              <p class="font-bold text-xs sm:text-sm text-base-content">Tampilkan Bagian Statistik Kilat</p>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Pita Pengumuman Berjalan</p>
+              <p class="text-[11px] text-base-content/60">Pita pengumuman penting di posisi paling atas</p>
+            </div>
+            <input
+              v-model="form.tampilan.show_announcement"
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+              @change="e => { form.pengumuman.aktif = e.target.checked }"
+            />
+          </div>
+
+          <!-- 2. Hero Stats Overlapping Card -->
+          <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
+            <div>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Kartu Statistik Mengambang Hero</p>
+              <p class="text-[11px] text-base-content/60">Ringkasan kuota & pendaftar di bawah banner hero</p>
+            </div>
+            <input
+              v-model="form.tampilan.show_hero_stats"
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+            />
+          </div>
+
+          <!-- 3. Visi & Misi -->
+          <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
+            <div>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Bagian Visi & Misi</p>
+              <p class="text-[11px] text-base-content/60">Rumusan visi dan 6 butir misi kepesantrenan</p>
+            </div>
+            <input
+              v-model="form.tampilan.show_visi_misi"
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+            />
+          </div>
+
+          <!-- 4. Keunggulan -->
+          <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
+            <div>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Bagian Keunggulan Nilai Utama</p>
+              <p class="text-[11px] text-base-content/60">Sanad muttashil, asatidz bersanad, karakter santri</p>
+            </div>
+            <input
+              v-model="form.tampilan.show_keunggulan"
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+            />
+          </div>
+
+          <!-- 5. Program Pendidikan -->
+          <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
+            <div>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Bagian Program Pendidikan</p>
+              <p class="text-[11px] text-base-content/60">Madin wustho, tahfidz Qur'an, formal YPPQ</p>
+            </div>
+            <input
+              v-model="form.tampilan.show_program"
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+            />
+          </div>
+
+          <!-- 6. Statistik Kilat -->
+          <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
+            <div>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Bagian Statistik Capaian PSB</p>
               <p class="text-[11px] text-base-content/60">Tahun pengabdian, alumni, asatidz, dan lembaga</p>
             </div>
             <input
@@ -1386,9 +1917,10 @@ const openPublicLandingPage = () => {
             />
           </div>
 
+          <!-- 7. Fasilitas -->
           <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
             <div>
-              <p class="font-bold text-xs sm:text-sm text-base-content">Tampilkan Bagian Fasilitas Pesantren</p>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Bagian Fasilitas Pesantren</p>
               <p class="text-[11px] text-base-content/60">Kartu masjid, asrama, lab komputer, poskestren</p>
             </div>
             <input
@@ -1398,9 +1930,10 @@ const openPublicLandingPage = () => {
             />
           </div>
 
+          <!-- 8. Aktivitas Santri -->
           <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
             <div>
-              <p class="font-bold text-xs sm:text-sm text-base-content">Tampilkan Bagian Aktivitas Santri</p>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Bagian Aktivitas Santri</p>
               <p class="text-[11px] text-base-content/60">Kajian salaf, ziarah maqbarah, hadrah banjari</p>
             </div>
             <input
@@ -1410,13 +1943,79 @@ const openPublicLandingPage = () => {
             />
           </div>
 
+          <!-- 9. Prestasi -->
           <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
             <div>
-              <p class="font-bold text-xs sm:text-sm text-base-content">Tampilkan Bagian Prestasi & Testimoni</p>
-              <p class="text-[11px] text-base-content/60">Trofi juara santri dan ulasan wali santri/alumni</p>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Bagian Capaian Prestasi</p>
+              <p class="text-[11px] text-base-content/60">Daftar juara MQK, MHQ, olimpiade sains</p>
             </div>
             <input
               v-model="form.tampilan.show_prestasi"
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+            />
+          </div>
+
+          <!-- 10. Testimoni -->
+          <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
+            <div>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Bagian Testimoni Alumni & Wali</p>
+              <p class="text-[11px] text-base-content/60">Kesan dan ulasan nyata orang tua santri</p>
+            </div>
+            <input
+              v-model="form.tampilan.show_testimoni"
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+            />
+          </div>
+
+          <!-- 11. Alur Pendaftaran -->
+          <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
+            <div>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Bagian Alur PSB (Tahapan)</p>
+              <p class="text-[11px] text-base-content/60">4 langkah proses pendaftaran santri baru</p>
+            </div>
+            <input
+              v-model="form.tampilan.show_alur"
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+            />
+          </div>
+
+          <!-- 12. Cek Status Mandiri -->
+          <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
+            <div>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Bagian Cek Status Mandiri</p>
+              <p class="text-[11px] text-base-content/60">Formulir pelacakan status registrasi santri</p>
+            </div>
+            <input
+              v-model="form.tampilan.show_cek_status"
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+            />
+          </div>
+
+          <!-- 13. FAQ -->
+          <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
+            <div>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Bagian Tanya Jawab (FAQ)</p>
+              <p class="text-[11px] text-base-content/60">Daftar pertanyaan umum seputar mondok</p>
+            </div>
+            <input
+              v-model="form.tampilan.show_faq"
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+            />
+          </div>
+
+          <!-- 14. CTA Banner -->
+          <div class="flex items-center justify-between p-3.5 bg-base-200/50 rounded-xl border border-base-300">
+            <div>
+              <p class="font-bold text-xs sm:text-sm text-base-content">Banner Ajakan Mendaftar (CTA)</p>
+              <p class="text-[11px] text-base-content/60">Banner seruan aksi pendaftaran bagian bawah</p>
+            </div>
+            <input
+              v-model="form.tampilan.show_cta"
               type="checkbox"
               class="toggle toggle-primary toggle-sm"
             />

@@ -394,11 +394,19 @@ export const defaultLandingContent = {
     font_family: 'Plus Jakarta Sans', // 'Plus Jakarta Sans' | 'Inter' | 'Poppins' | 'Outfit' | 'DM Sans' | 'Amiri'
     theme_accent: 'emerald', // 'emerald' | 'amber' | 'sky' | 'teal' | 'indigo' | 'rose'
     show_announcement: true,
+    show_hero_stats: true,
     show_stats: true,
+    show_visi_misi: true,
+    show_keunggulan: true,
+    show_program: true,
     show_fasilitas: true,
     show_aktivitas: true,
     show_prestasi: true,
     show_testimoni: true,
+    show_alur: true,
+    show_cek_status: true,
+    show_faq: true,
+    show_cta: true,
   },
 }
 

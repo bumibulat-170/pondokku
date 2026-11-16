@@ -177,28 +177,30 @@ const scrollToSection = (id) => {
 const activeSection = ref('hero')
 const showBackToTop = ref(false)
 
-const sectionIds = [
-  'hero',
-  'visi-misi',
-  'tentang',
-  'program',
-  'fasilitas',
-  'kegiatan',
-  'prestasi',
-  'testimoni',
-  'cara-daftar',
-  'cek-status',
-  'faq',
-]
+const sectionIds = computed(() => {
+  const list = ['hero']
+  if (tampilan.value?.show_visi_misi !== false) list.push('visi-misi')
+  if (tampilan.value?.show_keunggulan !== false) list.push('tentang')
+  if (tampilan.value?.show_program !== false) list.push('program')
+  if (tampilan.value?.show_fasilitas !== false) list.push('fasilitas')
+  if (tampilan.value?.show_aktivitas !== false) list.push('kegiatan')
+  if (tampilan.value?.show_prestasi !== false) list.push('prestasi')
+  if (tampilan.value?.show_testimoni !== false) list.push('testimoni')
+  if (tampilan.value?.show_alur !== false) list.push('cara-daftar')
+  if (tampilan.value?.show_cek_status !== false) list.push('cek-status')
+  if (tampilan.value?.show_faq !== false) list.push('faq')
+  return list
+})
 
 const updateActiveSection = () => {
   const scrollPosition = window.scrollY + 140
-  for (let i = sectionIds.length - 1; i >= 0; i--) {
-    const el = document.getElementById(sectionIds[i])
+  const ids = sectionIds.value
+  for (let i = ids.length - 1; i >= 0; i--) {
+    const el = document.getElementById(ids[i])
     if (el) {
       const top = el.offsetTop
       if (scrollPosition >= top) {
-        activeSection.value = sectionIds[i]
+        activeSection.value = ids[i]
         break
       }
     }
@@ -475,6 +477,7 @@ onUnmounted(() => {
         <!-- Desktop Navigation Links -->
         <nav class="hidden xl:flex items-center gap-0.5 2xl:gap-1 text-xs font-semibold">
           <button
+            v-if="tampilan?.show_visi_misi !== false"
             type="button"
             class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'visi-misi' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
@@ -483,6 +486,7 @@ onUnmounted(() => {
             Visi & Misi
           </button>
           <button
+            v-if="tampilan?.show_keunggulan !== false"
             type="button"
             class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'tentang' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
@@ -491,6 +495,7 @@ onUnmounted(() => {
             Keunggulan
           </button>
           <button
+            v-if="tampilan?.show_program !== false"
             type="button"
             class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'program' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
@@ -499,6 +504,7 @@ onUnmounted(() => {
             Program
           </button>
           <button
+            v-if="tampilan?.show_fasilitas !== false"
             type="button"
             class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'fasilitas' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
@@ -507,6 +513,7 @@ onUnmounted(() => {
             Fasilitas
           </button>
           <button
+            v-if="tampilan?.show_aktivitas !== false"
             type="button"
             class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'kegiatan' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
@@ -515,6 +522,7 @@ onUnmounted(() => {
             Keseharian
           </button>
           <button
+            v-if="tampilan?.show_prestasi !== false"
             type="button"
             class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'prestasi' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
@@ -523,6 +531,7 @@ onUnmounted(() => {
             Prestasi
           </button>
           <button
+            v-if="tampilan?.show_testimoni !== false"
             type="button"
             class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'testimoni' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
@@ -531,6 +540,7 @@ onUnmounted(() => {
             Testimoni
           </button>
           <button
+            v-if="tampilan?.show_alur !== false"
             type="button"
             class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'cara-daftar' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
@@ -539,6 +549,7 @@ onUnmounted(() => {
             Alur PSB
           </button>
           <button
+            v-if="tampilan?.show_faq !== false"
             type="button"
             class="px-2 py-1.5 2xl:px-3 2xl:py-2 rounded-lg transition-all duration-200 whitespace-nowrap"
             :class="activeSection === 'faq' ? 'text-primary font-bold bg-base-200 shadow-xs' : 'text-base-content/75 hover:text-base-content hover:bg-base-200/50'"
@@ -615,6 +626,7 @@ onUnmounted(() => {
         class="xl:hidden border-t border-base-300 bg-base-100 px-4 py-4 space-y-1 shadow-lg max-h-[calc(100vh-5rem)] overflow-y-auto"
       >
         <button
+          v-if="tampilan?.show_visi_misi !== false"
           type="button"
           class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm"
           :class="activeSection === 'visi-misi' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
@@ -623,6 +635,7 @@ onUnmounted(() => {
           Visi & Misi
         </button>
         <button
+          v-if="tampilan?.show_keunggulan !== false"
           type="button"
           class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm"
           :class="activeSection === 'tentang' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
@@ -631,6 +644,7 @@ onUnmounted(() => {
           Keunggulan Pesantren
         </button>
         <button
+          v-if="tampilan?.show_program !== false"
           type="button"
           class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm"
           :class="activeSection === 'program' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
@@ -639,6 +653,7 @@ onUnmounted(() => {
           Program Kepesantrenan
         </button>
         <button
+          v-if="tampilan?.show_fasilitas !== false"
           type="button"
           class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm"
           :class="activeSection === 'fasilitas' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
@@ -647,6 +662,7 @@ onUnmounted(() => {
           Fasilitas Pondok
         </button>
         <button
+          v-if="tampilan?.show_aktivitas !== false"
           type="button"
           class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm"
           :class="activeSection === 'kegiatan' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
@@ -655,6 +671,7 @@ onUnmounted(() => {
           Keseharian Santri
         </button>
         <button
+          v-if="tampilan?.show_prestasi !== false"
           type="button"
           class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm"
           :class="activeSection === 'prestasi' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
@@ -663,6 +680,7 @@ onUnmounted(() => {
           Prestasi Santri
         </button>
         <button
+          v-if="tampilan?.show_testimoni !== false"
           type="button"
           class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm"
           :class="activeSection === 'testimoni' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
@@ -671,6 +689,7 @@ onUnmounted(() => {
           Testimoni Alumni & Wali
         </button>
         <button
+          v-if="tampilan?.show_alur !== false"
           type="button"
           class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm"
           :class="activeSection === 'cara-daftar' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
@@ -679,6 +698,7 @@ onUnmounted(() => {
           Alur Pendaftaran (PSB)
         </button>
         <button
+          v-if="tampilan?.show_faq !== false"
           type="button"
           class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm"
           :class="activeSection === 'faq' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
@@ -687,6 +707,7 @@ onUnmounted(() => {
           Pertanyaan Umum (FAQ)
         </button>
         <button
+          v-if="tampilan?.show_cek_status !== false"
           type="button"
           class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm"
           :class="activeSection === 'cek-status' ? 'bg-base-200 text-primary font-bold' : 'text-base-content hover:bg-base-200/60'"
@@ -856,7 +877,10 @@ onUnmounted(() => {
         </section>
 
         <!-- OVERLAPPING STATS BANNER (Matching User Screenshot Layout) -->
-        <div class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 -mt-14 sm:-mt-20 reveal-on-scroll">
+        <div
+          v-if="tampilan?.show_hero_stats !== false && tampilan?.show_stats !== false"
+          class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 -mt-14 sm:-mt-20 reveal-on-scroll"
+        >
           <div class="bg-base-100 dark:bg-slate-900/95 dark:backdrop-blur-2xl rounded-2xl shadow-xl dark:shadow-[0_15px_40px_-5px_rgba(0,0,0,0.8),0_0_25px_rgba(16,185,129,0.15)] border border-base-300/80 dark:border-slate-800/90 p-4 sm:p-6 lg:p-7 relative overflow-hidden">
             <!-- Glow Accent Line Top for Dark Mode -->
             <div class="hidden dark:block absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400/80 to-transparent"></div>
@@ -909,7 +933,11 @@ onUnmounted(() => {
       <!-- MAIN BODY SECTIONS WRAPPER -->
       <div class="space-y-12 sm:space-y-16 lg:space-y-20 mt-6 sm:mt-8">
         <!-- 3. SECTION: VISI & MISI RESMI PONDOK PESANTREN QOMARUDDIN -->
-        <section id="visi-misi" class="pt-6 sm:pt-8 pb-12 sm:pb-16 bg-gradient-to-b from-transparent via-emerald-500/[0.04] to-transparent dark:via-slate-900/40 border-y border-base-200/60 dark:border-slate-800/80 reveal-on-scroll">
+        <section
+          v-if="tampilan?.show_visi_misi !== false"
+          id="visi-misi"
+          class="pt-6 sm:pt-8 pb-12 sm:pb-16 bg-gradient-to-b from-transparent via-emerald-500/[0.04] to-transparent dark:via-slate-900/40 border-y border-base-200/60 dark:border-slate-800/80 reveal-on-scroll"
+        >
         <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
           <div class="max-w-3xl mb-8 space-y-1.5">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">LANDASAN KEPESANTRENAN</span>
@@ -954,7 +982,11 @@ onUnmounted(() => {
       </section>
 
       <!-- 4. SECTION: KEUNGGULAN (NILAI UTAMA) -->
-      <section id="tentang" class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll">
+      <section
+        v-if="tampilan?.show_keunggulan !== false"
+        id="tentang"
+        class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto reveal-on-scroll"
+      >
         <div class="max-w-3xl mb-8 space-y-1.5">
           <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">NILAI UTAMA</span>
           <h2 class="text-2xl sm:text-3xl font-bold text-base-content tracking-tight">
@@ -992,7 +1024,11 @@ onUnmounted(() => {
       </section>
 
       <!-- 5. SECTION: PROGRAM PENDIDIKAN & KEPESANTRENAN -->
-      <section id="program" class="py-12 sm:py-16 bg-gradient-to-br from-emerald-900/[0.03] via-teal-900/[0.04] to-emerald-950/[0.02] dark:from-slate-950 dark:via-slate-900/50 dark:to-slate-950 border-y border-base-300/70 dark:border-slate-800 reveal-on-scroll">
+      <section
+        v-if="tampilan?.show_program !== false"
+        id="program"
+        class="py-12 sm:py-16 bg-gradient-to-br from-emerald-900/[0.03] via-teal-900/[0.04] to-emerald-950/[0.02] dark:from-slate-950 dark:via-slate-900/50 dark:to-slate-950 border-y border-base-300/70 dark:border-slate-800 reveal-on-scroll"
+      >
         <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
           <div class="max-w-3xl mb-8 space-y-1.5">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">KURIKULUM & PENDIDIKAN</span>
@@ -1237,7 +1273,11 @@ onUnmounted(() => {
       </section>
 
       <!-- 10. SECTION: ALUR PENDAFTARAN (PROSES PSB) -->
-      <section id="cara-daftar" class="py-12 sm:py-16 bg-gradient-to-b from-emerald-950/[0.04] via-emerald-900/[0.02] to-transparent dark:from-slate-950 dark:via-slate-900/50 dark:to-transparent border-y border-base-300/70 dark:border-slate-800 reveal-on-scroll">
+      <section
+        v-if="tampilan?.show_alur !== false"
+        id="cara-daftar"
+        class="py-12 sm:py-16 bg-gradient-to-b from-emerald-950/[0.04] via-emerald-900/[0.02] to-transparent dark:from-slate-950 dark:via-slate-900/50 dark:to-transparent border-y border-base-300/70 dark:border-slate-800 reveal-on-scroll"
+      >
         <div class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
           <div class="max-w-3xl space-y-1.5">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">TAHAPAN PENDAFTARAN</span>
@@ -1309,7 +1349,11 @@ onUnmounted(() => {
       </section>
 
       <!-- 10. SECTION: CEK STATUS PENDAFTARAN CEPAT -->
-      <section id="cek-status" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal-on-scroll">
+      <section
+        v-if="tampilan?.show_cek_status !== false"
+        id="cek-status"
+        class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal-on-scroll"
+      >
         <div class="bg-gradient-to-br from-base-100 via-emerald-50/20 to-base-100 dark:from-slate-900/95 dark:via-slate-900/90 dark:to-slate-900/95 border border-emerald-500/30 dark:border-slate-800 rounded-3xl p-6 sm:p-9 shadow-lg dark:shadow-[0_15px_40px_rgba(0,0,0,0.6)] space-y-5 relative overflow-hidden">
           <div class="space-y-1">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">LAYANAN MANDIRI CALON SANTRI</span>
@@ -1394,7 +1438,11 @@ onUnmounted(() => {
       </section>
 
       <!-- 13. SECTION: PERTANYAAN UMUM (FAQ) -->
-      <section id="faq" class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal-on-scroll">
+      <section
+        v-if="tampilan?.show_faq !== false"
+        id="faq"
+        class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto reveal-on-scroll"
+      >
         <div class="max-w-3xl mb-8 space-y-1.5">
           <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">INFORMASI</span>
           <h2 class="text-2xl sm:text-3xl font-bold text-base-content dark:text-slate-100 tracking-tight">
@@ -1430,7 +1478,10 @@ onUnmounted(() => {
       </section>
 
       <!-- 14. SECTION: CALL TO ACTION BANNER (RICH EMERALD GRADIENT IN DAY, MIDNIGHT OBSIDIAN IN NIGHT) -->
-      <section class="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto reveal-on-scroll">
+      <section
+        v-if="tampilan?.show_cta !== false"
+        class="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto reveal-on-scroll"
+      >
         <div class="relative bg-gradient-to-br from-[#064e3b] via-[#043d2e] to-[#02281e] dark:from-[#09151c] dark:via-[#0c1f27] dark:to-[#050f14] text-white rounded-3xl p-8 sm:p-12 text-center shadow-2xl dark:shadow-[0_0_40px_rgba(16,185,129,0.2)] dark:border dark:border-emerald-500/30 space-y-6 overflow-hidden">
           <!-- Ambient Glows -->
           <div class="absolute -top-24 -right-24 w-72 h-72 bg-emerald-400/15 dark:bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
