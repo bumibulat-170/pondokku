@@ -433,7 +433,7 @@ const openPublicLandingPage = () => {
             Dashboard PSB
           </router-link>
           <span class="text-xs text-base-content/30">•</span>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono bg-primary/10 text-primary border border-primary/30">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 shadow-2xs">
             <component :is="currentTabInfo.icon" class="w-3.5 h-3.5" />
             {{ currentTabInfo.label }}
           </span>
@@ -493,12 +493,13 @@ const openPublicLandingPage = () => {
           <div>
             <div class="flex items-center gap-2">
               <h3 class="font-bold text-sm sm:text-base text-base-content">Kartu Ringkasan Statistik Hero</h3>
-              <span
-                class="badge badge-sm font-bold"
-                :class="form.tampilan.show_hero_stats !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+              <BaseBadge
+                :variant="form.tampilan.show_hero_stats !== false ? 'success' : 'ghost'"
+                size="sm"
+                class="font-bold tracking-wide"
               >
                 {{ form.tampilan.show_hero_stats !== false ? 'Aktif di Web' : 'Nonaktif (Disembunyikan)' }}
-              </span>
+              </BaseBadge>
             </div>
             <p class="text-xs text-base-content/65 mt-0.5">
               {{ form.tampilan.show_hero_stats !== false ? 'Kartu angka pendaftar & kuota PSB ditampilkan mengambang di bawah banner hero utama.' : 'Kartu angka statistik di bawah hero disembunyikan dari penayangan web publik.' }}
@@ -705,12 +706,13 @@ const openPublicLandingPage = () => {
           <div>
             <div class="flex items-center gap-2">
               <h3 class="font-bold text-sm sm:text-base text-base-content">Status Penayangan Pita Pengumuman</h3>
-              <span
-                class="badge badge-sm font-bold"
-                :class="(form.tampilan.show_announcement !== false && form.pengumuman.aktif !== false) ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+              <BaseBadge
+                :variant="(form.tampilan.show_announcement !== false && form.pengumuman.aktif !== false) ? 'success' : 'ghost'"
+                size="sm"
+                class="font-bold tracking-wide"
               >
                 {{ (form.tampilan.show_announcement !== false && form.pengumuman.aktif !== false) ? 'Aktif di Web' : 'Nonaktif (Disembunyikan)' }}
-              </span>
+              </BaseBadge>
             </div>
             <p class="text-xs text-base-content/65 mt-0.5">
               {{ (form.tampilan.show_announcement !== false && form.pengumuman.aktif !== false) ? 'Pita teks pengumuman penting berjalan ditampilkan di bagian paling atas website publik.' : 'Pita teks pengumuman disembunyikan sepenuhnya dari website publik.' }}
@@ -775,12 +777,13 @@ const openPublicLandingPage = () => {
           <div>
             <div class="flex items-center gap-2">
               <h3 class="font-bold text-sm sm:text-base text-base-content">Status Penayangan Bagian Visi & Misi</h3>
-              <span
-                class="badge badge-sm font-bold"
-                :class="form.tampilan.show_visi_misi !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+              <BaseBadge
+                :variant="form.tampilan.show_visi_misi !== false ? 'success' : 'ghost'"
+                size="sm"
+                class="font-bold tracking-wide"
               >
                 {{ form.tampilan.show_visi_misi !== false ? 'Aktif di Web' : 'Nonaktif (Disembunyikan)' }}
-              </span>
+              </BaseBadge>
             </div>
             <p class="text-xs text-base-content/65 mt-0.5">
               {{ form.tampilan.show_visi_misi !== false ? 'Bagian Visi & Misi beserta tombol menu navigasinya ditampilkan di website publik.' : 'Bagian Visi & Misi dan tombol menu navigasinya disembunyikan sepenuhnya dari web publik.' }}
@@ -872,12 +875,13 @@ const openPublicLandingPage = () => {
           <div>
             <div class="flex items-center gap-2">
               <h3 class="font-bold text-sm sm:text-base text-base-content">Status Penayangan Ringkasan Statistik</h3>
-              <span
-                class="badge badge-sm font-bold"
-                :class="form.tampilan.show_stats !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+              <BaseBadge
+                :variant="form.tampilan.show_stats !== false ? 'success' : 'ghost'"
+                size="sm"
+                class="font-bold tracking-wide"
               >
                 {{ form.tampilan.show_stats !== false ? 'Aktif di Web' : 'Nonaktif (Disembunyikan)' }}
-              </span>
+              </BaseBadge>
             </div>
             <p class="text-xs text-base-content/65 mt-0.5">
               {{ form.tampilan.show_stats !== false ? 'Angka metrik pendaftar, kuota, alumni, dan asatidz aktif ditampilkan di web publik.' : 'Data angka statistik PSB disembunyikan dari penayangan web publik.' }}
@@ -989,12 +993,13 @@ const openPublicLandingPage = () => {
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <h4 class="font-bold text-xs sm:text-sm text-base-content truncate">Program Pendidikan</h4>
-                <span
-                  class="badge badge-xs font-bold"
-                  :class="form.tampilan.show_program !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+                <BaseBadge
+                  :variant="form.tampilan.show_program !== false ? 'success' : 'ghost'"
+                  size="xs"
+                  class="font-bold tracking-wide"
                 >
                   {{ form.tampilan.show_program !== false ? 'Aktif' : 'Off' }}
-                </span>
+                </BaseBadge>
               </div>
               <p class="text-[10px] text-base-content/65 truncate">Kurikulum madin & tahfidz</p>
             </div>
@@ -1022,12 +1027,13 @@ const openPublicLandingPage = () => {
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <h4 class="font-bold text-xs sm:text-sm text-base-content truncate">Keunggulan</h4>
-                <span
-                  class="badge badge-xs font-bold"
-                  :class="form.tampilan.show_keunggulan !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+                <BaseBadge
+                  :variant="form.tampilan.show_keunggulan !== false ? 'success' : 'ghost'"
+                  size="xs"
+                  class="font-bold tracking-wide"
                 >
                   {{ form.tampilan.show_keunggulan !== false ? 'Aktif' : 'Off' }}
-                </span>
+                </BaseBadge>
               </div>
               <p class="text-[10px] text-base-content/65 truncate">Nilai utama & sanad muttashil</p>
             </div>
@@ -1165,12 +1171,13 @@ const openPublicLandingPage = () => {
           <div>
             <div class="flex items-center gap-2">
               <h3 class="font-bold text-sm sm:text-base text-base-content">Status Penayangan Fasilitas Sekolah</h3>
-              <span
-                class="badge badge-sm font-bold"
-                :class="form.tampilan.show_fasilitas !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+              <BaseBadge
+                :variant="form.tampilan.show_fasilitas !== false ? 'success' : 'ghost'"
+                size="sm"
+                class="font-bold tracking-wide"
               >
                 {{ form.tampilan.show_fasilitas !== false ? 'Aktif di Web' : 'Nonaktif (Disembunyikan)' }}
-              </span>
+              </BaseBadge>
             </div>
             <p class="text-xs text-base-content/65 mt-0.5">
               {{ form.tampilan.show_fasilitas !== false ? 'Galeri fasilitas (masjid, asrama, lab komputer, dll) aktif ditampilkan di web publik.' : 'Bagian sarana fasilitas dan menu navigasinya disembunyikan dari web publik.' }}
@@ -1324,12 +1331,13 @@ const openPublicLandingPage = () => {
           <div>
             <div class="flex items-center gap-2">
               <h3 class="font-bold text-sm sm:text-base text-base-content">Status Penayangan Kegiatan Siswa</h3>
-              <span
-                class="badge badge-sm font-bold"
-                :class="form.tampilan.show_aktivitas !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+              <BaseBadge
+                :variant="form.tampilan.show_aktivitas !== false ? 'success' : 'ghost'"
+                size="sm"
+                class="font-bold tracking-wide"
               >
                 {{ form.tampilan.show_aktivitas !== false ? 'Aktif di Web' : 'Nonaktif (Disembunyikan)' }}
-              </span>
+              </BaseBadge>
             </div>
             <p class="text-xs text-base-content/65 mt-0.5">
               {{ form.tampilan.show_aktivitas !== false ? 'Aktivitas santri (kajian salaf, shalawat, olahraga) aktif ditampilkan di web publik.' : 'Bagian kegiatan santri dan menu navigasinya disembunyikan dari web publik.' }}
@@ -1484,12 +1492,13 @@ const openPublicLandingPage = () => {
             <div>
               <div class="flex items-center gap-2">
                 <h4 class="font-bold text-xs sm:text-sm text-base-content">Prestasi Santri</h4>
-                <span
-                  class="badge badge-xs font-bold"
-                  :class="form.tampilan.show_prestasi !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+                <BaseBadge
+                  :variant="form.tampilan.show_prestasi !== false ? 'success' : 'ghost'"
+                  size="xs"
+                  class="font-bold tracking-wide"
                 >
                   {{ form.tampilan.show_prestasi !== false ? 'Aktif' : 'Nonaktif' }}
-                </span>
+                </BaseBadge>
               </div>
               <p class="text-[11px] text-base-content/65">Capaian juara MQK, MHQ, olimpiade</p>
             </div>
@@ -1516,12 +1525,13 @@ const openPublicLandingPage = () => {
             <div>
               <div class="flex items-center gap-2">
                 <h4 class="font-bold text-xs sm:text-sm text-base-content">Testimoni Alumni & Wali</h4>
-                <span
-                  class="badge badge-xs font-bold"
-                  :class="form.tampilan.show_testimoni !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+                <BaseBadge
+                  :variant="form.tampilan.show_testimoni !== false ? 'success' : 'ghost'"
+                  size="xs"
+                  class="font-bold tracking-wide"
                 >
                   {{ form.tampilan.show_testimoni !== false ? 'Aktif' : 'Nonaktif' }}
-                </span>
+                </BaseBadge>
               </div>
               <p class="text-[11px] text-base-content/65">Ulasan pengalaman santri & alumni</p>
             </div>
@@ -1642,9 +1652,13 @@ const openPublicLandingPage = () => {
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h4 class="font-bold text-xs text-base-content truncate">Tanya Jawab FAQ</h4>
-              <span class="badge badge-xs font-bold" :class="form.tampilan.show_faq !== false ? 'badge-success text-white' : 'badge-ghost'">
+              <BaseBadge
+                :variant="form.tampilan.show_faq !== false ? 'success' : 'ghost'"
+                size="xs"
+                class="font-bold tracking-wide"
+              >
                 {{ form.tampilan.show_faq !== false ? 'Aktif' : 'Off' }}
-              </span>
+              </BaseBadge>
             </div>
             <p class="text-[10px] text-base-content/60 truncate">Accordion tanya jawab PSB</p>
           </div>
@@ -1658,9 +1672,13 @@ const openPublicLandingPage = () => {
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h4 class="font-bold text-xs text-base-content truncate">Alur Pendaftaran</h4>
-              <span class="badge badge-xs font-bold" :class="form.tampilan.show_alur !== false ? 'badge-success text-white' : 'badge-ghost'">
+              <BaseBadge
+                :variant="form.tampilan.show_alur !== false ? 'success' : 'ghost'"
+                size="xs"
+                class="font-bold tracking-wide"
+              >
                 {{ form.tampilan.show_alur !== false ? 'Aktif' : 'Off' }}
-              </span>
+              </BaseBadge>
             </div>
             <p class="text-[10px] text-base-content/60 truncate">4 langkah proses PSB</p>
           </div>
@@ -1674,9 +1692,13 @@ const openPublicLandingPage = () => {
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h4 class="font-bold text-xs text-base-content truncate">Cek Status Mandiri</h4>
-              <span class="badge badge-xs font-bold" :class="form.tampilan.show_cek_status !== false ? 'badge-success text-white' : 'badge-ghost'">
+              <BaseBadge
+                :variant="form.tampilan.show_cek_status !== false ? 'success' : 'ghost'"
+                size="xs"
+                class="font-bold tracking-wide"
+              >
                 {{ form.tampilan.show_cek_status !== false ? 'Aktif' : 'Off' }}
-              </span>
+              </BaseBadge>
             </div>
             <p class="text-[10px] text-base-content/60 truncate">Form cek NIK/No. Reg</p>
           </div>
@@ -1690,9 +1712,13 @@ const openPublicLandingPage = () => {
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h4 class="font-bold text-xs text-base-content truncate">Banner Ajakan (CTA)</h4>
-              <span class="badge badge-xs font-bold" :class="form.tampilan.show_cta !== false ? 'badge-success text-white' : 'badge-ghost'">
+              <BaseBadge
+                :variant="form.tampilan.show_cta !== false ? 'success' : 'ghost'"
+                size="xs"
+                class="font-bold tracking-wide"
+              >
                 {{ form.tampilan.show_cta !== false ? 'Aktif' : 'Off' }}
-              </span>
+              </BaseBadge>
             </div>
             <p class="text-[10px] text-base-content/60 truncate">Banner ajakan daftar bawah</p>
           </div>

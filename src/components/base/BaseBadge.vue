@@ -37,14 +37,25 @@ const variantMap = {
 }
 
 const sizeMap = {
-  xs: 'badge-xs',
-  sm: 'badge-sm',
-  md: 'badge-md',
-  lg: 'badge-lg',
+  xs: 'badge-xs px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide leading-tight min-h-[1.25rem] h-auto',
+  sm: 'badge-sm px-3 py-1 text-xs font-semibold tracking-wide leading-normal min-h-[1.5rem] h-auto',
+  md: 'badge-md px-3.5 py-1.5 text-sm font-semibold leading-normal min-h-[1.75rem] h-auto',
+  lg: 'badge-lg px-4 py-2 text-base font-semibold leading-normal min-h-[2rem] h-auto',
 }
 
 const badgeClasses = computed(() => {
-  const classes = ['badge', 'font-medium', 'gap-1', 'rounded-md', 'transition-colors']
+  const classes = [
+    'badge',
+    'font-semibold',
+    'gap-1.5',
+    'rounded-full',
+    'inline-flex',
+    'items-center',
+    'justify-center',
+    'whitespace-nowrap',
+    'shadow-2xs',
+    'transition-colors',
+  ]
 
   if (props.variant && variantMap[props.variant]) {
     classes.push(variantMap[props.variant])

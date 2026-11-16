@@ -704,12 +704,13 @@ const confirmDelete = () => {
                 <td class="font-bold text-xs sm:text-sm text-base-content">{{ log.jenis }}</td>
                 <td class="text-xs text-base-content/70 max-w-xs truncate">{{ log.keterangan }}</td>
                 <td>
-                  <span
-                    class="badge badge-xs font-bold"
-                    :class="log.status === 'DIBUKA' ? 'badge-success text-white' : log.status === 'UPDATE' ? 'badge-info' : 'badge-ghost'"
+                  <BaseBadge
+                    :variant="log.status === 'DIBUKA' ? 'success' : log.status === 'UPDATE' ? 'info' : 'ghost'"
+                    size="xs"
+                    class="font-bold tracking-wide"
                   >
                     {{ log.status }}
-                  </span>
+                  </BaseBadge>
                 </td>
                 <td class="text-right">
                   <div :class="['dropdown dropdown-end', idx >= 2 ? 'dropdown-top' : 'dropdown-bottom']">
@@ -797,12 +798,13 @@ const confirmDelete = () => {
               <tr v-for="(ta, idx) in tahunAjaranList" :key="ta.id" class="border-b border-base-200 hover:bg-base-200/30 transition-colors">
                 <td class="font-bold text-sm text-base-content">{{ ta.nama }}</td>
                 <td>
-                  <span
-                    class="badge badge-sm font-bold"
-                    :class="ta.is_active ? 'badge-success text-white' : 'badge-ghost'"
+                  <BaseBadge
+                    :variant="ta.is_active ? 'success' : 'ghost'"
+                    size="sm"
+                    class="font-bold tracking-wide"
                   >
                     {{ ta.status }}
-                  </span>
+                  </BaseBadge>
                 </td>
                 <td class="font-mono text-xs">{{ ta.total_pendaftar }} Pendaftar</td>
                 <td class="text-xs text-base-content/65 max-w-xs truncate">{{ ta.keterangan || '-' }}</td>
@@ -918,12 +920,13 @@ const confirmDelete = () => {
                 </td>
                 <td class="text-xs font-mono font-bold">Rp {{ g.biaya.toLocaleString('id-ID') }}</td>
                 <td>
-                  <span
-                    class="badge badge-sm font-bold"
-                    :class="g.status === 'BUKA' ? 'badge-success text-white' : g.status === 'AKAN DIBUKA' ? 'badge-warning' : 'badge-ghost'"
+                  <BaseBadge
+                    :variant="g.status === 'BUKA' ? 'success' : g.status === 'AKAN DIBUKA' ? 'warning' : 'ghost'"
+                    size="sm"
+                    class="font-bold tracking-wide"
                   >
                     {{ g.status }}
-                  </span>
+                  </BaseBadge>
                 </td>
                 <td class="text-right">
                   <div :class="['dropdown dropdown-end', idx >= 2 ? 'dropdown-top' : 'dropdown-bottom']">
@@ -1023,12 +1026,13 @@ const confirmDelete = () => {
             </div>
 
             <div class="flex items-center gap-3 self-end sm:self-auto shrink-0">
-              <span
-                class="badge badge-xs font-bold"
-                :class="keg.status === 'SEDANG BERJALAN' ? 'badge-success text-white' : keg.status === 'TERJADWAL' ? 'badge-info' : 'badge-ghost'"
+              <BaseBadge
+                :variant="keg.status === 'SEDANG BERJALAN' ? 'success' : keg.status === 'TERJADWAL' ? 'info' : 'ghost'"
+                size="xs"
+                class="font-bold tracking-wide"
               >
                 {{ keg.status }}
-              </span>
+              </BaseBadge>
 
               <div :class="['dropdown dropdown-end', idx >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
                 <button
@@ -1191,9 +1195,13 @@ const confirmDelete = () => {
         <div v-if="detailType === 'status'" class="space-y-3">
           <div class="p-3.5 rounded-xl bg-base-200/50 border border-base-300 flex items-center justify-between">
             <span class="font-semibold text-base-content/70">Status Pendaftaran Publik:</span>
-            <span class="badge badge-sm font-bold" :class="detailData.isOpen ? 'badge-success text-white' : 'badge-error text-white'">
+            <BaseBadge
+              :variant="detailData.isOpen ? 'success' : 'error'"
+              size="sm"
+              class="font-bold tracking-wide"
+            >
               {{ detailData.isOpen ? 'DIBUKA RESMI' : 'DITUTUP' }}
-            </span>
+            </BaseBadge>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
@@ -1228,9 +1236,13 @@ const confirmDelete = () => {
             </div>
             <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
               <span class="text-[11px] text-base-content/60 block">Status Perubahan</span>
-              <span class="badge badge-xs font-bold mt-1" :class="detailData.status === 'DIBUKA' ? 'badge-success text-white' : 'badge-info'">
+              <BaseBadge
+                :variant="detailData.status === 'DIBUKA' ? 'success' : 'info'"
+                size="xs"
+                class="font-bold tracking-wide mt-1"
+              >
                 {{ detailData.status }}
-              </span>
+              </BaseBadge>
             </div>
           </div>
           <div class="p-3.5 rounded-xl bg-base-200/50 border border-base-300 space-y-1">
@@ -1250,9 +1262,13 @@ const confirmDelete = () => {
               <span class="text-[11px] text-base-content/60 block">Tahun Penerimaan Santri</span>
               <span class="text-lg font-bold text-base-content">{{ detailData.nama }}</span>
             </div>
-            <span class="badge badge-sm font-bold" :class="detailData.is_active ? 'badge-success text-white' : 'badge-ghost'">
+            <BaseBadge
+              :variant="detailData.is_active ? 'success' : 'ghost'"
+              size="sm"
+              class="font-bold tracking-wide"
+            >
               {{ detailData.status }}
-            </span>
+            </BaseBadge>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
@@ -1277,9 +1293,13 @@ const confirmDelete = () => {
               <span class="text-[11px] text-base-content/60 block">Nama Gelombang</span>
               <span class="text-base font-bold text-base-content">{{ detailData.nama }}</span>
             </div>
-            <span class="badge badge-sm font-bold" :class="detailData.status === 'BUKA' ? 'badge-success text-white' : detailData.status === 'AKAN DIBUKA' ? 'badge-warning' : 'badge-ghost'">
+            <BaseBadge
+              :variant="detailData.status === 'BUKA' ? 'success' : detailData.status === 'AKAN DIBUKA' ? 'warning' : 'ghost'"
+              size="sm"
+              class="font-bold tracking-wide"
+            >
               {{ detailData.status }}
-            </span>
+            </BaseBadge>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
@@ -1312,9 +1332,13 @@ const confirmDelete = () => {
               <span class="text-[11px] text-base-content/60 block">Nama Agenda Kegiatan</span>
               <span class="text-base font-bold text-base-content">{{ detailData.nama }}</span>
             </div>
-            <span class="badge badge-sm font-bold" :class="detailData.status === 'SEDANG BERJALAN' ? 'badge-success text-white' : detailData.status === 'TERJADWAL' ? 'badge-info' : 'badge-ghost'">
+            <BaseBadge
+              :variant="detailData.status === 'SEDANG BERJALAN' ? 'success' : detailData.status === 'TERJADWAL' ? 'info' : 'ghost'"
+              size="sm"
+              class="font-bold tracking-wide"
+            >
               {{ detailData.status }}
-            </span>
+            </BaseBadge>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">

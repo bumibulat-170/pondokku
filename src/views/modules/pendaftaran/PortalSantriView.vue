@@ -612,7 +612,7 @@ onUnmounted(() => {
           <Sparkles class="w-3.5 h-3.5 text-primary flex-shrink-0" />
           <span class="truncate font-medium">Gelombang Inden</span>
         </div>
-        <span class="badge badge-primary badge-sm font-mono text-[10px] font-bold">2027/2028</span>
+        <BaseBadge variant="primary" size="sm" class="font-mono text-[10px] font-bold">2027/2028</BaseBadge>
       </div>
 
       <!-- Navigation Menu List -->
@@ -769,9 +769,9 @@ onUnmounted(() => {
                   @click="switchDemo(demo)"
                 >
                   <span class="truncate">{{ demo.nama_lengkap }}</span>
-                  <span class="badge badge-xs" :class="demo.status_pendaftaran === 'DITERIMA' ? 'badge-success text-white' : 'badge-warning'">
+                  <BaseBadge :variant="demo.status_pendaftaran === 'DITERIMA' ? 'success' : 'warning'" size="xs">
                     {{ demo.status_text }}
-                  </span>
+                  </BaseBadge>
                 </button>
               </li>
             </ul>
@@ -1265,7 +1265,7 @@ onUnmounted(() => {
                 <!-- Data Ayah Kandung -->
                 <div>
                   <div class="flex items-center gap-2 mb-3 pb-2 border-b border-base-300">
-                    <span class="badge badge-primary font-bold">1</span>
+                    <span class="w-6 h-6 rounded-full bg-primary text-white font-bold inline-flex items-center justify-center text-xs shadow-2xs">1</span>
                     <h4 class="font-bold text-sm text-base-content">Data Ayah Kandung</h4>
                   </div>
                   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1359,7 +1359,7 @@ onUnmounted(() => {
                 <!-- Data Ibu Kandung -->
                 <div class="pt-4 border-t border-base-300">
                   <div class="flex items-center gap-2 mb-3 pb-2 border-b border-base-300">
-                    <span class="badge badge-primary font-bold">2</span>
+                    <span class="w-6 h-6 rounded-full bg-primary text-white font-bold inline-flex items-center justify-center text-xs shadow-2xs">2</span>
                     <h4 class="font-bold text-sm text-base-content">Data Ibu Kandung</h4>
                   </div>
                   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1451,7 +1451,7 @@ onUnmounted(() => {
                 <!-- Data Wali -->
                 <div class="pt-4 border-t border-base-300">
                   <div class="flex items-center gap-2 mb-3 pb-2 border-b border-base-300">
-                    <span class="badge badge-primary font-bold">3</span>
+                    <span class="w-6 h-6 rounded-full bg-primary text-white font-bold inline-flex items-center justify-center text-xs shadow-2xs">3</span>
                     <h4 class="font-bold text-sm text-base-content">Data Wali</h4>
                   </div>
                   <div class="space-y-4">
@@ -1748,12 +1748,12 @@ onUnmounted(() => {
 
                   <!-- Supported Formats Badges -->
                   <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span class="badge badge-sm badge-primary font-mono font-bold">.PDF</span>
-                    <span class="badge badge-sm badge-neutral font-mono font-bold">.JPG</span>
-                    <span class="badge badge-sm badge-neutral font-mono font-bold">.JPEG</span>
-                    <span class="badge badge-sm badge-neutral font-mono font-bold">.PNG</span>
-                    <span class="badge badge-sm badge-neutral font-mono font-bold">.WEBP</span>
-                    <span class="badge badge-sm badge-warning font-semibold">Maks. 2 MB</span>
+                    <BaseBadge variant="primary" size="sm" class="font-mono font-bold">.PDF</BaseBadge>
+                    <BaseBadge variant="neutral" size="sm" class="font-mono font-bold">.JPG</BaseBadge>
+                    <BaseBadge variant="neutral" size="sm" class="font-mono font-bold">.JPEG</BaseBadge>
+                    <BaseBadge variant="neutral" size="sm" class="font-mono font-bold">.PNG</BaseBadge>
+                    <BaseBadge variant="neutral" size="sm" class="font-mono font-bold">.WEBP</BaseBadge>
+                    <BaseBadge variant="warning" size="sm" class="font-semibold">Maks. 2 MB</BaseBadge>
                   </div>
                 </div>
 
@@ -1833,7 +1833,7 @@ onUnmounted(() => {
                           <div>
                             <div class="flex items-center gap-2 flex-wrap">
                               <span class="font-bold text-base-content text-xs sm:text-sm">{{ doc.name }}</span>
-                              <span class="badge badge-xs badge-outline font-mono text-[10px]">{{ doc.allowedTypes || 'PDF, JPG, PNG' }}</span>
+                              <BaseBadge variant="neutral" outline size="xs" class="font-mono text-[10px]">{{ doc.allowedTypes || 'PDF, JPG, PNG' }}</BaseBadge>
                             </div>
                             <div class="font-mono text-[10px] text-base-content/60 mt-0.5">
                               {{ doc.fileName }}
@@ -1848,9 +1848,9 @@ onUnmounted(() => {
                         <span class="text-base-content/80 font-medium">{{ doc.category }}</span>
                       </td>
                       <td>
-                        <span class="badge badge-sm badge-ghost font-mono text-[11px]">
+                        <BaseBadge variant="ghost" size="sm" class="font-mono text-[11px]">
                           {{ doc.format }}
-                        </span>
+                        </BaseBadge>
                       </td>
                       <td>
                         <BaseBadge :variant="doc.isUploaded ? 'success' : 'neutral'" size="sm" class="font-bold gap-1">
@@ -2034,7 +2034,7 @@ onUnmounted(() => {
         <div class="p-3 bg-base-200/70 rounded-xl text-xs space-y-2 border border-base-300">
           <div class="flex items-center justify-between">
             <span class="text-base-content/70 font-bold uppercase text-[10px] tracking-wider">Ketentuan Berkas Valid:</span>
-            <span class="badge badge-xs badge-warning font-bold">Maks. 2 MB</span>
+            <BaseBadge variant="warning" size="xs" class="font-bold">Maks. 2 MB</BaseBadge>
           </div>
           <p class="text-base-content/80 text-[11px] leading-relaxed">
             Format yang didukung: <strong>PDF, JPG, JPEG, PNG, WEBP</strong>. Dokumen harus jelas, terbaca sempurna, dan tidak terpotong.

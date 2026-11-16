@@ -1219,9 +1219,9 @@ onMounted(() => {
                           </span>
                         </td>
                         <td>
-                          <span class="badge badge-success badge-sm text-white font-semibold gap-1">
+                          <BaseBadge variant="success" size="sm" class="font-semibold gap-1">
                             <Check class="w-3 h-3" /> Terunggah
-                          </span>
+                          </BaseBadge>
                         </td>
                         <td class="text-right">
                           <div class="join border border-base-300 bg-base-100 shadow-2xs inline-flex">
@@ -1814,7 +1814,7 @@ onMounted(() => {
               <span class="text-xs text-base-content/60">{{ activePreviewDoc.category }} • {{ activePreviewDoc.size }}</span>
             </div>
           </div>
-          <span class="badge badge-success badge-sm text-white font-semibold">Valid</span>
+          <BaseBadge variant="success" size="sm" class="font-semibold">Valid</BaseBadge>
         </div>
 
         <!-- Simulated Document Paper Viewer -->
@@ -1997,7 +1997,7 @@ onMounted(() => {
                 <p class="text-[10px] text-base-content/60">Bukti Tanda Terima Pendaftaran (TT-PSB)</p>
               </div>
             </div>
-            <span class="badge badge-success badge-sm text-white font-bold">TERCATAT</span>
+            <BaseBadge variant="success" size="sm" class="font-bold">TERCATAT</BaseBadge>
           </div>
 
           <!-- Rincian Tanda Terima -->

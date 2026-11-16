@@ -648,7 +648,7 @@ onMounted(() => {
                     <div class="flex-1 min-w-0 text-base-content text-sm flex items-center gap-2 flex-wrap">
                       <span class="font-medium">{{ santri.jenis_pendaftaran || 'Siswa Baru' }}</span>
                       <span class="text-base-content/40">•</span>
-                      <span class="badge badge-sm badge-outline">{{ santri.gelombang || 'Gelombang 1' }}</span>
+                      <BaseBadge variant="ghost" outline size="sm">{{ santri.gelombang || 'Gelombang 1' }}</BaseBadge>
                     </div>
                   </div>
                 </div>
@@ -659,9 +659,9 @@ onMounted(() => {
                   <div class="sm:col-span-7 lg:col-span-8 flex items-baseline gap-2.5 min-w-0">
                     <span class="hidden sm:inline-block font-bold text-base-content/40 select-none shrink-0">:</span>
                     <div class="flex-1 min-w-0 text-base-content text-sm flex items-center gap-2">
-                      <span class="badge badge-sm" :class="santri.hafalan_quran === 'Ya' ? 'badge-success' : 'badge-ghost'">
+                      <BaseBadge :variant="santri.hafalan_quran === 'Ya' ? 'success' : 'ghost'" size="sm">
                         {{ santri.hafalan_quran === 'Ya' ? 'Memiliki Hafalan' : 'Belum Memiliki' }}
-                      </span>
+                      </BaseBadge>
                       <span v-if="santri.hafalan_quran === 'Ya' && santri.jumlah_juz" class="font-semibold text-primary">
                         {{ santri.jumlah_juz }} Juz
                       </span>
@@ -696,9 +696,9 @@ onMounted(() => {
                     <tr v-for="(p, idx) in santri.prestasi" :key="idx" class="hover:bg-base-200/30">
                       <td class="text-center font-bold text-base-content/60">{{ idx + 1 }}</td>
                       <td>
-                        <span class="badge badge-sm" :class="p.jenis === 'Sains' ? 'badge-primary' : p.jenis === 'Agama / Tahfidz' ? 'badge-success' : 'badge-neutral'">
+                        <BaseBadge :variant="p.jenis === 'Sains' ? 'primary' : p.jenis === 'Agama / Tahfidz' ? 'success' : 'neutral'" size="sm">
                           {{ p.jenis }}
-                        </span>
+                        </BaseBadge>
                       </td>
                       <td class="font-medium">{{ p.tingkat }}</td>
                       <td class="font-bold text-base-content">{{ p.nama }}</td>
