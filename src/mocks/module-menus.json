@@ -155,12 +155,6 @@
             "path": "/modules/pendaftaran/cms?tab=pengumuman"
           },
           {
-            "id": "pd-cms-visi-misi",
-            "title": "Visi & Misi",
-            "icon": "Target",
-            "path": "/modules/pendaftaran/cms?tab=visi_misi"
-          },
-          {
             "id": "pd-cms-program",
             "title": "Program Pendidikan",
             "icon": "BookOpen",
