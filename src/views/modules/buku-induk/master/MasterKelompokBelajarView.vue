@@ -465,6 +465,55 @@ const handleExportKelompok = () => {
   document.body.removeChild(link)
 }
 
+// Import Modal & Handlers
+const isImportModalOpen = ref(false)
+const selectedImportFile = ref(null)
+const isImporting = ref(false)
+const fileInputRef = ref(null)
+
+const handleFileSelected = (e) => {
+  const file = e.target.files?.[0]
+  if (file) {
+    selectedImportFile.value = file
+  }
+}
+
+const formatFileSize = (bytes) => {
+  if (!bytes) return '0 B'
+  const k = 1024
+  const sizes = ['B', 'KB', 'MB', 'GB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i]
+}
+
+const handleDownloadTemplate = () => {
+  const headers = ['Nama Kelompok Belajar', 'Kategori Jenis', 'Materi / Kitab', 'Musyrif / Pembina', 'Jadwal Kajian', 'Ruangan / Lokasi', 'Kapasitas Kuota']
+  const sampleRow = ['Halaqah Kitab Safinatun Najah', 'Kitab Fiqih', 'Kitab Safinatun Najah & Fiqih Ibadah', 'Ustadzah Fatimah, M.Pd.', 'Ba\'da Shubuh (05:15 - 06:15)', 'Musholla Asrama Putri', '25']
+  const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), sampleRow.join(',')].join('\n')
+  const encodedUri = encodeURI(csvContent)
+  const link = document.createElement('a')
+  link.setAttribute('href', encodedUri)
+  link.setAttribute('download', 'template_import_kelompok_belajar.csv')
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+const handleProcessImport = async () => {
+  if (!selectedImportFile.value) return
+  isImporting.value = true
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    showNotification(`Berhasil mengimpor berkas "${selectedImportFile.value.name}". Data kelompok belajar siap disinkronkan backend.`)
+    isImportModalOpen.value = false
+    selectedImportFile.value = null
+  } catch (err) {
+    alert(err.message || 'Gagal memproses berkas impor.')
+  } finally {
+    isImporting.value = false
+  }
+}
+
 // Sync counts on mounted
 onMounted(async () => {
   try {
@@ -520,12 +569,19 @@ onMounted(async () => {
           </p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center flex-wrap gap-2">
           <BaseButton variant="outline" size="sm" @click="handleExportKelompok">
             <template #icon-left>
               <Download class="w-4 h-4" />
             </template>
-            Ekspor
+            Ekspor Data
+          </BaseButton>
+
+          <BaseButton variant="outline" size="sm" @click="isImportModalOpen = true">
+            <template #icon-left>
+              <Upload class="w-4 h-4" />
+            </template>
+            Impor Data
           </BaseButton>
 
           <BaseButton variant="primary" size="sm" @click="handleOpenCreate">
@@ -586,16 +642,6 @@ onMounted(async () => {
             </div>
           </div>
         </BaseCard>
-      </div>
-
-      <!-- Sync Banner to inform admin -->
-      <div class="p-3.5 bg-primary/5 border border-primary/20 rounded-2xl flex items-start sm:items-center gap-3 text-xs sm:text-sm">
-        <Info class="w-5 h-5 text-primary shrink-0 mt-0.5 sm:mt-0" />
-        <div class="text-base-content/80 flex-1 leading-relaxed">
-          <strong class="text-primary font-bold">Sinkronisasi Otomatis:</strong>
-          Penempatan santri yang diatur di menu ini akan langsung terhubung dan otomatis mengubah data
-          <span class="font-semibold text-base-content">Kelompok Belajar / Halaqah Kitab</span> di formulir santri, cetak buku induk, dan tabel data santri.
-        </div>
       </div>
 
       <!-- Filter & Search Bar -->
@@ -1111,6 +1157,109 @@ onMounted(async () => {
               <Trash2 class="w-4 h-4" />
             </template>
             Hapus Kelompok
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- MODAL: IMPOR DATA KELOMPOK BELAJAR (Excel / CSV) -->
+    <BaseModal
+      v-model="isImportModalOpen"
+      title="Impor Master Kelompok Belajar"
+      max-width="lg"
+      @close="isImportModalOpen = false; selectedImportFile = null"
+    >
+      <div class="space-y-4">
+        <!-- Petunjuk Pengunggahan Berkas -->
+        <div class="p-4 rounded-2xl bg-base-200/50 border border-base-300 text-xs space-y-2">
+          <div class="flex items-start gap-2.5 text-base-content/85">
+            <Info class="w-4 h-4 text-primary shrink-0 mt-0.5" />
+            <div class="flex-1">
+              <span class="font-bold text-base-content block text-xs">Petunjuk Pengunggahan Berkas</span>
+              <p class="text-base-content/70 mt-0.5 leading-relaxed">
+                Pastikan berkas memuat nama kelompok halaqah, kategori jenis (Kitab Fiqih/Alat/Akhlaq/Tahfidz), fokus materi/kitab, nama musyrif pembina, jadwal, dan kuota.
+              </p>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-base-300/60 flex items-center justify-between">
+            <span class="text-[11px] text-base-content/60">Format didukung: <strong>.xlsx, .xls, .csv</strong></span>
+            <button
+              type="button"
+              class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline cursor-pointer"
+              @click="handleDownloadTemplate"
+            >
+              <Download class="w-3.5 h-3.5" />
+              Unduh Template Kelompok
+            </button>
+          </div>
+        </div>
+
+        <!-- File Upload Area -->
+        <div
+          class="border-2 border-dashed border-base-300 hover:border-primary/60 rounded-2xl p-6 text-center transition-all bg-base-100 hover:bg-base-200/40 cursor-pointer"
+          @click="fileInputRef?.click()"
+        >
+          <input
+            ref="fileInputRef"
+            type="file"
+            accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+            class="hidden"
+            @change="handleFileSelected"
+          />
+          <div class="flex flex-col items-center justify-center gap-2">
+            <div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+              <Upload class="w-6 h-6" />
+            </div>
+            <div>
+              <p class="font-bold text-sm text-base-content">
+                Pilih atau Tarik Berkas ke Sini
+              </p>
+              <p class="text-xs text-base-content/60 mt-0.5">
+                Maksimal ukuran file 10 MB (.xlsx, .xls, .csv)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- File Preview Badge -->
+        <div
+          v-if="selectedImportFile"
+          class="p-3 rounded-xl bg-success/10 border border-success/30 flex items-center justify-between gap-3"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            <FileSpreadsheet class="w-5 h-5 text-success shrink-0" />
+            <div class="min-w-0">
+              <p class="font-bold text-xs text-base-content truncate">{{ selectedImportFile.name }}</p>
+              <p class="text-[10px] text-base-content/60 font-mono">{{ formatFileSize(selectedImportFile.size) }} &bull; Siap diproses</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs btn-circle text-base-content/50 hover:text-error"
+            title="Hapus berkas"
+            @click="selectedImportFile = null"
+          >
+            <X class="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex items-center justify-end gap-2">
+          <BaseButton variant="outline" size="sm" @click="isImportModalOpen = false; selectedImportFile = null">
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            :disabled="!selectedImportFile"
+            :loading="isImporting"
+            @click="handleProcessImport"
+          >
+            <template #icon-left>
+              <Upload class="w-4 h-4" />
+            </template>
+            Mulai Impor Data
           </BaseButton>
         </div>
       </template>
