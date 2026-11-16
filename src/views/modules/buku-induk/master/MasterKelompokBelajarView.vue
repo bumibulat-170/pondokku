@@ -860,83 +860,115 @@ onMounted(async () => {
 
     <!-- VIEW 3: FORM ADD / EDIT KELOMPOK -->
     <template v-else-if="viewMode === 'form'">
-      <div class="flex items-center justify-between">
+      <!-- Form Navigation Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div>
-          <button
-            type="button"
-            class="inline-flex items-center gap-1.5 text-xs text-primary font-semibold hover:underline mb-1 cursor-pointer"
-            @click="handleCancelForm"
-          >
-            <ArrowLeft class="w-4 h-4" />
-            Batal & Kembali
-          </button>
-          <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
+          <!-- Breadcrumb Navigation -->
+          <div class="breadcrumbs text-xs text-base-content/60">
+            <ul>
+              <li><router-link to="/modules/buku-induk/dashboard">Dashboard</router-link></li>
+              <li><span>Master</span></li>
+              <li><button type="button" class="hover:underline cursor-pointer" @click="handleCancelForm">Kelompok Belajar</button></li>
+              <li class="font-semibold text-primary">
+                {{ isEdit ? 'Ubah Data Kelompok' : 'Tambah Kelompok Baru' }}
+              </li>
+            </ul>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2 mt-1">
             <BookMarked class="w-6 h-6 text-primary" />
-            {{ isEdit ? 'Edit Kelompok Belajar' : 'Tambah Kelompok Belajar Baru' }}
+            {{ isEdit ? `Ubah Data: ${form.nama}` : 'Tambah Kelompok Belajar Baru' }}
           </h1>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Lengkapi data detail kelompok belajar dan pembina halaqah.
+            Konfigurasi materi kajian, jadwal, dan kuota kelompok halaqah santri.
           </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <BaseButton variant="ghost" size="sm" @click="handleCancelForm">
+            <template #icon-left>
+              <ArrowLeft class="w-4 h-4" />
+            </template>
+            Batal
+          </BaseButton>
         </div>
       </div>
 
-      <BaseCard class="border border-base-200 shadow-2xs max-w-3xl">
-        <form class="space-y-4" @submit.prevent="handleSaveKelompok">
-          <BaseInput
-            v-model="form.nama"
-            label="Nama Kelompok Belajar / Halaqah *"
-            placeholder="Contoh: Halaqah Kitab Fathul Qorib"
-            required
-          />
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <BaseSelect
-              v-model="form.jenis"
-              label="Kategori / Jenis Kelompok *"
-              :options="jenisOptions"
-              required
-            />
-
-            <BaseInput
-              v-model="form.kuota"
-              type="number"
-              label="Kapasitas Maksimal (Santri) *"
-              placeholder="30"
-              required
-            />
+      <!-- Main Form Card (Full-width, Consistent & Responsive) -->
+      <div class="card bg-base-100 border-t-4 border-t-primary border-x border-b border-base-200 shadow-sm rounded-2xl overflow-hidden w-full">
+        <form class="p-6 sm:p-8 space-y-6" @submit.prevent="handleSaveKelompok">
+          <div class="border-b border-base-200 pb-3">
+            <h3 class="font-bold text-base text-base-content flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+              Informasi Kelompok Belajar / Halaqah
+            </h3>
+            <p class="text-xs text-base-content/60 mt-0.5">
+              Masukkan nama kelompok, marhalah kajian, dan kapasitas santri.
+            </p>
           </div>
 
-          <BaseInput
-            v-model="form.materi"
-            label="Fokus Materi / Kitab Kuning *"
-            placeholder="Contoh: Kitab Fathul Qorib Bab Muamalah & Ibadah"
-            required
-          />
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Nama Kelompok -->
+            <div class="md:col-span-2">
+              <BaseInput
+                v-model="form.nama"
+                label="Nama Kelompok Belajar / Halaqah *"
+                placeholder="Contoh: Kelompok Sifir Awal (Tahsin & Pegon) / Halaqah Kitab Fathul Qorib"
+                required
+              />
+            </div>
 
-          <BaseInput
-            v-model="form.pembina"
-            label="Musyrif / Pembina Halaqah *"
-            placeholder="Contoh: Ustadz Zainal Abidin, S.Ag."
-            required
-          />
+            <!-- Kategori / Jenis -->
+            <div>
+              <BaseSelect
+                v-model="form.jenis"
+                label="Kategori / Jenis Kelompok *"
+                :options="jenisOptions"
+                required
+              />
+            </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <BaseInput
-              v-model="form.jadwal"
-              label="Waktu / Jadwal Kajian *"
-              placeholder="Contoh: Ba'da Maghrib (18:30 - 19:45)"
-              required
-            />
+            <!-- Kapasitas Kuota -->
+            <div>
+              <BaseInput
+                v-model="form.kuota"
+                type="number"
+                label="Kapasitas Maksimal (Santri) *"
+                placeholder="30"
+                required
+              />
+            </div>
 
-            <BaseInput
-              v-model="form.ruangan"
-              label="Lokasi / Ruangan Belajar *"
-              placeholder="Contoh: Gedung Madin Putra R. 102"
-              required
-            />
+            <!-- Fokus Materi / Kitab Kuning -->
+            <div class="md:col-span-2">
+              <BaseInput
+                v-model="form.materi"
+                label="Fokus Materi / Kitab Kuning *"
+                placeholder="Contoh: Tahsin Al-Qur'an & Pegon Makna Gandul"
+                required
+              />
+            </div>
+
+            <!-- Waktu / Jadwal Kajian -->
+            <div>
+              <BaseInput
+                v-model="form.jadwal"
+                label="Waktu / Jadwal Kajian *"
+                placeholder="Contoh: Ba'da Maghrib (18:30 - 19:45)"
+                required
+              />
+            </div>
+
+            <!-- Ruangan Belajar -->
+            <div>
+              <BaseInput
+                v-model="form.ruangan"
+                label="Lokasi / Ruangan Belajar"
+                placeholder="Contoh: Serambi Masjid Utama Lt. 1 (Opsional)"
+              />
+            </div>
           </div>
 
-          <div class="pt-4 border-t border-base-200 flex items-center justify-end gap-2">
+          <div class="pt-5 border-t border-base-200 flex items-center justify-end gap-3">
             <BaseButton variant="outline" size="md" @click="handleCancelForm">
               Batal
             </BaseButton>
@@ -948,7 +980,7 @@ onMounted(async () => {
             </BaseButton>
           </div>
         </form>
-      </BaseCard>
+      </div>
     </template>
 
     <!-- MODAL: TAMBAH SANTRI MASSAL KE KELOMPOK -->
