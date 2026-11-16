@@ -174,7 +174,6 @@ const totalSantriTerdistribusi = computed(() =>
 const columns = [
   { key: 'nama', label: 'Kelompok / Halaqah', class: 'font-bold whitespace-nowrap min-w-[200px]' },
   { key: 'materi', label: 'Fokus Materi / Kitab', class: 'whitespace-nowrap min-w-[190px]' },
-  { key: 'pembina', label: 'Musyrif / Pembina', class: 'whitespace-nowrap min-w-[160px]' },
   { key: 'jadwal', label: 'Waktu Kajian', class: 'whitespace-nowrap min-w-[150px]' },
   { key: 'terisi', label: 'Santri / Kuota', class: 'font-bold whitespace-nowrap min-w-[100px]' },
   { key: 'ruangan', label: 'Tempat / Lokasi', class: 'whitespace-nowrap min-w-[150px]' },
@@ -198,15 +197,6 @@ const jenisOptions = [
   { label: 'Tahfidzul Qur\'an', value: 'Tahfidz' },
   { label: 'Persiapan & Tahsin', value: 'Persiapan' },
 ]
-
-const resolveJenisBadgeVariant = (jenis) => {
-  if (!jenis) return 'neutral'
-  if (jenis === 'Tahfidz') return 'accent'
-  if (jenis.includes('Fiqih')) return 'primary'
-  if (jenis.includes('Alat')) return 'info'
-  if (jenis.includes('Akhlaq')) return 'secondary'
-  return 'warning'
-}
 
 // Add Mode
 const handleOpenCreate = () => {
@@ -634,7 +624,7 @@ onMounted(async () => {
           <div class="w-full md:w-64">
             <BaseInput
               v-model="searchQuery"
-              placeholder="Cari kelompok / pembina..."
+              placeholder="Cari kelompok / materi kitab..."
               size="sm"
             >
               <template #icon-left>
@@ -652,32 +642,18 @@ onMounted(async () => {
         >
           <!-- Cell Nama Kelompok -->
           <template #cell-nama="{ item }">
-            <div>
-              <button
-                type="button"
-                class="font-bold text-left text-base-content hover:text-primary transition-colors cursor-pointer"
-                @click="openRosterKelompok(item)"
-              >
-                {{ item.nama }}
-              </button>
-              <div class="flex items-center gap-1.5 mt-0.5">
-                <BaseBadge :variant="resolveJenisBadgeVariant(item.jenis)" size="xs">
-                  {{ item.jenis }}
-                </BaseBadge>
-              </div>
-            </div>
+            <button
+              type="button"
+              class="font-bold text-left text-base-content hover:text-primary transition-colors cursor-pointer"
+              @click="openRosterKelompok(item)"
+            >
+              {{ item.nama }}
+            </button>
           </template>
 
           <!-- Cell Materi -->
           <template #cell-materi="{ value }">
             <span class="text-xs text-base-content/80 font-medium">
-              {{ value }}
-            </span>
-          </template>
-
-          <!-- Cell Pembina -->
-          <template #cell-pembina="{ value }">
-            <span class="text-xs font-semibold text-base-content">
               {{ value }}
             </span>
           </template>
