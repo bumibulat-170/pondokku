@@ -99,6 +99,7 @@ const form = reactive({
   pekerjaan_wali: '',
 
   // Akademik & Asal
+  kategori_santri: 'REGULER',
   sekolah_asal_kategori: 'Lainnya',
   sekolah_asal: '',
   tahun_lulus: '2026',
@@ -208,6 +209,12 @@ const kelasMadinOptions = [
 const statusMondokOptions = [
   { label: 'Mondok (Santri Mukim)', value: 'Mondok (Santri Mukim)' },
   { label: 'Non-Mondok (Santri Kalong)', value: 'Non-Mondok (Santri Kalong)' },
+]
+
+const kategoriSantriOptions = [
+  { label: 'VIP (Kamar Khusus / Fasilitas Lengkap)', value: 'VIP' },
+  { label: 'REGULER (Kamar Standar Mukim)', value: 'REGULER' },
+  { label: 'BIASA (Santri Reguler Standar / Kalong)', value: 'BIASA' },
 ]
 
 const kelompokOptions = [
@@ -973,6 +980,14 @@ onMounted(() => {
               label="Status Keberadaan Santri (Mondok / Kalong) *"
               :options="statusMondokOptions"
               required
+            />
+
+            <BaseSelect
+              v-model="form.kategori_santri"
+              label="Kategori Santri (Skema Tarif Pembayaran) *"
+              :options="kategoriSantriOptions"
+              required
+              help-text="Menentukan skema tarif tagihan & pembayaran SPP/pondok (VIP, REGULER, BIASA)"
             />
 
             <BaseInput

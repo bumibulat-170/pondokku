@@ -180,6 +180,16 @@ onMounted(() => {
             </span>
           </div>
           <div class="flex items-center gap-2 font-sans">
+            <span class="text-base-content/60 font-bold text-xs uppercase tracking-wider">Kategori :</span>
+            <BaseBadge
+              :variant="santri.kategori_santri === 'VIP' ? 'accent' : santri.kategori_santri === 'BIASA' ? 'ghost' : 'primary'"
+              size="sm"
+              class="font-bold tracking-wide"
+            >
+              {{ santri.kategori_santri || 'REGULER' }}
+            </BaseBadge>
+          </div>
+          <div class="flex items-center gap-2 font-sans">
             <span class="text-base-content/60 font-bold text-xs uppercase tracking-wider">Status :</span>
             <BaseBadge
               :variant="santri.status === 'AKTIF' ? 'success' : santri.status === 'MUTASI' ? 'warning' : 'neutral'"
@@ -217,6 +227,10 @@ onMounted(() => {
               <div class="flex justify-between text-base-content/70">
                 <span>Kelas Madin</span>
                 <span class="font-bold text-primary">{{ santri.kelas_madin || santri.kelas_rombel || '-' }}</span>
+              </div>
+              <div class="flex justify-between text-base-content/70">
+                <span>Kategori</span>
+                <span class="font-bold text-base-content">{{ santri.kategori_santri || 'REGULER' }}</span>
               </div>
               <div class="flex justify-between text-base-content/70">
                 <span>Status</span>
@@ -580,9 +594,29 @@ onMounted(() => {
                   </div>
                 </div>
 
-                <!-- 4. Sekolah Formal di Pondok -->
+                <!-- 4. Kategori Santri & Skema Biaya -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 py-2.5 sm:py-3 items-baseline hover:bg-base-200/30 px-2.5 rounded-lg transition-colors">
-                  <div class="sm:col-span-5 lg:col-span-4 text-xs sm:text-sm text-base-content/70 font-medium">4. Lembaga Sekolah Formal</div>
+                  <div class="sm:col-span-5 lg:col-span-4 text-xs sm:text-sm text-base-content/70 font-medium">4. Kategori & Skema Tarif</div>
+                  <div class="sm:col-span-7 lg:col-span-8 flex items-baseline gap-2.5 min-w-0">
+                    <span class="hidden sm:inline-block font-bold text-base-content/40 select-none shrink-0">:</span>
+                    <div class="flex-1 min-w-0 text-base-content flex flex-wrap items-center gap-2 text-sm">
+                      <BaseBadge
+                        :variant="santri.kategori_santri === 'VIP' ? 'accent' : santri.kategori_santri === 'BIASA' ? 'ghost' : 'primary'"
+                        size="sm"
+                        class="font-bold tracking-wide"
+                      >
+                        {{ santri.kategori_santri || 'REGULER' }}
+                      </BaseBadge>
+                      <span class="text-xs text-base-content/60">
+                        (Skema tarif tagihan pembayaran SPP & biaya pondok: {{ santri.kategori_santri || 'REGULER' }})
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 5. Sekolah Formal di Pondok -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 py-2.5 sm:py-3 items-baseline hover:bg-base-200/30 px-2.5 rounded-lg transition-colors">
+                  <div class="sm:col-span-5 lg:col-span-4 text-xs sm:text-sm text-base-content/70 font-medium">5. Lembaga Sekolah Formal</div>
                   <div class="sm:col-span-7 lg:col-span-8 flex items-baseline gap-2.5 min-w-0">
                     <span class="hidden sm:inline-block font-bold text-base-content/40 select-none shrink-0">:</span>
                     <div class="flex-1 min-w-0 text-base-content font-medium text-sm">

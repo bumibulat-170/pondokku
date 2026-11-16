@@ -38,7 +38,15 @@ const filters = reactive({
   search: '',
   status: 'SEMUA',
   tahun_masuk: 'SEMUA',
+  kategori_santri: 'SEMUA',
 })
+
+const kategoriOptions = [
+  { label: 'Semua Kategori', value: 'SEMUA' },
+  { label: 'VIP (Tarif Khusus)', value: 'VIP' },
+  { label: 'REGULER (Mukim)', value: 'REGULER' },
+  { label: 'BIASA (Standar)', value: 'BIASA' },
+]
 
 const statusOptions = [
   { label: 'Semua Status', value: 'SEMUA' },
@@ -62,6 +70,7 @@ const items = ref([])
 const columns = [
   { key: 'nomor_induk', label: 'No. Induk', class: 'font-mono text-xs font-bold whitespace-nowrap min-w-[100px]' },
   { key: 'nama_lengkap', label: 'Nama Lengkap', class: 'font-bold whitespace-nowrap min-w-[200px]' },
+  { key: 'kategori_santri', label: 'Kategori', class: 'whitespace-nowrap min-w-[95px]' },
   { key: 'jenis_kelamin', label: 'L/P', class: 'text-center whitespace-nowrap min-w-[60px]' },
   { key: 'tempat_tanggal_lahir', label: 'Tempat, Tgl Lahir', class: 'whitespace-nowrap min-w-[160px]' },
   { key: 'kelas_rombel', label: 'Kelas', class: 'whitespace-nowrap min-w-[130px]' },
@@ -92,6 +101,7 @@ const loadData = async () => {
       search: filters.search,
       status: filters.status,
       tahun_masuk: filters.tahun_masuk,
+      kategori_santri: filters.kategori_santri,
     })
     items.value = res.data || []
   } catch (err) {
@@ -329,7 +339,7 @@ onMounted(() => {
     <BaseCard>
       <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
         <!-- Search Input -->
-        <div class="sm:col-span-5">
+        <div class="sm:col-span-4">
           <BaseInput
             v-model="filters.search"
             label="Pencarian Cepat"
@@ -342,8 +352,18 @@ onMounted(() => {
           </BaseInput>
         </div>
 
+        <!-- Filter Kategori Santri -->
+        <div class="sm:col-span-2">
+          <BaseSelect
+            v-model="filters.kategori_santri"
+            label="Kategori Santri"
+            :options="kategoriOptions"
+            @change="loadData"
+          />
+        </div>
+
         <!-- Filter Status -->
-        <div class="sm:col-span-3">
+        <div class="sm:col-span-2">
           <BaseSelect
             v-model="filters.status"
             label="Status Keaktifan"
@@ -413,6 +433,17 @@ onMounted(() => {
             >
               {{ item.nama_lengkap }}
             </button>
+          </template>
+
+          <!-- Custom Cell Kategori Santri -->
+          <template #cell-kategori_santri="{ value }">
+            <BaseBadge
+              :variant="value === 'VIP' ? 'accent' : value === 'BIASA' ? 'ghost' : 'primary'"
+              size="xs"
+              class="font-bold tracking-wide"
+            >
+              {{ value || 'REGULER' }}
+            </BaseBadge>
           </template>
 
           <!-- Custom Cell Tempat & Tgl Lahir -->

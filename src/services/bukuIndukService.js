@@ -74,7 +74,7 @@ export const bukuIndukService = {
       setTimeout(() => {
         syncWithSPMB()
         let results = [...localBukuInduk]
-        const { search, status, tahun_masuk } = params
+        const { search, status, tahun_masuk, kategori_santri } = params
 
         if (search) {
           const q = String(search).trim().toLowerCase()
@@ -88,7 +88,8 @@ export const bukuIndukService = {
               String(item?.kabupaten || '').toLowerCase().includes(q) ||
               String(item?.sekolah_asal || '').toLowerCase().includes(q) ||
               String(item?.kelas_madin || '').toLowerCase().includes(q) ||
-              String(item?.kelompok_belajar || '').toLowerCase().includes(q)
+              String(item?.kelompok_belajar || '').toLowerCase().includes(q) ||
+              String(item?.kategori_santri || '').toLowerCase().includes(q)
           )
         }
 
@@ -98,6 +99,10 @@ export const bukuIndukService = {
 
         if (tahun_masuk && tahun_masuk !== 'SEMUA') {
           results = results.filter((item) => String(item.tahun_masuk) === String(tahun_masuk))
+        }
+
+        if (kategori_santri && kategori_santri !== 'SEMUA') {
+          results = results.filter((item) => (item.kategori_santri || 'REGULER') === kategori_santri)
         }
 
         resolve({

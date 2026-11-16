@@ -43,7 +43,7 @@ const loadStudents = async () => {
 // Student selector options
 const studentOptions = computed(() => {
   return students.value.map((s) => ({
-    label: `${s.nomor_induk} - ${s.nama_lengkap} (${s.kelas_rombel} - ${s.status})`,
+    label: `${s.nomor_induk} - ${s.nama_lengkap} (${s.kelas_rombel} • ${s.kategori_santri || 'REGULER'} • ${s.status})`,
     value: s.id,
   }))
 })
@@ -104,14 +104,26 @@ onMounted(() => {
             />
           </div>
 
-          <div v-if="currentStudent" class="flex items-center gap-2 self-end pb-1 text-xs text-base-content/70">
-            <span>Status:</span>
-            <BaseBadge
-              :variant="currentStudent.status === 'AKTIF' ? 'success' : currentStudent.status === 'MUTASI' ? 'warning' : 'neutral'"
-              size="sm"
-            >
-              {{ currentStudent.status }}
-            </BaseBadge>
+          <div v-if="currentStudent" class="flex items-center gap-3 self-end pb-1 text-xs text-base-content/70">
+            <div class="flex items-center gap-1.5">
+              <span>Kategori:</span>
+              <BaseBadge
+                :variant="currentStudent.kategori_santri === 'VIP' ? 'accent' : currentStudent.kategori_santri === 'BIASA' ? 'ghost' : 'primary'"
+                size="sm"
+                class="font-bold tracking-wide"
+              >
+                {{ currentStudent.kategori_santri || 'REGULER' }}
+              </BaseBadge>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span>Status:</span>
+              <BaseBadge
+                :variant="currentStudent.status === 'AKTIF' ? 'success' : currentStudent.status === 'MUTASI' ? 'warning' : 'neutral'"
+                size="sm"
+              >
+                {{ currentStudent.status }}
+              </BaseBadge>
+            </div>
           </div>
         </div>
       </BaseCard>
@@ -270,6 +282,10 @@ onMounted(() => {
               <tr class="border-b border-slate-100">
                 <td class="py-1.5 text-slate-600 font-medium">4. Status Keaktifan Terkini</td>
                 <td class="py-1.5 font-bold uppercase">: {{ currentStudent.status }}</td>
+              </tr>
+              <tr class="border-b border-slate-100">
+                <td class="py-1.5 text-slate-600 font-medium">5. Kategori Santri / Skema Tarif</td>
+                <td class="py-1.5 font-bold uppercase text-slate-900">: {{ currentStudent.kategori_santri || 'REGULER' }}</td>
               </tr>
             </tbody>
           </table>

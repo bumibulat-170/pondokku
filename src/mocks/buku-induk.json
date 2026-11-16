@@ -94,7 +94,8 @@
           "tahun": "2023",
           "penyelenggara": "STAR GEMILANG EVENT ORGANIZER"
         }
-      ]
+      ],
+      "kategori_santri": "VIP"
     },
     {
       "id": "bi-1001",
@@ -142,7 +143,8 @@
       "kelas_madin": "Sifir Awal A PA",
       "kelompok_belajar": "Kelompok Sifir Awal (Tahsin & Pegon)",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Al-Fattah / Kamar A.01"
+      "kamar_pondok": "Komplek Al-Fattah / Kamar A.01",
+      "kategori_santri": "REGULER"
     },
     {
       "id": "bi-1002",
@@ -190,7 +192,8 @@
       "kelas_madin": "Sifir Tsani PI",
       "kelompok_belajar": "Kelompok Sifir Tsani (I'dadiyah)",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Khadijah / Kamar D.02"
+      "kamar_pondok": "Komplek Khadijah / Kamar D.02",
+      "kategori_santri": "REGULER"
     },
     {
       "id": "bi-1003",
@@ -238,7 +241,8 @@
       "kelas_madin": "1 Ula B PI",
       "kelompok_belajar": "Halaqah Kitab Safinatun Najah",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Aisyah / Kamar E.01"
+      "kamar_pondok": "Komplek Aisyah / Kamar E.01",
+      "kategori_santri": "BIASA"
     },
     {
       "id": "bi-1004",
@@ -286,7 +290,8 @@
       "kelas_madin": "2 Ula PA",
       "kelompok_belajar": "Halaqah Kitab Fathul Qorib",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Al-Ghazali / Kamar B.02"
+      "kamar_pondok": "Komplek Al-Ghazali / Kamar B.02",
+      "kategori_santri": "REGULER"
     },
     {
       "id": "bi-1005",
@@ -334,7 +339,8 @@
       "kelas_madin": "1 Wustho PI",
       "kelompok_belajar": "Halaqah Kitab Jurumiyah",
       "status_mondok": "Non-Mondok (Santri Kalong)",
-      "kamar_pondok": "- (Santri Kalong)"
+      "kamar_pondok": "- (Santri Kalong)",
+      "kategori_santri": "VIP"
     },
     {
       "id": "bi-1006",
@@ -382,7 +388,8 @@
       "kelas_madin": "2 Wustho PI",
       "kelompok_belajar": "Halaqah Kitab Al-Imrithi",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Maryam / Kamar F.02"
+      "kamar_pondok": "Komplek Maryam / Kamar F.02",
+      "kategori_santri": "REGULER"
     },
     {
       "id": "bi-1007",
@@ -430,7 +437,8 @@
       "kelas_madin": "1 Ulya PI",
       "kelompok_belajar": "Halaqah Kitab Ta'limul Muta'allim",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Khadijah / Kamar D.01"
+      "kamar_pondok": "Komplek Khadijah / Kamar D.01",
+      "kategori_santri": "BIASA"
     },
     {
       "id": "bi-1008",
@@ -478,7 +486,8 @@
       "kelas_madin": "Sifir Awal A PA",
       "kelompok_belajar": "Halaqah Tahfidz Al-Qur'an Juz 1-5",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Al-Fattah / Kamar A.02"
+      "kamar_pondok": "Komplek Al-Fattah / Kamar A.02",
+      "kategori_santri": "REGULER"
     },
     {
       "id": "bi-1009",
@@ -526,7 +535,8 @@
       "kelas_madin": "Sifir Tsani PA",
       "kelompok_belajar": "Kelompok Sifir Awal (Tahsin & Pegon)",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Al-Ghazali / Kamar B.01"
+      "kamar_pondok": "Komplek Al-Ghazali / Kamar B.01",
+      "kategori_santri": "REGULER"
     },
     {
       "id": "bi-1010",
@@ -574,7 +584,8 @@
       "kelas_madin": "1 Ula A PA",
       "kelompok_belajar": "Kelompok Sifir Tsani (I'dadiyah)",
       "status_mondok": "Non-Mondok (Santri Kalong)",
-      "kamar_pondok": "- (Santri Kalong)"
+      "kamar_pondok": "- (Santri Kalong)",
+      "kategori_santri": "VIP"
     },
     {
       "id": "bi-1011",
@@ -622,7 +633,8 @@
       "kelas_madin": "2 Ula PI",
       "kelompok_belajar": "Halaqah Kitab Safinatun Najah",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Fatimah / Kamar F.01"
+      "kamar_pondok": "Komplek Fatimah / Kamar F.01",
+      "kategori_santri": "REGULER"
     },
     {
       "id": "bi-1012",
@@ -670,7 +682,8 @@
       "kelas_madin": "1 Wustho PA",
       "kelompok_belajar": "Halaqah Kitab Fathul Qorib",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Ibnu Sina / Kamar C.02"
+      "kamar_pondok": "Komplek Ibnu Sina / Kamar C.02",
+      "kategori_santri": "REGULER"
     },
     {
       "id": "bi-1013",
@@ -718,7 +731,8 @@
       "kelas_madin": "2 Wustho PA",
       "kelompok_belajar": "Halaqah Kitab Jurumiyah",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Al-Fattah / Kamar A.01"
+      "kamar_pondok": "Komplek Al-Fattah / Kamar A.01",
+      "kategori_santri": "BIASA"
     },
     {
       "id": "bi-1014",
@@ -766,7 +780,8 @@
       "kelas_madin": "1 Ulya PI",
       "kelompok_belajar": "Halaqah Kitab Al-Imrithi",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Khadijah / Kamar D.02"
+      "kamar_pondok": "Komplek Khadijah / Kamar D.02",
+      "kategori_santri": "REGULER"
     },
     {
       "id": "bi-1015",
@@ -814,7 +829,8 @@
       "kelas_madin": "Sifir Awal B PI",
       "kelompok_belajar": "Halaqah Kitab Ta'limul Muta'allim",
       "status_mondok": "Non-Mondok (Santri Kalong)",
-      "kamar_pondok": "- (Santri Kalong)"
+      "kamar_pondok": "- (Santri Kalong)",
+      "kategori_santri": "VIP"
     },
     {
       "id": "bi-1016",
@@ -862,7 +878,8 @@
       "kelas_madin": "Sifir Tsani PA",
       "kelompok_belajar": "Halaqah Tahfidz Al-Qur'an Juz 1-5",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Al-Ghazali / Kamar B.02"
+      "kamar_pondok": "Komplek Al-Ghazali / Kamar B.02",
+      "kategori_santri": "REGULER"
     },
     {
       "id": "bi-1017",
@@ -910,7 +927,8 @@
       "kelas_madin": "1 Ula A PA",
       "kelompok_belajar": "Kelompok Sifir Awal (Tahsin & Pegon)",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Ibnu Rusyd / Kamar C.01"
+      "kamar_pondok": "Komplek Ibnu Rusyd / Kamar C.01",
+      "kategori_santri": "BIASA"
     },
     {
       "id": "bi-1018",
@@ -958,7 +976,8 @@
       "kelas_madin": "2 Ula PA",
       "kelompok_belajar": "Kelompok Sifir Tsani (I'dadiyah)",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Ibnu Sina / Kamar C.02"
+      "kamar_pondok": "Komplek Ibnu Sina / Kamar C.02",
+      "kategori_santri": "REGULER"
     },
     {
       "id": "bi-1019",
@@ -1006,7 +1025,8 @@
       "kelas_madin": "1 Wustho PI",
       "kelompok_belajar": "Halaqah Kitab Safinatun Najah",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Khadijah / Kamar D.01"
+      "kamar_pondok": "Komplek Khadijah / Kamar D.01",
+      "kategori_santri": "REGULER"
     },
     {
       "id": "bi-1020",
@@ -1054,7 +1074,8 @@
       "kelas_madin": "2 Wustho PA",
       "kelompok_belajar": "Halaqah Kitab Fathul Qorib",
       "status_mondok": "Non-Mondok (Santri Kalong)",
-      "kamar_pondok": "- (Santri Kalong)"
+      "kamar_pondok": "- (Santri Kalong)",
+      "kategori_santri": "VIP"
     },
     {
       "id": "bi-1021",
@@ -1102,7 +1123,8 @@
       "kelas_madin": "1 Ulya PA",
       "kelompok_belajar": "Halaqah Kitab Jurumiyah",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Al-Ghazali / Kamar B.01"
+      "kamar_pondok": "Komplek Al-Ghazali / Kamar B.01",
+      "kategori_santri": "REGULER"
     },
     {
       "id": "bi-1022",
@@ -1150,7 +1172,8 @@
       "kelas_madin": "Sifir Awal B PI",
       "kelompok_belajar": "Halaqah Kitab Al-Imrithi",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Aisyah / Kamar E.02"
+      "kamar_pondok": "Komplek Aisyah / Kamar E.02",
+      "kategori_santri": "REGULER"
     },
     {
       "id": "bi-1023",
@@ -1198,7 +1221,8 @@
       "kelas_madin": "Sifir Tsani PI",
       "kelompok_belajar": "Halaqah Kitab Ta'limul Muta'allim",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Fatimah / Kamar F.01"
+      "kamar_pondok": "Komplek Fatimah / Kamar F.01",
+      "kategori_santri": "BIASA"
     },
     {
       "id": "bi-1024",
@@ -1246,7 +1270,8 @@
       "kelas_madin": "1 Ula B PI",
       "kelompok_belajar": "Halaqah Tahfidz Al-Qur'an Juz 1-5",
       "status_mondok": "Mondok (Santri Mukim)",
-      "kamar_pondok": "Komplek Maryam / Kamar F.02"
+      "kamar_pondok": "Komplek Maryam / Kamar F.02",
+      "kategori_santri": "REGULER"
     },
     {
       "id": "bi-1025",
@@ -1294,7 +1319,8 @@
       "kelas_madin": "2 Ula PA",
       "kelompok_belajar": "Kelompok Sifir Awal (Tahsin & Pegon)",
       "status_mondok": "Non-Mondok (Santri Kalong)",
-      "kamar_pondok": "- (Santri Kalong)"
+      "kamar_pondok": "- (Santri Kalong)",
+      "kategori_santri": "VIP"
     }
   ]
 }
