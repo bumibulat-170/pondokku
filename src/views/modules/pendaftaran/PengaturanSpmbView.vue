@@ -22,6 +22,9 @@ import {
   Plus,
   Trash2,
   Edit,
+  Eye,
+  RotateCcw,
+  Info,
   Calendar,
   Clock,
   Download,
@@ -68,7 +71,7 @@ watch(
   }
 )
 
-// 1. STATE STATUS SPMB
+// 1. STATE STATUS SPMB / PSB
 const spmbStatus = ref({
   isOpen: true,
   tahun_ajaran_aktif: '2027/2028',
@@ -78,11 +81,18 @@ const spmbStatus = ref({
   pesan_pengumuman: 'Pendaftaran Santri Baru Tahun Ajaran 2027/2028 Jalur Inden telah dibuka resmi.',
 })
 
+// Riwayat Catatan Status PSB
+const statusLogList = ref([
+  { id: 'log-1', tanggal: '01 Nov 2026', jenis: 'Pembukaan Pendaftaran', status: 'DIBUKA', keterangan: 'Pembukaan resmi pendaftaran santri baru Jalur Inden 2027/2028.' },
+  { id: 'log-2', tanggal: '15 Okt 2026', jenis: 'Penetapan Kuota & Biaya', status: 'UPDATE', keterangan: 'Penetapan kuota 240 santri dan jadwal tes seleksi masuk.' },
+  { id: 'log-3', tanggal: '01 Okt 2026', jenis: 'Pengarsipan Periode', status: 'ARSIP', keterangan: 'Penutupan dan pengarsipan data pendaftaran periode 2026/2027.' },
+])
+
 // 2. STATE TAHUN AJARAN
 const tahunAjaranList = ref([
-  { id: 'ta-2728', nama: '2027/2028', is_active: true, total_pendaftar: 65, status: 'Aktif Berjalan' },
-  { id: 'ta-2627', nama: '2026/2027', is_active: false, total_pendaftar: 301, status: 'Selesai / Diarsipkan' },
-  { id: 'ta-2526', nama: '2025/2026', is_active: false, total_pendaftar: 285, status: 'Arsip' },
+  { id: 'ta-2728', nama: '2027/2028', is_active: true, total_pendaftar: 65, status: 'Aktif Berjalan', keterangan: 'Tahun ajaran reguler untuk penerimaan santri baru saat ini.' },
+  { id: 'ta-2627', nama: '2026/2027', is_active: false, total_pendaftar: 301, status: 'Selesai / Diarsipkan', keterangan: 'Arsip periode pendaftaran tahun ajaran 2026/2027.' },
+  { id: 'ta-2526', nama: '2025/2026', is_active: false, total_pendaftar: 285, status: 'Arsip', keterangan: 'Data historis penerimaan santri baru tahun ajaran 2025/2026.' },
 ])
 
 // 3. STATE GELOMBANG
@@ -96,6 +106,7 @@ const gelombangList = ref([
     terisi: 65,
     biaya: 250000,
     status: 'BUKA',
+    deskripsi: 'Jalur inden prioritas khusus santri mukim dengan potongan infak pendaftaran.',
   },
   {
     id: 'gel-1',
@@ -106,6 +117,7 @@ const gelombangList = ref([
     terisi: 0,
     biaya: 300000,
     status: 'AKAN DIBUKA',
+    deskripsi: 'Jalur reguler terbuka untuk seluruh calon santri madrasah wustho dan ulya.',
   },
   {
     id: 'gel-2',
@@ -116,25 +128,26 @@ const gelombangList = ref([
     terisi: 0,
     biaya: 350000,
     status: 'TUTUP',
+    deskripsi: 'Gelombang cadangan bila kuota reguler masih belum terpenuhi.',
   },
 ])
 
 // 4. STATE KEGIATAN & JADWAL SELEKSI
 const kegiatanList = ref([
-  { id: 'keg-1', nama: 'Pendaftaran Online & Verifikasi Berkas', tgl: '01 Nov 2026 - 31 Jan 2027', lokasi: 'Portal Online PSB', status: 'SEDANG BERJALAN' },
-  { id: 'keg-2', nama: 'Tes Potensi Akademik (CBT Online)', tgl: '07 Feb 2027', lokasi: 'Lab Komputer MTs Assa\'adah II', status: 'TERJADWAL' },
-  { id: 'keg-3', nama: 'Ujian Baca Kitab & Tahfidz Al-Qur\'an', tgl: '08 Feb 2027', lokasi: 'Aula Utama Pondok', status: 'TERJADWAL' },
-  { id: 'keg-4', nama: 'Wawancara Calon Santri & Orang Tua', tgl: '08 Feb 2027', lokasi: 'Ruang Tamu & Asrama', status: 'TERJADWAL' },
-  { id: 'keg-5', nama: 'Pengumuman Kelulusan Akhir', tgl: '15 Feb 2027', lokasi: 'Website Resmi PSB', status: 'TERJADWAL' },
-  { id: 'keg-6', nama: 'Daftar Ulang & Pengambilan Seragam', tgl: '16 Feb - 28 Feb 2027', lokasi: 'Sekretariat Panitia', status: 'TERJADWAL' },
+  { id: 'keg-1', nama: 'Pendaftaran Online & Verifikasi Berkas', tgl: '01 Nov 2026 - 31 Jan 2027', lokasi: 'Portal Online PSB', status: 'SEDANG BERJALAN', deskripsi: 'Pengisian formulir biodata online, upload dokumen KK, Akte, dan pas foto calon santri.' },
+  { id: 'keg-2', nama: 'Tes Potensi Akademik (CBT Online)', tgl: '07 Feb 2027', lokasi: 'Lab Komputer MTs Assa\'adah II', status: 'TERJADWAL', deskripsi: 'Ujian seleksi berbasis komputer untuk mengukur kemampuan akademik dasar & skolastik.' },
+  { id: 'keg-3', nama: 'Ujian Baca Kitab & Tahfidz Al-Qur\'an', tgl: '08 Feb 2027', lokasi: 'Aula Utama Pondok', status: 'TERJADWAL', deskripsi: 'Tes lisan membaca kitab kuning Fathul Qorib dan kelancaran hafalan juz 30.' },
+  { id: 'keg-4', nama: 'Wawancara Calon Santri & Orang Tua', tgl: '08 Feb 2027', lokasi: 'Ruang Tamu & Asrama', status: 'TERJADWAL', deskripsi: 'Wawancara kesiapan mondok, tata tertib asrama, dan penandatanganan pakta integritas.' },
+  { id: 'keg-5', nama: 'Pengumuman Kelulusan Akhir', tgl: '15 Feb 2027', lokasi: 'Website Resmi PSB', status: 'TERJADWAL', deskripsi: 'Pengumuman hasil kelulusan seleksi santri baru secara online melalui akun registrasi.' },
+  { id: 'keg-6', nama: 'Daftar Ulang & Pengambilan Seragam', tgl: '16 Feb - 28 Feb 2027', lokasi: 'Sekretariat Panitia', status: 'TERJADWAL', deskripsi: 'Verifikasi berkas fisik asli, pelunasan administrasi, dan pengambilan seragam pondok.' },
 ])
 
 // 5. STATE INFORMASI & TEMPLATE
 const templateList = ref([
-  { id: 'tpl-1', judul: 'Surat Pernyataan Kesanggupan Mondok & Patuh Tata Tertib', format: 'PDF / DOCX', size: '145 KB' },
-  { id: 'tpl-2', judul: 'Formulir Surat Keterangan Sehat dari Faskes / Dokter', format: 'PDF', size: '98 KB' },
-  { id: 'tpl-3', judul: 'Buku Panduan Pendaftaran & Alur Seleksi Masuk Santri Baru', format: 'PDF', size: '2.4 MB' },
-  { id: 'tpl-4', judul: 'Format Pakta Integritas Wali Santri', format: 'PDF / DOCX', size: '112 KB' },
+  { id: 'tpl-1', judul: 'Surat Pernyataan Kesanggupan Mondok & Patuh Tata Tertib', format: 'PDF / DOCX', size: '145 KB', deskripsi: 'Wajib ditandatangani di atas meterai Rp10.000 oleh calon santri dan orang tua/wali.' },
+  { id: 'tpl-2', judul: 'Formulir Surat Keterangan Sehat dari Faskes / Dokter', format: 'PDF', size: '98 KB', deskripsi: 'Format standar pemeriksaan kesehatan fisik bebas penyakit menular dari faskes terdekat.' },
+  { id: 'tpl-3', judul: 'Buku Panduan Pendaftaran & Alur Seleksi Masuk Santri Baru', format: 'PDF', size: '2.4 MB', deskripsi: 'Petunjuk teknis lengkap mulai pembuatan akun, alur seleksi, hingga jadwal daftar ulang.' },
+  { id: 'tpl-4', judul: 'Format Pakta Integritas Wali Santri', format: 'PDF / DOCX', size: '112 KB', deskripsi: 'Pakta integritas wali santri dalam mendukung kedisiplinan dan program kepesantrenan.' },
 ])
 
 // Save notification
@@ -158,17 +171,62 @@ const handleSave = () => {
   }, 400)
 }
 
-// ==================== 1. MODAL TAMBAH TAHUN AJARAN ====================
+// Reset Status Form
+const resetStatusForm = () => {
+  spmbStatus.value = {
+    isOpen: true,
+    tahun_ajaran_aktif: '2027/2028',
+    gelombang_aktif: 'Inden 2027-2028',
+    tgl_mulai: '2026-11-01',
+    tgl_selesai: '2027-01-31',
+    pesan_pengumuman: 'Pendaftaran Santri Baru Tahun Ajaran 2027/2028 Jalur Inden telah dibuka resmi.',
+  }
+  triggerSuccessNotice('Konfigurasi Status PSB berhasil direset ke standar bawaan.')
+}
+
+// ==================== DETAIL / LIHAT MODAL ====================
+const isDetailModalOpen = ref(false)
+const detailTitle = ref('')
+const detailType = ref('')
+const detailData = ref({})
+
+const openDetailModal = (type, item) => {
+  detailType.value = type
+  if (type === 'status') {
+    detailTitle.value = 'Pratinjau Status Publik PSB'
+    detailData.value = { ...item }
+  } else if (type === 'status_log') {
+    detailTitle.value = `Detail Riwayat: ${item.jenis}`
+    detailData.value = { ...item }
+  } else if (type === 'tahun') {
+    detailTitle.value = `Detail Tahun Ajaran ${item.nama}`
+    detailData.value = { ...item }
+  } else if (type === 'gelombang') {
+    detailTitle.value = `Detail Gelombang: ${item.nama}`
+    detailData.value = { ...item }
+  } else if (type === 'kegiatan') {
+    detailTitle.value = `Detail Agenda: ${item.nama}`
+    detailData.value = { ...item }
+  } else if (type === 'template') {
+    detailTitle.value = `Detail Dokumen: ${item.judul}`
+    detailData.value = { ...item }
+  }
+  isDetailModalOpen.value = true
+}
+
+// ==================== 1. MODAL TAMBAH & EDIT TAHUN AJARAN ====================
 const isAddTahunModalOpen = ref(false)
 const formTahun = ref({
   nama: '',
   is_active: false,
+  keterangan: '',
 })
 
 const openAddTahunModal = () => {
   formTahun.value = {
     nama: '',
     is_active: false,
+    keterangan: '',
   }
   isAddTahunModalOpen.value = true
 }
@@ -192,13 +250,40 @@ const saveNewTahun = () => {
     is_active: isAct,
     total_pendaftar: 0,
     status: isAct ? 'Aktif Berjalan' : 'Draft / Akan Datang',
+    keterangan: formTahun.value.keterangan || 'Periode tahun ajaran baru.',
   })
 
   isAddTahunModalOpen.value = false
   triggerSuccessNotice(`Tahun ajaran "${nama}" berhasil ditambahkan.`)
 }
 
-// ==================== 2. MODAL TAMBAH GELOMBANG ====================
+const isEditTahunModalOpen = ref(false)
+const formEditTahun = ref({ id: '', nama: '', is_active: false, status: '', total_pendaftar: 0, keterangan: '' })
+
+const openEditTahunModal = (item) => {
+  formEditTahun.value = { ...item }
+  isEditTahunModalOpen.value = true
+}
+
+const saveEditTahun = () => {
+  const nama = formEditTahun.value.nama?.trim()
+  if (!nama) return
+  const idx = tahunAjaranList.value.findIndex(t => t.id === formEditTahun.value.id)
+  if (idx !== -1) {
+    if (formEditTahun.value.is_active) {
+      tahunAjaranList.value.forEach(t => {
+        t.is_active = false
+        if (t.status === 'Aktif Berjalan') t.status = 'Selesai / Diarsipkan'
+      })
+      spmbStatus.value.tahun_ajaran_aktif = nama
+    }
+    tahunAjaranList.value[idx] = { ...formEditTahun.value }
+    triggerSuccessNotice(`Tahun ajaran "${nama}" berhasil diperbarui.`)
+  }
+  isEditTahunModalOpen.value = false
+}
+
+// ==================== 2. MODAL TAMBAH & EDIT GELOMBANG ====================
 const isAddGelombangModalOpen = ref(false)
 const formGelombang = ref({
   nama: '',
@@ -207,6 +292,7 @@ const formGelombang = ref({
   kuota: 100,
   biaya: 250000,
   status: 'AKAN DIBUKA',
+  deskripsi: '',
 })
 
 const openAddGelombangModal = () => {
@@ -217,6 +303,7 @@ const openAddGelombangModal = () => {
     kuota: 100,
     biaya: 300000,
     status: 'AKAN DIBUKA',
+    deskripsi: '',
   }
   isAddGelombangModalOpen.value = true
 }
@@ -234,19 +321,45 @@ const saveNewGelombang = () => {
     terisi: 0,
     biaya: Number(formGelombang.value.biaya) || 0,
     status: formGelombang.value.status,
+    deskripsi: formGelombang.value.deskripsi || 'Jalur pendaftaran baru.',
   })
 
   isAddGelombangModalOpen.value = false
   triggerSuccessNotice(`Gelombang "${nama}" berhasil ditambahkan.`)
 }
 
-// ==================== 3. MODAL TAMBAH KEGIATAN ====================
+const isEditGelombangModalOpen = ref(false)
+const formEditGelombang = ref({ id: '', nama: '', mulai: '', selesai: '', kuota: 0, terisi: 0, biaya: 0, status: 'BUKA', deskripsi: '' })
+
+const openEditGelombangModal = (item) => {
+  formEditGelombang.value = { ...item }
+  isEditGelombangModalOpen.value = true
+}
+
+const saveEditGelombang = () => {
+  const nama = formEditGelombang.value.nama?.trim()
+  if (!nama) return
+  const idx = gelombangList.value.findIndex(g => g.id === formEditGelombang.value.id)
+  if (idx !== -1) {
+    gelombangList.value[idx] = {
+      ...formEditGelombang.value,
+      kuota: Number(formEditGelombang.value.kuota) || 0,
+      terisi: Number(formEditGelombang.value.terisi) || 0,
+      biaya: Number(formEditGelombang.value.biaya) || 0,
+    }
+    triggerSuccessNotice(`Gelombang "${nama}" berhasil diperbarui.`)
+  }
+  isEditGelombangModalOpen.value = false
+}
+
+// ==================== 3. MODAL TAMBAH & EDIT KEGIATAN ====================
 const isAddKegiatanModalOpen = ref(false)
 const formKegiatan = ref({
   nama: '',
   tgl: '',
   lokasi: '',
   status: 'TERJADWAL',
+  deskripsi: '',
 })
 
 const openAddKegiatanModal = () => {
@@ -255,6 +368,7 @@ const openAddKegiatanModal = () => {
     tgl: '',
     lokasi: 'MTs Assa\'adah II',
     status: 'TERJADWAL',
+    deskripsi: '',
   }
   isAddKegiatanModalOpen.value = true
 }
@@ -269,18 +383,39 @@ const saveNewKegiatan = () => {
     tgl: formKegiatan.value.tgl || 'Jadwal Menyusul',
     lokasi: formKegiatan.value.lokasi || 'Kampus Pondok',
     status: formKegiatan.value.status,
+    deskripsi: formKegiatan.value.deskripsi || 'Agenda kegiatan penerimaan santri baru.',
   })
 
   isAddKegiatanModalOpen.value = false
   triggerSuccessNotice(`Kegiatan seleksi "${nama}" berhasil ditambahkan.`)
 }
 
-// ==================== 4. MODAL TAMBAH INFORMASI / TEMPLATE ====================
+const isEditKegiatanModalOpen = ref(false)
+const formEditKegiatan = ref({ id: '', nama: '', tgl: '', lokasi: '', status: 'TERJADWAL', deskripsi: '' })
+
+const openEditKegiatanModal = (item) => {
+  formEditKegiatan.value = { ...item }
+  isEditKegiatanModalOpen.value = true
+}
+
+const saveEditKegiatan = () => {
+  const nama = formEditKegiatan.value.nama?.trim()
+  if (!nama) return
+  const idx = kegiatanList.value.findIndex(k => k.id === formEditKegiatan.value.id)
+  if (idx !== -1) {
+    kegiatanList.value[idx] = { ...formEditKegiatan.value }
+    triggerSuccessNotice(`Agenda kegiatan "${nama}" berhasil diperbarui.`)
+  }
+  isEditKegiatanModalOpen.value = false
+}
+
+// ==================== 4. MODAL TAMBAH & EDIT TEMPLATE ====================
 const isAddTemplateModalOpen = ref(false)
 const formTemplate = ref({
   judul: '',
   format: 'PDF',
-  size: '120 KB',
+  size: '150 KB',
+  deskripsi: '',
 })
 
 const openAddTemplateModal = () => {
@@ -288,6 +423,7 @@ const openAddTemplateModal = () => {
     judul: '',
     format: 'PDF',
     size: '150 KB',
+    deskripsi: '',
   }
   isAddTemplateModalOpen.value = true
 }
@@ -301,10 +437,104 @@ const saveNewTemplate = () => {
     judul: judul,
     format: formTemplate.value.format || 'PDF',
     size: formTemplate.value.size || '150 KB',
+    deskripsi: formTemplate.value.deskripsi || 'Dokumen berkas persyaratan pendaftaran santri baru.',
   })
 
   isAddTemplateModalOpen.value = false
   triggerSuccessNotice(`Dokumen template "${judul}" berhasil ditambahkan.`)
+}
+
+const isEditTemplateModalOpen = ref(false)
+const formEditTemplate = ref({ id: '', judul: '', format: 'PDF', size: '100 KB', deskripsi: '' })
+
+const openEditTemplateModal = (item) => {
+  formEditTemplate.value = { ...item }
+  isEditTemplateModalOpen.value = true
+}
+
+const saveEditTemplate = () => {
+  const judul = formEditTemplate.value.judul?.trim()
+  if (!judul) return
+  const idx = templateList.value.findIndex(t => t.id === formEditTemplate.value.id)
+  if (idx !== -1) {
+    templateList.value[idx] = { ...formEditTemplate.value }
+    triggerSuccessNotice(`Dokumen template "${judul}" berhasil diperbarui.`)
+  }
+  isEditTemplateModalOpen.value = false
+}
+
+// ==================== 5. EDIT STATUS LOG ====================
+const isEditStatusLogModalOpen = ref(false)
+const formEditStatusLog = ref({ id: '', tanggal: '', jenis: '', status: '', keterangan: '' })
+
+const openEditStatusLogModal = (item) => {
+  formEditStatusLog.value = { ...item }
+  isEditStatusLogModalOpen.value = true
+}
+
+const saveEditStatusLog = () => {
+  const idx = statusLogList.value.findIndex(l => l.id === formEditStatusLog.value.id)
+  if (idx !== -1) {
+    statusLogList.value[idx] = { ...formEditStatusLog.value }
+    triggerSuccessNotice('Catatan status berhasil diperbarui.')
+  }
+  isEditStatusLogModalOpen.value = false
+}
+
+// ==================== 6. MODAL KONFIRMASI HAPUS ====================
+const isDeleteModalOpen = ref(false)
+const deleteTarget = ref({ type: '', item: null, title: '', message: '' })
+
+const openDeleteModal = (type, item) => {
+  let title = 'Konfirmasi Hapus Data'
+  let message = 'Apakah Anda yakin ingin menghapus data ini?'
+
+  if (type === 'tahun') {
+    title = `Hapus Tahun Ajaran "${item.nama}"?`
+    message = item.is_active
+      ? 'PERINGATAN: Tahun ajaran ini sedang berstatus aktif. Disarankan menetapkan tahun ajaran aktif lain terlebih dahulu sebelum menghapus.'
+      : `Data tahun ajaran "${item.nama}" beserta seluruh relasi historisnya akan dihapus.`
+  } else if (type === 'gelombang') {
+    title = `Hapus Gelombang "${item.nama}"?`
+    message = `Seluruh konfigurasi periode, kuota (${item.kuota} santri), dan biaya gelombang "${item.nama}" akan dihapus permanen.`
+  } else if (type === 'kegiatan') {
+    title = `Hapus Agenda "${item.nama}"?`
+    message = `Jadwal pelaksanaan "${item.tgl}" di lokasi "${item.lokasi}" akan dihapus dari agenda penerimaan.`
+  } else if (type === 'template') {
+    title = `Hapus Dokumen "${item.judul}"?`
+    message = `Dokumen berkas template format ${item.format} ini akan dihapus dari portal download santri.`
+  } else if (type === 'status_log') {
+    title = `Hapus Catatan Riwayat?`
+    message = `Catatan status "${item.jenis}" tertanggal ${item.tanggal} akan dihapus.`
+  }
+
+  deleteTarget.value = { type, item, title, message }
+  isDeleteModalOpen.value = true
+}
+
+const confirmDelete = () => {
+  const { type, item } = deleteTarget.value
+  if (!item) return
+
+  if (type === 'tahun') {
+    tahunAjaranList.value = tahunAjaranList.value.filter(t => t.id !== item.id)
+    triggerSuccessNotice(`Tahun ajaran "${item.nama}" berhasil dihapus.`)
+  } else if (type === 'gelombang') {
+    gelombangList.value = gelombangList.value.filter(g => g.id !== item.id)
+    triggerSuccessNotice(`Gelombang "${item.nama}" berhasil dihapus.`)
+  } else if (type === 'kegiatan') {
+    kegiatanList.value = kegiatanList.value.filter(k => k.id !== item.id)
+    triggerSuccessNotice(`Agenda "${item.nama}" berhasil dihapus.`)
+  } else if (type === 'template') {
+    templateList.value = templateList.value.filter(t => t.id !== item.id)
+    triggerSuccessNotice(`Dokumen "${item.judul}" berhasil dihapus.`)
+  } else if (type === 'status_log') {
+    statusLogList.value = statusLogList.value.filter(l => l.id !== item.id)
+    triggerSuccessNotice(`Catatan status berhasil dihapus.`)
+  }
+
+  isDeleteModalOpen.value = false
+  deleteTarget.value = { type: '', item: null, title: '', message: '' }
 }
 </script>
 
@@ -361,9 +591,32 @@ const saveNewTemplate = () => {
       </div>
     </transition>
 
-    <!-- TAB 1: STATUS PSB -->
-    <div v-if="activeTab === 'status'" class="space-y-4">
-      <BaseCard title="Status Penerimaan Santri Baru" subtitle="Kontrol buka/tutup pendaftaran di portal publik.">
+    <!-- ==================== TAB 1: STATUS PSB ==================== -->
+    <div v-if="activeTab === 'status'" class="space-y-5">
+      <BaseCard title="Status Penerimaan Santri Baru" subtitle="Kontrol buka/tutup pendaftaran di portal publik dan periode aktif.">
+        <template #header-action>
+          <div class="flex items-center gap-2">
+            <BaseButton
+              variant="outline"
+              size="xs"
+              class="gap-1.5"
+              @click="openDetailModal('status', spmbStatus)"
+            >
+              <Eye class="w-3.5 h-3.5 text-info" />
+              <span>Lihat Pratinjau Publik</span>
+            </BaseButton>
+            <BaseButton
+              variant="ghost"
+              size="xs"
+              class="text-error hover:bg-error/10 gap-1.5"
+              @click="resetStatusForm"
+            >
+              <RotateCcw class="w-3.5 h-3.5" />
+              <span>Reset Default</span>
+            </BaseButton>
+          </div>
+        </template>
+
         <div class="space-y-5 pt-2">
           <!-- Toggle Buka Tutup -->
           <div class="p-4 rounded-2xl border border-base-300 bg-base-200/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -430,9 +683,69 @@ const saveNewTemplate = () => {
           </div>
         </div>
       </BaseCard>
+
+      <!-- Riwayat & Catatan Status PSB (Dengan Aksi Lihat, Edit, Hapus) -->
+      <BaseCard title="Riwayat & Catatan Status PSB" subtitle="Rekam jejak aktivasi status, kuota, dan catatan periode pendaftaran.">
+        <div class="overflow-x-auto pt-2">
+          <table class="table table-sm w-full">
+            <thead>
+              <tr class="text-xs uppercase text-base-content/60 border-b border-base-200">
+                <th>Tanggal</th>
+                <th>Jenis Aktivitas</th>
+                <th>Keterangan</th>
+                <th>Status</th>
+                <th class="text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="log in statusLogList" :key="log.id" class="border-b border-base-200 hover:bg-base-200/30 transition-colors">
+                <td class="font-mono text-xs whitespace-nowrap">{{ log.tanggal }}</td>
+                <td class="font-bold text-xs sm:text-sm text-base-content">{{ log.jenis }}</td>
+                <td class="text-xs text-base-content/70 max-w-xs truncate">{{ log.keterangan }}</td>
+                <td>
+                  <span
+                    class="badge badge-xs font-bold"
+                    :class="log.status === 'DIBUKA' ? 'badge-success text-white' : log.status === 'UPDATE' ? 'badge-info' : 'badge-ghost'"
+                  >
+                    {{ log.status }}
+                  </span>
+                </td>
+                <td class="text-right">
+                  <div class="join border border-base-300 bg-base-100 shadow-2xs inline-flex">
+                    <button
+                      type="button"
+                      class="join-item btn btn-ghost btn-xs btn-square text-info hover:bg-info/10"
+                      title="Lihat Detail Riwayat"
+                      @click="openDetailModal('status_log', log)"
+                    >
+                      <Eye class="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      class="join-item btn btn-ghost btn-xs btn-square text-warning hover:bg-warning/10"
+                      title="Ubah Catatan"
+                      @click="openEditStatusLogModal(log)"
+                    >
+                      <Edit class="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      class="join-item btn btn-ghost btn-xs btn-square text-error hover:bg-error/10"
+                      title="Hapus Catatan"
+                      @click="openDeleteModal('status_log', log)"
+                    >
+                      <Trash2 class="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </BaseCard>
     </div>
 
-    <!-- TAB 2: TAHUN AJARAN -->
+    <!-- ==================== TAB 2: TAHUN AJARAN ==================== -->
     <div v-if="activeTab === 'tahun-ajaran'" class="space-y-4">
       <BaseCard title="Master Tahun Ajaran PSB" subtitle="Daftar tahun penerimaan santri baru.">
         <template #header-action>
@@ -454,11 +767,12 @@ const saveNewTemplate = () => {
                 <th>Tahun Ajaran</th>
                 <th>Status</th>
                 <th>Total Pendaftar</th>
+                <th>Keterangan</th>
                 <th class="text-right">Aksi</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="ta in tahunAjaranList" :key="ta.id" class="border-b border-base-200">
+              <tr v-for="ta in tahunAjaranList" :key="ta.id" class="border-b border-base-200 hover:bg-base-200/30 transition-colors">
                 <td class="font-bold text-sm text-base-content">{{ ta.nama }}</td>
                 <td>
                   <span
@@ -469,22 +783,52 @@ const saveNewTemplate = () => {
                   </span>
                 </td>
                 <td class="font-mono text-xs">{{ ta.total_pendaftar }} Pendaftar</td>
+                <td class="text-xs text-base-content/65 max-w-xs truncate">{{ ta.keterangan || '-' }}</td>
                 <td class="text-right">
-                  <div class="join border border-base-300 bg-base-100 shadow-2xs inline-flex">
+                  <div class="flex items-center justify-end gap-1.5">
+                    <!-- Quick Set Active -->
                     <button
                       v-if="!ta.is_active"
                       type="button"
-                      class="join-item btn btn-ghost btn-xs text-primary hover:bg-base-200 gap-1"
+                      class="btn btn-ghost btn-xs text-primary hover:bg-primary/10 gap-1 border border-primary/20"
                       title="Tetapkan Tahun Ajaran Berjalan"
-                      @click="tahunAjaranList.forEach(t => t.is_active = (t.id === ta.id))"
+                      @click="tahunAjaranList.forEach(t => t.is_active = (t.id === ta.id)); spmbStatus.tahun_ajaran_aktif = ta.nama; triggerSuccessNotice(`Tahun ajaran ${ta.nama} ditetapkan aktif!`)"
                     >
                       <CheckCircle2 class="w-3.5 h-3.5" />
-                      <span class="text-[11px]">Set Aktif</span>
+                      <span class="text-[11px] hidden sm:inline">Set Aktif</span>
                     </button>
-                    <span v-else class="join-item px-2.5 py-1 text-[11px] font-bold text-success bg-success/10 flex items-center gap-1">
-                      <CheckCircle2 class="w-3.5 h-3.5" />
+                    <span v-else class="px-2 py-0.5 text-[10px] font-bold text-success bg-success/10 rounded-md border border-success/30 flex items-center gap-1">
+                      <CheckCircle2 class="w-3 h-3" />
                       Aktif
                     </span>
+
+                    <!-- Action Trio: Lihat, Edit, Hapus -->
+                    <div class="join border border-base-300 bg-base-100 shadow-2xs inline-flex">
+                      <button
+                        type="button"
+                        class="join-item btn btn-ghost btn-xs btn-square text-info hover:bg-info/10"
+                        title="Lihat Detail Tahun Ajaran"
+                        @click="openDetailModal('tahun', ta)"
+                      >
+                        <Eye class="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        class="join-item btn btn-ghost btn-xs btn-square text-warning hover:bg-warning/10"
+                        title="Ubah Tahun Ajaran"
+                        @click="openEditTahunModal(ta)"
+                      >
+                        <Edit class="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        class="join-item btn btn-ghost btn-xs btn-square text-error hover:bg-error/10"
+                        title="Hapus Tahun Ajaran"
+                        @click="openDeleteModal('tahun', ta)"
+                      >
+                        <Trash2 class="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </td>
               </tr>
@@ -494,9 +838,9 @@ const saveNewTemplate = () => {
       </BaseCard>
     </div>
 
-    <!-- TAB 3: GELOMBANG -->
+    <!-- ==================== TAB 3: GELOMBANG ==================== -->
     <div v-if="activeTab === 'gelombang'" class="space-y-4">
-      <BaseCard title="Daftar Gelombang Pendaftaran" subtitle="Atur kuota dan periode setiap gelombang.">
+      <BaseCard title="Daftar Gelombang Pendaftaran" subtitle="Atur kuota, jadwal pembukaan, dan biaya setiap gelombang penerimaan.">
         <template #header-action>
           <BaseButton
             variant="primary"
@@ -522,8 +866,11 @@ const saveNewTemplate = () => {
               </tr>
             </thead>
             <tbody>
-              <tr v-for="g in gelombangList" :key="g.id" class="border-b border-base-200">
-                <td class="font-bold text-sm text-base-content">{{ g.nama }}</td>
+              <tr v-for="g in gelombangList" :key="g.id" class="border-b border-base-200 hover:bg-base-200/30 transition-colors">
+                <td>
+                  <div class="font-bold text-sm text-base-content">{{ g.nama }}</div>
+                  <div class="text-[11px] text-base-content/60 max-w-xs truncate">{{ g.deskripsi }}</div>
+                </td>
                 <td class="text-xs text-base-content/75">{{ g.mulai }} - {{ g.selesai }}</td>
                 <td>
                   <div class="flex items-center gap-2">
@@ -545,13 +892,31 @@ const saveNewTemplate = () => {
                   </span>
                 </td>
                 <td class="text-right">
+                  <!-- Action Trio: Lihat, Edit, Hapus -->
                   <div class="join border border-base-300 bg-base-100 shadow-2xs inline-flex">
                     <button
                       type="button"
-                      class="join-item btn btn-ghost btn-xs btn-square hover:bg-base-200 text-warning"
+                      class="join-item btn btn-ghost btn-xs btn-square text-info hover:bg-info/10"
+                      title="Lihat Detail Gelombang"
+                      @click="openDetailModal('gelombang', g)"
+                    >
+                      <Eye class="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      class="join-item btn btn-ghost btn-xs btn-square text-warning hover:bg-warning/10"
                       title="Ubah Pengaturan Gelombang"
+                      @click="openEditGelombangModal(g)"
                     >
                       <Edit class="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      class="join-item btn btn-ghost btn-xs btn-square text-error hover:bg-error/10"
+                      title="Hapus Gelombang"
+                      @click="openDeleteModal('gelombang', g)"
+                    >
+                      <Trash2 class="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </td>
@@ -562,9 +927,9 @@ const saveNewTemplate = () => {
       </BaseCard>
     </div>
 
-    <!-- TAB 4: KEGIATAN -->
+    <!-- ==================== TAB 4: KEGIATAN ==================== -->
     <div v-if="activeTab === 'kegiatan'" class="space-y-4">
-      <BaseCard title="Jadwal Kegiatan & Seleksi" subtitle="Agenda ujian masuk, CBT, dan wawancara.">
+      <BaseCard title="Jadwal Kegiatan & Seleksi" subtitle="Agenda ujian masuk, CBT online, baca kitab, dan wawancara.">
         <template #header-action>
           <BaseButton
             variant="primary"
@@ -581,14 +946,14 @@ const saveNewTemplate = () => {
           <div
             v-for="(keg, idx) in kegiatanList"
             :key="keg.id"
-            class="p-3.5 rounded-2xl border border-base-300 bg-base-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            class="p-3.5 rounded-2xl border border-base-300 bg-base-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-primary/40 transition-colors"
           >
-            <div class="flex items-start gap-3">
+            <div class="flex items-start gap-3 min-w-0">
               <div class="w-8 h-8 rounded-xl bg-primary/10 text-primary font-bold flex items-center justify-center shrink-0 text-xs">
                 {{ idx + 1 }}
               </div>
-              <div>
-                <h4 class="font-bold text-sm text-base-content">{{ keg.nama }}</h4>
+              <div class="min-w-0">
+                <h4 class="font-bold text-sm text-base-content truncate">{{ keg.nama }}</h4>
                 <div class="flex items-center gap-3 text-xs text-base-content/60 mt-0.5 flex-wrap">
                   <span class="flex items-center gap-1">
                     <Calendar class="w-3.5 h-3.5 text-primary" />
@@ -597,25 +962,56 @@ const saveNewTemplate = () => {
                   <span>•</span>
                   <span>{{ keg.lokasi }}</span>
                 </div>
+                <p v-if="keg.deskripsi" class="text-[11px] text-base-content/60 mt-1 line-clamp-1">
+                  {{ keg.deskripsi }}
+                </p>
               </div>
             </div>
 
-            <div class="flex items-center gap-2 self-end sm:self-auto">
+            <div class="flex items-center gap-3 self-end sm:self-auto shrink-0">
               <span
                 class="badge badge-xs font-bold"
-                :class="keg.status === 'SEDANG BERJALAN' ? 'badge-success text-white' : 'badge-ghost'"
+                :class="keg.status === 'SEDANG BERJALAN' ? 'badge-success text-white' : keg.status === 'TERJADWAL' ? 'badge-info' : 'badge-ghost'"
               >
                 {{ keg.status }}
               </span>
+
+              <!-- Action Trio: Lihat, Edit, Hapus -->
+              <div class="join border border-base-300 bg-base-100 shadow-2xs inline-flex">
+                <button
+                  type="button"
+                  class="join-item btn btn-ghost btn-xs btn-square text-info hover:bg-info/10"
+                  title="Lihat Detail Agenda Kegiatan"
+                  @click="openDetailModal('kegiatan', keg)"
+                >
+                  <Eye class="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  class="join-item btn btn-ghost btn-xs btn-square text-warning hover:bg-warning/10"
+                  title="Ubah Agenda Kegiatan"
+                  @click="openEditKegiatanModal(keg)"
+                >
+                  <Edit class="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  class="join-item btn btn-ghost btn-xs btn-square text-error hover:bg-error/10"
+                  title="Hapus Agenda Kegiatan"
+                  @click="openDeleteModal('kegiatan', keg)"
+                >
+                  <Trash2 class="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </BaseCard>
     </div>
 
-    <!-- TAB 5: INFORMASI & TEMPLATE -->
+    <!-- ==================== TAB 5: INFORMASI & TEMPLATE ==================== -->
     <div v-if="activeTab === 'informasi'" class="space-y-4">
-      <BaseCard title="Informasi & Dokumen Template" subtitle="File berkas syarat pendaftaran santri baru.">
+      <BaseCard title="Informasi & Dokumen Template" subtitle="File berkas syarat pendaftaran santri baru dan surat pernyataan.">
         <template #header-action>
           <BaseButton
             variant="primary"
@@ -632,7 +1028,7 @@ const saveNewTemplate = () => {
           <div
             v-for="tpl in templateList"
             :key="tpl.id"
-            class="p-4 rounded-2xl border border-base-300 bg-base-100 flex items-start justify-between gap-3 group hover:border-primary/50 transition-colors"
+            class="p-4 rounded-2xl border border-base-300 bg-base-100 flex flex-col justify-between gap-3 group hover:border-primary/50 transition-colors"
           >
             <div class="min-w-0">
               <h4 class="font-bold text-xs sm:text-sm text-base-content group-hover:text-primary transition-colors">
@@ -641,22 +1037,238 @@ const saveNewTemplate = () => {
               <span class="text-[11px] text-base-content/60 block mt-1">
                 Format: <strong>{{ tpl.format }}</strong> • Ukuran: {{ tpl.size }}
               </span>
+              <p v-if="tpl.deskripsi" class="text-[11px] text-base-content/65 mt-1.5 line-clamp-2">
+                {{ tpl.deskripsi }}
+              </p>
             </div>
 
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center justify-between pt-2 border-t border-base-200">
               <button
                 type="button"
                 class="btn btn-xs btn-outline btn-primary gap-1"
                 title="Unduh Template"
+                @click="triggerSuccessNotice(`Memulai pengunduhan ${tpl.judul}...`)"
               >
                 <Download class="w-3.5 h-3.5" />
                 Unduh
               </button>
+
+              <!-- Action Trio: Lihat, Edit, Hapus -->
+              <div class="join border border-base-300 bg-base-100 shadow-2xs inline-flex">
+                <button
+                  type="button"
+                  class="join-item btn btn-ghost btn-xs btn-square text-info hover:bg-info/10"
+                  title="Lihat Detail Dokumen"
+                  @click="openDetailModal('template', tpl)"
+                >
+                  <Eye class="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  class="join-item btn btn-ghost btn-xs btn-square text-warning hover:bg-warning/10"
+                  title="Ubah Dokumen Template"
+                  @click="openEditTemplateModal(tpl)"
+                >
+                  <Edit class="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  class="join-item btn btn-ghost btn-xs btn-square text-error hover:bg-error/10"
+                  title="Hapus Dokumen Template"
+                  @click="openDeleteModal('template', tpl)"
+                >
+                  <Trash2 class="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </BaseCard>
     </div>
+
+    <!-- ==================== MODAL LIHAT / DETAIL (UNIVERSAL) ==================== -->
+    <BaseModal
+      v-model="isDetailModalOpen"
+      :title="detailTitle"
+      size="md"
+    >
+      <div class="py-2 space-y-4 text-xs sm:text-sm">
+        <!-- View Status PSB -->
+        <div v-if="detailType === 'status'" class="space-y-3">
+          <div class="p-3.5 rounded-xl bg-base-200/50 border border-base-300 flex items-center justify-between">
+            <span class="font-semibold text-base-content/70">Status Pendaftaran Publik:</span>
+            <span class="badge badge-sm font-bold" :class="detailData.isOpen ? 'badge-success text-white' : 'badge-error text-white'">
+              {{ detailData.isOpen ? 'DIBUKA RESMI' : 'DITUTUP' }}
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Tahun Ajaran Aktif</span>
+              <span class="font-bold text-base-content text-sm">{{ detailData.tahun_ajaran_aktif }}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Gelombang Aktif</span>
+              <span class="font-bold text-base-content text-sm">{{ detailData.gelombang_aktif }}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Tanggal Buka</span>
+              <span class="font-mono font-bold text-base-content">{{ detailData.tgl_mulai }}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Tanggal Selesai</span>
+              <span class="font-mono font-bold text-base-content">{{ detailData.tgl_selesai }}</span>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-primary/5 border border-primary/20 space-y-1">
+            <span class="text-[11px] font-bold text-primary block uppercase">Pesan Banner Pengumuman</span>
+            <p class="text-xs text-base-content leading-relaxed">{{ detailData.pesan_pengumuman }}</p>
+          </div>
+        </div>
+
+        <!-- View Status Log -->
+        <div v-else-if="detailType === 'status_log'" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Tanggal Catatan</span>
+              <span class="font-mono font-bold text-base-content">{{ detailData.tanggal }}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Status Perubahan</span>
+              <span class="badge badge-xs font-bold mt-1" :class="detailData.status === 'DIBUKA' ? 'badge-success text-white' : 'badge-info'">
+                {{ detailData.status }}
+              </span>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-base-200/50 border border-base-300 space-y-1">
+            <span class="text-[11px] font-bold text-base-content/70 block">Jenis Aktivitas</span>
+            <p class="font-bold text-sm text-base-content">{{ detailData.jenis }}</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-base-200/50 border border-base-300 space-y-1">
+            <span class="text-[11px] font-bold text-base-content/70 block">Keterangan / Detail Rekam Jejak</span>
+            <p class="text-xs text-base-content leading-relaxed">{{ detailData.keterangan }}</p>
+          </div>
+        </div>
+
+        <!-- View Tahun Ajaran -->
+        <div v-else-if="detailType === 'tahun'" class="space-y-3">
+          <div class="p-4 rounded-xl bg-base-200/50 border border-base-300 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] text-base-content/60 block">Tahun Penerimaan Santri</span>
+              <span class="text-lg font-bold text-base-content">{{ detailData.nama }}</span>
+            </div>
+            <span class="badge badge-sm font-bold" :class="detailData.is_active ? 'badge-success text-white' : 'badge-ghost'">
+              {{ detailData.status }}
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Total Pendaftar Terdata</span>
+              <span class="text-base font-mono font-bold text-primary">{{ detailData.total_pendaftar }} Santri</span>
+            </div>
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Status Sistem</span>
+              <span class="text-xs font-bold text-base-content">{{ detailData.is_active ? 'Periode Aktif Berjalan' : 'Arsip / Tidak Aktif' }}</span>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-base-200/40 border border-base-300 space-y-1">
+            <span class="text-[11px] text-base-content/60 block">Catatan & Keterangan</span>
+            <p class="text-xs text-base-content leading-relaxed">{{ detailData.keterangan || 'Tidak ada catatan tambahan.' }}</p>
+          </div>
+        </div>
+
+        <!-- View Gelombang -->
+        <div v-else-if="detailType === 'gelombang'" class="space-y-3">
+          <div class="p-4 rounded-xl bg-base-200/50 border border-base-300 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] text-base-content/60 block">Nama Gelombang</span>
+              <span class="text-base font-bold text-base-content">{{ detailData.nama }}</span>
+            </div>
+            <span class="badge badge-sm font-bold" :class="detailData.status === 'BUKA' ? 'badge-success text-white' : detailData.status === 'AKAN DIBUKA' ? 'badge-warning' : 'badge-ghost'">
+              {{ detailData.status }}
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Jadwal Periode</span>
+              <span class="text-xs font-bold text-base-content">{{ detailData.mulai }} s/d {{ detailData.selesai }}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Biaya Pendaftaran</span>
+              <span class="text-xs font-mono font-bold text-emerald-600">Rp {{ Number(detailData.biaya || 0).toLocaleString('id-ID') }}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Kuota Pendaftar</span>
+              <span class="text-sm font-mono font-bold text-base-content">{{ detailData.kuota }} Santri</span>
+            </div>
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Terisi / Terdaftar</span>
+              <span class="text-sm font-mono font-bold text-primary">{{ detailData.terisi }} Santri</span>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-base-200/40 border border-base-300 space-y-1">
+            <span class="text-[11px] text-base-content/60 block">Keterangan / Sasaran Jalur</span>
+            <p class="text-xs text-base-content leading-relaxed">{{ detailData.deskripsi || 'Tidak ada deskripsi khusus.' }}</p>
+          </div>
+        </div>
+
+        <!-- View Kegiatan -->
+        <div v-else-if="detailType === 'kegiatan'" class="space-y-3">
+          <div class="p-4 rounded-xl bg-base-200/50 border border-base-300 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] text-base-content/60 block">Nama Agenda Kegiatan</span>
+              <span class="text-base font-bold text-base-content">{{ detailData.nama }}</span>
+            </div>
+            <span class="badge badge-sm font-bold" :class="detailData.status === 'SEDANG BERJALAN' ? 'badge-success text-white' : detailData.status === 'TERJADWAL' ? 'badge-info' : 'badge-ghost'">
+              {{ detailData.status }}
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Jadwal Pelaksanaan</span>
+              <span class="text-xs font-bold text-base-content">{{ detailData.tgl }}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Tempat / Lokasi</span>
+              <span class="text-xs font-bold text-base-content">{{ detailData.lokasi }}</span>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-base-200/40 border border-base-300 space-y-1">
+            <span class="text-[11px] text-base-content/60 block">Petunjuk Teknis / Deskripsi Agenda</span>
+            <p class="text-xs text-base-content leading-relaxed">{{ detailData.deskripsi || 'Tidak ada petunjuk teknis tambahan.' }}</p>
+          </div>
+        </div>
+
+        <!-- View Template -->
+        <div v-else-if="detailType === 'template'" class="space-y-3">
+          <div class="p-4 rounded-xl bg-base-200/50 border border-base-300">
+            <span class="text-[11px] text-base-content/60 block">Judul Dokumen Template</span>
+            <span class="text-base font-bold text-base-content">{{ detailData.judul }}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Format Berkas</span>
+              <span class="text-xs font-bold text-primary">{{ detailData.format }}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-base-200/40 border border-base-300">
+              <span class="text-[11px] text-base-content/60 block">Estimasi Ukuran File</span>
+              <span class="text-xs font-mono font-bold text-base-content">{{ detailData.size }}</span>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-base-200/40 border border-base-300 space-y-1">
+            <span class="text-[11px] text-base-content/60 block">Deskripsi & Syarat Penggunaan</span>
+            <p class="text-xs text-base-content leading-relaxed">{{ detailData.deskripsi || 'Tidak ada deskripsi khusus berkas.' }}</p>
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end">
+          <BaseButton variant="ghost" size="sm" @click="isDetailModalOpen = false">
+            Tutup
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
 
     <!-- ==================== MODAL 1: TAMBAH TAHUN AJARAN ==================== -->
     <BaseModal
@@ -670,6 +1282,12 @@ const saveNewTemplate = () => {
           label="Tahun Ajaran"
           placeholder="Contoh: 2028/2029"
           required
+        />
+
+        <BaseInput
+          v-model="formTahun.keterangan"
+          label="Keterangan / Catatan"
+          placeholder="Contoh: Periode pendaftaran tahun ajaran baru"
         />
 
         <div class="p-3 rounded-xl bg-base-200/50 border border-base-300 space-y-2">
@@ -701,6 +1319,60 @@ const saveNewTemplate = () => {
             @click="saveNewTahun"
           >
             Simpan Tahun Ajaran
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- ==================== MODAL EDIT TAHUN AJARAN ==================== -->
+    <BaseModal
+      v-model="isEditTahunModalOpen"
+      title="Ubah Tahun Ajaran"
+      size="sm"
+    >
+      <div class="space-y-4 py-2">
+        <BaseInput
+          v-model="formEditTahun.nama"
+          label="Tahun Ajaran"
+          placeholder="Contoh: 2027/2028"
+          required
+        />
+
+        <BaseInput
+          v-model="formEditTahun.keterangan"
+          label="Keterangan"
+          placeholder="Contoh: Periode reguler PSB"
+        />
+
+        <div class="p-3 rounded-xl bg-base-200/50 border border-base-300 space-y-2">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input
+              v-model="formEditTahun.is_active"
+              type="checkbox"
+              class="checkbox checkbox-primary checkbox-sm rounded-md"
+            />
+            <span class="text-xs font-semibold text-base-content">
+              Status Aktif Berjalan
+            </span>
+          </label>
+          <p class="text-[11px] text-base-content/60 pl-6 leading-relaxed">
+            Jika diaktifkan, tahun ajaran ini akan menjadi acuan utama pada formulir publik dan modul seleksi.
+          </p>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton variant="ghost" size="sm" @click="isEditTahunModalOpen = false">
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            :disabled="!formEditTahun.nama.trim()"
+            @click="saveEditTahun"
+          >
+            Simpan Perubahan
           </BaseButton>
         </div>
       </template>
@@ -748,6 +1420,12 @@ const saveNewTemplate = () => {
           />
         </div>
 
+        <BaseInput
+          v-model="formGelombang.deskripsi"
+          label="Keterangan / Sasaran Jalur"
+          placeholder="Contoh: Khusus santri mukim jalur tambahan"
+        />
+
         <div>
           <label class="label py-1 text-xs font-semibold text-base-content/80">Status Gelombang</label>
           <select
@@ -773,6 +1451,90 @@ const saveNewTemplate = () => {
             @click="saveNewGelombang"
           >
             Simpan Gelombang
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- ==================== MODAL EDIT GELOMBANG ==================== -->
+    <BaseModal
+      v-model="isEditGelombangModalOpen"
+      title="Ubah Pengaturan Gelombang"
+      size="md"
+    >
+      <div class="space-y-3.5 py-2">
+        <BaseInput
+          v-model="formEditGelombang.nama"
+          label="Nama Gelombang"
+          placeholder="Contoh: Gelombang 1 Reguler"
+          required
+        />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <BaseInput
+            v-model="formEditGelombang.mulai"
+            label="Tanggal Mulai"
+            placeholder="Contoh: 01 Feb 2027"
+          />
+          <BaseInput
+            v-model="formEditGelombang.selesai"
+            label="Tanggal Selesai"
+            placeholder="Contoh: 30 Apr 2027"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <BaseInput
+            v-model.number="formEditGelombang.kuota"
+            type="number"
+            label="Kuota Total"
+            placeholder="150"
+          />
+          <BaseInput
+            v-model.number="formEditGelombang.terisi"
+            type="number"
+            label="Kuota Terisi"
+            placeholder="0"
+          />
+          <BaseInput
+            v-model.number="formEditGelombang.biaya"
+            type="number"
+            label="Biaya Pendaftaran (Rp)"
+            placeholder="300000"
+          />
+        </div>
+
+        <BaseInput
+          v-model="formEditGelombang.deskripsi"
+          label="Keterangan / Sasaran Jalur"
+          placeholder="Keterangan jalur pendaftaran"
+        />
+
+        <div>
+          <label class="label py-1 text-xs font-semibold text-base-content/80">Status Gelombang</label>
+          <select
+            v-model="formEditGelombang.status"
+            class="select select-bordered select-sm w-full rounded-xl text-xs"
+          >
+            <option value="AKAN DIBUKA">AKAN DIBUKA (Terjadwal)</option>
+            <option value="BUKA">BUKA (Aktif Menerima Pendaftaran)</option>
+            <option value="TUTUP">TUTUP (Selesai)</option>
+          </select>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton variant="ghost" size="sm" @click="isEditGelombangModalOpen = false">
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            :disabled="!formEditGelombang.nama.trim()"
+            @click="saveEditGelombang"
+          >
+            Simpan Perubahan
           </BaseButton>
         </div>
       </template>
@@ -805,6 +1567,12 @@ const saveNewTemplate = () => {
           />
         </div>
 
+        <BaseInput
+          v-model="formKegiatan.deskripsi"
+          label="Petunjuk Teknis / Deskripsi Agenda"
+          placeholder="Contoh: Peserta wajib membawa kartu ujian dan berkas asli"
+        />
+
         <div>
           <label class="label py-1 text-xs font-semibold text-base-content/80">Status Agenda</label>
           <select
@@ -835,7 +1603,70 @@ const saveNewTemplate = () => {
       </template>
     </BaseModal>
 
-    <!-- ==================== MODAL 4: TAMBAH INFORMASI / TEMPLATE ==================== -->
+    <!-- ==================== MODAL EDIT KEGIATAN ==================== -->
+    <BaseModal
+      v-model="isEditKegiatanModalOpen"
+      title="Ubah Agenda Kegiatan & Seleksi"
+      size="md"
+    >
+      <div class="space-y-3.5 py-2">
+        <BaseInput
+          v-model="formEditKegiatan.nama"
+          label="Nama Agenda Kegiatan"
+          placeholder="Nama agenda"
+          required
+        />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <BaseInput
+            v-model="formEditKegiatan.tgl"
+            label="Jadwal Pelaksanaan"
+            placeholder="Jadwal"
+          />
+          <BaseInput
+            v-model="formEditKegiatan.lokasi"
+            label="Lokasi / Tempat"
+            placeholder="Lokasi"
+          />
+        </div>
+
+        <BaseInput
+          v-model="formEditKegiatan.deskripsi"
+          label="Petunjuk Teknis / Deskripsi Agenda"
+          placeholder="Petunjuk teknis agenda kegiatan"
+        />
+
+        <div>
+          <label class="label py-1 text-xs font-semibold text-base-content/80">Status Agenda</label>
+          <select
+            v-model="formEditKegiatan.status"
+            class="select select-bordered select-sm w-full rounded-xl text-xs"
+          >
+            <option value="TERJADWAL">TERJADWAL</option>
+            <option value="SEDANG BERJALAN">SEDANG BERJALAN</option>
+            <option value="SELESAI">SELESAI</option>
+          </select>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton variant="ghost" size="sm" @click="isEditKegiatanModalOpen = false">
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            :disabled="!formEditKegiatan.nama.trim()"
+            @click="saveEditKegiatan"
+          >
+            Simpan Perubahan
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- ==================== MODAL 4: TAMBAH TEMPLATE ==================== -->
     <BaseModal
       v-model="isAddTemplateModalOpen"
       title="Tambah Dokumen Template / Informasi"
@@ -869,6 +1700,12 @@ const saveNewTemplate = () => {
             placeholder="Contoh: 150 KB"
           />
         </div>
+
+        <BaseInput
+          v-model="formTemplate.deskripsi"
+          label="Deskripsi / Panduan Dokumen"
+          placeholder="Contoh: Wajib ditandatangani di atas meterai Rp10.000"
+        />
       </div>
 
       <template #footer>
@@ -883,6 +1720,154 @@ const saveNewTemplate = () => {
             @click="saveNewTemplate"
           >
             Simpan Dokumen
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- ==================== MODAL EDIT TEMPLATE ==================== -->
+    <BaseModal
+      v-model="isEditTemplateModalOpen"
+      title="Ubah Dokumen Template"
+      size="sm"
+    >
+      <div class="space-y-3.5 py-2">
+        <BaseInput
+          v-model="formEditTemplate.judul"
+          label="Judul Template / Berkas"
+          placeholder="Judul dokumen"
+          required
+        />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="label py-1 text-xs font-semibold text-base-content/80">Format File</label>
+            <select
+              v-model="formEditTemplate.format"
+              class="select select-bordered select-sm w-full rounded-xl text-xs"
+            >
+              <option value="PDF">PDF</option>
+              <option value="PDF / DOCX">PDF / DOCX</option>
+              <option value="DOCX">DOCX</option>
+              <option value="XLSX">XLSX</option>
+            </select>
+          </div>
+
+          <BaseInput
+            v-model="formEditTemplate.size"
+            label="Estimasi Ukuran File"
+            placeholder="Contoh: 150 KB"
+          />
+        </div>
+
+        <BaseInput
+          v-model="formEditTemplate.deskripsi"
+          label="Deskripsi / Panduan Dokumen"
+          placeholder="Panduan berkas dokumen"
+        />
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton variant="ghost" size="sm" @click="isEditTemplateModalOpen = false">
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            :disabled="!formEditTemplate.judul.trim()"
+            @click="saveEditTemplate"
+          >
+            Simpan Perubahan
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- ==================== MODAL EDIT STATUS LOG ==================== -->
+    <BaseModal
+      v-model="isEditStatusLogModalOpen"
+      title="Ubah Catatan Riwayat Status"
+      size="sm"
+    >
+      <div class="space-y-3.5 py-2">
+        <BaseInput
+          v-model="formEditStatusLog.tanggal"
+          label="Tanggal Catatan"
+          placeholder="Contoh: 01 Nov 2026"
+        />
+        <BaseInput
+          v-model="formEditStatusLog.jenis"
+          label="Jenis Aktivitas"
+          placeholder="Contoh: Pembukaan Pendaftaran"
+          required
+        />
+        <BaseInput
+          v-model="formEditStatusLog.keterangan"
+          label="Uraian Keterangan"
+          placeholder="Keterangan catatan status"
+        />
+        <div>
+          <label class="label py-1 text-xs font-semibold text-base-content/80">Status</label>
+          <select
+            v-model="formEditStatusLog.status"
+            class="select select-bordered select-sm w-full rounded-xl text-xs"
+          >
+            <option value="DIBUKA">DIBUKA</option>
+            <option value="UPDATE">UPDATE</option>
+            <option value="ARSIP">ARSIP</option>
+            <option value="DITUTUP">DITUTUP</option>
+          </select>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton variant="ghost" size="sm" @click="isEditStatusLogModalOpen = false">
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            :disabled="!formEditStatusLog.jenis.trim()"
+            @click="saveEditStatusLog"
+          >
+            Simpan Catatan
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
+
+    <!-- ==================== MODAL KONFIRMASI HAPUS ==================== -->
+    <BaseModal
+      v-model="isDeleteModalOpen"
+      :title="deleteTarget.title"
+      size="sm"
+    >
+      <div class="py-2 space-y-3">
+        <div class="p-3.5 rounded-xl bg-error/10 border border-error/30 flex items-start gap-3">
+          <AlertCircle class="w-5 h-5 text-error shrink-0 mt-0.5" />
+          <p class="text-xs text-base-content leading-relaxed">
+            {{ deleteTarget.message }}
+          </p>
+        </div>
+        <p class="text-[11px] text-base-content/60">
+          Tindakan ini tidak dapat dibatalkan setelah data dihapus dari daftar.
+        </p>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton variant="ghost" size="sm" @click="isDeleteModalOpen = false">
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="error"
+            size="sm"
+            @click="confirmDelete"
+          >
+            <template #icon-left><Trash2 class="w-4 h-4" /></template>
+            Ya, Hapus Data
           </BaseButton>
         </div>
       </template>
