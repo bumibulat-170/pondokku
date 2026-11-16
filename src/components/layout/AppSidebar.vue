@@ -96,6 +96,7 @@ const submenuIconMap = {
   'pd-cms-program': BookOpen,
   'pd-cms-fasilitas': School,
   'pd-cms-kegiatan': Sparkles,
+  'pd-cms-prestasi-testimoni': Trophy,
   'pd-cms-prestasi': Trophy,
   'pd-cms-testimoni': MessageSquare,
   'pd-cms-faq': HelpCircle,

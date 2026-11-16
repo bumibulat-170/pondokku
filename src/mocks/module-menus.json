@@ -173,15 +173,9 @@
             "path": "/modules/pendaftaran/cms?tab=aktivitas"
           },
           {
-            "id": "pd-cms-prestasi",
-            "title": "Prestasi",
+            "id": "pd-cms-prestasi-testimoni",
+            "title": "Prestasi & Testimoni",
             "icon": "Trophy",
-            "path": "/modules/pendaftaran/cms?tab=prestasi_testimoni"
-          },
-          {
-            "id": "pd-cms-testimoni",
-            "title": "Testimoni",
-            "icon": "MessageSquare",
             "path": "/modules/pendaftaran/cms?tab=prestasi_testimoni"
           },
           {
