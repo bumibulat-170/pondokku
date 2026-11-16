@@ -33,6 +33,7 @@ import {
   Upload,
   FileSpreadsheet,
   Info,
+  ChevronDown,
   X,
 } from 'lucide-vue-next'
 
@@ -786,37 +787,53 @@ onMounted(async () => {
           </template>
 
           <!-- Actions Slot: Detail Santri, Ubah, Hapus -->
-          <template #actions="{ item }">
-            <div class="flex items-center justify-end gap-1.5">
-              <!-- View & Manage Santri in Class -->
+          <template #actions="{ item, index }">
+            <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
               <button
+                tabindex="0"
                 type="button"
-                class="btn btn-ghost btn-xs btn-square border border-base-300 bg-base-100 hover:bg-primary/10 hover:border-primary/40 text-primary"
-                title="Kelola & Tambah Santri di Kelas Ini"
-                @click="openRosterKelas(item)"
+                class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
+                title="Menu Aksi Kelas"
               >
-                <Users class="w-3.5 h-3.5" />
+                <span class="leading-none select-none">Aksi</span>
+                <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
               </button>
-
-              <!-- Edit Button -->
-              <button
-                type="button"
-                class="btn btn-ghost btn-xs btn-square border border-base-300 bg-base-100 hover:bg-warning/10 hover:border-warning/40 text-warning"
-                title="Ubah Data Kelas"
-                @click="handleOpenEdit(item)"
+              <ul
+                tabindex="0"
+                class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-48 border border-base-200 text-xs space-y-0.5 my-1"
               >
-                <Edit class="w-3.5 h-3.5" />
-              </button>
-
-              <!-- Delete Button -->
-              <button
-                type="button"
-                class="btn btn-ghost btn-xs btn-square border border-base-300 bg-base-100 hover:bg-error/10 hover:border-error/40 text-error"
-                title="Hapus Kelas Ini"
-                @click.stop="promptDelete(item)"
-              >
-                <Trash2 class="w-3.5 h-3.5" />
-              </button>
+                <li>
+                  <button
+                    type="button"
+                    class="flex items-center gap-3 py-2 px-3 font-medium text-primary hover:bg-primary/10 rounded-xl transition-colors"
+                    @click="openRosterKelas(item)"
+                  >
+                    <Users class="w-4 h-4 text-primary shrink-0" />
+                    <span>Kelola Santri</span>
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                    @click="handleOpenEdit(item)"
+                  >
+                    <Edit class="w-4 h-4 text-warning shrink-0" />
+                    <span>Edit Kelas</span>
+                  </button>
+                </li>
+                <li class="border-t border-base-200 my-1"></li>
+                <li>
+                  <button
+                    type="button"
+                    class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                    @click.stop="promptDelete(item)"
+                  >
+                    <Trash2 class="w-4 h-4 text-error shrink-0" />
+                    <span>Hapus Kelas</span>
+                  </button>
+                </li>
+              </ul>
             </div>
           </template>
         </BaseTable>
@@ -1093,25 +1110,43 @@ onMounted(async () => {
           </template>
 
           <!-- Table Actions: Detail & Keluarkan -->
-          <template #actions="{ item }">
-            <div class="flex items-center justify-end gap-1.5">
+          <template #actions="{ item, index }">
+            <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
               <button
+                tabindex="0"
                 type="button"
-                class="btn btn-ghost btn-xs btn-square border border-base-300 bg-base-100 hover:bg-primary/10 hover:border-primary/40 text-primary"
-                title="Lihat Detail Profil Santri"
-                @click="router.push(`/modules/buku-induk/data-pokok/detail/${item.id}`)"
+                class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
+                title="Menu Aksi Santri"
               >
-                <Eye class="w-3.5 h-3.5" />
+                <span class="leading-none select-none">Aksi</span>
+                <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
               </button>
-
-              <button
-                type="button"
-                class="btn btn-ghost btn-xs btn-square border border-base-300 bg-base-100 hover:bg-error/10 hover:border-error/40 text-error"
-                title="Keluarkan dari Kelas Ini"
-                @click="removeSantriFromKelas(item)"
+              <ul
+                tabindex="0"
+                class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-48 border border-base-200 text-xs space-y-0.5 my-1"
               >
-                <UserMinus class="w-3.5 h-3.5" />
-              </button>
+                <li>
+                  <button
+                    type="button"
+                    class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                    @click="router.push(`/modules/buku-induk/data-pokok/detail/${item.id}`)"
+                  >
+                    <Eye class="w-4 h-4 text-primary shrink-0" />
+                    <span>Detail Santri</span>
+                  </button>
+                </li>
+                <li class="border-t border-base-200 my-1"></li>
+                <li>
+                  <button
+                    type="button"
+                    class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                    @click="removeSantriFromKelas(item)"
+                  >
+                    <UserMinus class="w-4 h-4 text-error shrink-0" />
+                    <span>Keluarkan Santri</span>
+                  </button>
+                </li>
+              </ul>
             </div>
           </template>
         </BaseTable>

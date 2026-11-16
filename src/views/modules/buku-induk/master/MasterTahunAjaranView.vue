@@ -18,6 +18,7 @@ import {
   Sparkles,
   Edit,
   Trash2,
+  ChevronDown,
   ArrowLeft,
   Save,
 } from 'lucide-vue-next'
@@ -248,42 +249,53 @@ const confirmDelete = () => {
             </template>
 
             <!-- Actions Slot: Jadikan Aktif, Ubah, Hapus -->
-            <template #actions="{ item }">
-              <div class="join border border-base-300 bg-base-100 shadow-2xs">
-                <BaseButton
-                  v-if="item.status !== 'AKTIF'"
-                  variant="ghost"
-                  size="xs"
-                  class="join-item text-primary hover:bg-base-200"
-                  title="Tetapkan sebagai periode berjalan"
-                  @click="setActiveTahun(item)"
+            <template #actions="{ item, index }">
+              <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
+                <button
+                  tabindex="0"
+                  type="button"
+                  class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
+                  title="Menu Aksi Periode"
                 >
-                  <CheckCircle2 class="w-3.5 h-3.5" />
-                  <span class="hidden sm:inline text-[11px]">Aktifkan</span>
-                </BaseButton>
-
-                <!-- Edit Button -->
-                <BaseButton
-                  variant="ghost"
-                  size="xs"
-                  class="join-item btn-square hover:bg-base-200"
-                  title="Ubah Periode"
-                  @click="handleOpenEdit(item)"
+                  <span class="leading-none select-none">Aksi</span>
+                  <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
+                </button>
+                <ul
+                  tabindex="0"
+                  class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-48 border border-base-200 text-xs space-y-0.5 my-1"
                 >
-                  <Edit class="w-3.5 h-3.5 text-warning" />
-                </BaseButton>
-
-                <!-- Delete Button -->
-                <BaseButton
-                  v-if="item.status !== 'AKTIF'"
-                  variant="ghost"
-                  size="xs"
-                  class="join-item btn-square text-error hover:bg-error/15"
-                  title="Hapus Periode Ini"
-                  @click.stop="promptDelete(item)"
-                >
-                  <Trash2 class="w-3.5 h-3.5" />
-                </BaseButton>
+                  <li v-if="item.status !== 'AKTIF'">
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-success hover:bg-success/10 rounded-xl transition-colors"
+                      @click="setActiveTahun(item)"
+                    >
+                      <CheckCircle2 class="w-4 h-4 text-success shrink-0" />
+                      <span>Set Aktif</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                      @click="handleOpenEdit(item)"
+                    >
+                      <Edit class="w-4 h-4 text-warning shrink-0" />
+                      <span>Edit Periode</span>
+                    </button>
+                  </li>
+                  <li v-if="item.status !== 'AKTIF'" class="border-t border-base-200 my-1"></li>
+                  <li v-if="item.status !== 'AKTIF'">
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                      @click.stop="promptDelete(item)"
+                    >
+                      <Trash2 class="w-4 h-4 text-error shrink-0" />
+                      <span>Hapus Periode</span>
+                    </button>
+                  </li>
+                </ul>
               </div>
             </template>
           </BaseTable>

@@ -28,6 +28,7 @@ import {
   Upload,
   FileSpreadsheet,
   Info,
+  ChevronDown,
   X,
 } from 'lucide-vue-next'
 
@@ -458,40 +459,59 @@ const handleProcessImport = async () => {
             </template>
 
             <!-- Actions Slot: Detail, Ubah, Hapus -->
-            <template #actions="{ item }">
-              <div class="join border border-base-300 bg-base-100 shadow-2xs">
-                <!-- Detail Button -->
-                <BaseButton
-                  variant="ghost"
-                  size="xs"
-                  class="join-item btn-square hover:bg-base-200"
-                  title="Lihat Detail Profil Ustadz"
-                  @click="handleOpenDetail(item)"
+            <template #actions="{ item, index }">
+              <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
+                <button
+                  tabindex="0"
+                  type="button"
+                  class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
+                  title="Menu Aksi Dewan Guru"
                 >
-                  <Eye class="w-3.5 h-3.5 text-primary" />
-                </BaseButton>
+                  <span class="leading-none select-none">Aksi</span>
+                  <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
+                </button>
+                <ul
+                  tabindex="0"
+                  class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-44 border border-base-200 text-xs space-y-0.5 my-1"
+                >
+                  <!-- Detail -->
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                      @click="handleOpenDetail(item)"
+                    >
+                      <Eye class="w-4 h-4 text-primary shrink-0" />
+                      <span>Detail</span>
+                    </button>
+                  </li>
 
-                <!-- Edit Button -->
-                <BaseButton
-                  variant="ghost"
-                  size="xs"
-                  class="join-item btn-square hover:bg-base-200"
-                  title="Ubah Data Guru"
-                  @click="handleOpenEdit(item)"
-                >
-                  <Edit class="w-3.5 h-3.5 text-warning" />
-                </BaseButton>
+                  <!-- Edit -->
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                      @click="handleOpenEdit(item)"
+                    >
+                      <Edit class="w-4 h-4 text-warning shrink-0" />
+                      <span>Edit</span>
+                    </button>
+                  </li>
 
-                <!-- Delete Button -->
-                <BaseButton
-                  variant="ghost"
-                  size="xs"
-                  class="join-item btn-square text-error hover:bg-error/15"
-                  title="Hapus Data Guru"
-                  @click.stop="promptDelete(item)"
-                >
-                  <Trash2 class="w-3.5 h-3.5" />
-                </BaseButton>
+                  <li class="border-t border-base-200 my-1"></li>
+
+                  <!-- Hapus -->
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                      @click.stop="promptDelete(item)"
+                    >
+                      <Trash2 class="w-4 h-4 text-error shrink-0" />
+                      <span>Hapus</span>
+                    </button>
+                  </li>
+                </ul>
               </div>
             </template>
           </BaseTable>

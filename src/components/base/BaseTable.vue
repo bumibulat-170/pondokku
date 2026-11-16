@@ -122,7 +122,7 @@ const goToPage = (page) => {
     </div>
 
     <!-- Table Container -->
-    <div class="overflow-x-auto rounded-xl border border-base-300 bg-base-100 shadow-sm">
+    <div class="overflow-x-auto rounded-xl border border-base-300 bg-base-100 shadow-sm min-h-[160px] pb-6">
       <table class="table table-zebra w-full min-w-max text-sm">
         <!-- Table Header -->
         <thead class="bg-base-200/90 text-base-content text-xs uppercase tracking-wider font-bold border-b border-base-300">

@@ -25,6 +25,7 @@ import {
   Eye,
   RotateCcw,
   Info,
+  ChevronDown,
   Calendar,
   Clock,
   Download,
@@ -686,8 +687,8 @@ const confirmDelete = () => {
 
       <!-- Riwayat & Catatan Status PSB (Dengan Aksi Lihat, Edit, Hapus) -->
       <BaseCard title="Riwayat & Catatan Status PSB" subtitle="Rekam jejak aktivasi status, kuota, dan catatan periode pendaftaran.">
-        <div class="overflow-x-auto pt-2">
-          <table class="table table-sm w-full">
+        <div class="overflow-x-auto pt-2 min-h-[220px]">
+          <table class="table table-sm w-full min-w-max">
             <thead>
               <tr class="text-xs uppercase text-base-content/60 border-b border-base-200">
                 <th>Tanggal</th>
@@ -698,7 +699,7 @@ const confirmDelete = () => {
               </tr>
             </thead>
             <tbody>
-              <tr v-for="log in statusLogList" :key="log.id" class="border-b border-base-200 hover:bg-base-200/30 transition-colors">
+              <tr v-for="(log, idx) in statusLogList" :key="log.id" class="border-b border-base-200 hover:bg-base-200/30 transition-colors">
                 <td class="font-mono text-xs whitespace-nowrap">{{ log.tanggal }}</td>
                 <td class="font-bold text-xs sm:text-sm text-base-content">{{ log.jenis }}</td>
                 <td class="text-xs text-base-content/70 max-w-xs truncate">{{ log.keterangan }}</td>
@@ -711,31 +712,52 @@ const confirmDelete = () => {
                   </span>
                 </td>
                 <td class="text-right">
-                  <div class="join border border-base-300 bg-base-100 shadow-2xs inline-flex">
+                  <div :class="['dropdown dropdown-end', idx >= 2 ? 'dropdown-top' : 'dropdown-bottom']">
                     <button
+                      tabindex="0"
                       type="button"
-                      class="join-item btn btn-ghost btn-xs btn-square text-info hover:bg-info/10"
-                      title="Lihat Detail Riwayat"
-                      @click="openDetailModal('status_log', log)"
+                      class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
+                      title="Menu Aksi"
                     >
-                      <Eye class="w-3.5 h-3.5" />
+                      <span class="leading-none select-none">Aksi</span>
+                      <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
                     </button>
-                    <button
-                      type="button"
-                      class="join-item btn btn-ghost btn-xs btn-square text-warning hover:bg-warning/10"
-                      title="Ubah Catatan"
-                      @click="openEditStatusLogModal(log)"
+                    <ul
+                      tabindex="0"
+                      class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-44 border border-base-200 text-xs space-y-0.5 my-1"
                     >
-                      <Edit class="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      class="join-item btn btn-ghost btn-xs btn-square text-error hover:bg-error/10"
-                      title="Hapus Catatan"
-                      @click="openDeleteModal('status_log', log)"
-                    >
-                      <Trash2 class="w-3.5 h-3.5" />
-                    </button>
+                      <li>
+                        <button
+                          type="button"
+                          class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                          @click="openDetailModal('status_log', log)"
+                        >
+                          <Eye class="w-4 h-4 text-primary shrink-0" />
+                          <span>Detail</span>
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                          @click="openEditStatusLogModal(log)"
+                        >
+                          <Edit class="w-4 h-4 text-warning shrink-0" />
+                          <span>Edit</span>
+                        </button>
+                      </li>
+                      <li class="border-t border-base-200 my-1"></li>
+                      <li>
+                        <button
+                          type="button"
+                          class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                          @click="openDeleteModal('status_log', log)"
+                        >
+                          <Trash2 class="w-4 h-4 text-error shrink-0" />
+                          <span>Hapus</span>
+                        </button>
+                      </li>
+                    </ul>
                   </div>
                 </td>
               </tr>
@@ -760,8 +782,8 @@ const confirmDelete = () => {
           </BaseButton>
         </template>
 
-        <div class="overflow-x-auto pt-2">
-          <table class="table table-sm w-full">
+        <div class="overflow-x-auto pt-2 min-h-[220px]">
+          <table class="table table-sm w-full min-w-max">
             <thead>
               <tr class="text-xs uppercase text-base-content/60 border-b border-base-200">
                 <th>Tahun Ajaran</th>
@@ -772,7 +794,7 @@ const confirmDelete = () => {
               </tr>
             </thead>
             <tbody>
-              <tr v-for="ta in tahunAjaranList" :key="ta.id" class="border-b border-base-200 hover:bg-base-200/30 transition-colors">
+              <tr v-for="(ta, idx) in tahunAjaranList" :key="ta.id" class="border-b border-base-200 hover:bg-base-200/30 transition-colors">
                 <td class="font-bold text-sm text-base-content">{{ ta.nama }}</td>
                 <td>
                   <span
@@ -785,50 +807,62 @@ const confirmDelete = () => {
                 <td class="font-mono text-xs">{{ ta.total_pendaftar }} Pendaftar</td>
                 <td class="text-xs text-base-content/65 max-w-xs truncate">{{ ta.keterangan || '-' }}</td>
                 <td class="text-right">
-                  <div class="flex items-center justify-end gap-1.5">
-                    <!-- Quick Set Active -->
+                  <div :class="['dropdown dropdown-end', idx >= 2 ? 'dropdown-top' : 'dropdown-bottom']">
                     <button
-                      v-if="!ta.is_active"
+                      tabindex="0"
                       type="button"
-                      class="btn btn-ghost btn-xs text-primary hover:bg-primary/10 gap-1 border border-primary/20"
-                      title="Tetapkan Tahun Ajaran Berjalan"
-                      @click="tahunAjaranList.forEach(t => t.is_active = (t.id === ta.id)); spmbStatus.tahun_ajaran_aktif = ta.nama; triggerSuccessNotice(`Tahun ajaran ${ta.nama} ditetapkan aktif!`)"
+                      class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
+                      title="Menu Aksi"
                     >
-                      <CheckCircle2 class="w-3.5 h-3.5" />
-                      <span class="text-[11px] hidden sm:inline">Set Aktif</span>
+                      <span class="leading-none select-none">Aksi</span>
+                      <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
                     </button>
-                    <span v-else class="px-2 py-0.5 text-[10px] font-bold text-success bg-success/10 rounded-md border border-success/30 flex items-center gap-1">
-                      <CheckCircle2 class="w-3 h-3" />
-                      Aktif
-                    </span>
-
-                    <!-- Action Trio: Lihat, Edit, Hapus -->
-                    <div class="join border border-base-300 bg-base-100 shadow-2xs inline-flex">
-                      <button
-                        type="button"
-                        class="join-item btn btn-ghost btn-xs btn-square text-info hover:bg-info/10"
-                        title="Lihat Detail Tahun Ajaran"
-                        @click="openDetailModal('tahun', ta)"
-                      >
-                        <Eye class="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        class="join-item btn btn-ghost btn-xs btn-square text-warning hover:bg-warning/10"
-                        title="Ubah Tahun Ajaran"
-                        @click="openEditTahunModal(ta)"
-                      >
-                        <Edit class="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        class="join-item btn btn-ghost btn-xs btn-square text-error hover:bg-error/10"
-                        title="Hapus Tahun Ajaran"
-                        @click="openDeleteModal('tahun', ta)"
-                      >
-                        <Trash2 class="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                    <ul
+                      tabindex="0"
+                      class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-48 border border-base-200 text-xs space-y-0.5 my-1"
+                    >
+                      <li v-if="!ta.is_active">
+                        <button
+                          type="button"
+                          class="flex items-center gap-3 py-2 px-3 font-medium text-success hover:bg-success/10 rounded-xl transition-colors"
+                          @click="tahunAjaranList.forEach(t => t.is_active = (t.id === ta.id)); spmbStatus.tahun_ajaran_aktif = ta.nama; triggerSuccessNotice(`Tahun ajaran ${ta.nama} ditetapkan aktif!`)"
+                        >
+                          <CheckCircle2 class="w-4 h-4 text-success shrink-0" />
+                          <span>Set Aktif</span>
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                          @click="openDetailModal('tahun', ta)"
+                        >
+                          <Eye class="w-4 h-4 text-primary shrink-0" />
+                          <span>Detail</span>
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                          @click="openEditTahunModal(ta)"
+                        >
+                          <Edit class="w-4 h-4 text-warning shrink-0" />
+                          <span>Edit</span>
+                        </button>
+                      </li>
+                      <li class="border-t border-base-200 my-1"></li>
+                      <li>
+                        <button
+                          type="button"
+                          class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                          @click="openDeleteModal('tahun', ta)"
+                        >
+                          <Trash2 class="w-4 h-4 text-error shrink-0" />
+                          <span>Hapus</span>
+                        </button>
+                      </li>
+                    </ul>
                   </div>
                 </td>
               </tr>
@@ -853,8 +887,8 @@ const confirmDelete = () => {
           </BaseButton>
         </template>
 
-        <div class="overflow-x-auto pt-2">
-          <table class="table table-sm w-full">
+        <div class="overflow-x-auto pt-2 min-h-[220px]">
+          <table class="table table-sm w-full min-w-max">
             <thead>
               <tr class="text-xs uppercase text-base-content/60 border-b border-base-200">
                 <th>Nama Gelombang</th>
@@ -866,7 +900,7 @@ const confirmDelete = () => {
               </tr>
             </thead>
             <tbody>
-              <tr v-for="g in gelombangList" :key="g.id" class="border-b border-base-200 hover:bg-base-200/30 transition-colors">
+              <tr v-for="(g, idx) in gelombangList" :key="g.id" class="border-b border-base-200 hover:bg-base-200/30 transition-colors">
                 <td>
                   <div class="font-bold text-sm text-base-content">{{ g.nama }}</div>
                   <div class="text-[11px] text-base-content/60 max-w-xs truncate">{{ g.deskripsi }}</div>
@@ -892,32 +926,52 @@ const confirmDelete = () => {
                   </span>
                 </td>
                 <td class="text-right">
-                  <!-- Action Trio: Lihat, Edit, Hapus -->
-                  <div class="join border border-base-300 bg-base-100 shadow-2xs inline-flex">
+                  <div :class="['dropdown dropdown-end', idx >= 2 ? 'dropdown-top' : 'dropdown-bottom']">
                     <button
+                      tabindex="0"
                       type="button"
-                      class="join-item btn btn-ghost btn-xs btn-square text-info hover:bg-info/10"
-                      title="Lihat Detail Gelombang"
-                      @click="openDetailModal('gelombang', g)"
+                      class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
+                      title="Menu Aksi"
                     >
-                      <Eye class="w-3.5 h-3.5" />
+                      <span class="leading-none select-none">Aksi</span>
+                      <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
                     </button>
-                    <button
-                      type="button"
-                      class="join-item btn btn-ghost btn-xs btn-square text-warning hover:bg-warning/10"
-                      title="Ubah Pengaturan Gelombang"
-                      @click="openEditGelombangModal(g)"
+                    <ul
+                      tabindex="0"
+                      class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-44 border border-base-200 text-xs space-y-0.5 my-1"
                     >
-                      <Edit class="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      class="join-item btn btn-ghost btn-xs btn-square text-error hover:bg-error/10"
-                      title="Hapus Gelombang"
-                      @click="openDeleteModal('gelombang', g)"
-                    >
-                      <Trash2 class="w-3.5 h-3.5" />
-                    </button>
+                      <li>
+                        <button
+                          type="button"
+                          class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                          @click="openDetailModal('gelombang', g)"
+                        >
+                          <Eye class="w-4 h-4 text-primary shrink-0" />
+                          <span>Detail</span>
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                          @click="openEditGelombangModal(g)"
+                        >
+                          <Edit class="w-4 h-4 text-warning shrink-0" />
+                          <span>Edit</span>
+                        </button>
+                      </li>
+                      <li class="border-t border-base-200 my-1"></li>
+                      <li>
+                        <button
+                          type="button"
+                          class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                          @click="openDeleteModal('gelombang', g)"
+                        >
+                          <Trash2 class="w-4 h-4 text-error shrink-0" />
+                          <span>Hapus</span>
+                        </button>
+                      </li>
+                    </ul>
                   </div>
                 </td>
               </tr>
@@ -976,32 +1030,52 @@ const confirmDelete = () => {
                 {{ keg.status }}
               </span>
 
-              <!-- Action Trio: Lihat, Edit, Hapus -->
-              <div class="join border border-base-300 bg-base-100 shadow-2xs inline-flex">
+              <div :class="['dropdown dropdown-end', idx >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
                 <button
+                  tabindex="0"
                   type="button"
-                  class="join-item btn btn-ghost btn-xs btn-square text-info hover:bg-info/10"
-                  title="Lihat Detail Agenda Kegiatan"
-                  @click="openDetailModal('kegiatan', keg)"
+                  class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
+                  title="Menu Aksi"
                 >
-                  <Eye class="w-3.5 h-3.5" />
+                  <span class="leading-none select-none">Aksi</span>
+                  <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
                 </button>
-                <button
-                  type="button"
-                  class="join-item btn btn-ghost btn-xs btn-square text-warning hover:bg-warning/10"
-                  title="Ubah Agenda Kegiatan"
-                  @click="openEditKegiatanModal(keg)"
+                <ul
+                  tabindex="0"
+                  class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-44 border border-base-200 text-xs space-y-0.5 my-1"
                 >
-                  <Edit class="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  class="join-item btn btn-ghost btn-xs btn-square text-error hover:bg-error/10"
-                  title="Hapus Agenda Kegiatan"
-                  @click="openDeleteModal('kegiatan', keg)"
-                >
-                  <Trash2 class="w-3.5 h-3.5" />
-                </button>
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                      @click="openDetailModal('kegiatan', keg)"
+                    >
+                      <Eye class="w-4 h-4 text-primary shrink-0" />
+                      <span>Detail</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                      @click="openEditKegiatanModal(keg)"
+                    >
+                      <Edit class="w-4 h-4 text-warning shrink-0" />
+                      <span>Edit</span>
+                    </button>
+                  </li>
+                  <li class="border-t border-base-200 my-1"></li>
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                      @click="openDeleteModal('kegiatan', keg)"
+                    >
+                      <Trash2 class="w-4 h-4 text-error shrink-0" />
+                      <span>Hapus</span>
+                    </button>
+                  </li>
+                </ul>
               </div>
             </div>
           </div>
@@ -1053,32 +1127,52 @@ const confirmDelete = () => {
                 Unduh
               </button>
 
-              <!-- Action Trio: Lihat, Edit, Hapus -->
-              <div class="join border border-base-300 bg-base-100 shadow-2xs inline-flex">
+              <div class="dropdown dropdown-end">
                 <button
+                  tabindex="0"
                   type="button"
-                  class="join-item btn btn-ghost btn-xs btn-square text-info hover:bg-info/10"
-                  title="Lihat Detail Dokumen"
-                  @click="openDetailModal('template', tpl)"
+                  class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
+                  title="Menu Aksi"
                 >
-                  <Eye class="w-3.5 h-3.5" />
+                  <span class="leading-none select-none">Aksi</span>
+                  <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
                 </button>
-                <button
-                  type="button"
-                  class="join-item btn btn-ghost btn-xs btn-square text-warning hover:bg-warning/10"
-                  title="Ubah Dokumen Template"
-                  @click="openEditTemplateModal(tpl)"
+                <ul
+                  tabindex="0"
+                  class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-44 border border-base-200 text-xs space-y-0.5 my-1"
                 >
-                  <Edit class="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  class="join-item btn btn-ghost btn-xs btn-square text-error hover:bg-error/10"
-                  title="Hapus Dokumen Template"
-                  @click="openDeleteModal('template', tpl)"
-                >
-                  <Trash2 class="w-3.5 h-3.5" />
-                </button>
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                      @click="openDetailModal('template', tpl)"
+                    >
+                      <Eye class="w-4 h-4 text-primary shrink-0" />
+                      <span>Detail</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                      @click="openEditTemplateModal(tpl)"
+                    >
+                      <Edit class="w-4 h-4 text-warning shrink-0" />
+                      <span>Edit</span>
+                    </button>
+                  </li>
+                  <li class="border-t border-base-200 my-1"></li>
+                  <li>
+                    <button
+                      type="button"
+                      class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                      @click="openDeleteModal('template', tpl)"
+                    >
+                      <Trash2 class="w-4 h-4 text-error shrink-0" />
+                      <span>Hapus</span>
+                    </button>
+                  </li>
+                </ul>
               </div>
             </div>
           </div>
