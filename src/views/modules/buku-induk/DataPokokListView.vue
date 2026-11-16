@@ -460,6 +460,22 @@ onMounted(() => {
             </BaseBadge>
           </template>
 
+          <!-- Custom Cell Kelas & Kelompok Belajar -->
+          <template #cell-kelas_rombel="{ item }">
+            <div>
+              <span class="font-bold text-xs text-base-content block">
+                {{ item.kelas_madin || item.kelas_rombel || '-' }}
+              </span>
+              <span
+                v-if="item.kelompok_belajar"
+                class="text-[11px] text-primary/80 block line-clamp-1 font-medium"
+                :title="item.kelompok_belajar"
+              >
+                {{ item.kelompok_belajar }}
+              </span>
+            </div>
+          </template>
+
           <!-- Custom Cell Status Badge -->
           <template #cell-status="{ value }">
             <BaseBadge

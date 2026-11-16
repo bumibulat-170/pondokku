@@ -42,9 +42,15 @@
             "path": "/modules/buku-induk/master/tahun-ajaran"
           },
           {
-            "id": "bi-master-rombel",
+            "id": "bi-master-kelas",
             "title": "Kelas Madin",
             "icon": "BookOpen",
+            "path": "/modules/buku-induk/master/kelas-madin"
+          },
+          {
+            "id": "bi-master-rombel",
+            "title": "Kelompok Belajar",
+            "icon": "Users",
             "path": "/modules/buku-induk/master/kelompok-belajar"
           },
           {

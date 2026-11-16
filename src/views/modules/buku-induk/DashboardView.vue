@@ -225,7 +225,7 @@ onMounted(() => {
       <div
         class="rounded-2xl p-3.5 sm:p-4 bg-base-100 border border-base-300 shadow-sm hover:border-amber-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 sm:gap-3.5 group cursor-pointer"
         title="Klik untuk melihat Master Kelas Madin (12 Kelas)"
-        @click="router.push('/modules/buku-induk/master/kelompok-belajar')"
+        @click="router.push('/modules/buku-induk/master/kelas-madin')"
       >
         <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
           <BookOpen class="w-5 h-5 sm:w-6 sm:h-6" />

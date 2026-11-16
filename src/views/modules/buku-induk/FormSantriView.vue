@@ -959,12 +959,24 @@ onMounted(() => {
             </p>
           </div>
 
+          <!-- Quick Tip for Admin: Bulk management in Master -->
+          <div class="p-3 bg-primary/5 border border-primary/20 rounded-xl flex items-start gap-2.5 text-xs">
+            <Info class="w-4 h-4 text-primary shrink-0 mt-0.5" />
+            <div class="text-base-content/80 leading-relaxed">
+              <strong class="text-primary font-bold">Penempatan Massal Lebih Cepat:</strong>
+              Agar tidak perlu memilih satu per satu untuk setiap santri, Anda juga dapat mengalokasikan santri secara massal melalui menu
+              <span class="font-semibold text-base-content">Master &gt; Kelas Madin</span> dan
+              <span class="font-semibold text-base-content">Master &gt; Kelompok Belajar</span>. Data pada formulir ini otomatis tersinkronisasi.
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <BaseSelect
               v-model="form.kelas_madin"
               label="Kelas Madin (Madrasah Diniyah) *"
               :options="kelasMadinOptions"
               required
+              help-text="Tersinkron otomatis dengan Master Kelas Madin (dapat diatur massal di menu Master)"
               @change="form.kelas_rombel = form.kelas_madin"
             />
 
@@ -973,6 +985,7 @@ onMounted(() => {
               label="Kelompok Belajar / Halaqah Kitab *"
               :options="kelompokOptions"
               required
+              help-text="Tersinkron otomatis dengan Master Kelompok Belajar (dapat diatur massal di menu Master)"
             />
 
             <BaseSelect

@@ -12,165 +12,131 @@ import {
   BaseModal,
 } from '@/components/base'
 import {
-  BookOpen,
-  Plus,
   Users,
+  Plus,
+  BookOpen,
   Search,
-  Eye,
   Edit,
   Trash2,
-  School,
   CheckCircle2,
-  AlertCircle,
   ArrowLeft,
   Save,
-  RotateCcw,
-  UserPlus,
-  UserMinus,
   Check,
-  Filter,
   Download,
   Upload,
   FileSpreadsheet,
   Info,
   ChevronDown,
   X,
+  Clock,
+  MapPin,
+  Sparkles,
+  BookMarked,
 } from 'lucide-vue-next'
 
 const router = useRouter()
 
-// 12 Kelas Madin resmi PP. Qomaruddin - Fleksibel alokasi santri
-const kelasMadinList = ref([
+// 8 Kelompok Belajar & Halaqah Kitab resmi PP. Qomaruddin
+const kelompokList = ref([
   {
-    id: 'km-01',
-    nama: 'Sifir Awal A PA',
-    tingkat: 'Sifir (Persiapan)',
-    gender_group: 'PA',
-    wali_kelas: 'Ustadz Hasan Basri, Lc.',
+    id: 'kb-01',
+    nama: 'Kelompok Sifir Awal (Tahsin & Pegon)',
+    jenis: 'Persiapan',
+    materi: 'Tahsin Al-Qur\'an & Pegon Makna Gandul',
+    pembina: 'Ustadz Hasan Basri, Lc.',
+    jadwal: 'Ba\'da Maghrib (18:30 - 19:45)',
+    ruangan: 'Serambi Masjid Utama Lt. 1',
     kuota: 30,
     terisi: 0,
-    ruangan: 'Gedung Madin Putra Lt. 1',
   },
   {
-    id: 'km-02',
-    nama: 'Sifir Awal B PI',
-    tingkat: 'Sifir (Persiapan)',
-    gender_group: 'PI',
-    wali_kelas: 'Ustadzah Nurul Izzah, S.Si.',
-    kuota: 30,
-    terisi: 0,
+    id: 'kb-02',
+    nama: 'Kelompok Sifir Tsani (I\'dadiyah)',
+    jenis: 'Persiapan',
+    materi: 'Dasar Kaidah I\'rob & Shorof Dasar',
+    pembina: 'Ustadzah Nurul Izzah, S.Si.',
+    jadwal: 'Ba\'da Ashar (16:00 - 17:15)',
     ruangan: 'Gedung Madin Putri Lt. 1',
-  },
-  {
-    id: 'km-03',
-    nama: 'Sifir Tsani PA',
-    tingkat: 'Sifir (Persiapan)',
-    gender_group: 'PA',
-    wali_kelas: 'Ustadz Nur Hidayat, S.Pd.',
     kuota: 30,
     terisi: 0,
-    ruangan: 'Gedung Madin Putra Lt. 1',
   },
   {
-    id: 'km-04',
-    nama: 'Sifir Tsani PI',
-    tingkat: 'Sifir (Persiapan)',
-    gender_group: 'PI',
-    wali_kelas: 'Ustadzah Fatimah, M.Pd.',
-    kuota: 30,
+    id: 'kb-03',
+    nama: 'Halaqah Kitab Safinatun Najah',
+    jenis: 'Kitab Fiqih',
+    materi: 'Kitab Safinatun Najah & Fiqih Ibadah',
+    pembina: 'Ustadzah Fatimah, M.Pd.',
+    jadwal: 'Ba\'da Shubuh (05:15 - 06:15)',
+    ruangan: 'Musholla Asrama Putri',
+    kuota: 25,
     terisi: 0,
-    ruangan: 'Gedung Madin Putri Lt. 1',
   },
   {
-    id: 'km-05',
-    nama: '1 Ula A PA',
-    tingkat: 'Ula (Ibtidaiyah)',
-    gender_group: 'PA',
-    wali_kelas: 'Ustadz Zainal Abidin, S.Ag.',
-    kuota: 30,
+    id: 'kb-04',
+    nama: 'Halaqah Kitab Fathul Qorib',
+    jenis: 'Kitab Fiqih',
+    materi: 'Kitab Fathul Qorib Al-Mujib (Muamalah)',
+    pembina: 'Ustadz Zainal Abidin, S.Ag.',
+    jadwal: 'Ba\'da Isya (20:00 - 21:15)',
+    ruangan: 'Aula Madrasah Diniyah',
+    kuota: 25,
     terisi: 0,
-    ruangan: 'Gedung Madin Putra Lt. 2',
   },
   {
-    id: 'km-06',
-    nama: '1 Ula B PI',
-    tingkat: 'Ula (Ibtidaiyah)',
-    gender_group: 'PI',
-    wali_kelas: 'Ustadzah Aminah, S.Pd.I.',
+    id: 'kb-05',
+    nama: 'Halaqah Kitab Jurumiyah',
+    jenis: 'Kitab Alat',
+    materi: 'Matan Al-Jurumiyah & Tarkib Kalimat',
+    pembina: 'Ustadz M. Yusuf, S.Th.I.',
+    jadwal: 'Ba\'da Maghrib (18:30 - 19:45)',
+    ruangan: 'Gedung Madin Putra R. 102',
     kuota: 30,
     terisi: 0,
-    ruangan: 'Gedung Madin Putri Lt. 2',
   },
   {
-    id: 'km-07',
-    nama: '2 Ula PA',
-    tingkat: 'Ula (Ibtidaiyah)',
-    gender_group: 'PA',
-    wali_kelas: 'Ustadz M. Yusuf, S.Th.I.',
-    kuota: 30,
+    id: 'kb-06',
+    nama: 'Halaqah Kitab Al-Imrithi',
+    jenis: 'Kitab Alat',
+    materi: 'Nadzom Al-Imrithi & Qawaid Shorof',
+    pembina: 'Ustadz Dahlan, Lc.',
+    jadwal: 'Ba\'da Ashar (16:00 - 17:15)',
+    ruangan: 'Gedung Madin Putra R. 201',
+    kuota: 25,
     terisi: 0,
-    ruangan: 'Gedung Madin Putra Lt. 2',
   },
   {
-    id: 'km-08',
-    nama: '2 Ula PI',
-    tingkat: 'Ula (Ibtidaiyah)',
-    gender_group: 'PI',
-    wali_kelas: 'Ustadzah Halimah, M.Ag.',
-    kuota: 30,
+    id: 'kb-07',
+    nama: 'Halaqah Kitab Ta\'limul Muta\'allim',
+    jenis: 'Kitab Akhlaq',
+    materi: 'Adab Penuntut Ilmu & Tazkiyatun Nufus',
+    pembina: 'Ustadz Syukri, M.A.',
+    jadwal: 'Ba\'da Shubuh (05:15 - 06:15)',
+    ruangan: 'Serambi Masjid Utama Lt. 2',
+    kuota: 35,
     terisi: 0,
-    ruangan: 'Gedung Madin Putri Lt. 2',
   },
   {
-    id: 'km-09',
-    nama: '1 Wustho PA',
-    tingkat: 'Wustho (Tsanawiyah)',
-    gender_group: 'PA',
-    wali_kelas: 'Ustadz Dahlan, Lc.',
-    kuota: 30,
+    id: 'kb-08',
+    nama: 'Halaqah Tahfidz Al-Qur\'an Juz 1-5',
+    jenis: 'Tahfidz',
+    materi: 'Tahfidzul Qur\'an & Murojaah Tajwid',
+    pembina: 'Ustadzah Aminah, S.Pd.I.',
+    jadwal: 'Ba\'da Shubuh & Maghrib',
+    ruangan: 'Gedung Tahfidz Putri Lt. 1',
+    kuota: 20,
     terisi: 0,
-    ruangan: 'Gedung Madin Putra Lt. 3',
-  },
-  {
-    id: 'km-10',
-    nama: '1 Wustho PI',
-    tingkat: 'Wustho (Tsanawiyah)',
-    gender_group: 'PI',
-    wali_kelas: 'Ustadzah Siti Maryam, M.Pd.',
-    kuota: 30,
-    terisi: 0,
-    ruangan: 'Gedung Madin Putri Lt. 3',
-  },
-  {
-    id: 'km-11',
-    nama: '2 Wustho PA',
-    tingkat: 'Wustho (Tsanawiyah)',
-    gender_group: 'PA',
-    wali_kelas: 'Ustadz Syukri, M.A.',
-    kuota: 30,
-    terisi: 0,
-    ruangan: 'Gedung Madin Putra Lt. 3',
-  },
-  {
-    id: 'km-12',
-    nama: '1 Ulya (Aliyah)',
-    tingkat: 'Ulya (Aliyah)',
-    gender_group: 'Campur',
-    wali_kelas: 'Ustadz Bilal, M.Pd.',
-    kuota: 30,
-    terisi: 0,
-    ruangan: 'Gedung Madin Utama Lt. 1',
   },
 ])
 
-// View Mode: 'list' | 'form'
+// View Mode: 'list' | 'form' | 'roster'
 const viewMode = ref('list')
 const isEdit = ref(false)
 const currentEditId = ref(null)
 
-// Toast & Delete States
+// Toast & Notifications
 const notificationMessage = ref('')
 const itemToDelete = ref(null)
+const isDeleteModalOpen = ref(false)
 
 const showNotification = (msg) => {
   notificationMessage.value = msg
@@ -179,90 +145,76 @@ const showNotification = (msg) => {
   }, 3500)
 }
 
-// Filter Gender Tab
-const activeGenderTab = ref('SEMUA') // 'SEMUA' | 'PA' | 'PI'
+// Search & Filter state
 const searchQuery = ref('')
+const activeJenisFilter = ref('SEMUA')
 
-const filteredKelasList = computed(() => {
-  return kelasMadinList.value.filter((item) => {
-    const matchGender =
-      activeGenderTab.value === 'SEMUA' ||
-      item.gender_group === activeGenderTab.value ||
-      (activeGenderTab.value === 'PA' && item.gender_group === 'Campur') ||
-      (activeGenderTab.value === 'PI' && item.gender_group === 'Campur')
+const filteredKelompokList = computed(() => {
+  return kelompokList.value.filter((item) => {
+    const matchJenis =
+      activeJenisFilter.value === 'SEMUA' || item.jenis === activeJenisFilter.value
 
     const q = searchQuery.value.toLowerCase().trim()
     const matchSearch =
       !q ||
       item.nama.toLowerCase().includes(q) ||
-      item.wali_kelas.toLowerCase().includes(q) ||
-      item.tingkat.toLowerCase().includes(q) ||
+      item.materi.toLowerCase().includes(q) ||
+      item.pembina.toLowerCase().includes(q) ||
       item.ruangan.toLowerCase().includes(q)
 
-    return matchGender && matchSearch
+    return matchJenis && matchSearch
   })
 })
 
-const paCount = computed(() => kelasMadinList.value.filter((k) => k.gender_group === 'PA' || k.gender_group === 'Campur').length)
-const piCount = computed(() => kelasMadinList.value.filter((k) => k.gender_group === 'PI' || k.gender_group === 'Campur').length)
 const totalSantriTerdistribusi = computed(() =>
-  kelasMadinList.value.reduce((total, k) => total + (Number(k.terisi) || 0), 0)
+  kelompokList.value.reduce((total, k) => total + (Number(k.terisi) || 0), 0)
+)
+const halaqahKitabCount = computed(
+  () => kelompokList.value.filter((k) => k.jenis.includes('Kitab')).length
+)
+const halaqahTahfidzCount = computed(
+  () => kelompokList.value.filter((k) => k.jenis === 'Tahfidz').length
 )
 
-// Columns (No 'kode' column as requested)
+// Table columns
 const columns = [
-  { key: 'nama', label: 'Nama Kelas', class: 'font-bold whitespace-nowrap min-w-[150px]' },
-  { key: 'tingkat', label: 'Jenjang Madin', class: 'whitespace-nowrap min-w-[130px]' },
-  { key: 'gender_group', label: 'Rombel', class: 'whitespace-nowrap min-w-[80px]' },
-  { key: 'wali_kelas', label: 'Wali Kelas / Ustadz', class: 'whitespace-nowrap min-w-[160px]' },
+  { key: 'nama', label: 'Kelompok / Halaqah', class: 'font-bold whitespace-nowrap min-w-[200px]' },
+  { key: 'materi', label: 'Fokus Materi / Kitab', class: 'whitespace-nowrap min-w-[190px]' },
+  { key: 'pembina', label: 'Musyrif / Pembina', class: 'whitespace-nowrap min-w-[160px]' },
+  { key: 'jadwal', label: 'Waktu Kajian', class: 'whitespace-nowrap min-w-[150px]' },
   { key: 'terisi', label: 'Santri / Kuota', class: 'font-bold whitespace-nowrap min-w-[100px]' },
-  { key: 'ruangan', label: 'Ruang Belajar', class: 'whitespace-nowrap min-w-[150px]' },
+  { key: 'ruangan', label: 'Tempat / Lokasi', class: 'whitespace-nowrap min-w-[150px]' },
 ]
 
-// Form State (No 'kode' field)
+// Form State
 const form = ref({
   nama: '',
-  tingkat: 'Sifir (Persiapan)',
-  gender_group: 'PA',
-  wali_kelas: '',
+  jenis: 'Kitab Fiqih',
+  materi: '',
+  pembina: '',
+  jadwal: 'Ba\'da Maghrib (18:30 - 19:45)',
   ruangan: '',
   kuota: 30,
 })
 
-const tingkatOptions = [
-  { label: 'Sifir (I\'dadiyah / Persiapan)', value: 'Sifir (Persiapan)' },
-  { label: 'Ula (Madrasah Ibtidaiyah)', value: 'Ula (Ibtidaiyah)' },
-  { label: 'Wustho (Madrasah Tsanawiyah)', value: 'Wustho (Tsanawiyah)' },
-  { label: 'Ulya (Madrasah Aliyah)', value: 'Ulya (Aliyah)' },
+const jenisOptions = [
+  { label: 'Kitab Fiqih', value: 'Kitab Fiqih' },
+  { label: 'Kitab Alat (Nahwu & Shorof)', value: 'Kitab Alat' },
+  { label: 'Kitab Akhlaq & Tasawuf', value: 'Kitab Akhlaq' },
+  { label: 'Tahfidzul Qur\'an', value: 'Tahfidz' },
+  { label: 'Persiapan & Tahsin', value: 'Persiapan' },
 ]
 
-const genderOptions = [
-  { label: 'Putra (Santri Putra / PA)', value: 'PA' },
-  { label: 'Putri (Santri Putri / PI)', value: 'PI' },
-  { label: 'Campur (Santri Putra & Putri)', value: 'Campur' },
-]
-
-// Variant resolvers for unified DaisyUI badge styling
-const resolveTingkatVariant = (tingkat) => {
-  if (!tingkat) return 'neutral'
-  if (tingkat.includes('Sifir')) return 'warning'
-  if (tingkat.includes('Ula') && !tingkat.includes('Ulya')) return 'primary'
-  if (tingkat.includes('Wustho')) return 'info'
-  if (tingkat.includes('Ulya')) return 'secondary'
-  return 'neutral'
+const resolveJenisBadgeVariant = (jenis) => {
+  if (!jenis) return 'neutral'
+  if (jenis === 'Tahfidz') return 'accent'
+  if (jenis.includes('Fiqih')) return 'primary'
+  if (jenis.includes('Alat')) return 'info'
+  if (jenis.includes('Akhlaq')) return 'secondary'
+  return 'warning'
 }
 
-const resolveGenderVariant = (gender) => {
-  return 'ghost'
-}
-
-const resolveGenderLabel = (gender) => {
-  if (gender === 'PA') return 'Putra (PA)'
-  if (gender === 'PI') return 'Putri (PI)'
-  return 'Campur'
-}
-
-// Switch to Add Form Mode
+// Add Mode
 const handleOpenCreate = () => {
   itemToDelete.value = null
   isDeleteModalOpen.value = false
@@ -270,9 +222,10 @@ const handleOpenCreate = () => {
   currentEditId.value = null
   form.value = {
     nama: '',
-    tingkat: 'Sifir (Persiapan)',
-    gender_group: 'PA',
-    wali_kelas: '',
+    jenis: 'Kitab Fiqih',
+    materi: '',
+    pembina: '',
+    jadwal: 'Ba\'da Maghrib (18:30 - 19:45)',
     ruangan: '',
     kuota: 30,
   }
@@ -280,7 +233,7 @@ const handleOpenCreate = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-// Switch to Edit Form Mode
+// Edit Mode
 const handleOpenEdit = (item) => {
   itemToDelete.value = null
   isDeleteModalOpen.value = false
@@ -288,9 +241,10 @@ const handleOpenEdit = (item) => {
   currentEditId.value = item.id
   form.value = {
     nama: item.nama,
-    tingkat: item.tingkat,
-    gender_group: item.gender_group,
-    wali_kelas: item.wali_kelas,
+    jenis: item.jenis,
+    materi: item.materi,
+    pembina: item.pembina,
+    jadwal: item.jadwal,
     ruangan: item.ruangan,
     kuota: item.kuota || 30,
   }
@@ -298,46 +252,41 @@ const handleOpenEdit = (item) => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-// Cancel Form
 const handleCancelForm = () => {
-  itemToDelete.value = null
-  isDeleteModalOpen.value = false
   viewMode.value = 'list'
   isEdit.value = false
   currentEditId.value = null
 }
 
-// Save Kelas (Create / Update)
 const isSubmitting = ref(false)
-const handleSaveKelas = () => {
+const handleSaveKelompok = () => {
   if (!form.value.nama) return
   isSubmitting.value = true
 
   setTimeout(() => {
     if (isEdit.value && currentEditId.value) {
-      const idx = kelasMadinList.value.findIndex((k) => k.id === currentEditId.value)
+      const idx = kelompokList.value.findIndex((k) => k.id === currentEditId.value)
       if (idx !== -1) {
-        kelasMadinList.value[idx] = {
-          ...kelasMadinList.value[idx],
+        kelompokList.value[idx] = {
+          ...kelompokList.value[idx],
           ...form.value,
         }
-        showNotification(`Kelas Madin "${form.value.nama}" berhasil diperbarui.`)
+        showNotification(`Kelompok belajar "${form.value.nama}" berhasil diperbarui.`)
       }
     } else {
-      kelasMadinList.value.push({
-        id: `km-${Date.now()}`,
+      kelompokList.value.push({
+        id: `kb-${Date.now()}`,
         ...form.value,
         terisi: 0,
       })
-      showNotification(`Kelas Madin "${form.value.nama}" berhasil ditambahkan.`)
+      showNotification(`Kelompok belajar "${form.value.nama}" berhasil ditambahkan.`)
     }
     isSubmitting.value = false
     viewMode.value = 'list'
   }, 250)
 }
 
-// Delete Confirmation Modal
-const isDeleteModalOpen = ref(false)
+// Delete Confirmation
 const promptDelete = (item) => {
   itemToDelete.value = item
   isDeleteModalOpen.value = true
@@ -351,69 +300,66 @@ const cancelDelete = () => {
 const confirmDelete = () => {
   if (!itemToDelete.value) return
   const deletedName = itemToDelete.value.nama
-  kelasMadinList.value = kelasMadinList.value.filter((k) => k.id !== itemToDelete.value.id)
-  showNotification(`Kelas Madin "${deletedName}" berhasil dihapus.`)
+  kelompokList.value = kelompokList.value.filter((k) => k.id !== itemToDelete.value.id)
+  showNotification(`Kelompok belajar "${deletedName}" berhasil dihapus.`)
   itemToDelete.value = null
   isDeleteModalOpen.value = false
 }
 
-// Roster santri master integration
-const selectedKelas = ref(null)
-const classRoster = ref([])
+// Roster santri per kelompok halaqah
+const selectedKelompok = ref(null)
+const halaqahRoster = ref([])
 const loadingRoster = ref(false)
 
 const rosterColumns = [
   { key: 'nomor_induk', label: 'No. Induk', class: 'font-mono text-xs font-bold whitespace-nowrap min-w-[90px]' },
-  { key: 'nama_lengkap', label: 'Nama Santri', class: 'font-bold whitespace-nowrap min-w-[170px]' },
+  { key: 'nama_lengkap', label: 'Nama Santri', class: 'font-bold whitespace-nowrap min-w-[180px]' },
   { key: 'jenis_kelamin', label: 'Gender', class: 'text-center whitespace-nowrap min-w-[70px]' },
-  { key: 'tahun_masuk', label: 'Masuk', class: 'text-center whitespace-nowrap min-w-[80px]' },
-  { key: 'desa', label: 'Asal Daerah', class: 'whitespace-nowrap min-w-[120px]' },
+  { key: 'kelas_madin', label: 'Kelas Madin', class: 'whitespace-nowrap min-w-[130px]' },
+  { key: 'kamar_pondok', label: 'Kamar / Asrama', class: 'whitespace-nowrap min-w-[150px]' },
   { key: 'status', label: 'Status', class: 'whitespace-nowrap min-w-[80px]' },
 ]
 
-// Load Roster for Selected Kelas from Master Data Santri
-const loadClassRoster = async (kelasNama) => {
+const loadHalaqahRoster = async (kelompokNama) => {
   loadingRoster.value = true
   try {
     const res = await bukuIndukService.getAll()
     const all = res.data || []
-    classRoster.value = all.filter(
-      (s) => s.kelas_madin === kelasNama || s.kelas_rombel === kelasNama
-    )
-    // Synchronize local class count with actual count in master santri
-    const kIdx = kelasMadinList.value.findIndex((k) => k.nama === kelasNama)
+    halaqahRoster.value = all.filter((s) => s.kelompok_belajar === kelompokNama)
+
+    const kIdx = kelompokList.value.findIndex((k) => k.nama === kelompokNama)
     if (kIdx !== -1) {
-      kelasMadinList.value[kIdx].terisi = classRoster.value.length
+      kelompokList.value[kIdx].terisi = halaqahRoster.value.length
     }
   } catch (err) {
-    console.error('Gagal memuat roster kelas:', err)
+    console.error('Gagal memuat anggota kelompok belajar:', err)
   } finally {
     loadingRoster.value = false
   }
 }
 
-// Open Dedicated Roster View
-const openRosterKelas = async (kelas) => {
+const openRosterKelompok = async (kelompok) => {
   itemToDelete.value = null
   isDeleteModalOpen.value = false
-  selectedKelas.value = kelas
+  selectedKelompok.value = kelompok
   viewMode.value = 'roster'
   window.scrollTo({ top: 0, behavior: 'smooth' })
-  await loadClassRoster(kelas.nama)
+  await loadHalaqahRoster(kelompok.nama)
 }
 
-const backToClassList = () => {
+const backToKelompokList = () => {
   viewMode.value = 'list'
-  selectedKelas.value = null
+  selectedKelompok.value = null
 }
 
-// Modal: Pick Santri from Master Data to Enroll in this Class
+// Modal Tambah Santri Massal ke Kelompok
 const isAddSantriModalOpen = ref(false)
 const masterSantriList = ref([])
 const loadingMasterSantri = ref(false)
 const masterSearchQuery = ref('')
 const filterOnlyUnassigned = ref(true)
 const selectedSantriIds = ref([])
+const isAssigningSantri = ref(false)
 
 const openAddSantriModal = async () => {
   isAddSantriModalOpen.value = true
@@ -424,7 +370,7 @@ const openAddSantriModal = async () => {
     const res = await bukuIndukService.getAll()
     masterSantriList.value = res.data || []
   } catch (err) {
-    console.error('Gagal memuat data master santri:', err)
+    console.error('Gagal memuat master santri:', err)
   } finally {
     loadingMasterSantri.value = false
   }
@@ -432,9 +378,8 @@ const openAddSantriModal = async () => {
 
 const filteredMasterSantri = computed(() => {
   let list = masterSantriList.value
-  if (filterOnlyUnassigned.value && selectedKelas.value) {
-    // Show students who are not yet in this class
-    list = list.filter((s) => s.kelas_madin !== selectedKelas.value.nama)
+  if (filterOnlyUnassigned.value && selectedKelompok.value) {
+    list = list.filter((s) => s.kelompok_belajar !== selectedKelompok.value.nama)
   }
   if (masterSearchQuery.value.trim()) {
     const q = masterSearchQuery.value.toLowerCase().trim()
@@ -442,7 +387,7 @@ const filteredMasterSantri = computed(() => {
       (s) =>
         s.nama_lengkap.toLowerCase().includes(q) ||
         s.nomor_induk.toLowerCase().includes(q) ||
-        (s.desa && s.desa.toLowerCase().includes(q))
+        (s.kelas_madin && s.kelas_madin.toLowerCase().includes(q))
     )
   }
   return list
@@ -464,53 +409,47 @@ const toggleSelectAll = () => {
   }
 }
 
-// Assign Selected Santri to Selected Class in Master Data
-const isAssigningSantri = ref(false)
 const confirmAssignSantri = async () => {
-  if (!selectedKelas.value || selectedSantriIds.value.length === 0) return
+  if (!selectedKelompok.value || selectedSantriIds.value.length === 0) return
   isAssigningSantri.value = true
   try {
-    const targetKelas = selectedKelas.value.nama
-    for (const sId of selectedSantriIds.value) {
-      await bukuIndukService.update(sId, {
-        kelas_madin: targetKelas,
-        kelas_rombel: targetKelas,
-      })
-    }
-    showNotification(`Berhasil menambahkan ${selectedSantriIds.value.length} santri ke kelas "${targetKelas}".`)
+    const targetKelompok = selectedKelompok.value.nama
+    await bukuIndukService.assignSantriKelompok(selectedSantriIds.value, targetKelompok)
+    showNotification(
+      `Berhasil menambahkan ${selectedSantriIds.value.length} santri ke kelompok "${targetKelompok}".`
+    )
     isAddSantriModalOpen.value = false
     selectedSantriIds.value = []
-    await loadClassRoster(targetKelas)
+    await loadHalaqahRoster(targetKelompok)
   } catch (err) {
-    alert(err.message || 'Gagal menambahkan santri ke kelas')
+    alert(err.message || 'Gagal menambahkan santri ke kelompok')
   } finally {
     isAssigningSantri.value = false
   }
 }
 
-// Remove Santri from this Class (Clears kelas_madin in Master Data)
-const removeSantriFromKelas = async (santri) => {
-  if (!selectedKelas.value) return
+const removeSantriFromKelompok = async (santri) => {
+  if (!selectedKelompok.value) return
   try {
-    await bukuIndukService.update(santri.id, {
-      kelas_madin: '',
-      kelas_rombel: '',
-    })
-    showNotification(`Santri "${santri.nama_lengkap}" dikeluarkan dari kelas ${selectedKelas.value.nama}.`)
-    await loadClassRoster(selectedKelas.value.nama)
+    await bukuIndukService.removeSantriKelompok([santri.id])
+    showNotification(
+      `Santri "${santri.nama_lengkap}" dikeluarkan dari kelompok ${selectedKelompok.value.nama}.`
+    )
+    await loadHalaqahRoster(selectedKelompok.value.nama)
   } catch (err) {
-    alert(err.message || 'Gagal mengeluarkan santri dari kelas')
+    alert(err.message || 'Gagal mengeluarkan santri dari kelompok')
   }
 }
 
-// Export & Import Handlers for Kelas Madin
-const handleExportKelas = () => {
-  const headers = ['Nama Kelas Madin', 'Jenjang Tingkat', 'Kelompok Santri', 'Wali Kelas / Pengampu', 'Ruangan Belajar', 'Kapasitas Kuota', 'Santri Terisi']
-  const rows = kelasMadinList.value.map((k) => [
+// Export CSV
+const handleExportKelompok = () => {
+  const headers = ['Nama Kelompok / Halaqah', 'Jenis', 'Materi / Kitab', 'Pembina / Musyrif', 'Jadwal', 'Ruangan', 'Kapasitas', 'Santri Terisi']
+  const rows = kelompokList.value.map((k) => [
     `"${k.nama}"`,
-    `"${k.tingkat}"`,
-    k.gender_group === 'PA' ? 'Putra (PA)' : 'Putri (PI)',
-    `"${k.wali_kelas}"`,
+    `"${k.jenis}"`,
+    `"${k.materi}"`,
+    `"${k.pembina}"`,
+    `"${k.jadwal}"`,
     `"${k.ruangan}"`,
     k.kuota,
     k.terisi,
@@ -520,71 +459,22 @@ const handleExportKelas = () => {
   const encodedUri = encodeURI(csvContent)
   const link = document.createElement('a')
   link.setAttribute('href', encodedUri)
-  link.setAttribute('download', `master_kelas_madin_${new Date().toISOString().split('T')[0]}.csv`)
+  link.setAttribute('download', `Master_Kelompok_Belajar_PPQ_${Date.now()}.csv`)
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)
 }
 
-const isImportModalOpen = ref(false)
-const selectedImportFile = ref(null)
-const isImporting = ref(false)
-const fileInputRef = ref(null)
-
-const handleFileSelected = (e) => {
-  const file = e.target.files?.[0]
-  if (file) {
-    selectedImportFile.value = file
-  }
-}
-
-const formatFileSize = (bytes) => {
-  if (!bytes) return '0 B'
-  const k = 1024
-  const sizes = ['B', 'KB', 'MB', 'GB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i]
-}
-
-const handleDownloadTemplate = () => {
-  const headers = ['Nama Kelas Madin', 'Jenjang Tingkat', 'Kelompok (PA/PI)', 'Wali Kelas / Pengampu', 'Ruangan Belajar', 'Kapasitas Kuota']
-  const sampleRow = ['1 Wustho A PA', 'Wustho (Menengah)', 'PA', 'Ustadz Ahmad Dahlan, Lc.', 'Gedung Madin Putra Lt. 2', '30']
-  const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), sampleRow.join(',')].join('\n')
-  const encodedUri = encodeURI(csvContent)
-  const link = document.createElement('a')
-  link.setAttribute('href', encodedUri)
-  link.setAttribute('download', 'template_import_master_kelas_madin.csv')
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-}
-
-const handleProcessImport = async () => {
-  if (!selectedImportFile.value) return
-  isImporting.value = true
-  try {
-    await new Promise((resolve) => setTimeout(resolve, 800))
-    showNotification(`Berhasil mengimpor berkas "${selectedImportFile.value.name}". Data siap disinkronkan backend.`)
-    isImportModalOpen.value = false
-    selectedImportFile.value = null
-  } catch (err) {
-    alert(err.message || 'Gagal memproses berkas impor.')
-  } finally {
-    isImporting.value = false
-  }
-}
-
-// Initialize count from Master Data on mount
+// Sync counts on mounted
 onMounted(async () => {
   try {
     const res = await bukuIndukService.getAll()
     const allSantri = res.data || []
-    kelasMadinList.value.forEach((k) => {
-      const count = allSantri.filter((s) => s.kelas_madin === k.nama || s.kelas_rombel === k.nama).length
-      k.terisi = count
+    kelompokList.value.forEach((k) => {
+      k.terisi = allSantri.filter((s) => s.kelompok_belajar === k.nama).length
     })
   } catch (err) {
-    console.error('Initial count sync:', err)
+    console.error('Initial kelompok sync:', err)
   }
 })
 </script>
@@ -611,189 +501,215 @@ onMounted(async () => {
       </div>
     </transition>
 
-    <!-- View 1: List Table Mode -->
+    <!-- VIEW 1: LIST TABLE -->
     <template v-if="viewMode === 'list'">
-      <!-- Top Header -->
+      <!-- Header -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
-              <BookOpen class="w-6 h-6 text-primary" />
-              Master Kelas Madin
+              <Users class="w-6 h-6 text-primary" />
+              Master Kelompok Belajar
             </h1>
             <BaseBadge variant="primary" size="sm">
-              {{ kelasMadinList.length }} Kelas
+              {{ kelompokList.length }} Kelompok
             </BaseBadge>
           </div>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Struktur jenjang madin, rombel santri, dan ustadz pengampu.
+            Manajemen kelompok belajar, halaqah kitab kuning, tahfidz, dan alokasi santri massal.
           </p>
         </div>
 
-        <div class="flex items-center flex-wrap gap-2">
-          <BaseButton variant="outline" size="sm" @click="handleExportKelas">
+        <div class="flex items-center gap-2">
+          <BaseButton variant="outline" size="sm" @click="handleExportKelompok">
             <template #icon-left>
               <Download class="w-4 h-4" />
             </template>
-            Ekspor Data
-          </BaseButton>
-
-          <BaseButton variant="outline" size="sm" @click="isImportModalOpen = true">
-            <template #icon-left>
-              <Upload class="w-4 h-4" />
-            </template>
-            Impor Data
+            Ekspor
           </BaseButton>
 
           <BaseButton variant="primary" size="sm" @click="handleOpenCreate">
             <template #icon-left>
               <Plus class="w-4 h-4" />
             </template>
-            Tambah Kelas Baru
+            Tambah Kelompok
           </BaseButton>
         </div>
       </div>
 
-      <!-- Quick Distribution Summary Cards -->
+      <!-- Summary Stat Cards -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
-          <div class="w-10 h-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
-            <School class="w-5 h-5" />
+        <BaseCard class="border border-base-200 shadow-2xs">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <BookMarked class="w-5 h-5" />
+            </div>
+            <div>
+              <p class="text-xs text-base-content/60 font-medium">Total Kelompok</p>
+              <h3 class="text-lg sm:text-xl font-bold text-base-content">{{ kelompokList.length }}</h3>
+            </div>
           </div>
-          <div>
-            <span class="text-[11px] text-base-content/60 font-semibold block uppercase">Total Kelas</span>
-            <span class="text-xl font-black text-base-content">{{ kelasMadinList.length }} Kelas</span>
-          </div>
-        </div>
+        </BaseCard>
 
-        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
-          <div class="w-10 h-10 rounded-xl bg-info/15 text-info flex items-center justify-center shrink-0">
-            <Users class="w-5 h-5" />
+        <BaseCard class="border border-base-200 shadow-2xs">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-success/10 text-success flex items-center justify-center shrink-0">
+              <Users class="w-5 h-5" />
+            </div>
+            <div>
+              <p class="text-xs text-base-content/60 font-medium">Santri Ditempatkan</p>
+              <h3 class="text-lg sm:text-xl font-bold text-success">{{ totalSantriTerdistribusi }}</h3>
+            </div>
           </div>
-          <div>
-            <span class="text-[11px] text-base-content/60 font-semibold block uppercase">Kelas Putra (PA)</span>
-            <span class="text-xl font-black text-info">{{ paCount }} Kelas</span>
-          </div>
-        </div>
+        </BaseCard>
 
-        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
-          <div class="w-10 h-10 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
-            <Users class="w-5 h-5" />
+        <BaseCard class="border border-base-200 shadow-2xs">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-info/10 text-info flex items-center justify-center shrink-0">
+              <BookOpen class="w-5 h-5" />
+            </div>
+            <div>
+              <p class="text-xs text-base-content/60 font-medium">Halaqah Kitab</p>
+              <h3 class="text-lg sm:text-xl font-bold text-info">{{ halaqahKitabCount }}</h3>
+            </div>
           </div>
-          <div>
-            <span class="text-[11px] text-base-content/60 font-semibold block uppercase">Kelas Putri (PI)</span>
-            <span class="text-xl font-black text-secondary">{{ piCount }} Kelas</span>
-          </div>
-        </div>
+        </BaseCard>
 
-        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3 hover:-translate-y-0.5 transition-all">
-          <div class="w-10 h-10 rounded-xl bg-success/15 text-success flex items-center justify-center shrink-0">
-            <CheckCircle2 class="w-5 h-5" />
+        <BaseCard class="border border-base-200 shadow-2xs">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center shrink-0">
+              <Sparkles class="w-5 h-5" />
+            </div>
+            <div>
+              <p class="text-xs text-base-content/60 font-medium">Halaqah Tahfidz</p>
+              <h3 class="text-lg sm:text-xl font-bold text-accent">{{ halaqahTahfidzCount }}</h3>
+            </div>
           </div>
-          <div>
-            <span class="text-[11px] text-base-content/60 font-semibold block uppercase">Total Santri</span>
-            <span class="text-xl font-black text-success">{{ totalSantriTerdistribusi }} Santri</span>
-          </div>
+        </BaseCard>
+      </div>
+
+      <!-- Sync Banner to inform admin -->
+      <div class="p-3.5 bg-primary/5 border border-primary/20 rounded-2xl flex items-start sm:items-center gap-3 text-xs sm:text-sm">
+        <Info class="w-5 h-5 text-primary shrink-0 mt-0.5 sm:mt-0" />
+        <div class="text-base-content/80 flex-1 leading-relaxed">
+          <strong class="text-primary font-bold">Sinkronisasi Otomatis:</strong>
+          Penempatan santri yang diatur di menu ini akan langsung terhubung dan otomatis mengubah data
+          <span class="font-semibold text-base-content">Kelompok Belajar / Halaqah Kitab</span> di formulir santri, cetak buku induk, dan tabel data santri.
         </div>
       </div>
 
-      <!-- Filter Tabs & Search Bar -->
-      <BaseCard>
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <!-- Gender Category Tabs -->
-          <div class="join bg-base-200/60 p-1 rounded-xl self-start border border-base-300">
+      <!-- Filter & Search Bar -->
+      <BaseCard no-padding class="border border-base-200 shadow-2xs">
+        <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <!-- Filter Tabs -->
+          <div class="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0">
             <button
+              v-for="flt in ['SEMUA', 'Kitab Fiqih', 'Kitab Alat', 'Kitab Akhlaq', 'Tahfidz', 'Persiapan']"
+              :key="flt"
               type="button"
-              :class="['btn btn-xs rounded-lg px-3 font-semibold transition-all', activeGenderTab === 'SEMUA' ? 'btn-primary shadow-xs' : 'btn-ghost text-base-content/70']"
-              @click="activeGenderTab === 'SEMUA'"
+              :class="[
+                'px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors',
+                activeJenisFilter === flt
+                  ? 'bg-primary text-primary-content shadow-2xs'
+                  : 'bg-base-200/60 hover:bg-base-200 text-base-content/70',
+              ]"
+              @click="activeJenisFilter = flt"
             >
-              Semua ({{ kelasMadinList.length }})
-            </button>
-            <button
-              type="button"
-              :class="['btn btn-xs rounded-lg px-3 font-semibold transition-all', activeGenderTab === 'PA' ? 'btn-primary shadow-xs' : 'btn-ghost text-base-content/70']"
-              @click="activeGenderTab = 'PA'"
-            >
-              Putra PA ({{ paCount }})
-            </button>
-            <button
-              type="button"
-              :class="['btn btn-xs rounded-lg px-3 font-semibold transition-all', activeGenderTab === 'PI' ? 'btn-primary shadow-xs' : 'btn-ghost text-base-content/70']"
-              @click="activeGenderTab = 'PI'"
-            >
-              Putri PI ({{ piCount }})
+              {{ flt === 'SEMUA' ? 'Semua Kategori' : flt }}
             </button>
           </div>
 
           <!-- Search Input -->
-          <div class="relative w-full sm:w-72">
-            <Search class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40" />
-            <input
+          <div class="w-full md:w-64">
+            <BaseInput
               v-model="searchQuery"
-              type="text"
-              aria-label="Cari kelas, wali kelas, atau marhalah"
-              placeholder="Cari kelas, wali kelas, marhalah..."
-              class="input input-sm input-bordered w-full pl-9 rounded-xl text-xs bg-base-100"
-            />
+              placeholder="Cari kelompok / pembina..."
+              size="sm"
+            >
+              <template #icon-left>
+                <Search class="w-4 h-4 text-base-content/50" />
+              </template>
+            </BaseInput>
           </div>
         </div>
-      </BaseCard>
 
-      <!-- Main Kelas Table Card -->
-      <BaseCard
-        title="Daftar Rombel Kelas Madin"
-        subtitle="Rombel santri aktif dan kuota per jenjang madin."
-      >
+        <!-- Table List -->
         <BaseTable
           :columns="columns"
-          :items="filteredKelasList"
-          paginated
-          :page-size="10"
-          :page-size-options="[5, 10, 20]"
-          empty-text="Tidak ada data kelas madin yang sesuai dengan filter atau kata kunci pencarian."
+          :items="filteredKelompokList"
+          empty-text="Tidak ada kelompok belajar yang sesuai."
         >
-          <!-- Custom Cell Nama (Clickable to Roster) -->
-          <template #cell-nama="{ value, item }">
-            <button
-              type="button"
-              class="font-bold text-left text-base-content hover:text-primary transition-colors cursor-pointer"
-              title="Klik untuk melihat & mengelola santri di kelas ini"
-              @click="openRosterKelas(item)"
-            >
-              {{ value }}
-            </button>
-          </template>
-
-          <!-- Custom Tingkat Badge -->
-          <template #cell-tingkat="{ value }">
-            <BaseBadge :variant="resolveTingkatVariant(value)" size="sm">
-              {{ value }}
-            </BaseBadge>
-          </template>
-
-          <!-- Custom Gender Group -->
-          <template #cell-gender_group="{ value }">
-            <BaseBadge variant="ghost" size="sm" class="font-mono">
-              {{ resolveGenderLabel(value) }}
-            </BaseBadge>
-          </template>
-
-          <!-- Custom Terisi -->
-          <template #cell-terisi="{ value, item }">
-            <div class="flex items-center gap-1.5">
-              <span class="font-bold text-base-content">{{ value }}</span>
-              <span class="text-xs text-base-content/60">/ {{ item.kuota }} santri</span>
+          <!-- Cell Nama Kelompok -->
+          <template #cell-nama="{ item }">
+            <div>
+              <button
+                type="button"
+                class="font-bold text-left text-base-content hover:text-primary transition-colors cursor-pointer"
+                @click="openRosterKelompok(item)"
+              >
+                {{ item.nama }}
+              </button>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <BaseBadge :variant="resolveJenisBadgeVariant(item.jenis)" size="xs">
+                  {{ item.jenis }}
+                </BaseBadge>
+              </div>
             </div>
           </template>
 
-          <!-- Actions Slot: Detail Santri, Ubah, Hapus -->
+          <!-- Cell Materi -->
+          <template #cell-materi="{ value }">
+            <span class="text-xs text-base-content/80 font-medium">
+              {{ value }}
+            </span>
+          </template>
+
+          <!-- Cell Pembina -->
+          <template #cell-pembina="{ value }">
+            <span class="text-xs font-semibold text-base-content">
+              {{ value }}
+            </span>
+          </template>
+
+          <!-- Cell Jadwal -->
+          <template #cell-jadwal="{ value }">
+            <div class="flex items-center gap-1 text-xs text-base-content/70">
+              <Clock class="w-3.5 h-3.5 text-base-content/50 shrink-0" />
+              <span>{{ value }}</span>
+            </div>
+          </template>
+
+          <!-- Cell Terisi / Kuota -->
+          <template #cell-terisi="{ item }">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-bold text-base-content">
+                {{ item.terisi }} / {{ item.kuota }}
+              </span>
+              <BaseBadge
+                :variant="item.terisi >= item.kuota ? 'error' : item.terisi > 0 ? 'success' : 'neutral'"
+                size="xs"
+              >
+                {{ item.terisi >= item.kuota ? 'Penuh' : `${item.kuota - item.terisi} Sisa` }}
+              </BaseBadge>
+            </div>
+          </template>
+
+          <!-- Cell Ruangan -->
+          <template #cell-ruangan="{ value }">
+            <div class="flex items-center gap-1 text-xs text-base-content/70">
+              <MapPin class="w-3.5 h-3.5 text-base-content/50 shrink-0" />
+              <span>{{ value }}</span>
+            </div>
+          </template>
+
+          <!-- Uniform Action Dropdown -->
           <template #actions="{ item, index }">
             <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
               <button
                 tabindex="0"
                 type="button"
                 class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
-                title="Menu Aksi Kelas"
+                title="Menu Aksi Kelompok"
               >
                 <span class="leading-none select-none">Aksi</span>
                 <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
@@ -806,7 +722,7 @@ onMounted(async () => {
                   <button
                     type="button"
                     class="flex items-center gap-3 py-2 px-3 font-medium text-primary hover:bg-primary/10 rounded-xl transition-colors"
-                    @click="openRosterKelas(item)"
+                    @click="openRosterKelompok(item)"
                   >
                     <Users class="w-4 h-4 text-primary shrink-0" />
                     <span>Kelola Santri</span>
@@ -819,7 +735,7 @@ onMounted(async () => {
                     @click="handleOpenEdit(item)"
                   >
                     <Edit class="w-4 h-4 text-warning shrink-0" />
-                    <span>Edit Kelas</span>
+                    <span>Edit Kelompok</span>
                   </button>
                 </li>
                 <li class="border-t border-base-200 my-1"></li>
@@ -830,7 +746,7 @@ onMounted(async () => {
                     @click.stop="promptDelete(item)"
                   >
                     <Trash2 class="w-4 h-4 text-error shrink-0" />
-                    <span>Hapus Kelas</span>
+                    <span>Hapus Kelompok</span>
                   </button>
                 </li>
               </ul>
@@ -840,283 +756,105 @@ onMounted(async () => {
       </BaseCard>
     </template>
 
-    <!-- View 2: Form Mode -->
-    <template v-else-if="viewMode === 'form'">
-      <!-- Form Navigation Header -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
+    <!-- VIEW 2: ROSTER PENEMPATAN SANTRI PER KELOMPOK -->
+    <template v-else-if="viewMode === 'roster'">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <!-- Breadcrumb Navigation -->
-          <div class="breadcrumbs text-xs text-base-content/60">
-            <ul>
-              <li><router-link to="/modules/buku-induk/dashboard">Dashboard</router-link></li>
-              <li><span>Master</span></li>
-              <li><button type="button" class="hover:underline cursor-pointer" @click="handleCancelForm">Kelas Madin</button></li>
-              <li class="font-semibold text-primary">
-                {{ isEdit ? 'Ubah Data Kelas' : 'Tambah Kelas Baru' }}
-              </li>
-            </ul>
-          </div>
-          <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2 mt-1">
-            <BookOpen class="w-6 h-6 text-primary" />
-            {{ isEdit ? `Ubah Data: ${form.nama}` : 'Tambah Kelas Madin Baru' }}
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 text-xs text-primary font-semibold hover:underline mb-1 cursor-pointer"
+            @click="backToKelompokList"
+          >
+            <ArrowLeft class="w-4 h-4" />
+            Kembali ke Daftar Kelompok Belajar
+          </button>
+          <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
+            <Users class="w-6 h-6 text-primary" />
+            {{ selectedKelompok?.nama }}
           </h1>
           <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
-            Konfigurasi jenjang, ruang, dan kuota rombel santri.
+            Daftar santri aktif yang terdaftar dalam kelompok belajar / halaqah ini.
           </p>
         </div>
 
         <div class="flex items-center gap-2">
-          <BaseButton variant="ghost" size="sm" @click="handleCancelForm">
-            <template #icon-left>
-              <ArrowLeft class="w-4 h-4" />
-            </template>
-            Batal
-          </BaseButton>
-        </div>
-      </div>
-
-      <!-- Main Form Card (Full-width, Beautiful, Consistent) -->
-      <div class="card bg-base-100 border-t-4 border-t-primary border-x border-b border-base-200 shadow-sm rounded-2xl overflow-hidden">
-        <div class="p-6 sm:p-8 space-y-6">
-          <div class="border-b border-base-200 pb-3">
-            <h3 class="font-bold text-base text-base-content flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
-              Informasi Utama Kelas Madin
-            </h3>
-            <p class="text-xs text-base-content/60 mt-0.5">
-              Masukkan nama kelas, marhalah tingkatan, dan pembagian gender santri.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <!-- Nama Kelas -->
-            <div class="md:col-span-2">
-              <BaseInput
-                v-model="form.nama"
-                label="Nama Kelas Madin *"
-                placeholder="Contoh: Sifir Awal A PA / 1 Ula B PI / 1 Wustho PA"
-                required
-              />
-            </div>
-
-            <!-- Tingkat / Marhalah -->
-            <div>
-              <BaseSelect
-                v-model="form.tingkat"
-                label="Tingkat / Marhalah Madin *"
-                :options="tingkatOptions"
-                required
-              />
-            </div>
-
-            <!-- Kelompok Santri -->
-            <div>
-              <BaseSelect
-                v-model="form.gender_group"
-                label="Kelompok Santri & Gender *"
-                :options="genderOptions"
-                required
-              />
-            </div>
-
-            <!-- Wali Kelas / Ustadz Pengampu -->
-            <div>
-              <BaseInput
-                v-model="form.wali_kelas"
-                label="Wali Kelas / Ustadz Pengampu"
-                placeholder="Contoh: Ustadz Hasan Basri, Lc."
-              />
-            </div>
-
-            <!-- Ruang Belajar -->
-            <div>
-              <BaseInput
-                v-model="form.ruangan"
-                label="Ruang Belajar / Gedung"
-                placeholder="Contoh: Gedung Madin Putra Lt. 1"
-              />
-            </div>
-
-            <!-- Kuota Santri -->
-            <div>
-              <BaseInput
-                v-model="form.kuota"
-                type="number"
-                label="Kapasitas / Kuota Maksimal Santri"
-                placeholder="30"
-              />
-            </div>
-          </div>
-
-          <!-- Bottom Actions inside card -->
-          <div class="pt-6 border-t border-base-200 flex items-center justify-end gap-3">
-            <BaseButton variant="ghost" size="sm" @click="handleCancelForm">
-              Batal
-            </BaseButton>
-            <BaseButton
-              variant="primary"
-              size="sm"
-              :loading="isSubmitting"
-              @click="handleSaveKelas"
-            >
-              <template #icon-left>
-                <Save class="w-4 h-4" />
-              </template>
-              {{ isEdit ? 'Simpan Perubahan Kelas' : 'Simpan Data Kelas' }}
-            </BaseButton>
-          </div>
-        </div>
-      </div>
-    </template>
-
-    <!-- View 3: Roster Mode -->
-    <template v-else-if="viewMode === 'roster' && selectedKelas">
-      <!-- Navigation Header -->
-      <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-3 border-b border-base-200">
-        <div class="min-w-0 flex-1 space-y-1">
-          <!-- Breadcrumb Navigation -->
-          <div class="breadcrumbs text-xs text-base-content/60 py-0">
-            <ul>
-              <li><router-link to="/modules/buku-induk/dashboard">Dashboard</router-link></li>
-              <li><span>Master</span></li>
-              <li><button type="button" class="hover:underline cursor-pointer" @click="backToClassList">Kelas Madin</button></li>
-              <li class="font-semibold text-primary truncate max-w-[200px] sm:max-w-xs">{{ selectedKelas.nama }}</li>
-            </ul>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 pt-0.5">
-            <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
-              <BookOpen class="w-6 h-6 text-primary shrink-0" />
-              <span>{{ selectedKelas.nama }}</span>
-            </h1>
-            <BaseBadge
-              variant="ghost"
-              size="sm"
-              class="font-mono shrink-0"
-            >
-              {{ resolveGenderLabel(selectedKelas.gender_group) }}
-            </BaseBadge>
-          </div>
-          <p class="text-xs sm:text-sm text-base-content/65">
-            Wali Kelas: <strong>{{ selectedKelas.wali_kelas }}</strong> • Ruang: <strong>{{ selectedKelas.ruangan }}</strong> • Kapasitas: <strong>{{ classRoster.length }} / {{ selectedKelas.kuota }} Santri</strong>
-          </p>
-        </div>
-
-        <div class="flex items-center gap-2 flex-wrap shrink-0">
-          <BaseButton variant="ghost" size="sm" @click="backToClassList">
-            <template #icon-left>
-              <ArrowLeft class="w-4 h-4" />
-            </template>
-            Kembali
-          </BaseButton>
-
           <BaseButton variant="primary" size="sm" @click="openAddSantriModal">
             <template #icon-left>
-              <UserPlus class="w-4 h-4" />
+              <Plus class="w-4 h-4" />
             </template>
-            Tambah Santri
+            Tambah Santri ke Kelompok
           </BaseButton>
         </div>
       </div>
 
-      <!-- Quick Metrics Summary -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
-            <Users class="w-5 h-5" />
+      <!-- Info Card Kelompok -->
+      <BaseCard class="border border-base-200 shadow-2xs">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs sm:text-sm">
+          <div>
+            <span class="text-base-content/60 block text-[11px] uppercase font-semibold">Musyrif / Pembina</span>
+            <span class="font-bold text-base-content">{{ selectedKelompok?.pembina }}</span>
           </div>
           <div>
-            <span class="text-[11px] text-base-content/60 font-semibold block uppercase">Santri di Kelas</span>
-            <span class="text-xl font-black text-base-content">{{ classRoster.length }} Santri</span>
-          </div>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-info/15 text-info flex items-center justify-center shrink-0">
-            <School class="w-5 h-5" />
+            <span class="text-base-content/60 block text-[11px] uppercase font-semibold">Fokus Materi / Kitab</span>
+            <span class="font-bold text-primary">{{ selectedKelompok?.materi }}</span>
           </div>
           <div>
-            <span class="text-[11px] text-base-content/60 font-semibold block uppercase">Kapasitas Maksimal</span>
-            <span class="text-xl font-black text-info">{{ selectedKelas.kuota }} Santri</span>
-          </div>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-success/15 text-success flex items-center justify-center shrink-0">
-            <CheckCircle2 class="w-5 h-5" />
+            <span class="text-base-content/60 block text-[11px] uppercase font-semibold">Waktu & Ruangan</span>
+            <span class="font-medium text-base-content">{{ selectedKelompok?.jadwal }} ({{ selectedKelompok?.ruangan }})</span>
           </div>
           <div>
-            <span class="text-[11px] text-base-content/60 font-semibold block uppercase">Sisa Kuota Kursi</span>
-            <span class="text-xl font-black text-success">{{ Math.max(0, selectedKelas.kuota - classRoster.length) }} Kursi</span>
+            <span class="text-base-content/60 block text-[11px] uppercase font-semibold">Kapasitas / Kuota</span>
+            <span class="font-mono font-bold text-base-content">
+              {{ halaqahRoster.length }} Santri / Kuota {{ selectedKelompok?.kuota }}
+            </span>
           </div>
         </div>
+      </BaseCard>
 
-        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-accent/15 text-accent flex items-center justify-center shrink-0">
-            <BookOpen class="w-5 h-5" />
-          </div>
-          <div class="min-w-0">
-            <span class="text-[11px] text-base-content/60 font-semibold block uppercase">Marhalah / Tingkat</span>
-            <span class="text-xs font-bold text-base-content truncate block" :title="selectedKelas.tingkat">{{ selectedKelas.tingkat }}</span>
-          </div>
+      <!-- Table Roster Santri -->
+      <BaseCard no-padding class="border border-base-200 shadow-2xs">
+        <div class="p-4 border-b border-base-200 flex items-center justify-between">
+          <h3 class="font-bold text-sm text-base-content">
+            Anggota Santri Terdaftar ({{ halaqahRoster.length }})
+          </h3>
+          <span class="text-xs text-base-content/60">
+            Perubahan santri otomatis mengubah data santri di seluruh sistem
+          </span>
         </div>
-      </div>
 
-      <!-- Roster Santri Table Card -->
-      <BaseCard
-        title="Daftar Santri di Kelas"
-        subtitle="Santri aktif yang terdaftar dalam rombel ini."
-      >
         <BaseTable
           :columns="rosterColumns"
-          :items="classRoster"
+          :items="halaqahRoster"
           :loading="loadingRoster"
-          searchable
-          search-placeholder="Cari santri di kelas ini berdasarkan nama, NIS..."
-          paginated
-          :page-size="10"
-          empty-text="Belum ada santri terdaftar di kelas ini. Klik 'Tambah Santri' untuk menambahkan santri dari buku induk."
+          empty-text="Belum ada santri yang dimasukkan ke kelompok belajar ini. Klik 'Tambah Santri ke Kelompok' untuk menempatkan santri secara massal."
         >
-          <!-- NIS Cell -->
+          <!-- Cell No Induk -->
           <template #cell-nomor_induk="{ value }">
-            <span class="font-mono text-xs font-bold text-primary px-2 py-0.5 rounded bg-primary/10">
-              {{ value }}
-            </span>
+            <span class="font-mono text-xs font-bold text-primary">{{ value }}</span>
           </template>
 
-          <!-- Nama Lengkap Cell -->
-          <template #cell-nama_lengkap="{ value, item }">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-base-content">{{ value }}</span>
-              <span v-if="item.nisn" class="text-[10px] font-mono text-base-content/50">NISN: {{ item.nisn }}</span>
-            </div>
-          </template>
-
-          <!-- Jenis Kelamin -->
+          <!-- Cell Gender -->
           <template #cell-jenis_kelamin="{ value }">
-            <BaseBadge
-              variant="ghost"
-              size="sm"
-              class="font-mono"
-            >
-              {{ value === 'L' ? 'L (PA)' : 'P (PI)' }}
+            <BaseBadge variant="ghost" size="xs">
+              {{ value === 'L' ? 'L (Putra)' : 'P (Putri)' }}
             </BaseBadge>
           </template>
 
-          <!-- Status Cell -->
+          <!-- Cell Status -->
           <template #cell-status="{ value }">
-            <BaseBadge :variant="value === 'AKTIF' ? 'success' : 'neutral'" size="sm">
-              {{ value || 'AKTIF' }}
+            <BaseBadge :variant="value === 'AKTIF' ? 'success' : 'neutral'" size="xs">
+              {{ value }}
             </BaseBadge>
           </template>
 
-          <!-- Table Actions: Detail & Keluarkan -->
+          <!-- Actions Dropdown for Santri in Roster -->
           <template #actions="{ item, index }">
             <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
               <button
                 tabindex="0"
                 type="button"
-                class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
-                title="Menu Aksi Santri"
+                class="btn btn-sm btn-outline border-base-300 hover:border-error hover:bg-error/10 hover:text-error rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
+                title="Aksi Santri"
               >
                 <span class="leading-none select-none">Aksi</span>
                 <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
@@ -1128,22 +866,11 @@ onMounted(async () => {
                 <li>
                   <button
                     type="button"
-                    class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                    @click="router.push(`/modules/buku-induk/data-pokok/detail/${item.id}`)"
-                  >
-                    <Eye class="w-4 h-4 text-primary shrink-0" />
-                    <span>Detail Santri</span>
-                  </button>
-                </li>
-                <li class="border-t border-base-200 my-1"></li>
-                <li>
-                  <button
-                    type="button"
                     class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
-                    @click="removeSantriFromKelas(item)"
+                    @click="removeSantriFromKelompok(item)"
                   >
-                    <UserMinus class="w-4 h-4 text-error shrink-0" />
-                    <span>Keluarkan Santri</span>
+                    <Trash2 class="w-4 h-4 text-error shrink-0" />
+                    <span>Keluarkan dari Kelompok</span>
                   </button>
                 </li>
               </ul>
@@ -1153,278 +880,240 @@ onMounted(async () => {
       </BaseCard>
     </template>
 
-    <!-- Modal: Pick Santri from Master Data to Enroll in this Class -->
-    <BaseModal
-      v-model="isAddSantriModalOpen"
-      :title="`Pilih Santri dari Master Data untuk Kelas ${selectedKelas?.nama || ''}`"
-      max-width="3xl"
-      @close="isAddSantriModalOpen = false; selectedSantriIds = []"
-    >
-      <div class="space-y-4">
-        <!-- Search & Filter Controls -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div class="relative flex-1">
-            <Search class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" />
-            <input
-              v-model="masterSearchQuery"
-              type="text"
-              aria-label="Cari nama santri, NIS, atau desa"
-              placeholder="Cari nama santri, NIS, atau desa..."
-              class="input input-sm input-bordered w-full pl-9 rounded-xl text-xs bg-base-100"
+    <!-- VIEW 3: FORM ADD / EDIT KELOMPOK -->
+    <template v-else-if="viewMode === 'form'">
+      <div class="flex items-center justify-between">
+        <div>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 text-xs text-primary font-semibold hover:underline mb-1 cursor-pointer"
+            @click="handleCancelForm"
+          >
+            <ArrowLeft class="w-4 h-4" />
+            Batal & Kembali
+          </button>
+          <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2">
+            <BookMarked class="w-6 h-6 text-primary" />
+            {{ isEdit ? 'Edit Kelompok Belajar' : 'Tambah Kelompok Belajar Baru' }}
+          </h1>
+          <p class="text-xs sm:text-sm text-base-content/65 mt-0.5">
+            Lengkapi data detail kelompok belajar dan pembina halaqah.
+          </p>
+        </div>
+      </div>
+
+      <BaseCard class="border border-base-200 shadow-2xs max-w-3xl">
+        <form class="space-y-4" @submit.prevent="handleSaveKelompok">
+          <BaseInput
+            v-model="form.nama"
+            label="Nama Kelompok Belajar / Halaqah *"
+            placeholder="Contoh: Halaqah Kitab Fathul Qorib"
+            required
+          />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <BaseSelect
+              v-model="form.jenis"
+              label="Kategori / Jenis Kelompok *"
+              :options="jenisOptions"
+              required
+            />
+
+            <BaseInput
+              v-model="form.kuota"
+              type="number"
+              label="Kapasitas Maksimal (Santri) *"
+              placeholder="30"
+              required
             />
           </div>
 
-          <label class="label cursor-pointer justify-start gap-2 self-start sm:self-center">
+          <BaseInput
+            v-model="form.materi"
+            label="Fokus Materi / Kitab Kuning *"
+            placeholder="Contoh: Kitab Fathul Qorib Bab Muamalah & Ibadah"
+            required
+          />
+
+          <BaseInput
+            v-model="form.pembina"
+            label="Musyrif / Pembina Halaqah *"
+            placeholder="Contoh: Ustadz Zainal Abidin, S.Ag."
+            required
+          />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <BaseInput
+              v-model="form.jadwal"
+              label="Waktu / Jadwal Kajian *"
+              placeholder="Contoh: Ba'da Maghrib (18:30 - 19:45)"
+              required
+            />
+
+            <BaseInput
+              v-model="form.ruangan"
+              label="Lokasi / Ruangan Belajar *"
+              placeholder="Contoh: Gedung Madin Putra R. 102"
+              required
+            />
+          </div>
+
+          <div class="pt-4 border-t border-base-200 flex items-center justify-end gap-2">
+            <BaseButton variant="outline" size="md" @click="handleCancelForm">
+              Batal
+            </BaseButton>
+            <BaseButton variant="primary" size="md" type="submit" :loading="isSubmitting">
+              <template #icon-left>
+                <Save class="w-4 h-4" />
+              </template>
+              Simpan Kelompok
+            </BaseButton>
+          </div>
+        </form>
+      </BaseCard>
+    </template>
+
+    <!-- MODAL: TAMBAH SANTRI MASSAL KE KELOMPOK -->
+    <BaseModal
+      v-model="isAddSantriModalOpen"
+      title="Tempatkan Santri ke Kelompok Belajar"
+      size="xl"
+    >
+      <div class="space-y-4">
+        <p class="text-xs sm:text-sm text-base-content/70">
+          Pilih santri dari daftar induk untuk dimasukkan ke dalam kelompok
+          <strong class="text-primary font-bold">{{ selectedKelompok?.nama }}</strong>.
+        </p>
+
+        <!-- Search & Filter Controls -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex-1">
+            <BaseInput
+              v-model="masterSearchQuery"
+              placeholder="Cari santri berdasarkan nama / no. induk..."
+              size="sm"
+            >
+              <template #icon-left>
+                <Search class="w-4 h-4 text-base-content/50" />
+              </template>
+            </BaseInput>
+          </div>
+
+          <label class="flex items-center gap-2 cursor-pointer text-xs font-medium text-base-content select-none">
             <input
               v-model="filterOnlyUnassigned"
               type="checkbox"
-              class="checkbox checkbox-primary checkbox-sm"
-              aria-label="Sembunyikan santri yang sudah di kelas ini"
+              class="checkbox checkbox-primary checkbox-xs rounded"
             />
-            <span class="label-text text-xs font-medium text-base-content/80">
-              Sembunyikan yang sudah di kelas ini
-            </span>
+            <span>Hanya yang belum masuk kelompok ini</span>
           </label>
         </div>
 
-        <!-- Master Santri Selection List -->
-        <div class="border border-base-200 rounded-xl overflow-hidden max-h-80 overflow-y-auto">
-          <div v-if="loadingMasterSantri" class="p-8 text-center">
-            <span class="loading loading-spinner text-primary"></span>
-            <p class="text-xs text-base-content/60 mt-2">Memuat Master Data Santri...</p>
-          </div>
-
-          <div v-else-if="filteredMasterSantri.length === 0" class="p-8 text-center text-xs text-base-content/60">
-            Tidak ada data santri yang cocok dengan pencarian.
-          </div>
-
-          <table v-else class="table table-xs table-zebra w-full">
-            <thead class="bg-base-200 text-xs">
-              <tr>
-                <th class="w-10 text-center">
-                  <input
-                    type="checkbox"
-                    class="checkbox checkbox-xs checkbox-primary"
-                    aria-label="Pilih semua santri"
-                    :checked="filteredMasterSantri.length > 0 && selectedSantriIds.length === filteredMasterSantri.length"
-                    @change="toggleSelectAll"
-                  />
-                </th>
-                <th>NIS</th>
-                <th>Nama Lengkap Santri</th>
-                <th>L/P</th>
-                <th>Kelas Saat Ini</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="s in filteredMasterSantri"
-                :key="s.id"
-                class="hover:bg-base-200/60 cursor-pointer"
-                @click="toggleSelectSantri(s.id)"
-              >
-                <td class="text-center" @click.stop>
-                  <input
-                    type="checkbox"
-                    class="checkbox checkbox-xs checkbox-primary"
-                    :aria-label="'Pilih santri ' + s.nama_lengkap"
-                    :checked="selectedSantriIds.includes(s.id)"
-                    @change="toggleSelectSantri(s.id)"
-                  />
-                </td>
-                <td class="font-mono font-bold text-primary">{{ s.nomor_induk }}</td>
-                <td class="font-semibold text-base-content">{{ s.nama_lengkap }}</td>
-                <td>
-                  <BaseBadge
-                    variant="ghost"
-                    size="sm"
-                    class="font-mono"
-                  >
-                    {{ s.jenis_kelamin === 'L' ? 'L' : 'P' }}
-                  </BaseBadge>
-                </td>
-                <td>
-                  <BaseBadge v-if="s.kelas_madin" variant="neutral" size="sm">
-                    {{ s.kelas_madin }}
-                  </BaseBadge>
-                  <span v-else class="text-xs text-base-content/40 italic">
-                    Belum ada kelas
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <!-- Selection Counter -->
+        <div class="flex items-center justify-between text-xs font-semibold px-1">
+          <span class="text-primary font-bold">
+            {{ selectedSantriIds.length }} santri dipilih
+          </span>
+          <button
+            type="button"
+            class="text-primary hover:underline cursor-pointer"
+            @click="toggleSelectAll"
+          >
+            {{ selectedSantriIds.length === filteredMasterSantri.length ? 'Batalkan Semua' : 'Pilih Semua' }}
+          </button>
         </div>
 
-        <!-- Modal Footer Actions -->
-        <div class="flex items-center justify-between pt-3 border-t border-base-200">
-          <span class="text-xs text-base-content/70">
-            <strong>{{ selectedSantriIds.length }}</strong> santri dipilih dari master data
-          </span>
+        <!-- Santri List Table -->
+        <div class="max-h-72 overflow-y-auto border border-base-200 rounded-xl divide-y divide-base-200">
+          <div
+            v-for="santri in filteredMasterSantri"
+            :key="santri.id"
+            :class="[
+              'p-2.5 flex items-center justify-between gap-3 text-xs transition-colors cursor-pointer',
+              selectedSantriIds.includes(santri.id) ? 'bg-primary/10' : 'hover:bg-base-200/50',
+            ]"
+            @click="toggleSelectSantri(santri.id)"
+          >
+            <div class="flex items-center gap-3">
+              <input
+                type="checkbox"
+                class="checkbox checkbox-primary checkbox-xs rounded pointer-events-none"
+                :checked="selectedSantriIds.includes(santri.id)"
+              />
+              <div>
+                <p class="font-bold text-base-content">{{ santri.nama_lengkap }}</p>
+                <p class="text-[11px] text-base-content/60 font-mono">
+                  {{ santri.nomor_induk }} &bull; {{ santri.kelas_madin || 'Belum ada kelas' }}
+                </p>
+              </div>
+            </div>
 
-          <div class="flex items-center gap-2">
-            <BaseButton
-              variant="ghost"
-              size="sm"
-              @click="isAddSantriModalOpen = false; selectedSantriIds = []"
-            >
-              Batal
-            </BaseButton>
+            <div class="text-right">
+              <BaseBadge
+                :variant="santri.kelompok_belajar ? 'neutral' : 'warning'"
+                size="xs"
+              >
+                {{ santri.kelompok_belajar || 'Belum Ada Kelompok' }}
+              </BaseBadge>
+            </div>
+          </div>
 
-            <BaseButton
-              variant="primary"
-              size="sm"
-              :disabled="selectedSantriIds.length === 0"
-              :loading="isAssigningSantri"
-              @click="confirmAssignSantri"
-            >
-              <template #icon-left>
-                <UserPlus class="w-4 h-4" />
-              </template>
-              Tambahkan ke {{ selectedKelas?.nama }}
-            </BaseButton>
+          <div
+            v-if="filteredMasterSantri.length === 0"
+            class="p-6 text-center text-xs text-base-content/60"
+          >
+            Tidak ada santri yang dapat dipilih.
           </div>
         </div>
       </div>
+
+      <template #footer>
+        <div class="flex items-center justify-end gap-2">
+          <BaseButton variant="outline" size="sm" @click="isAddSantriModalOpen = false">
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            :loading="isAssigningSantri"
+            :disabled="selectedSantriIds.length === 0"
+            @click="confirmAssignSantri"
+          >
+            <template #icon-left>
+              <Check class="w-4 h-4" />
+            </template>
+            Simpan Penempatan ({{ selectedSantriIds.length }})
+          </BaseButton>
+        </div>
+      </template>
     </BaseModal>
 
-    <!-- Delete Confirmation Modal (Focused & Clean) -->
+    <!-- MODAL: KONFIRMASI HAPUS -->
     <BaseModal
       v-model="isDeleteModalOpen"
-      title="Konfirmasi Hapus Kelas Madin"
-      max-width="md"
-      @close="cancelDelete"
+      title="Konfirmasi Hapus Kelompok"
+      size="sm"
     >
-      <div v-if="itemToDelete" class="space-y-4">
-        <div class="flex items-start gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-error/15 text-error flex items-center justify-center shrink-0">
-            <Trash2 class="w-6 h-6" />
-          </div>
-          <div>
-            <h4 class="font-bold text-base text-base-content">Hapus Kelas Madin?</h4>
-            <p class="text-sm text-base-content/70 mt-1">
-              Apakah Anda yakin ingin menghapus kelas <strong>{{ itemToDelete.nama }}</strong>?
-            </p>
-            <p class="text-xs text-error/90 font-medium mt-1">
-              Data rombel dan distribusi santri pada kelas ini akan terpengaruh.
-            </p>
-          </div>
-        </div>
+      <div class="space-y-3">
+        <p class="text-xs sm:text-sm text-base-content/80">
+          Apakah Anda yakin ingin menghapus kelompok belajar
+          <strong class="font-bold text-error">"{{ itemToDelete?.nama }}"</strong>?
+        </p>
+      </div>
 
-        <div class="modal-action border-t border-base-200 pt-3">
-          <BaseButton variant="ghost" size="sm" @click="cancelDelete">
+      <template #footer>
+        <div class="flex items-center justify-end gap-2">
+          <BaseButton variant="outline" size="sm" @click="cancelDelete">
             Batal
           </BaseButton>
           <BaseButton variant="error" size="sm" @click="confirmDelete">
             <template #icon-left>
               <Trash2 class="w-4 h-4" />
             </template>
-            Ya, Hapus Kelas
+            Hapus Kelompok
           </BaseButton>
         </div>
-      </div>
-    </BaseModal>
-
-    <!-- Modal Impor Data Kelas Madin (Excel / CSV) -->
-    <BaseModal
-      v-model="isImportModalOpen"
-      title="Impor Master Data Kelas Madin"
-      max-width="lg"
-      @close="isImportModalOpen = false; selectedImportFile = null"
-    >
-      <div class="space-y-4">
-        <!-- Panduan & Format Template -->
-        <div class="p-4 rounded-2xl bg-base-200/50 border border-base-300 text-xs space-y-2">
-          <div class="flex items-start gap-2.5 text-base-content/85">
-            <Info class="w-4 h-4 text-primary shrink-0 mt-0.5" />
-            <div class="flex-1">
-              <span class="font-bold text-base-content block text-xs">Petunjuk Pengunggahan Berkas</span>
-              <p class="text-base-content/70 mt-0.5 leading-relaxed">
-                Pastikan berkas memuat nama kelas, jenjang madin (Sifir/Ula/Wustho/Ulya), kelompok PA/PI, nama wali kelas, dan kuota standar.
-              </p>
-            </div>
-          </div>
-          <div class="pt-2 border-t border-base-300/60 flex items-center justify-between">
-            <span class="text-[11px] text-base-content/60">Format didukung: <strong>.xlsx, .xls, .csv</strong></span>
-            <button
-              type="button"
-              class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
-              @click="handleDownloadTemplate"
-            >
-              <Download class="w-3.5 h-3.5" />
-              Unduh Template Kelas
-            </button>
-          </div>
-        </div>
-
-        <!-- File Upload Area -->
-        <div
-          class="border-2 border-dashed border-base-300 hover:border-primary/60 rounded-2xl p-6 text-center transition-all bg-base-100 hover:bg-base-200/40 cursor-pointer"
-          @click="fileInputRef?.click()"
-        >
-          <input
-            ref="fileInputRef"
-            type="file"
-            accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-            class="hidden"
-            @change="handleFileSelected"
-          />
-          <div class="flex flex-col items-center justify-center gap-2">
-            <div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
-              <Upload class="w-6 h-6" />
-            </div>
-            <div>
-              <p class="font-bold text-sm text-base-content">
-                Pilih atau Tarik Berkas ke Sini
-              </p>
-              <p class="text-xs text-base-content/60 mt-0.5">
-                Maksimal ukuran file 10 MB (.xlsx, .xls, .csv)
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- File Preview Badge -->
-        <div
-          v-if="selectedImportFile"
-          class="p-3 rounded-xl bg-success/10 border border-success/30 flex items-center justify-between gap-3"
-        >
-          <div class="flex items-center gap-2.5 min-w-0">
-            <FileSpreadsheet class="w-5 h-5 text-success shrink-0" />
-            <div class="min-w-0">
-              <p class="font-bold text-xs text-base-content truncate">{{ selectedImportFile.name }}</p>
-              <p class="text-[10px] text-base-content/60 font-mono">{{ formatFileSize(selectedImportFile.size) }} • Siap diproses</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            class="btn btn-ghost btn-xs btn-circle text-base-content/50 hover:text-error"
-            title="Hapus berkas"
-            @click="selectedImportFile = null"
-          >
-            <X class="w-4 h-4" />
-          </button>
-        </div>
-
-        <!-- Modal Action Footer -->
-        <div class="modal-action border-t border-base-200 pt-3">
-          <BaseButton variant="ghost" size="sm" @click="isImportModalOpen = false; selectedImportFile = null">
-            Batal
-          </BaseButton>
-          <BaseButton
-            variant="primary"
-            size="sm"
-            :disabled="!selectedImportFile"
-            :loading="isImporting"
-            @click="handleProcessImport"
-          >
-            <template #icon-left>
-              <Upload class="w-4 h-4" />
-            </template>
-            Mulai Impor Data
-          </BaseButton>
-        </div>
-      </div>
+      </template>
     </BaseModal>
   </div>
 </template>

@@ -1,7 +1,33 @@
 import bukuIndukMock from '@/mocks/buku-induk.json'
 
-// Local state copy for mock mutations during user session
-let localBukuInduk = [...bukuIndukMock.data]
+// Local state copy for mock mutations during user session with localStorage persistence
+const STORAGE_KEY = 'buku_induk_santri_records'
+
+const initLocalBukuInduk = () => {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const stored = localStorage.getItem(STORAGE_KEY)
+      if (stored) {
+        return JSON.parse(stored)
+      }
+    }
+  } catch (err) {
+    console.warn('[bukuIndukService] Gagal memuat dari localStorage:', err)
+  }
+  return [...bukuIndukMock.data]
+}
+
+let localBukuInduk = initLocalBukuInduk()
+
+const persistState = () => {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(localBukuInduk))
+    }
+  } catch (err) {
+    console.warn('[bukuIndukService] Gagal menyimpan ke localStorage:', err)
+  }
+}
 
 // Function to sync dynamically with PSB / SPMB portal state
 const syncWithSPMB = () => {
@@ -24,6 +50,7 @@ const syncWithSPMB = () => {
             ...spmb,
           })
         }
+        persistState()
       }
     }
   } catch (err) {
@@ -160,6 +187,7 @@ export const bukuIndukService = {
           ...payload,
         }
         localBukuInduk.unshift(newItem)
+        persistState()
         resolve({
           status: 'success',
           code: 201,
@@ -189,6 +217,7 @@ export const bukuIndukService = {
           return
         }
         localBukuInduk[index] = { ...localBukuInduk[index], ...payload }
+        persistState()
         resolve({
           status: 'success',
           code: 200,
@@ -217,11 +246,136 @@ export const bukuIndukService = {
           return
         }
         const deleted = localBukuInduk.splice(index, 1)[0]
+        persistState()
         resolve({
           status: 'success',
           code: 200,
           message: 'Data buku induk santri berhasil dihapus',
           data: deleted,
+        })
+      }, 250)
+    })
+  },
+
+  /**
+   * Mass assign santri to a Kelas Madin
+   * @param {Array<string>} santriIds
+   * @param {string} targetKelas
+   * @returns {Promise<Object>}
+   */
+  async assignSantriKelas(santriIds = [], targetKelas = '') {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        let count = 0
+        localBukuInduk = localBukuInduk.map((s) => {
+          if (santriIds.includes(s.id)) {
+            count++
+            return {
+              ...s,
+              kelas_madin: targetKelas,
+              kelas_rombel: targetKelas,
+            }
+          }
+          return s
+        })
+        persistState()
+        resolve({
+          status: 'success',
+          code: 200,
+          message: `Berhasil menempatkan ${count} santri ke kelas ${targetKelas}`,
+          data: { count, targetKelas },
+        })
+      }, 250)
+    })
+  },
+
+  /**
+   * Mass remove santri from Kelas Madin
+   * @param {Array<string>} santriIds
+   * @returns {Promise<Object>}
+   */
+  async removeSantriKelas(santriIds = []) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        let count = 0
+        localBukuInduk = localBukuInduk.map((s) => {
+          if (santriIds.includes(s.id)) {
+            count++
+            return {
+              ...s,
+              kelas_madin: '',
+              kelas_rombel: '',
+            }
+          }
+          return s
+        })
+        persistState()
+        resolve({
+          status: 'success',
+          code: 200,
+          message: `Berhasil mengeluarkan ${count} santri dari kelas`,
+          data: { count },
+        })
+      }, 250)
+    })
+  },
+
+  /**
+   * Mass assign santri to a Kelompok Belajar / Halaqah Kitab
+   * @param {Array<string>} santriIds
+   * @param {string} targetKelompok
+   * @returns {Promise<Object>}
+   */
+  async assignSantriKelompok(santriIds = [], targetKelompok = '') {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        let count = 0
+        localBukuInduk = localBukuInduk.map((s) => {
+          if (santriIds.includes(s.id)) {
+            count++
+            return {
+              ...s,
+              kelompok_belajar: targetKelompok,
+            }
+          }
+          return s
+        })
+        persistState()
+        resolve({
+          status: 'success',
+          code: 200,
+          message: `Berhasil menempatkan ${count} santri ke kelompok ${targetKelompok}`,
+          data: { count, targetKelompok },
+        })
+      }, 250)
+    })
+  },
+
+  /**
+   * Mass remove santri from Kelompok Belajar / Halaqah Kitab
+   * @param {Array<string>} santriIds
+   * @returns {Promise<Object>}
+   */
+  async removeSantriKelompok(santriIds = []) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        let count = 0
+        localBukuInduk = localBukuInduk.map((s) => {
+          if (santriIds.includes(s.id)) {
+            count++
+            return {
+              ...s,
+              kelompok_belajar: '',
+            }
+          }
+          return s
+        })
+        persistState()
+        resolve({
+          status: 'success',
+          code: 200,
+          message: `Berhasil mengeluarkan ${count} santri dari kelompok belajar`,
+          data: { count },
         })
       }, 250)
     })

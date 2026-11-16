@@ -130,6 +130,12 @@ const routes = [
                 meta: { title: 'Master Tahun Ajaran', requiresAuth: true, module: 'BUKU_INDUK' },
               },
               {
+                path: 'kelas-madin',
+                name: 'buku-induk-master-kelas-madin',
+                component: () => import('@/views/modules/buku-induk/master/MasterKelasMadinView.vue'),
+                meta: { title: 'Master Kelas Madin', requiresAuth: true, module: 'BUKU_INDUK' },
+              },
+              {
                 path: 'kelompok-belajar',
                 name: 'buku-induk-master-rombel',
                 component: () => import('@/views/modules/buku-induk/master/MasterKelompokBelajarView.vue'),
