@@ -99,7 +99,8 @@ const saveMessage = ref('')
 const tabs = [
   { id: 'hero', label: 'Judul Web, Identitas & Logo', icon: Building, desc: 'Kelola nama lembaga, logo resmi, dan teks sambutan utama.' },
   { id: 'pengumuman', label: 'Jadwal Penting & Pengumuman', icon: Bell, desc: 'Pita pengumuman berjalan dan jadwal penting pendaftaran.' },
-  { id: 'program', label: 'Program Pendidikan & Visi Misi', icon: BookOpen, desc: 'Kelola visi, misi, kurikulum program, dan keunggulan santri.' },
+  { id: 'visi_misi', label: 'Visi & Misi', icon: Target, desc: 'Rumusan visi resmi dan butir misi kepesantrenan.' },
+  { id: 'program', label: 'Program Pendidikan & Keunggulan', icon: BookOpen, desc: 'Kurikulum madin, takhasus kitab, tahfidz, dan keunggulan santri.' },
   { id: 'stats', label: 'Statistik Kilat', icon: Trophy, desc: 'Angka capaian, jumlah santri, alumni, dan akreditasi.' },
   { id: 'fasilitas', label: 'Fasilitas Sekolah (+Foto)', icon: School, desc: 'Sarana, gedung asrama, lab komputer, dan ruang belajar.' },
   { id: 'aktivitas', label: 'Kegiatan Siswa (+Foto)', icon: Activity, desc: 'Kegiatan harian, ekstra kurikuler, dan rutinitas santri.' },
@@ -116,10 +117,6 @@ const currentTabInfo = computed(() => {
 // Sync query parameter with active tab
 const syncTabFromQuery = () => {
   const queryTab = route.query.tab
-  if (queryTab === 'visi_misi') {
-    activeTab.value = 'program'
-    return
-  }
   if (queryTab && tabs.some((t) => t.id === queryTab)) {
     activeTab.value = queryTab
   } else {
@@ -760,7 +757,104 @@ const openPublicLandingPage = () => {
       </BaseCard>
     </div>
 
-    <!-- ==================== TAB 3: STATISTIK ==================== -->
+    <!-- ==================== TAB 3: VISI & MISI ==================== -->
+    <div v-show="activeTab === 'visi_misi'" class="space-y-6">
+      <!-- Toggle Card Penayangan Visi & Misi -->
+      <div
+        class="p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        :class="form.tampilan.show_visi_misi !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
+      >
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div
+            class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+            :class="form.tampilan.show_visi_misi !== false ? 'bg-emerald-600 text-white shadow-xs' : 'bg-base-300 text-base-content/50'"
+          >
+            <Eye v-if="form.tampilan.show_visi_misi !== false" class="w-5 h-5" />
+            <EyeOff v-else class="w-5 h-5" />
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-sm sm:text-base text-base-content">Status Penayangan Bagian Visi & Misi</h3>
+              <span
+                class="badge badge-sm font-bold"
+                :class="form.tampilan.show_visi_misi !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
+              >
+                {{ form.tampilan.show_visi_misi !== false ? 'Aktif di Web' : 'Nonaktif (Disembunyikan)' }}
+              </span>
+            </div>
+            <p class="text-xs text-base-content/65 mt-0.5">
+              {{ form.tampilan.show_visi_misi !== false ? 'Bagian Visi & Misi beserta tombol menu navigasinya ditampilkan di website publik.' : 'Bagian Visi & Misi dan tombol menu navigasinya disembunyikan sepenuhnya dari web publik.' }}
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 self-end sm:self-auto flex-shrink-0">
+          <span class="text-xs font-semibold text-base-content/70">
+            {{ form.tampilan.show_visi_misi !== false ? 'Tampilkan' : 'Sembunyikan' }}
+          </span>
+          <input
+            v-model="form.tampilan.show_visi_misi"
+            type="checkbox"
+            class="toggle toggle-primary toggle-md"
+          />
+        </div>
+      </div>
+
+      <BaseCard title="Rumusan Visi Pesantren">
+        <label class="label text-xs font-semibold text-base-content/70">Rumusan Visi Pondok Pesantren Qomaruddin</label>
+        <textarea
+          v-model="form.visi_misi.visi"
+          rows="3"
+          class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
+          placeholder="Tuliskan rumusan visi pesantren..."
+        />
+      </BaseCard>
+
+      <BaseCard title="Daftar Butir Misi Pesantren (Dinamis)">
+        <p class="text-xs text-base-content/65 mb-4">
+          Kelola butir-butir misi pesantren secara fleksibel. Anda dapat menambah, mengubah, atau menghapus butir misi kapan saja.
+        </p>
+        <div class="space-y-4">
+          <div
+            v-for="(misi, idx) in form.visi_misi.misi"
+            :key="idx"
+            class="p-4 bg-base-200/50 rounded-2xl border border-base-300 relative space-y-3"
+          >
+            <div class="flex items-center justify-between">
+              <BaseBadge variant="primary" size="sm">Misi {{ misi.nomor || (idx + 1) }}</BaseBadge>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs text-error hover:bg-error/10"
+                @click="removeMisi(idx)"
+              >
+                <Trash2 class="w-3.5 h-3.5" />
+                <span>Hapus</span>
+              </button>
+            </div>
+            <BaseInput
+              v-model="misi.judul"
+              label="Judul Pokok Misi"
+              placeholder="Contoh: Kemantapan Aqidah & Keluhuran Akhlaq"
+            />
+            <div>
+              <label class="label text-xs font-semibold text-base-content/70">Uraian Butir Misi</label>
+              <textarea
+                v-model="misi.desc"
+                rows="2"
+                class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
+                placeholder="Penjelasan rincian misi pesantren..."
+              />
+            </div>
+          </div>
+
+          <BaseButton variant="outline" size="sm" @click="addMisi">
+            <template #icon-left><Plus class="w-4 h-4" /></template>
+            Tambah Butir Misi Baru
+          </BaseButton>
+        </div>
+      </BaseCard>
+    </div>
+
+    <!-- ==================== TAB 4: STATISTIK ==================== -->
     <div v-show="activeTab === 'stats'" class="space-y-6">
       <!-- Toggle Card Penayangan Statistik -->
       <div
@@ -875,44 +969,11 @@ const openPublicLandingPage = () => {
       </BaseCard>
     </div>
 
-    <!-- ==================== TAB 4: PROGRAM PENDIDIKAN & VISI MISI ==================== -->
+    <!-- ==================== TAB 4: PROGRAM PENDIDIKAN ==================== -->
     <div v-show="activeTab === 'program'" class="space-y-6">
       <!-- Status Penayangan Multi-Toggle Card -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <!-- 1. Toggle Visi & Misi -->
-        <div
-          class="p-4 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3"
-          :class="form.tampilan.show_visi_misi !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
-        >
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div
-              class="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
-              :class="form.tampilan.show_visi_misi !== false ? 'bg-emerald-600 text-white shadow-xs' : 'bg-base-300 text-base-content/50'"
-            >
-              <Eye v-if="form.tampilan.show_visi_misi !== false" class="w-4 h-4" />
-              <EyeOff v-else class="w-4 h-4" />
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <h4 class="font-bold text-xs sm:text-sm text-base-content truncate">Visi & Misi</h4>
-                <span
-                  class="badge badge-xs font-bold"
-                  :class="form.tampilan.show_visi_misi !== false ? 'badge-success text-white' : 'badge-ghost text-base-content/60'"
-                >
-                  {{ form.tampilan.show_visi_misi !== false ? 'Aktif' : 'Off' }}
-                </span>
-              </div>
-              <p class="text-[10px] text-base-content/65 truncate">Tampilkan landasan visi & misi</p>
-            </div>
-          </div>
-          <input
-            v-model="form.tampilan.show_visi_misi"
-            type="checkbox"
-            class="toggle toggle-primary toggle-sm"
-          />
-        </div>
-
-        <!-- 2. Toggle Program Pendidikan -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- 1. Toggle Program Pendidikan -->
         <div
           class="p-4 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3"
           :class="form.tampilan.show_program !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
@@ -945,7 +1006,7 @@ const openPublicLandingPage = () => {
           />
         </div>
 
-        <!-- 3. Toggle Keunggulan -->
+        <!-- 2. Toggle Keunggulan -->
         <div
           class="p-4 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3"
           :class="form.tampilan.show_keunggulan !== false ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-base-200/60 border-base-300 opacity-80'"
@@ -979,61 +1040,6 @@ const openPublicLandingPage = () => {
         </div>
       </div>
 
-      <!-- Card Visi Pesantren -->
-      <BaseCard title="Rumusan Visi Pesantren">
-        <label class="label text-xs font-semibold text-base-content/70">Rumusan Visi Pondok Pesantren Qomaruddin</label>
-        <textarea
-          v-model="form.visi_misi.visi"
-          rows="3"
-          class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
-          placeholder="Tuliskan rumusan visi pesantren..."
-        />
-      </BaseCard>
-
-      <!-- Card Daftar Butir Misi Dinamis -->
-      <BaseCard title="Daftar Butir Misi Pesantren (Dinamis)">
-        <p class="text-xs text-base-content/65 mb-4">
-          Kelola butir-butir misi pesantren secara fleksibel. Anda dapat menambah, mengubah, atau menghapus butir misi kapan saja.
-        </p>
-        <div class="space-y-4">
-          <div
-            v-for="(misi, idx) in form.visi_misi.misi"
-            :key="idx"
-            class="p-4 bg-base-200/50 rounded-2xl border border-base-300 relative space-y-3"
-          >
-            <div class="flex items-center justify-between">
-              <BaseBadge variant="primary" size="sm">Misi {{ misi.nomor || (idx + 1) }}</BaseBadge>
-              <button
-                type="button"
-                class="btn btn-ghost btn-xs text-error hover:bg-error/10"
-                @click="removeMisi(idx)"
-              >
-                <Trash2 class="w-3.5 h-3.5" />
-                <span>Hapus</span>
-              </button>
-            </div>
-            <BaseInput
-              v-model="misi.judul"
-              label="Judul Pokok Misi"
-              placeholder="Contoh: Kemantapan Aqidah & Keluhuran Akhlaq"
-            />
-            <div>
-              <label class="label text-xs font-semibold text-base-content/70">Uraian Butir Misi</label>
-              <textarea
-                v-model="misi.desc"
-                rows="2"
-                class="textarea textarea-bordered w-full rounded-xl text-xs sm:text-sm bg-base-100"
-                placeholder="Penjelasan rincian misi pesantren..."
-              />
-            </div>
-          </div>
-
-          <BaseButton variant="outline" size="sm" @click="addMisi">
-            <template #icon-left><Plus class="w-4 h-4" /></template>
-            Tambah Butir Misi Baru
-          </BaseButton>
-        </div>
-      </BaseCard>
       <!-- Program Unggulan -->
       <BaseCard title="Program Pendidikan Unggulan">
         <div class="space-y-4">
