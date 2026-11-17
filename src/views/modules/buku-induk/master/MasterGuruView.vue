@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { bukuIndukService } from '@/services/bukuIndukService'
 import {
   BaseCard,
   BaseButton,
@@ -16,38 +17,40 @@ import {
   Eye,
   Trash2,
   Edit,
-  Phone,
-  Mail,
-  Award,
   CheckCircle2,
   ArrowLeft,
   Save,
   User,
-  BookOpen,
   Download,
   Upload,
   FileSpreadsheet,
   Info,
   ChevronDown,
   X,
+  AlertCircle,
+  RefreshCw,
 } from 'lucide-vue-next'
 
 const searchQuery = ref('')
 const filterStatus = ref('SEMUA')
+const loading = ref(false)
+const loadError = ref('')
 
-// 41 Dewan Guru & Asatidz dataset
-const guruList = ref([
-  { id: 'gr-01', nip: '197508122001', nama: 'K.H. Abdullah Syukri, M.A.', jenis_kelamin: 'L', jabatan: 'Pengasuh & Dewan Pembina', mapel: 'Tafsir Jalalain & Hadits Arbain', status: 'AKTIF', telepon: '081234567801' },
-  { id: 'gr-02', nip: '198004152005', nama: 'Ustadz Ahmad Dahlan, Lc.', jenis_kelamin: 'L', jabatan: 'Kepala Madrasah Aliyah', mapel: 'Ushul Fiqih & Fiqih Syafi\'i', status: 'AKTIF', telepon: '081234567802' },
-  { id: 'gr-03', nip: '198203222007', nama: 'Ustadzah Hj. Siti Aminah, S.Pd.I.', jenis_kelamin: 'P', jabatan: 'Kepala Madrasah Tsanawiyah', mapel: 'Bahasa Arab & Nahwu Sharaf', status: 'AKTIF', telepon: '081234567803' },
-  { id: 'gr-04', nip: '198511092010', nama: 'Ustadz Muhammad Yusuf, S.Th.I.', jenis_kelamin: 'L', jabatan: 'Koordinator Tahfidz', mapel: 'Tahfidzul Qur\'an 30 Juz', status: 'AKTIF', telepon: '081234567804' },
-  { id: 'gr-05', nip: '198906142013', nama: 'Ustadz Ridwan Kamil, S.Kom.', jenis_kelamin: 'L', jabatan: 'Kepala Lab & IT', mapel: 'Teknologi Informasi & EMIS', status: 'AKTIF', telepon: '081234567805' },
-  { id: 'gr-06', nip: '199012012015', nama: 'Ustadzah Fatimah Azzahra, M.Pd.', jenis_kelamin: 'P', jabatan: 'Waka Kesiswaan', mapel: 'Aqidah Akhlak & Tarikh', status: 'AKTIF', telepon: '081234567806' },
-  { id: 'gr-07', nip: '198402182008', nama: 'Ustadz Hasan Basri, Lc., M.Hum.', jenis_kelamin: 'L', jabatan: 'Waka Kurikulum', mapel: 'Balaghah & Sastra Arab', status: 'AKTIF', telepon: '081234567807' },
-  { id: 'gr-08', nip: '198709252012', nama: 'Ustadz Nur Hidayat, S.Pd.', jenis_kelamin: 'L', jabatan: 'Guru Senior', mapel: 'Matematika Terpadu', status: 'AKTIF', telepon: '081234567808' },
-  { id: 'gr-09', nip: '199201112017', nama: 'Ustadzah Nurul Izzah, S.Si.', jenis_kelamin: 'P', jabatan: 'Guru Bidang Studi', mapel: 'Fisika & Kimia Dasar', status: 'AKTIF', telepon: '081234567809' },
-  { id: 'gr-10', nip: '198605032011', nama: 'Ustadz Zainal Abidin, S.Ag.', jenis_kelamin: 'L', jabatan: 'Musyrif Asrama Putra', mapel: 'Ilmu Tajwid & Qira\'ah', status: 'AKTIF', telepon: '081234567810' },
-])
+// Dewan Guru & Asatidz dataset tersinkronisasi antara Buku Induk & Modul Absensi
+const guruList = ref([])
+
+const loadGuru = async () => {
+  loading.value = true
+  loadError.value = ''
+  try {
+    const res = await bukuIndukService.getAllGuru()
+    guruList.value = res.data || []
+  } catch (err) {
+    loadError.value = err.message || 'Gagal memuat daftar dewan guru dan asatidz.'
+  } finally {
+    loading.value = false
+  }
+}
 
 // View Mode: 'list' | 'form' | 'detail' (No Popups)
 const viewMode = ref('list')
@@ -76,12 +79,15 @@ const columns = [
 ]
 
 const filteredGuru = computed(() => {
+  const q = searchQuery.value.toLowerCase().trim()
   return guruList.value.filter((g) => {
     const matchQuery =
-      g.nama.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-      g.mapel.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-      g.nip.includes(searchQuery.value) ||
-      g.jabatan.toLowerCase().includes(searchQuery.value.toLowerCase())
+      !q ||
+      (g.nama || '').toLowerCase().includes(q) ||
+      (g.mapel || '').toLowerCase().includes(q) ||
+      String(g.nip || '').toLowerCase().includes(q) ||
+      String(g.kode_guru || '').toLowerCase().includes(q) ||
+      (g.jabatan || '').toLowerCase().includes(q)
     const matchStatus = filterStatus.value === 'SEMUA' || g.status === filterStatus.value
     return matchQuery && matchStatus
   })
@@ -89,6 +95,7 @@ const filteredGuru = computed(() => {
 
 // Form State
 const form = ref({
+  kode_guru: '',
   nip: '',
   nama: '',
   jenis_kelamin: 'L',
@@ -116,10 +123,11 @@ const handleOpenCreate = () => {
   isEdit.value = false
   currentEditId.value = null
   form.value = {
-    nip: `199${Math.floor(Math.random() * 90000000 + 10000000)}`,
+    kode_guru: '',
+    nip: `NIY-PPQ-${String(guruList.value.length + 1).padStart(3, '0')}`,
     nama: '',
     jenis_kelamin: 'L',
-    jabatan: 'Guru Pengajar',
+    jabatan: 'Guru Pengajar Madin',
     mapel: '',
     telepon: '',
     status: 'AKTIF',
@@ -135,6 +143,7 @@ const handleOpenEdit = (item) => {
   isEdit.value = true
   currentEditId.value = item.id
   form.value = {
+    kode_guru: item.kode_guru || '',
     nip: item.nip,
     nama: item.nama,
     jenis_kelamin: item.jenis_kelamin || 'L',
@@ -166,30 +175,25 @@ const handleCancel = () => {
 }
 
 const isSubmitting = ref(false)
-const handleSaveGuru = () => {
+const handleSaveGuru = async () => {
   if (!form.value.nama) return
   isSubmitting.value = true
 
-  setTimeout(() => {
+  try {
     if (isEdit.value && currentEditId.value) {
-      const idx = guruList.value.findIndex((g) => g.id === currentEditId.value)
-      if (idx !== -1) {
-        guruList.value[idx] = {
-          ...guruList.value[idx],
-          ...form.value,
-        }
-        showNotification(`Data guru "${form.value.nama}" berhasil diperbarui.`)
-      }
+      await bukuIndukService.updateGuru(currentEditId.value, form.value)
+      showNotification(`Data guru "${form.value.nama}" berhasil diperbarui dan disinkronkan ke Modul Absensi.`)
     } else {
-      guruList.value.unshift({
-        id: `gr-${Date.now()}`,
-        ...form.value,
-      })
-      showNotification(`Data guru "${form.value.nama}" berhasil ditambahkan.`)
+      await bukuIndukService.createGuru(form.value)
+      showNotification(`Data guru "${form.value.nama}" berhasil ditambahkan ke Buku Induk.`)
     }
-    isSubmitting.value = false
+    await loadGuru()
     viewMode.value = 'list'
-  }, 250)
+  } catch (err) {
+    alert(err.message || 'Gagal menyimpan data guru.')
+  } finally {
+    isSubmitting.value = false
+  }
 }
 
 // Delete Confirmation Modal
@@ -204,13 +208,19 @@ const cancelDelete = () => {
   isDeleteModalOpen.value = false
 }
 
-const confirmDelete = () => {
+const confirmDelete = async () => {
   if (!itemToDelete.value) return
   const deletedName = itemToDelete.value.nama
-  guruList.value = guruList.value.filter((g) => g.id !== itemToDelete.value.id)
-  showNotification(`Data guru "${deletedName}" berhasil dihapus.`)
-  itemToDelete.value = null
-  isDeleteModalOpen.value = false
+  try {
+    await bukuIndukService.deleteGuru(itemToDelete.value.id)
+    await loadGuru()
+    showNotification(`Data guru "${deletedName}" berhasil dihapus.`)
+  } catch (err) {
+    alert(err.message || 'Gagal menghapus data guru.')
+  } finally {
+    itemToDelete.value = null
+    isDeleteModalOpen.value = false
+  }
 }
 
 // Export & Import Handlers for Guru
@@ -283,6 +293,10 @@ const handleProcessImport = async () => {
     isImporting.value = false
   }
 }
+
+onMounted(() => {
+  loadGuru()
+})
 </script>
 
 <template>
@@ -396,20 +410,27 @@ const handleProcessImport = async () => {
 
       <!-- Filter Card -->
       <BaseCard>
-        <div class="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
-          <div class="w-full md:w-80 relative">
-            <Search class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40" />
-            <input
-              v-model="searchQuery"
-              type="text"
-              placeholder="Cari nama, NIP, mapel, atau jabatan..."
-              class="input input-sm input-bordered w-full pl-9 rounded-xl text-xs bg-base-100"
-            />
+        <div class="flex flex-col md:flex-row gap-4 items-stretch md:items-end justify-between">
+          <div class="w-full md:w-96">
+            <label for="search-guru-input" class="block text-xs font-semibold text-base-content/75 mb-1">
+              Cari Dewan Guru / Asatidz
+            </label>
+            <div class="relative">
+              <Search class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40" aria-hidden="true" />
+              <input
+                id="search-guru-input"
+                v-model="searchQuery"
+                type="text"
+                placeholder="Cari nama, kode guru, NIP, mapel, atau jabatan..."
+                class="input input-sm input-bordered w-full pl-9 rounded-xl text-xs bg-base-100"
+              />
+            </div>
           </div>
 
           <div class="flex items-center gap-2 self-start md:self-auto">
-            <span class="text-xs text-base-content/60">Filter Status:</span>
+            <label for="status-guru-select" class="text-xs font-semibold text-base-content/70">Filter Status:</label>
             <select
+              id="status-guru-select"
               v-model="filterStatus"
               class="select select-bordered select-sm rounded-xl text-xs bg-base-100"
             >
@@ -422,15 +443,29 @@ const handleProcessImport = async () => {
         </div>
       </BaseCard>
 
+      <!-- Error State -->
+      <div v-if="loadError" class="alert alert-error shadow-sm text-xs sm:text-sm" role="alert">
+        <AlertCircle class="w-5 h-5 shrink-0" aria-hidden="true" />
+        <span>{{ loadError }}</span>
+        <BaseButton variant="outline" size="sm" @click="loadGuru">
+          <template #icon-left>
+            <RefreshCw class="w-4 h-4" aria-hidden="true" />
+          </template>
+          Muat Ulang
+        </BaseButton>
+      </div>
+
       <!-- Guru Table Card -->
-      <BaseCard no-padding>
+      <BaseCard v-else no-padding>
         <div class="p-4 sm:p-5">
           <BaseTable
             :columns="columns"
             :items="filteredGuru"
+            :loading="loading"
             paginated
             :page-size="10"
-            :page-size-options="[5, 10, 20]"
+            :page-size-options="[5, 10, 20, 50]"
+            empty-text="Tidak ada data guru atau asatidz yang sesuai filter pencarian."
           >
             <!-- Custom Cell Nama (Clickable to Detail) -->
             <template #cell-nama="{ item }">
@@ -444,11 +479,19 @@ const handleProcessImport = async () => {
               </button>
             </template>
 
-            <!-- Custom Cell NIP -->
-            <template #cell-nip="{ value }">
-              <span class="font-mono text-xs text-primary px-2 py-0.5 rounded bg-primary/10">
-                {{ value }}
-              </span>
+            <!-- Custom Cell NIP + Kode Guru -->
+            <template #cell-nip="{ item, value }">
+              <div class="flex items-center gap-1.5">
+                <span
+                  v-if="item.kode_guru"
+                  class="font-mono text-[11px] font-black text-emerald-800 dark:text-emerald-300 px-1.5 py-0.5 rounded bg-emerald-500/15"
+                >
+                  {{ item.kode_guru }}
+                </span>
+                <span class="font-mono text-xs text-primary px-2 py-0.5 rounded bg-primary/10">
+                  {{ value }}
+                </span>
+              </div>
             </template>
 
             <!-- Custom Cell Status -->
@@ -674,6 +717,16 @@ const handleProcessImport = async () => {
                 label="Nama Lengkap & Gelar Akademik / Pesantren *"
                 placeholder="Contoh: K.H. Abdullah Syukri, M.A. / Ustadz M. Farhan, Lc."
                 required
+              />
+            </div>
+
+            <!-- Kode Guru Madin -->
+            <div>
+              <BaseInput
+                v-model="form.kode_guru"
+                label="Kode Jadwal Madin (Opsional)"
+                placeholder="Contoh: AL, FH, ZA, HB"
+                maxlength="5"
               />
             </div>
 

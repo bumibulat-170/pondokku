@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { absensiService } from '@/services/absensiService'
-import bukuIndukMock from '@/mocks/buku-induk.json'
+import { bukuIndukService } from '@/services/bukuIndukService'
 import {
   BaseCard,
   BaseButton,
@@ -30,7 +30,9 @@ import {
 } from 'lucide-vue-next'
 
 const loading = ref(false)
+const loadError = ref('')
 const perizinanList = ref([])
+const allSantri = ref([])
 
 // Filters
 const searchQuery = ref('')
@@ -78,21 +80,30 @@ const jenisIzinOptions = [
 
 const loadPerizinan = async () => {
   loading.value = true
+  loadError.value = ''
   try {
-    const res = await absensiService.getPerizinan()
+    const [res, santriRes] = await Promise.all([
+      absensiService.getPerizinan(),
+      allSantri.value.length === 0
+        ? bukuIndukService.getAll({ status: 'AKTIF' })
+        : Promise.resolve({ data: allSantri.value }),
+    ])
     if (res?.data) {
       perizinanList.value = res.data
     }
+    if (santriRes?.data) {
+      allSantri.value = santriRes.data
+    }
   } catch (err) {
-    console.error('Gagal memuat perizinan:', err)
+    loadError.value = err.message || 'Gagal memuat daftar perizinan santri.'
   } finally {
     loading.value = false
   }
 }
 
-// Student picker list from buku induk mock
+// Student picker list from bukuIndukService
 const studentOptions = computed(() => {
-  return bukuIndukMock.data.map((s) => ({
+  return allSantri.value.map((s) => ({
     id: s.id,
     nomor_induk: s.nomor_induk,
     nama_lengkap: s.nama_lengkap,
@@ -372,8 +383,10 @@ onMounted(() => {
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <!-- Search -->
         <div class="relative w-full sm:w-72">
-          <Search class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40" />
+          <label for="izin-search" class="sr-only">Cari surat izin atau nama santri</label>
+          <Search class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40" aria-hidden="true" />
           <input
+            id="izin-search"
             v-model="searchQuery"
             type="text"
             placeholder="Cari surat / nama / penjemput..."
@@ -415,7 +428,9 @@ onMounted(() => {
           </div>
 
           <!-- Jenis Izin Filter -->
+          <label for="izin-jenis-filter" class="sr-only">Filter Jenis Izin</label>
           <select
+            id="izin-jenis-filter"
             v-model="selectedJenis"
             class="select select-bordered select-sm bg-base-100 rounded-lg text-xs"
           >
@@ -425,6 +440,12 @@ onMounted(() => {
         </div>
       </div>
     </BaseCard>
+
+    <!-- Error State -->
+    <div v-if="loadError" class="alert alert-error text-xs sm:text-sm" role="alert">
+      <span>{{ loadError }}</span>
+      <BaseButton variant="outline" size="sm" @click="loadPerizinan">Muat Ulang</BaseButton>
+    </div>
 
     <!-- Table Perizinan Santri -->
     <BaseCard class="border border-base-200 overflow-hidden">

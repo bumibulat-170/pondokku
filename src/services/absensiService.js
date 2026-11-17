@@ -1,422 +1,895 @@
 import absensiMock from '@/mocks/absensi.json'
-import bukuIndukMock from '@/mocks/buku-induk.json'
+import { bukuIndukService } from '@/services/bukuIndukService'
 
-const STORAGE_PRESENSI_KEY = 'absensi_harian_records'
-const STORAGE_PERIZINAN_KEY = 'absensi_perizinan_records'
-const STORAGE_PENGATURAN_KEY = 'absensi_pengaturan_config'
+const KEYS = {
+  MAPEL: 'absensi_master_mapel_v2',
+  KELAS: 'absensi_master_kelas_v2',
+  KELOMPOK: 'absensi_master_kelompok_v2',
+  JADWAL_PELAJARAN: 'absensi_jadwal_pelajaran_v2',
+  JADWAL_NGAJI: 'absensi_jadwal_ngaji_v2',
+  JADWAL_SHOLAT: 'absensi_jadwal_sholat_v2',
+  SHEET_MADIN: 'absensi_sheet_madin_v2',
+  SCAN_SHOLAT: 'absensi_scan_sholat_v2',
+  SHEET_NGAJI: 'absensi_sheet_ngaji_v2',
+  PERIZINAN: 'absensi_perizinan_v2',
+  PENGATURAN: 'absensi_pengaturan_v2',
+}
 
-// Helper to init localStorage
 const loadStorage = (key, fallback) => {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
-      const stored = localStorage.getItem(key)
-      if (stored) return JSON.parse(stored)
+      const raw = localStorage.getItem(key)
+      if (raw) return JSON.parse(raw)
     }
   } catch (err) {
-    console.warn('[absensiService] Gagal memuat storage:', key, err)
+    console.warn('[absensiService] Gagal membaca storage:', key, err)
   }
-  return fallback
+  return JSON.parse(JSON.stringify(fallback))
 }
 
-const saveStorage = (key, data) => {
+const saveStorage = (key, value) => {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
-      localStorage.setItem(key, JSON.stringify(data))
+      localStorage.setItem(key, JSON.stringify(value))
     }
   } catch (err) {
     console.warn('[absensiService] Gagal menyimpan storage:', key, err)
   }
 }
 
-// In-memory states
-let localPresensi = loadStorage(STORAGE_PRESENSI_KEY, [...absensiMock.data.presensiHariIni])
-let localPerizinan = loadStorage(STORAGE_PERIZINAN_KEY, [...absensiMock.data.perizinanSantri])
-let localPengaturan = loadStorage(STORAGE_PENGATURAN_KEY, { ...absensiMock.data.pengaturanPresensi })
-let localKegiatan = [...absensiMock.data.kegiatanWajib]
+let localMapel = loadStorage(KEYS.MAPEL, absensiMock.data.masterMapel || [])
+let localKelas = loadStorage(KEYS.KELAS, absensiMock.data.masterKelasMadin || [])
+let localKelompok = loadStorage(KEYS.KELOMPOK, absensiMock.data.masterKelompokBelajar || [])
+let localJadwalPelajaran = loadStorage(KEYS.JADWAL_PELAJARAN, absensiMock.data.jadwalPelajaran || [])
+let localJadwalNgaji = loadStorage(KEYS.JADWAL_NGAJI, absensiMock.data.jadwalNgaji || [])
+let localJadwalSholat = loadStorage(KEYS.JADWAL_SHOLAT, absensiMock.data.jadwalSholat || [])
+let localSheetMadin = loadStorage(KEYS.SHEET_MADIN, {})
+let localScanSholat = loadStorage(KEYS.SCAN_SHOLAT, absensiMock.data.logScanSholat || [])
+let localSheetNgaji = loadStorage(KEYS.SHEET_NGAJI, {})
+let localPerizinan = loadStorage(KEYS.PERIZINAN, absensiMock.data.perizinanSantri || [])
+let localPengaturan = loadStorage(KEYS.PENGATURAN, absensiMock.data.pengaturanPresensi || {})
 
 export const absensiService = {
-  /**
-   * Get Dashboard overview metrics with 3 attendance categories (Madin, Sholat, Ngaji)
-   */
+  // Konektor langsung ke Buku Induk
+  async getSantriBukuInduk(params = {}) {
+    return bukuIndukService.getAll(params)
+  },
+
+  async getGuruBukuInduk(params = {}) {
+    return bukuIndukService.getAllGuru(params)
+  },
+
+  async assignSantriToKelas(santriIds, kelasNama) {
+    return bukuIndukService.assignSantriKelas(santriIds, kelasNama)
+  },
+
+  async removeSantriFromKelas(santriIds) {
+    return bukuIndukService.removeSantriKelas(santriIds)
+  },
+
+  async assignSantriToKelompok(santriIds, kelompokNama) {
+    return bukuIndukService.assignSantriKelompok(santriIds, kelompokNama)
+  },
+
+  async removeSantriFromKelompok(santriIds) {
+    return bukuIndukService.removeSantriKelompok(santriIds)
+  },
+
+  // Ringkasan Dashboard
   async getDashboardSummary() {
     return new Promise((resolve) => {
-      setTimeout(() => {
-        const totalSantri = 345
-
-        // Calculate rate helper
-        const calculateRate = (statusField) => {
-          const list = localPresensi.map((p) => p[statusField] || p.status || 'HADIR')
-          const hadir = list.filter((s) => s === 'HADIR').length
-          const sakit = list.filter((s) => s === 'SAKIT').length
-          const izin = list.filter((s) => s === 'IZIN').length
-          const alpha = list.filter((s) => s === 'ALPHA').length
-          const total = hadir + sakit + izin + alpha || 1
-          const rate = Math.round((hadir / total) * 100)
-          return { hadir, sakit, izin, alpha, rate }
-        }
-
-        const madinStats = calculateRate('status_madin')
-        const sholatStats = calculateRate('status_sholat')
-        const ngajiStats = calculateRate('status_ngaji')
-
-        // Overall stats
-        const hadirCount = madinStats.hadir || 335
-        const sakitCount = madinStats.sakit || 4
-        const izinCount = madinStats.izin || 4
-        const alphaCount = madinStats.alpha || 2
-        const attendanceRate = Math.round((madinStats.rate + sholatStats.rate + ngajiStats.rate) / 3) || 97
+      setTimeout(async () => {
+        const santriRes = await bukuIndukService.getAll({ status: 'AKTIF' })
+        const guruRes = await bukuIndukService.getAllGuru({ status: 'AKTIF' })
+        const allSantri = santriRes.data || []
+        const totalSantri = allSantri.length
+        const pesertaNgajiCount = allSantri.filter((s) => Boolean(s.kelompok_belajar)).length
 
         const pendingIzin = localPerizinan.filter((i) => i.status === 'MENUNGGU').length
         const activeIzin = localPerizinan.filter((i) => i.status === 'DISETUJUI').length
+        const scanHariIni = localScanSholat.length
 
         resolve({
           status: 'success',
           code: 200,
           data: {
             totalSantri,
-            hadirCount,
-            sakitCount,
-            izinCount,
-            alphaCount,
-            attendanceRate,
+            totalGuru: (guruRes.data || []).length,
+            totalKelasMadin: localKelas.length,
+            totalMapel: localMapel.length,
+            totalKelompokNgaji: localKelompok.length,
+            pesertaNgajiCount,
             pendingIzin,
             activeIzin,
-            madinStats: { ...madinStats, rate: madinStats.rate || 98 },
-            sholatStats: { ...sholatStats, rate: sholatStats.rate || 96 },
-            ngajiStats: { ...ngajiStats, rate: ngajiStats.rate || 97 },
-            kegiatanHariIni: localKegiatan,
+            scanSholatCount: scanHariIni,
+            madinStats: {
+              kelasAktif: localKelas.length,
+              mapelCount: localMapel.length,
+              jadwalCount: localJadwalPelajaran.length,
+            },
+            sholatStats: {
+              sesiWajib: localJadwalSholat.map((j) => j.nama),
+              scanTercatat: scanHariIni,
+              posAktif: localJadwalSholat.length,
+            },
+            ngajiStats: {
+              kelompokSubuh: localKelompok.filter((k) => k.waktu_ngaji === 'SUBUH').length,
+              kelompokSore: localKelompok.filter((k) => k.waktu_ngaji === 'SORE').length,
+              pesertaAktif: pesertaNgajiCount,
+            },
+            jadwalSholat: localJadwalSholat,
+            jadwalNgaji: localJadwalNgaji.slice(0, 4),
+            perizinanAktif: localPerizinan.slice(0, 5),
           },
         })
-      }, 200)
+      }, 180)
     })
   },
 
-  /**
-   * Get list of activities by category (MADIN | SHOLAT | NGAJI)
-   */
-  async getKegiatanByTipe(tipe = 'MADIN') {
+  // 1. ABSEN MADIN (Guru Pengampu per Mata Pelajaran & Kelas Madin)
+  async getAbsenMadinSheet({ tanggal, hari, jam_ke, kelas_madin }) {
     return new Promise((resolve) => {
-      setTimeout(() => {
-        const filtered = localKegiatan.filter((k) => k.kategori === tipe)
-        resolve({
-          status: 'success',
-          code: 200,
-          data: filtered,
+      setTimeout(async () => {
+        const resSantri = await bukuIndukService.getAll({
+          status: 'AKTIF',
+          kelas_madin: kelas_madin || 'Sifir Awal A PA',
         })
-      }, 100)
-    })
-  },
+        const santriKelas = resSantri.data || []
 
-  /**
-   * Get attendance records for specific category (MADIN, SHOLAT, NGAJI) and filters
-   */
-  async getPresensiHarian(params = {}) {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const { tipe = 'MADIN', kelas, kelompok, kamar, status, search, kegiatan_id } = params
+        // Cek jadwal otomatis jika ada
+        const matchedJadwal = localJadwalPelajaran.find(
+          (j) => j.hari === hari && j.jam_ke === jam_ke && j.kelas_madin === kelas_madin
+        )
 
-        let list = [...localPresensi]
+        const sheetKey = `${tanggal}__${jam_ke}__${kelas_madin}`
+        const savedSheet = localSheetMadin[sheetKey] || null
 
-        // Ensure all students from bukuIndukMock exist
-        if (list.length < bukuIndukMock.data.length) {
-          const existingIds = list.map((p) => p.santri_id || p.id)
-          bukuIndukMock.data.forEach((s) => {
-            if (!existingIds.includes(s.id)) {
-              list.push({
-                id: `pres-${s.id}`,
-                santri_id: s.id,
-                nomor_induk: s.nomor_induk,
-                nama_lengkap: s.nama_lengkap,
-                jenis_kelamin: s.jenis_kelamin,
-                kelas_madin: s.kelas_madin || s.kelas_rombel || 'Sifir Awal A PA',
-                kelompok_belajar: s.kelompok_belajar || 'Kelompok Sifir Awal (Tahsin & Pegon)',
-                kamar_pondok: s.kamar_pondok || 'Komplek Al-Fattah / Kamar A.01',
-                status_madin: 'HADIR',
-                status_sholat: 'HADIR',
-                status_ngaji: 'HADIR',
-                materi_ngaji: 'Kitab Safinatun Najah hal. 10',
-                status: 'HADIR',
-                waktu_catat: '16:00 WIB',
-                keterangan: 'Hadir',
-              })
-            }
-          })
-          localPresensi = list
-          saveStorage(STORAGE_PRESENSI_KEY, localPresensi)
-        }
-
-        // Map status based on requested category
-        const statusKey = tipe === 'SHOLAT' ? 'status_sholat' : tipe === 'NGAJI' ? 'status_ngaji' : 'status_madin'
-        let mapped = list.map((item) => ({
-          ...item,
-          status: item[statusKey] || item.status || 'HADIR',
-        }))
-
-        // Filter by Kelas Madin (for MADIN)
-        if (kelas && kelas !== 'SEMUA') {
-          mapped = mapped.filter((item) => item.kelas_madin === kelas)
-        }
-
-        // Filter by Kelompok Belajar (for NGAJI)
-        if (kelompok && kelompok !== 'SEMUA') {
-          mapped = mapped.filter((item) => item.kelompok_belajar === kelompok)
-        }
-
-        // Filter by Kamar / Komplek (for SHOLAT)
-        if (kamar && kamar !== 'SEMUA') {
-          mapped = mapped.filter((item) => (item.kamar_pondok || '').includes(kamar))
-        }
-
-        // Filter by Status
-        if (status && status !== 'SEMUA') {
-          mapped = mapped.filter((item) => item.status === status)
-        }
-
-        // Filter by Search Query
-        if (search) {
-          const q = search.toLowerCase().trim()
-          mapped = mapped.filter(
-            (item) =>
-              item.nama_lengkap.toLowerCase().includes(q) ||
-              item.nomor_induk.toLowerCase().includes(q) ||
-              (item.kamar_pondok && item.kamar_pondok.toLowerCase().includes(q))
-          )
-        }
-
-        resolve({
-          status: 'success',
-          code: 200,
-          data: mapped,
-        })
-      }, 200)
-    })
-  },
-
-  /**
-   * Save attendance for specific category
-   */
-  async savePresensiHarian(records, tipe = 'MADIN') {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const statusKey = tipe === 'SHOLAT' ? 'status_sholat' : tipe === 'NGAJI' ? 'status_ngaji' : 'status_madin'
-
-        records.forEach((rec) => {
-          const idx = localPresensi.findIndex(
-            (item) => item.santri_id === rec.santri_id || item.id === rec.id
-          )
-          if (idx !== -1) {
-            localPresensi[idx] = {
-              ...localPresensi[idx],
-              ...rec,
-              [statusKey]: rec.status,
-            }
-          } else {
-            localPresensi.push({
-              ...rec,
-              [statusKey]: rec.status,
-            })
+        const rows = santriKelas.map((s) => {
+          const savedRow = savedSheet?.records?.find((r) => r.santri_id === s.id)
+          return {
+            santri_id: s.id,
+            nomor_induk: s.nomor_induk,
+            nama_lengkap: s.nama_lengkap,
+            jenis_kelamin: s.jenis_kelamin,
+            sekolah_tujuan: s.sekolah_tujuan || '-',
+            kelas_madin: s.kelas_madin,
+            status: savedRow?.status || 'HADIR',
+            catatan: savedRow?.catatan || '',
           }
         })
-        saveStorage(STORAGE_PRESENSI_KEY, localPresensi)
+
         resolve({
           status: 'success',
           code: 200,
-          message: `Berhasil menyimpan ${tipe} untuk ${records.length} santri.`,
+          data: {
+            jadwalDefault: matchedJadwal || null,
+            savedMeta: savedSheet
+              ? {
+                  mapel: savedSheet.mapel,
+                  guru_pengampu: savedSheet.guru_pengampu,
+                  materi_pokok: savedSheet.materi_pokok,
+                  updated_at: savedSheet.updated_at,
+                }
+              : null,
+            rows,
+          },
         })
-      }, 300)
+      }, 180)
     })
   },
 
-  /**
-   * Get leave permission tickets
-   */
+  async saveAbsenMadinSheet({ tanggal, hari, jam_ke, kelas_madin, mapel, guru_pengampu, materi_pokok, records }) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const sheetKey = `${tanggal}__${jam_ke}__${kelas_madin}`
+        localSheetMadin[sheetKey] = {
+          tanggal,
+          hari,
+          jam_ke,
+          kelas_madin,
+          mapel,
+          guru_pengampu,
+          materi_pokok,
+          updated_at: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB',
+          records,
+        }
+        saveStorage(KEYS.SHEET_MADIN, localSheetMadin)
+        resolve({
+          status: 'success',
+          code: 200,
+          message: `Absen Madin kelas ${kelas_madin} (${mapel}) oleh ${guru_pengampu} berhasil disimpan.`,
+          data: localSheetMadin[sheetKey],
+        })
+      }, 220)
+    })
+  },
+
+  // 2. ABSEN SHOLAT (Subuh, Maghrib, Isya' via Scan QR KTS)
+  async getAbsenSholatSession({ tanggal, waktu_sholat = 'SUBUH' }) {
+    return new Promise((resolve) => {
+      setTimeout(async () => {
+        const resSantri = await bukuIndukService.getAll({ status: 'AKTIF' })
+        const santriMukim = (resSantri.data || []).filter(
+          (s) => !String(s.status_mondok || '').toLowerCase().includes('non-mondok')
+        )
+        const jadwal = localJadwalSholat.find((j) => j.kode === waktu_sholat) || localJadwalSholat[0]
+        const logs = localScanSholat.filter(
+          (l) => l.waktu_sholat === waktu_sholat && (!l.tanggal || l.tanggal === tanggal)
+        )
+
+        const roster = santriMukim.map((s) => {
+          const foundLog = logs.find((l) => l.santri_id === s.id || l.nomor_induk === s.nomor_induk)
+          const izinAktif = localPerizinan.find(
+            (iz) => (iz.santri_id === s.id || iz.nomor_induk === s.nomor_induk) && iz.status === 'DISETUJUI'
+          )
+          return {
+            santri_id: s.id,
+            nomor_induk: s.nomor_induk,
+            kts_code: s.kts_code || `KTS-PPQ-${s.nomor_induk}`,
+            nama_lengkap: s.nama_lengkap,
+            jenis_kelamin: s.jenis_kelamin,
+            kelas_madin: s.kelas_madin,
+            kamar_pondok: s.kamar_pondok || 'Asrama Pondok',
+            status: foundLog ? foundLog.status : izinAktif ? 'IZIN' : 'BELUM_SCAN',
+            jam_scan: foundLog ? foundLog.jam_scan : '-',
+            pengurus: foundLog ? foundLog.pengurus : '-',
+            catatan: foundLog ? foundLog.catatan : izinAktif ? `Izin resmi (${izinAktif.nomor_surat})` : 'Menunggu scan QR KTS',
+          }
+        })
+
+        resolve({
+          status: 'success',
+          code: 200,
+          data: {
+            jadwal,
+            logs,
+            roster,
+          },
+        })
+      }, 180)
+    })
+  },
+
+  async scanQrKtsSholat({ query, tanggal, waktu_sholat, pengurus, pos_perangkat }) {
+    return new Promise((resolve, reject) => {
+      setTimeout(async () => {
+        const cleanQuery = String(query || '').trim().toUpperCase()
+        if (!cleanQuery) {
+          reject({ status: 'error', code: 400, message: 'Kode QR KTS atau Nomor Induk kosong.' })
+          return
+        }
+
+        const resSantri = await bukuIndukService.getAll({ status: 'AKTIF' })
+        const allSantri = resSantri.data || []
+
+        const targetSantri = allSantri.find(
+          (s) =>
+            String(s.kts_code || '').toUpperCase() === cleanQuery ||
+            String(s.nomor_induk || '').toUpperCase() === cleanQuery ||
+            `KTS-PPQ-${String(s.nomor_induk || '').toUpperCase()}` === cleanQuery ||
+            String(s.id || '').toUpperCase() === cleanQuery
+        )
+
+        if (!targetSantri) {
+          reject({
+            status: 'error',
+            code: 404,
+            message: `QR KTS "${query}" tidak terdaftar pada Buku Induk Santri Aktif.`,
+          })
+          return
+        }
+
+        const existingIdx = localScanSholat.findIndex(
+          (l) =>
+            (l.santri_id === targetSantri.id || l.nomor_induk === targetSantri.nomor_induk) &&
+            l.waktu_sholat === waktu_sholat &&
+            (!l.tanggal || l.tanggal === tanggal)
+        )
+
+        const now = new Date()
+        const jamStr = now.toTimeString().slice(0, 8) + ' WIB'
+        const hhmm = now.toTimeString().slice(0, 5)
+        const jadwal = localJadwalSholat.find((j) => j.kode === waktu_sholat)
+
+        let scanStatus = 'HADIR'
+        let catatan = 'Scan KTS tepat waktu di pos pengurus'
+        if (jadwal?.batas_tepat_waktu && hhmm > jadwal.batas_tepat_waktu && hhmm <= (jadwal.jam_tutup_scan || '23:59')) {
+          scanStatus = 'MASBUQ'
+          catatan = `Scan KTS melewati batas iqomah (${jadwal.batas_tepat_waktu})`
+        }
+
+        const logEntry = {
+          id: `scan-${Date.now()}`,
+          tanggal,
+          santri_id: targetSantri.id,
+          nomor_induk: targetSantri.nomor_induk,
+          kts_code: targetSantri.kts_code || `KTS-PPQ-${targetSantri.nomor_induk}`,
+          nama_lengkap: targetSantri.nama_lengkap,
+          jenis_kelamin: targetSantri.jenis_kelamin,
+          kelas_madin: targetSantri.kelas_madin,
+          kamar_pondok: targetSantri.kamar_pondok || 'Asrama Pondok',
+          waktu_sholat,
+          jam_scan: jamStr,
+          pengurus: pengurus || 'Pengurus Piket Masjid',
+          pos_perangkat: pos_perangkat || 'Kamera Pos Utama',
+          status: scanStatus,
+          catatan,
+        }
+
+        let alreadyScanned = false
+        if (existingIdx !== -1) {
+          alreadyScanned = true
+          localScanSholat[existingIdx] = logEntry
+        } else {
+          localScanSholat.unshift(logEntry)
+        }
+        saveStorage(KEYS.SCAN_SHOLAT, localScanSholat)
+
+        resolve({
+          status: 'success',
+          code: 200,
+          alreadyScanned,
+          message: alreadyScanned
+            ? `${targetSantri.nama_lengkap} sudah tercatat sebelumnya, waktu scan diperbarui.`
+            : `Scan KTS Berhasil: ${targetSantri.nama_lengkap} (${targetSantri.nomor_induk}) tercatat ${scanStatus}.`,
+          data: logEntry,
+        })
+      }, 150)
+    })
+  },
+
+  async updateStatusSholatManual({ tanggal, waktu_sholat, santri, status, pengurus, catatan }) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const existingIdx = localScanSholat.findIndex(
+          (l) =>
+            (l.santri_id === santri.santri_id || l.nomor_induk === santri.nomor_induk) &&
+            l.waktu_sholat === waktu_sholat &&
+            (!l.tanggal || l.tanggal === tanggal)
+        )
+
+        if (status === 'BELUM_SCAN') {
+          if (existingIdx !== -1) {
+            localScanSholat.splice(existingIdx, 1)
+            saveStorage(KEYS.SCAN_SHOLAT, localScanSholat)
+          }
+          resolve({ status: 'success', code: 200, message: 'Status presensi sholat direset.' })
+          return
+        }
+
+        const nowStr = new Date().toTimeString().slice(0, 8) + ' WIB'
+        const entry = {
+          id: existingIdx !== -1 ? localScanSholat[existingIdx].id : `scan-${Date.now()}`,
+          tanggal,
+          santri_id: santri.santri_id,
+          nomor_induk: santri.nomor_induk,
+          kts_code: santri.kts_code,
+          nama_lengkap: santri.nama_lengkap,
+          jenis_kelamin: santri.jenis_kelamin,
+          kelas_madin: santri.kelas_madin,
+          kamar_pondok: santri.kamar_pondok,
+          waktu_sholat,
+          jam_scan: status === 'HADIR' || status === 'MASBUQ' ? nowStr : '-',
+          pengurus: pengurus || 'Pengurus Pondok',
+          pos_perangkat: 'Input Manual Pengurus',
+          status,
+          catatan: catatan || `Dicatat manual (${status}) oleh pengurus`,
+        }
+
+        if (existingIdx !== -1) {
+          localScanSholat[existingIdx] = entry
+        } else {
+          localScanSholat.unshift(entry)
+        }
+        saveStorage(KEYS.SCAN_SHOLAT, localScanSholat)
+        resolve({ status: 'success', code: 200, data: entry })
+      }, 150)
+    })
+  },
+
+  // 3. ABSEN NGAJI (Hanya Ngaji Subuh & Ngaji Sore, Peserta & Pengampu Terpilih)
+  async getAbsenNgajiSheet({ tanggal, waktu_sesi, kelompok_belajar }) {
+    return new Promise((resolve) => {
+      setTimeout(async () => {
+        const kelompokObj = localKelompok.find((k) => k.nama === kelompok_belajar) || null
+        const resSantri = await bukuIndukService.getAll({
+          status: 'AKTIF',
+          kelompok_belajar,
+        })
+        const pesertaList = resSantri.data || []
+
+        const sheetKey = `${tanggal}__${waktu_sesi}__${kelompok_belajar}`
+        const savedSheet = localSheetNgaji[sheetKey] || null
+
+        const rows = pesertaList.map((s) => {
+          const savedRow = savedSheet?.records?.find((r) => r.santri_id === s.id)
+          return {
+            santri_id: s.id,
+            nomor_induk: s.nomor_induk,
+            nama_lengkap: s.nama_lengkap,
+            jenis_kelamin: s.jenis_kelamin,
+            kelas_madin: s.kelas_madin,
+            kelompok_belajar: s.kelompok_belajar,
+            status: savedRow?.status || 'HADIR',
+            capaian: savedRow?.capaian || kelompokObj?.materi || '',
+            catatan: savedRow?.catatan || '',
+          }
+        })
+
+        resolve({
+          status: 'success',
+          code: 200,
+          data: {
+            kelompok: kelompokObj,
+            savedMeta: savedSheet
+              ? {
+                  pengampu: savedSheet.pengampu,
+                  materi_harian: savedSheet.materi_harian,
+                  updated_at: savedSheet.updated_at,
+                }
+              : null,
+            rows,
+          },
+        })
+      }, 180)
+    })
+  },
+
+  async saveAbsenNgajiSheet({ tanggal, waktu_sesi, kelompok_belajar, pengampu, materi_harian, records }) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const sheetKey = `${tanggal}__${waktu_sesi}__${kelompok_belajar}`
+        localSheetNgaji[sheetKey] = {
+          tanggal,
+          waktu_sesi,
+          kelompok_belajar,
+          pengampu,
+          materi_harian,
+          updated_at: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB',
+          records,
+        }
+
+        // Sinkronkan juga pengampu kelompok jika diubah langsung di halaman absen
+        const klpIdx = localKelompok.findIndex((k) => k.nama === kelompok_belajar)
+        if (klpIdx !== -1 && pengampu) {
+          localKelompok[klpIdx].pengampu = pengampu
+          saveStorage(KEYS.KELOMPOK, localKelompok)
+        }
+
+        saveStorage(KEYS.SHEET_NGAJI, localSheetNgaji)
+        resolve({
+          status: 'success',
+          code: 200,
+          message: `Presensi ${kelompok_belajar} (${waktu_sesi}) bersama ${pengampu} berhasil disimpan.`,
+          data: localSheetNgaji[sheetKey],
+        })
+      }, 220)
+    })
+  },
+
+  // MASTER 1: MATA PELAJARAN MADIN
+  async getMasterMapel() {
+    return new Promise((resolve) => {
+      setTimeout(() => resolve({ status: 'success', code: 200, data: [...localMapel] }), 150)
+    })
+  },
+
+  async saveMasterMapel(payload) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        if (payload.id) {
+          const idx = localMapel.findIndex((m) => m.id === payload.id)
+          if (idx !== -1) localMapel[idx] = { ...localMapel[idx], ...payload }
+        } else {
+          localMapel.push({ ...payload, id: `mp-${Date.now()}` })
+        }
+        saveStorage(KEYS.MAPEL, localMapel)
+        resolve({ status: 'success', code: 200, data: [...localMapel] })
+      }, 200)
+    })
+  },
+
+  async deleteMasterMapel(id) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        localMapel = localMapel.filter((m) => m.id !== id)
+        saveStorage(KEYS.MAPEL, localMapel)
+        resolve({ status: 'success', code: 200 })
+      }, 180)
+    })
+  },
+
+  // MASTER 2: KELAS MADIN
+  async getMasterKelasMadin() {
+    return new Promise((resolve) => {
+      setTimeout(async () => {
+        const resSantri = await bukuIndukService.getAll({ status: 'AKTIF' })
+        const allSantri = resSantri.data || []
+        const enriched = localKelas.map((k) => {
+          const countBi = allSantri.filter((s) => s.kelas_madin === k.nama).length
+          return {
+            ...k,
+            terisi_buku_induk: countBi,
+          }
+        })
+        resolve({ status: 'success', code: 200, data: enriched })
+      }, 180)
+    })
+  },
+
+  async saveMasterKelasMadin(payload) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        if (payload.id) {
+          const idx = localKelas.findIndex((k) => k.id === payload.id)
+          if (idx !== -1) localKelas[idx] = { ...localKelas[idx], ...payload }
+        } else {
+          localKelas.unshift({ ...payload, id: `km-${Date.now()}` })
+        }
+        saveStorage(KEYS.KELAS, localKelas)
+        resolve({ status: 'success', code: 200, data: [...localKelas] })
+      }, 200)
+    })
+  },
+
+  async deleteMasterKelasMadin(id) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        localKelas = localKelas.filter((k) => k.id !== id)
+        saveStorage(KEYS.KELAS, localKelas)
+        resolve({ status: 'success', code: 200 })
+      }, 180)
+    })
+  },
+
+  // MASTER 3: KELOMPOK BELAJAR / HALAQAH NGAJI
+  async getMasterKelompokBelajar() {
+    return new Promise((resolve) => {
+      setTimeout(async () => {
+        const resSantri = await bukuIndukService.getAll({ status: 'AKTIF' })
+        const allSantri = resSantri.data || []
+        const enriched = localKelompok.map((k) => {
+          const anggota = allSantri.filter((s) => s.kelompok_belajar === k.nama)
+          return {
+            ...k,
+            terisi: anggota.length,
+          }
+        })
+        resolve({ status: 'success', code: 200, data: enriched })
+      }, 180)
+    })
+  },
+
+  async saveMasterKelompokBelajar(payload) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        if (payload.id) {
+          const idx = localKelompok.findIndex((k) => k.id === payload.id)
+          if (idx !== -1) localKelompok[idx] = { ...localKelompok[idx], ...payload }
+        } else {
+          localKelompok.unshift({ ...payload, id: `kb-${Date.now()}` })
+        }
+        saveStorage(KEYS.KELOMPOK, localKelompok)
+        resolve({ status: 'success', code: 200, data: [...localKelompok] })
+      }, 200)
+    })
+  },
+
+  async deleteMasterKelompokBelajar(id) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        localKelompok = localKelompok.filter((k) => k.id !== id)
+        saveStorage(KEYS.KELOMPOK, localKelompok)
+        resolve({ status: 'success', code: 200 })
+      }, 180)
+    })
+  },
+
+  // MASTER 4: JADWAL PELAJARAN MADIN
+  async getJadwalPelajaran() {
+    return new Promise((resolve) => {
+      setTimeout(() => resolve({ status: 'success', code: 200, data: [...localJadwalPelajaran] }), 150)
+    })
+  },
+
+  async saveJadwalPelajaran(payload) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        if (payload.id) {
+          const idx = localJadwalPelajaran.findIndex((j) => j.id === payload.id)
+          if (idx !== -1) localJadwalPelajaran[idx] = { ...localJadwalPelajaran[idx], ...payload }
+        } else {
+          localJadwalPelajaran.unshift({ ...payload, id: `jp-${Date.now()}` })
+        }
+        saveStorage(KEYS.JADWAL_PELAJARAN, localJadwalPelajaran)
+        resolve({ status: 'success', code: 200, data: [...localJadwalPelajaran] })
+      }, 200)
+    })
+  },
+
+  async deleteJadwalPelajaran(id) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        localJadwalPelajaran = localJadwalPelajaran.filter((j) => j.id !== id)
+        saveStorage(KEYS.JADWAL_PELAJARAN, localJadwalPelajaran)
+        resolve({ status: 'success', code: 200 })
+      }, 180)
+    })
+  },
+
+  // MASTER 5: JADWAL NGAJI (SUBUH & SORE)
+  async getJadwalNgaji() {
+    return new Promise((resolve) => {
+      setTimeout(() => resolve({ status: 'success', code: 200, data: [...localJadwalNgaji] }), 150)
+    })
+  },
+
+  async saveJadwalNgaji(payload) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        if (payload.id) {
+          const idx = localJadwalNgaji.findIndex((j) => j.id === payload.id)
+          if (idx !== -1) localJadwalNgaji[idx] = { ...localJadwalNgaji[idx], ...payload }
+        } else {
+          localJadwalNgaji.unshift({ ...payload, id: `jn-${Date.now()}` })
+        }
+        saveStorage(KEYS.JADWAL_NGAJI, localJadwalNgaji)
+        resolve({ status: 'success', code: 200, data: [...localJadwalNgaji] })
+      }, 200)
+    })
+  },
+
+  async deleteJadwalNgaji(id) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        localJadwalNgaji = localJadwalNgaji.filter((j) => j.id !== id)
+        saveStorage(KEYS.JADWAL_NGAJI, localJadwalNgaji)
+        resolve({ status: 'success', code: 200 })
+      }, 180)
+    })
+  },
+
+  // MASTER 6: JADWAL WAKTU SHOLAT (SUBUH, MAGHRIB, ISYA')
+  async getJadwalSholat() {
+    return new Promise((resolve) => {
+      setTimeout(() => resolve({ status: 'success', code: 200, data: [...localJadwalSholat] }), 150)
+    })
+  },
+
+  async saveJadwalSholat(payload) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        if (payload.id) {
+          const idx = localJadwalSholat.findIndex((j) => j.id === payload.id)
+          if (idx !== -1) localJadwalSholat[idx] = { ...localJadwalSholat[idx], ...payload }
+        } else {
+          localJadwalSholat.push({ ...payload, id: `js-${Date.now()}` })
+        }
+        saveStorage(KEYS.JADWAL_SHOLAT, localJadwalSholat)
+        resolve({ status: 'success', code: 200, data: [...localJadwalSholat] })
+      }, 200)
+    })
+  },
+
+  async deleteJadwalSholat(id) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        localJadwalSholat = localJadwalSholat.filter((j) => j.id !== id)
+        saveStorage(KEYS.JADWAL_SHOLAT, localJadwalSholat)
+        resolve({ status: 'success', code: 200 })
+      }, 180)
+    })
+  },
+
+  // PERIZINAN, REKAPITULASI, PENGATURAN (Kompatibilitas penuh)
   async getPerizinan(params = {}) {
+    return this.getPerizinanSantri(params)
+  },
+
+  async getPerizinanSantri(params = {}) {
     return new Promise((resolve) => {
       setTimeout(() => {
         let list = [...localPerizinan]
-        const { status, search, jenis } = params
-
-        if (status && status !== 'SEMUA') {
-          list = list.filter((item) => item.status === status)
+        if (params.status && params.status !== 'SEMUA') {
+          list = list.filter((i) => i.status === params.status)
         }
-        if (jenis && jenis !== 'SEMUA') {
-          list = list.filter((item) => item.jenis_izin === jenis)
-        }
-        if (search) {
-          const q = search.toLowerCase().trim()
+        if (params.search) {
+          const q = params.search.toLowerCase().trim()
           list = list.filter(
-            (item) =>
-              item.nama_santri.toLowerCase().includes(q) ||
-              item.nomor_induk.toLowerCase().includes(q) ||
-              item.nomor_surat.toLowerCase().includes(q) ||
-              item.penjemput.toLowerCase().includes(q)
+            (i) =>
+              i.nama_santri?.toLowerCase().includes(q) ||
+              i.nomor_induk?.toLowerCase().includes(q) ||
+              i.nomor_surat?.toLowerCase().includes(q) ||
+              i.alasan?.toLowerCase().includes(q)
           )
         }
-
-        resolve({
-          status: 'success',
-          code: 200,
-          data: list,
-        })
-      }, 200)
+        resolve({ status: 'success', code: 200, data: list })
+      }, 180)
     })
   },
 
-  /**
-   * Create new leave permission ticket
-   */
   async createPerizinan(payload) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        const nextNum = localPerizinan.length + 91
-        const newItem = {
+        const nextNum = String(localPerizinan.length + 91).padStart(3, '0')
+        const newRecord = {
           id: `iz-${Date.now()}`,
-          nomor_surat: `SIP/PPQ/2026/0${nextNum}`,
-          status: 'MENUNGGU',
+          nomor_surat: `SIP/PPQ/2026/${nextNum}`,
+          status: 'DISETUJUI',
           ...payload,
         }
-        localPerizinan.unshift(newItem)
-        saveStorage(STORAGE_PERIZINAN_KEY, localPerizinan)
+        localPerizinan.unshift(newRecord)
+        saveStorage(KEYS.PERIZINAN, localPerizinan)
         resolve({
           status: 'success',
           code: 201,
-          message: 'Surat perizinan santri berhasil dibuat.',
-          data: newItem,
+          message: 'Surat izin keluar pondok berhasil diterbitkan',
+          data: newRecord,
         })
       }, 250)
     })
   },
 
-  /**
-   * Update leave permission ticket
-   */
-  async updatePerizinan(id, payload) {
+  async updateStatusPerizinan(id, status, keteranganTambahan = '') {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
-        const idx = localPerizinan.findIndex((item) => item.id === id)
+        const idx = localPerizinan.findIndex((i) => i.id === id)
         if (idx === -1) {
-          reject(new Error('Data perizinan tidak ditemukan'))
+          reject({ status: 'error', code: 404, message: 'Data perizinan tidak ditemukan' })
           return
         }
-        localPerizinan[idx] = { ...localPerizinan[idx], ...payload }
-        saveStorage(STORAGE_PERIZINAN_KEY, localPerizinan)
+        localPerizinan[idx] = {
+          ...localPerizinan[idx],
+          status,
+          keterangan: keteranganTambahan || localPerizinan[idx].keterangan,
+        }
+        saveStorage(KEYS.PERIZINAN, localPerizinan)
         resolve({
           status: 'success',
           code: 200,
-          message: 'Surat perizinan santri berhasil diperbarui.',
+          message: `Status izin berhasil diperbarui menjadi ${status}`,
           data: localPerizinan[idx],
         })
       }, 200)
     })
   },
 
-  /**
-   * Delete leave permission ticket
-   */
-  async deletePerizinan(id) {
+  async updatePerizinan(id, payload = {}) {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
-        const idx = localPerizinan.findIndex((item) => item.id === id)
+        const idx = localPerizinan.findIndex((i) => i.id === id)
         if (idx === -1) {
-          reject(new Error('Data perizinan tidak ditemukan'))
+          reject(new Error('Data surat izin tidak ditemukan'))
           return
         }
-        const deleted = localPerizinan.splice(idx, 1)[0]
-        saveStorage(STORAGE_PERIZINAN_KEY, localPerizinan)
-        resolve({
-          status: 'success',
-          code: 200,
-          message: 'Surat perizinan berhasil dihapus.',
-          data: deleted,
-        })
+        localPerizinan[idx] = {
+          ...localPerizinan[idx],
+          ...payload,
+        }
+        saveStorage(KEYS.PERIZINAN, localPerizinan)
+        resolve({ status: 'success', code: 200, data: localPerizinan[idx] })
       }, 200)
     })
   },
 
-  /**
-   * Get attendance recap statistics supporting filtering by category (SEMUA | MADIN | SHOLAT | NGAJI)
-   */
-  async getRekapitulasi(params = {}) {
+  async deletePerizinan(id) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        const { tipe = 'SEMUA', kelas, search } = params
-        let list = bukuIndukMock.data.map((s, idx) => {
-          const totalPertemuan = 40
-          const sakit = (idx % 5 === 0) ? 2 : (idx % 7 === 0) ? 1 : 0
-          const izin = (idx % 4 === 0) ? 2 : 0
-          const alpha = (idx === 6) ? 2 : (idx === 1) ? 1 : 0
-          const hadir = totalPertemuan - (sakit + izin + alpha)
+        localPerizinan = localPerizinan.filter((i) => i.id !== id)
+        saveStorage(KEYS.PERIZINAN, localPerizinan)
+        resolve({ status: 'success', code: 200 })
+      }, 180)
+    })
+  },
+
+  async getRekapitulasi(params = {}) {
+    return this.getRekapitulasiKehadiran({
+      kategori: params.kategori || 'SEMUA',
+      kelas_madin: params.kelas || params.kelas_madin || 'SEMUA',
+      search: params.search || '',
+    })
+  },
+
+  async getRekapitulasiKehadiran(params = {}) {
+    return new Promise((resolve) => {
+      setTimeout(async () => {
+        const kategori = params.kategori || 'SEMUA'
+        const resSantri = await bukuIndukService.getAll({ status: 'AKTIF' })
+        const allSantri = resSantri.data || []
+
+        const totalPertemuan =
+          kategori === 'SEMUA' ? 72 : kategori === 'SHOLAT' ? 30 : kategori === 'MADIN' ? 24 : 18
+        const offset = kategori === 'SHOLAT' ? 2 : kategori === 'NGAJI' ? 4 : 0
+
+        let list = allSantri.map((s, idx) => {
+          const n = idx + offset
+          const sakit = n % 11 === 0 ? 1 : 0
+          const izin = n % 9 === 0 ? 1 : 0
+          const alpha = n % 17 === 0 ? 3 : n % 13 === 0 ? 1 : 0
+          const hadir = Math.max(0, totalPertemuan - sakit - izin - alpha)
           const persentase = Math.round((hadir / totalPertemuan) * 100)
+          const kategoriDisiplin =
+            persentase >= 95 ? 'Sangat Baik' : persentase >= 85 ? 'Baik' : 'Peringatan'
 
           return {
             id: s.id,
+            santri_id: s.id,
             nomor_induk: s.nomor_induk,
             nama_lengkap: s.nama_lengkap,
             jenis_kelamin: s.jenis_kelamin,
-            kelas_madin: s.kelas_madin || s.kelas_rombel || 'Sifir Awal A PA',
-            kelompok_belajar: s.kelompok_belajar || 'Kelompok Sifir Awal',
-            kamar_pondok: s.kamar_pondok || 'Komplek Al-Fattah / Kamar A.01',
+            kelas_madin: s.kelas_madin || s.kelas_rombel || '-',
+            kelompok_belajar: s.kelompok_belajar || 'Reguler Madin',
+            kamar_pondok: s.kamar_pondok || 'Asrama Pondok',
             total_pertemuan: totalPertemuan,
             hadir,
             sakit,
             izin,
             alpha,
             persentase,
-            kategori_disiplin: persentase >= 95 ? 'Sangat Baik' : persentase >= 85 ? 'Baik' : 'Peringatan',
+            kategori_disiplin: kategoriDisiplin,
+            predikat: persentase >= 95 ? 'Sangat Disiplin' : persentase >= 85 ? 'Baik' : 'Pembinaan',
           }
         })
 
-        if (kelas && kelas !== 'SEMUA') {
-          list = list.filter((item) => item.kelas_madin === kelas)
+        if (params.kelas_madin && params.kelas_madin !== 'SEMUA') {
+          list = list.filter((r) => r.kelas_madin === params.kelas_madin)
         }
-        if (search) {
-          const q = search.toLowerCase().trim()
+        if (params.search) {
+          const q = params.search.toLowerCase().trim()
           list = list.filter(
-            (item) =>
-              item.nama_lengkap.toLowerCase().includes(q) ||
-              item.nomor_induk.toLowerCase().includes(q)
+            (r) =>
+              r.nama_lengkap.toLowerCase().includes(q) ||
+              r.nomor_induk.toLowerCase().includes(q)
           )
         }
 
-        resolve({
-          status: 'success',
-          code: 200,
-          data: list,
-        })
+        resolve({ status: 'success', code: 200, data: list })
       }, 200)
     })
   },
 
-  /**
-   * Get settings
-   */
   async getPengaturan() {
     return new Promise((resolve) => {
       setTimeout(() => {
         resolve({
           status: 'success',
           code: 200,
-          data: localPengaturan,
+          data: {
+            ...localPengaturan,
+            kegiatanWajib: [
+              ...localJadwalSholat.map((s) => ({
+                id: s.id,
+                nama: s.nama,
+                kategori: 'SHOLAT',
+                waktu: `${s.jam_buka_scan} - ${s.jam_tutup_scan}`,
+                lokasi: s.lokasi_pos,
+              })),
+              ...localJadwalNgaji.slice(0, 4).map((n) => ({
+                id: n.id,
+                nama: n.kelompok_belajar,
+                kategori: 'NGAJI',
+                waktu: `${n.jam_mulai} - ${n.jam_selesai}`,
+                lokasi: n.lokasi,
+              })),
+            ],
+          },
         })
       }, 150)
     })
   },
 
-  /**
-   * Save settings
-   */
-  async savePengaturan(payload) {
+  async savePengaturan(config) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        localPengaturan = { ...localPengaturan, ...payload }
-        saveStorage(STORAGE_PENGATURAN_KEY, localPengaturan)
+        localPengaturan = { ...localPengaturan, ...config }
+        saveStorage(KEYS.PENGATURAN, localPengaturan)
         resolve({
           status: 'success',
           code: 200,
-          message: 'Konfigurasi aturan presensi berhasil disimpan.',
+          message: 'Pengaturan presensi berhasil disimpan',
           data: localPengaturan,
         })
-      }, 200)
+      }, 220)
     })
   },
 }

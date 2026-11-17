@@ -10,9 +10,9 @@ Dokumen ini memuat peta jalan (*roadmap*) pengembangan menyeluruh, rekapitulasi 
 | Fase | Modul / Cakupan | Status | Rincian Utama |
 | :--- | :--- | :---: | :--- |
 | **Fase 1** | Fondasi Arsitektur & Prototype Design System | **SELESAI (100%)** | Vue 3, Vite PWA, Pinia, DaisyUI 4, Base Components, Dark Mode Obsidian |
-| **Fase 2** | Modul Buku Induk Santri (`BUKU_INDUK`) | **SELESAI (100%)** | Data Pokok, Detail Dossier, Mutasi, Master Terpadu, Set Data, Sinkronisasi |
+| **Fase 2** | Modul Buku Induk Santri (`BUKU_INDUK`) | **SELESAI (100%)** | Data Pokok, Detail Dossier, Cetak KTS (QR Code), Mutasi, Master Guru (89 Asatidz) |
 | **Fase 3** | Modul Penerimaan Santri Baru (`PENDAFTARAN`) | **SELESAI (100%)** | Landing Page Publik, Portal Calon Santri, Verifikasi Berkas, CMS Web, Pengaturan PSB |
-| **Fase 4** | Modul Absensi & Kedisiplinan (`ABSENSI`) | **SELESAI (100%)** | 3 Jenis Absen: Absen Madin, Absen Sholat, Absen Ngaji, Perizinan Santri, Rekapitulasi |
+| **Fase 4** | Modul Absensi & Kedisiplinan (`ABSENSI`) | **SELESAI (100%)** | Submenu Terkelompok, 3 Absen (Madin, Sholat QR KTS, Ngaji Subuh/Sore), 6 Master Absensi |
 | **Fase 5** | Modul Pembayaran & Keuangan Santri (`PEMBAYARAN`) | **SELANJUTNYA (Prioritas Utama)** | Kategori Santri (VIP, Reguler, Biasa), Tagihan SPP/Syahriah, Kasir, Kwitansi |
 | **Fase 6** | Modul Akademik & Raport Madin / Tahfidz | **TERENCANA** | Penilaian Mapel Diniyah, Ujian Semester, Setoran Hafalan Al-Qur'an, Cetak Raport |
 | **Fase 7** | Modul Kamtib, Poin Pelanggaran & Takzir | **TERENCANA** | Buku Saku Pelanggaran, Poin Kedisiplinan, Surat Panggilan Wali, Catatan Takzir |
@@ -40,18 +40,18 @@ Dokumen ini memuat peta jalan (*roadmap*) pengembangan menyeluruh, rekapitulasi 
   - Pencarian multi-parameter, filter angkatan, kelas madin, dan status.
   - Penambahan penandaan **Kategori Santri (VIP, REGULER, BIASA)** yang disiapkan sebagai basis integrasi tarif Modul Pembayaran.
   - Tindakan bulk import/export dan aksi `Aksi v` seragam.
-- [x] **Detail Lembar Buku Induk & Cetak Arsip**:
+- [x] **Detail Lembar Buku Induk, Cetak Arsip & Cetak KTS (`/modules/buku-induk/kts`)**:
   - Tampilan dossier digital santri mencakup biodata diri, orang tua/wali, riwayat pendidikan, asrama, dan dokumen pendukung.
+  - Pencetakan **Kartu Tanda Santri (KTS)** berteknologi QR Code (`KTS-PPQ-<NIS>`) dalam mode satuan maupun massal per Kelas Madin (tampak depan identitas & tampak belakang matriks QR untuk presensi sholat).
   - Fitur cetak arsip lembar buku induk resmi siap cetak (A4 format).
 - [x] **Mutasi Santri (`/modules/buku-induk/mutasi`)**:
   - Pencatatan santri mutasi masuk, mutasi keluar, dan pencetakan surat keterangan mutasi.
 - [x] **Master Data Terpadu**:
-  - **Master User Admin**: Manajemen akun petugas (kolom login terakhir dibersihkan agar antarmuka ringkas).
-  - **Master Guru / Asatidz**: Daftar dewan guru madin dan pembina kitab.
+  - **Master User Admin**: Manajemen akun petugas.
+  - **Master Guru / Asatidz**: 89 Dewan Guru & Wali Kelas Madrasah Diniyah PP. Qomaruddin (2025/2026) yang tersinkronisasi langsung dengan Modul Absensi.
   - **Master Tahun Ajaran**: Pengelolaan tahun ajaran aktif, dilengkapi tombol **Hapus** pada menu aksi.
   - **Master Kamar Asrama**: Komplek Al-Fattah, Al-Ghazali, Khadijah.
-  - **Master Kelas Madin**: Menu terpisah dengan fitur *bulk assignment* (penempatan santri massal) yang otomatis tersinkron ke formulir dan tabel data santri.
-  - **Master Kelompok Belajar / Halaqah Kitab**: Menu mandiri untuk alokasi santri halaqah kajian kitab kuning & tahfidz (kolom pembina & tempat telah dibersihkan, tampilan lebar penuh tanpa batasan sempit).
+  - *(Master Kelas Madin & Kelompok Belajar telah di-rolling penuh ke dalam menu Master Modul Absensi).*
 - [x] **Set Data**:
   - Pengaturan status santri aktif/nonaktif dan pemetaan kelompok kamar santri.
 
@@ -75,39 +75,29 @@ Dokumen ini memuat peta jalan (*roadmap*) pengembangan menyeluruh, rekapitulasi 
 ---
 
 ### Fase 4: Modul Absensi & Kedisiplinan Santri (`/modules/absensi`)
-- [x] Terdaftar di Portal Modul Terpadu dengan lencana `Presensi & Disiplin` dan dynamic sidebar navigation.
+- [x] **Navigasi Menu & Submenu Terkelompok (Header & Sidebar)**:
+  - Menu dikelompokkan rapi ke dalam induk submenu (`Absensi Santri`, `Master Absensi`, `Izin & Rekapitulasi`) baik pada dropdown Header desktop maupun akordeon Sidebar mobile/desktop.
 - [x] **Dashboard Presensi & Kedisiplinan (`/modules/absensi/dashboard`)**:
-  - 3 Kartu statistik performa kehadiran: Absen Madin (98%), Absen Sholat (96%), dan Absen Ngaji (97%).
-  - Jadwal sesi wajib harian dengan status langsung (*Selesai*, *Berlangsung*, *Menunggu*) dan tombol cepat pencatatan.
-  - Pemantauan khusus santri sakit di poskestren, izin resmi, dan alpha.
-- [x] **3 Jenis Absensi Utama (Khusus Alur Pondok Pesantren)**:
+  - Pusat operasional 3 alur absensi utama, pintasan 6 Master Absensi, pemantauan 3 waktu sholat QR KTS, dan perizinan aktif.
+- [x] **3 Jenis Absensi Utama (Sesuai Konsep Pondok Pesantren Qomaruddin)**:
   1. **Absen Madin (`/modules/absensi/madin`)**:
-     - Presensi Madrasah Diniyah (Diniyah Sore & Diniyah Pagi/Wustho).
-     - Filter berbasis **Kelas Madin** (*Sifir Awal, 1 Ula, 1 Wustho, dll.*).
-     - Kolom catatan materi pelajaran / keaktifan diniyah per santri.
+     - Diabsen oleh masing-masing Guru Madin pengampu sesuai **Mata Pelajaran** dan **Kelas Madin** (39 kelas Sifir Awal s/d Sadis & Mahasiswa).
+     - Mendukung pemilihan Guru Pengampu dan pemilihan/alokasi Santri langsung dari database Buku Induk.
   2. **Absen Sholat (`/modules/absensi/sholat`)**:
-     - Presensi Sholat Fardhu Berjamaah 5 Waktu (*Shubuh, Ashar, Maghrib, Isya*) di Masjid Jami' dan apel malam santri mukim.
-     - Filter berbasis **Komplek Asrama & Kamar Santri** serta gender (PA/PI).
-     - Kolom catatan ketertiban / uzur syar'i / masbuq di saf.
+     - Dipantau oleh Pengurus Pondok khusus untuk **3 waktu sholat**: **Subuh**, **Maghrib**, dan **Isya'**.
+     - Menggunakan pemindai kamera **QR Code Kartu Tanda Santri (KTS)** pada HP/Laptop pos pengurus (dilengkapi simulasi scan instan untuk pengujian frontend) yang terhubung dengan menu Cetak KTS di Buku Induk.
   3. **Absen Ngaji (`/modules/absensi/ngaji`)**:
-     - Presensi Pengajian Kitab Kuning Ba'da Maghrib, Tahfidz Al-Qur'an Ba'da Shubuh, dan Bimbingan Pegon Ba'da Ashar.
-     - Filter terhubung langsung dengan **Kelompok Belajar / Halaqah Kitab**.
-     - Kolom input capaian bab / halaman kitab yang dikaji santri dan catatan musyrif.
-  - Tersedia **Top Tab Switcher 1-Klik** di ketiga halaman untuk berpindah cepat antar absensi.
-  - Tombol cepat **"Tandai Semua Hadir"** dan **Sticky Bottom Bar** untuk simpan instan ke penyimpanan data.
-- [x] **Perizinan Santri & Keluar Masuk (`/modules/absensi/perizinan`)**:
-  - Pengelolaan surat izin pulang santri, dispensasi berobat, dan sambang wali.
-  - Pemilihan santri otomatis tersambung dari database Buku Induk.
-  - Pratinjau cetak resmi **Surat Izin Keluar Pondok (SIP)** berkop resmi Pondok Pesantren Qomaruddin.
-  - Aksi konfirmasi santri kembali ke pondok untuk memulihkan status kehadiran.
-- [x] **Rekapitulasi Kehadiran (`/modules/absensi/rekapitulasi`)**:
-  - Akumulasi total sesi pertemuan, jumlah H, S, I, A, persentase kehadiran, dan kategori disiplin santri (*Sangat Baik*, *Baik*, *Peringatan*).
-  - Filter kategori (*Semua Absen*, *Absen Madin*, *Absen Sholat*, *Absen Ngaji*).
-  - Ekspor laporan presensi santri ke format CSV / Excel.
-- [x] **Pengaturan Presensi (`/modules/absensi/pengaturan`)**:
-  - Konfigurasi jam operasional jadwal wajib santri.
-  - Toleransi menit keterlambatan dan batas waktu buka presensi.
-  - Integrasi aturan sanksi alpha dan notifikasi WhatsApp wali santri.
+     - Khusus untuk **2 waktu ngaji**: **Ngaji Subuh** dan **Ngaji Sore** bersama Ustadz/Ustadzah pengampu masing-masing.
+     - Bersifat selektif (tidak semua santri ikut): santri peserta dan guru pengampu dapat dipilih dari data Buku Induk maupun melalui Master Kelompok Belajar.
+- [x] **6 Menu Master Absensi (Mendukung Lihat Detail, Tambah, Edit, Hapus)**:
+  1. **Master Mata Pelajaran (`/modules/absensi/master/mapel`)**: 15 mata pelajaran Madin (`A` Tahaji s/d `O` Tarikh) beserta kitab rujukan dan guru pengampu.
+  2. **Master Kelas Madin (`/modules/absensi/master/kelas-madin`)**: 39 kelas Sifir hasil rolling dari Buku Induk, lengkap dengan wali kelas dan alokasi santri.
+  3. **Master Kelompok Belajar (`/modules/absensi/master/kelompok-belajar`)**: Kelompok Ngaji Subuh & Ngaji Sore hasil rolling dari Buku Induk, dengan pemilihan peserta santri & pengampu.
+  4. **Master Jadwal Pelajaran (`/modules/absensi/master/jadwal-pelajaran`)**: Jadwal Malam Sabtu s/d Malam Kamis (Jam I & Jam II).
+  5. **Master Jadwal Ngaji (`/modules/absensi/master/jadwal-ngaji`)**: Jadwal sesi Ngaji Subuh dan Ngaji Sore.
+  6. **Master Jadwal Waktu Sholat (`/modules/absensi/master/jadwal-sholat`)**: Jadwal buka/tutup scan QR KTS Sholat Subuh, Maghrib, dan Isya' beserta daftar pengurus pemantau.
+- [x] **Perizinan Santri, Rekapitulasi & Pengaturan (`/modules/absensi/perizinan`, `rekapitulasi`, `pengaturan`)**:
+  - Penerbitan & cetak Surat Izin Keluar Pondok (SIP), rekapitulasi kehadiran lintas kategori (Madin, Sholat, Ngaji) dengan ekspor CSV, serta pengaturan toleransi kedisiplinan.
 
 ---
 

@@ -97,6 +97,12 @@ const routes = [
             ],
           },
           {
+            path: 'kts',
+            name: 'buku-induk-kts',
+            component: () => import('@/views/modules/buku-induk/CetakKtsView.vue'),
+            meta: { title: 'Cetak Kartu Tanda Santri (KTS)', requiresAuth: true, module: 'BUKU_INDUK' },
+          },
+          {
             path: 'cetak',
             name: 'buku-induk-cetak',
             component: () => import('@/views/modules/buku-induk/CetakView.vue'),
@@ -132,14 +138,12 @@ const routes = [
               {
                 path: 'kelas-madin',
                 name: 'buku-induk-master-kelas-madin',
-                component: () => import('@/views/modules/buku-induk/master/MasterKelasMadinView.vue'),
-                meta: { title: 'Master Kelas Madin', requiresAuth: true, module: 'BUKU_INDUK' },
+                redirect: '/modules/absensi/master/kelas-madin',
               },
               {
                 path: 'kelompok-belajar',
                 name: 'buku-induk-master-rombel',
-                component: () => import('@/views/modules/buku-induk/master/MasterKelompokBelajarView.vue'),
-                meta: { title: 'Master Kelompok Belajar', requiresAuth: true, module: 'BUKU_INDUK' },
+                redirect: '/modules/absensi/master/kelompok-belajar',
               },
               {
                 path: 'kamar-asrama',
@@ -236,6 +240,56 @@ const routes = [
           {
             path: 'harian',
             redirect: '/modules/absensi/madin',
+          },
+          {
+            path: 'presensi',
+            redirect: '/modules/absensi/madin',
+          },
+          {
+            path: 'laporan',
+            redirect: '/modules/absensi/rekapitulasi',
+          },
+          {
+            path: 'master',
+            redirect: '/modules/absensi/master/mapel',
+            children: [
+              {
+                path: 'mapel',
+                name: 'absensi-master-mapel',
+                component: () => import('@/views/modules/absensi/master/MasterMapelMadinView.vue'),
+                meta: { title: 'Master Mata Pelajaran Madin', requiresAuth: true, module: 'ABSENSI' },
+              },
+              {
+                path: 'kelas-madin',
+                name: 'absensi-master-kelas-madin',
+                component: () => import('@/views/modules/absensi/master/MasterKelasMadinView.vue'),
+                meta: { title: 'Master Kelas Madin', requiresAuth: true, module: 'ABSENSI' },
+              },
+              {
+                path: 'kelompok-belajar',
+                name: 'absensi-master-kelompok-belajar',
+                component: () => import('@/views/modules/absensi/master/MasterKelompokBelajarView.vue'),
+                meta: { title: 'Master Kelompok Belajar', requiresAuth: true, module: 'ABSENSI' },
+              },
+              {
+                path: 'jadwal-pelajaran',
+                name: 'absensi-master-jadwal-pelajaran',
+                component: () => import('@/views/modules/absensi/master/MasterJadwalPelajaranView.vue'),
+                meta: { title: 'Master Jadwal Pelajaran Madin', requiresAuth: true, module: 'ABSENSI' },
+              },
+              {
+                path: 'jadwal-ngaji',
+                name: 'absensi-master-jadwal-ngaji',
+                component: () => import('@/views/modules/absensi/master/MasterJadwalNgajiView.vue'),
+                meta: { title: 'Master Jadwal Ngaji Subuh & Sore', requiresAuth: true, module: 'ABSENSI' },
+              },
+              {
+                path: 'jadwal-sholat',
+                name: 'absensi-master-jadwal-sholat',
+                component: () => import('@/views/modules/absensi/master/MasterJadwalSholatView.vue'),
+                meta: { title: 'Master Jadwal Waktu Sholat', requiresAuth: true, module: 'ABSENSI' },
+              },
+            ],
           },
           {
             path: 'perizinan',

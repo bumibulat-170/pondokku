@@ -35,11 +35,11 @@ import {
   Type,
   Bell,
   School,
-  Sparkles,
   Trophy,
   MessageSquare,
   HelpCircle,
   Target,
+  QrCode,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -78,11 +78,11 @@ const iconMap = {
   Type,
   Bell,
   School,
-  Sparkles,
   Trophy,
   MessageSquare,
   HelpCircle,
   Target,
+  QrCode,
 }
 
 // Dedicated submenu icon mapping to prevent plain circular fallback
@@ -100,21 +100,36 @@ const submenuIconMap = {
   'pd-cms-visi-misi': Target,
   'pd-cms-program': BookOpen,
   'pd-cms-fasilitas': School,
-  'pd-cms-kegiatan': Sparkles,
+  'pd-cms-kegiatan': CalendarCheck,
   'pd-cms-prestasi-testimoni': Trophy,
   'pd-cms-prestasi': Trophy,
   'pd-cms-testimoni': MessageSquare,
   'pd-cms-faq': HelpCircle,
 
-  // Master Buku Induk
+  // Master & Cetak Buku Induk
   'bi-master-user': ShieldCheck,
   'bi-master-santri': GraduationCap,
   'bi-master-guru': Award,
   'bi-master-tahun': CalendarCheck,
-  'bi-master-rombel': BookOpen,
   'bi-master-kamar': Home,
   'bi-set-status': CheckCircle2,
   'bi-set-kelompok': Layers,
+  'bi-cetak-kts': QrCode,
+  'bi-cetak-induk': FileText,
+
+  // Modul Absensi Submenus
+  'ab-madin': GraduationCap,
+  'ab-sholat': QrCode,
+  'ab-ngaji': BookOpen,
+  'ab-master-mapel': BookOpen,
+  'ab-master-kelas': School,
+  'ab-master-kelompok': Users,
+  'ab-master-jadwal-pelajaran': Calendar,
+  'ab-master-jadwal-ngaji': CalendarCheck,
+  'ab-master-jadwal-sholat': Clock,
+  'ab-perizinan': FileCheck2,
+  'ab-rekapitulasi': BarChart3,
+  'ab-pengaturan': Settings,
 }
 
 // Resolve Lucide icon component dynamically from string name or item ID
@@ -296,6 +311,8 @@ watch(
             <img
               src="/images/Logo_Qomaruddin.png"
               alt="Logo Pondok Pesantren Qomaruddin"
+              width="36"
+              height="36"
               class="w-full h-full object-contain"
             />
           </div>
@@ -317,9 +334,10 @@ watch(
         <button
           type="button"
           class="btn btn-ghost btn-sm btn-circle lg:hidden text-base-content/70"
+          aria-label="Tutup menu navigasi"
           @click="appStore.closeMobileDrawer"
         >
-          <X class="w-5 h-5" />
+          <X class="w-5 h-5" aria-hidden="true" />
         </button>
       </div>
 

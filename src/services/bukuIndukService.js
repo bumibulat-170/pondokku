@@ -1,35 +1,124 @@
 import bukuIndukMock from '@/mocks/buku-induk.json'
+import santriMadinMock from '@/mocks/santri-madin.json'
+import guruMock from '@/mocks/guru.json'
 
-// Local state copy for mock mutations during user session with localStorage persistence
-const STORAGE_KEY = 'buku_induk_santri_records'
+const STORAGE_SANTRI_KEY = 'buku_induk_santri_records_v2'
+const STORAGE_GURU_KEY = 'buku_induk_guru_records_v2'
+
+const LEGACY_CLASS_MAP = {
+  'Sifir Awal B PI': 'Sifir Awal F PI',
+  'Sifir Tsani PI': 'Sifir Tsani F PI',
+  'Sifir Tsani PA': 'Sifir Tsani A PA',
+  '1 Ula A PA': 'Sifir Awal C PA',
+  '1 Ula B PI': 'Sifir Awal G PI',
+  '2 Ula PA': 'Sifir Tsani B PA',
+  '2 Ula PI': 'Sifir Tsani G PI',
+  '1 Wustho PA': 'Sifir Tsalis A PA',
+  '1 Wustho PI': 'Sifir Tsalis D PI',
+  '2 Wustho PA': 'Sifir Robi\' A PA',
+  '2 Wustho PI': 'Sifir Robi\' C PI',
+  '1 Ulya PA': 'Sifir Khomis A PA',
+  '1 Ulya PI': 'Sifir Khomis C PI',
+}
+
+const LEGACY_KELOMPOK_MAP = {
+  'Kelompok Sifir Awal (Tahsin & Pegon)': 'Ngaji Sore Tahsin & Pegon Putra',
+  'Kelompok Sifir Tsani (I\'dadiyah)': '',
+  'Halaqah Kitab Safinatun Najah': 'Ngaji Sore Safinatun Najah Putra',
+  'Halaqah Kitab Fathul Qorib': 'Ngaji Subuh Fathul Qorib Putra',
+  'Halaqah Kitab Jurumiyah': '',
+  'Halaqah Kitab Al-Imrithi': 'Ngaji Sore Akhlaqul Banat Putri',
+  'Halaqah Kitab Ta\'limul Muta\'allim': 'Ngaji Subuh Riyadlus Sholihin Putri',
+  'Halaqah Tahfidz Al-Qur\'an Juz 1-5': 'Ngaji Subuh Tahfidz & Tajwid Putri',
+}
+
+const normalizeSantriRecord = (s) => {
+  const mappedKelas = LEGACY_CLASS_MAP[s.kelas_madin] || s.kelas_madin || 'Sifir Awal A PA'
+  let mappedKelompok = s.kelompok_belajar
+  if (Object.prototype.hasOwnProperty.call(LEGACY_KELOMPOK_MAP, s.kelompok_belajar)) {
+    mappedKelompok = LEGACY_KELOMPOK_MAP[s.kelompok_belajar]
+    if (s.jenis_kelamin === 'P' && mappedKelompok.includes('Putra')) {
+      mappedKelompok = 'Ngaji Sore Tahsin & Pegon Putri'
+    }
+    if (s.jenis_kelamin === 'L' && mappedKelompok.includes('Putri')) {
+      mappedKelompok = 'Ngaji Subuh Tahfidz Al-Qur\'an Putra'
+    }
+  }
+  const nomorInduk = String(s.nomor_induk || '').trim()
+  return {
+    tempat_lahir: 'Gresik',
+    tanggal_lahir: '2011-05-12',
+    desa: 'Bungah',
+    kecamatan: 'Bungah',
+    kabupaten: 'Gresik',
+    provinsi: 'Jawa Timur',
+    alamat: 'Asrama Pondok Pesantren Qomaruddin Sampurnan',
+    nama_ayah: 'Wali Santri',
+    telepon_wali: '0856-4531-2755',
+    ...s,
+    kelas_madin: mappedKelas,
+    kelas_rombel: mappedKelas,
+    kelompok_belajar: mappedKelompok ?? '',
+    kts_code: s.kts_code || `KTS-PPQ-${nomorInduk}`,
+  }
+}
+
+const buildDefaultSantriList = () => {
+  const combined = [...bukuIndukMock.data, ...santriMadinMock.data]
+  return combined.map(normalizeSantriRecord)
+}
 
 const initLocalBukuInduk = () => {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
-      const stored = localStorage.getItem(STORAGE_KEY)
+      const stored = localStorage.getItem(STORAGE_SANTRI_KEY)
       if (stored) {
         return JSON.parse(stored)
       }
     }
   } catch (err) {
-    console.warn('[bukuIndukService] Gagal memuat dari localStorage:', err)
+    console.warn('[bukuIndukService] Gagal memuat santri dari localStorage:', err)
   }
-  return [...bukuIndukMock.data]
+  return buildDefaultSantriList()
+}
+
+const initLocalGuru = () => {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const stored = localStorage.getItem(STORAGE_GURU_KEY)
+      if (stored) {
+        return JSON.parse(stored)
+      }
+    }
+  } catch (err) {
+    console.warn('[bukuIndukService] Gagal memuat guru dari localStorage:', err)
+  }
+  return [...guruMock.data]
 }
 
 let localBukuInduk = initLocalBukuInduk()
+let localGuru = initLocalGuru()
 
 const persistState = () => {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(localBukuInduk))
+      localStorage.setItem(STORAGE_SANTRI_KEY, JSON.stringify(localBukuInduk))
     }
   } catch (err) {
-    console.warn('[bukuIndukService] Gagal menyimpan ke localStorage:', err)
+    console.warn('[bukuIndukService] Gagal menyimpan santri ke localStorage:', err)
   }
 }
 
-// Function to sync dynamically with PSB / SPMB portal state
+const persistGuruState = () => {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      localStorage.setItem(STORAGE_GURU_KEY, JSON.stringify(localGuru))
+    }
+  } catch (err) {
+    console.warn('[bukuIndukService] Gagal menyimpan guru ke localStorage:', err)
+  }
+}
+
 const syncWithSPMB = () => {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
@@ -40,15 +129,17 @@ const syncWithSPMB = () => {
           (item) => item.nik === spmb.nik || item.nomor_induk === spmb.nomor_induk || item.id === spmb.id
         )
         if (idx !== -1) {
-          localBukuInduk[idx] = { ...localBukuInduk[idx], ...spmb }
+          localBukuInduk[idx] = normalizeSantriRecord({ ...localBukuInduk[idx], ...spmb })
         } else {
-          localBukuInduk.unshift({
-            id: spmb.id || 'bi-1000',
-            nomor_induk: spmb.nomor_induk || '2026000',
-            status: 'AKTIF',
-            tahun_masuk: '2026',
-            ...spmb,
-          })
+          localBukuInduk.unshift(
+            normalizeSantriRecord({
+              id: spmb.id || 'bi-1000',
+              nomor_induk: spmb.nomor_induk || '2026000',
+              status: 'AKTIF',
+              tahun_masuk: '2026',
+              ...spmb,
+            })
+          )
         }
         persistState()
       }
@@ -59,14 +150,13 @@ const syncWithSPMB = () => {
 }
 syncWithSPMB()
 
-// Mock mutasi records
 let localMutasi = [
   {
     id: 'mut-001',
     nomor_surat: '421.3/088/PONDOK/2025',
     santri_id: 'bi-1003',
-    nama_santri: 'Dimas Aditya Nugroho',
-    nomor_induk: '2024089',
+    nama_santri: 'NABILA YASMIN KHILWA AZZAHWA',
+    nomor_induk: '2026003',
     jenis_mutasi: 'MUTASI_KELUAR',
     tanggal_mutasi: '2025-01-15',
     sekolah_tujuan: 'SMA Negeri 1 Surabaya',
@@ -76,32 +166,24 @@ let localMutasi = [
   {
     id: 'mut-002',
     nomor_surat: '421.3/014/PONDOK/2025',
-    santri_id: 'bi-1005',
-    nama_santri: 'Muhammad Rizky Maulana',
-    nomor_induk: '2026005',
+    santri_id: 'mdn-017',
+    nama_santri: 'SAIFUL ANAM',
+    nomor_induk: '1532',
     jenis_mutasi: 'MUTASI_MASUK',
     tanggal_mutasi: '2025-07-20',
-    sekolah_asal: 'Pondok Pesantren Al-Hikmah Yogyakarta',
-    alasan: 'Pindah jenjang aliyah ke pondok pusat',
+    sekolah_asal: 'Pondok Pesantren Al-Hikmah Lamongan',
+    alasan: 'Melanjutkan jenjang diniyah dan sekolah formal di PP. Qomaruddin',
     keterangan: 'Berkas raport dan surat pindah telah diverifikasi lengkap.',
   },
 ]
 
-/**
- * Service to handle Buku Induk (Master Book) records and mutasi data.
- */
 export const bukuIndukService = {
-  /**
-   * Fetch all records with optional search and filters
-   * @param {Object} params - { search, status, tahun_masuk }
-   * @returns {Promise<Object>} API envelope response
-   */
   async getAll(params = {}) {
     return new Promise((resolve) => {
       setTimeout(() => {
         syncWithSPMB()
         let results = [...localBukuInduk]
-        const { search, status, tahun_masuk, kategori_santri } = params
+        const { search, status, tahun_masuk, kategori_santri, kelas_madin, kelompok_belajar } = params
 
         if (search) {
           const q = String(search).trim().toLowerCase()
@@ -109,6 +191,7 @@ export const bukuIndukService = {
             (item) =>
               String(item?.nama_lengkap || '').toLowerCase().includes(q) ||
               String(item?.nomor_induk || '').toLowerCase().includes(q) ||
+              String(item?.kts_code || '').toLowerCase().includes(q) ||
               String(item?.nisn || '').toLowerCase().includes(q) ||
               String(item?.nik || '').toLowerCase().includes(q) ||
               String(item?.desa || '').toLowerCase().includes(q) ||
@@ -132,21 +215,24 @@ export const bukuIndukService = {
           results = results.filter((item) => (item.kategori_santri || 'REGULER') === kategori_santri)
         }
 
+        if (kelas_madin && kelas_madin !== 'SEMUA') {
+          results = results.filter((item) => item.kelas_madin === kelas_madin)
+        }
+
+        if (kelompok_belajar && kelompok_belajar !== 'SEMUA') {
+          results = results.filter((item) => item.kelompok_belajar === kelompok_belajar)
+        }
+
         resolve({
           status: 'success',
           code: 200,
           message: 'Data buku induk berhasil dimuat',
           data: results,
         })
-      }, 300)
+      }, 200)
     })
   },
 
-  /**
-   * Get detail of single Buku Induk record
-   * @param {string} id
-   * @returns {Promise<Object>} API envelope response
-   */
   async getById(id) {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
@@ -166,26 +252,23 @@ export const bukuIndukService = {
           message: 'Detail data buku induk berhasil dimuat',
           data: item,
         })
-      }, 200)
+      }, 180)
     })
   },
 
-  /**
-   * Create new Buku Induk record
-   * @param {Object} payload
-   * @returns {Promise<Object>} API envelope response
-   */
   async create(payload) {
     return new Promise((resolve) => {
       setTimeout(() => {
         const nextId = localBukuInduk.length + 1
-        const newItem = {
+        const nomorInduk = payload.nomor_induk || `2026${String(nextId).padStart(3, '0')}`
+        const newItem = normalizeSantriRecord({
           id: `bi-${Date.now()}`,
-          nomor_induk: payload.nomor_induk || `2026${String(nextId).padStart(3, '0')}`,
+          nomor_induk: nomorInduk,
+          kts_code: `KTS-PPQ-${nomorInduk}`,
           status: payload.status || 'AKTIF',
           tahun_masuk: payload.tahun_masuk || '2026',
           ...payload,
-        }
+        })
         localBukuInduk.unshift(newItem)
         persistState()
         resolve({
@@ -194,16 +277,10 @@ export const bukuIndukService = {
           message: 'Data buku induk santri berhasil ditambahkan',
           data: newItem,
         })
-      }, 350)
+      }, 250)
     })
   },
 
-  /**
-   * Update existing Buku Induk record
-   * @param {string} id
-   * @param {Object} payload
-   * @returns {Promise<Object>} API envelope response
-   */
   async update(id, payload) {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
@@ -216,7 +293,9 @@ export const bukuIndukService = {
           })
           return
         }
-        localBukuInduk[index] = { ...localBukuInduk[index], ...payload }
+        const merged = { ...localBukuInduk[index], ...payload }
+        merged.kts_code = `KTS-PPQ-${merged.nomor_induk}`
+        localBukuInduk[index] = merged
         persistState()
         resolve({
           status: 'success',
@@ -224,15 +303,10 @@ export const bukuIndukService = {
           message: 'Data buku induk santri berhasil diperbarui',
           data: localBukuInduk[index],
         })
-      }, 300)
+      }, 250)
     })
   },
 
-  /**
-   * Delete Buku Induk record
-   * @param {string} id
-   * @returns {Promise<Object>} API envelope response
-   */
   async delete(id) {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
@@ -253,16 +327,10 @@ export const bukuIndukService = {
           message: 'Data buku induk santri berhasil dihapus',
           data: deleted,
         })
-      }, 250)
+      }, 200)
     })
   },
 
-  /**
-   * Mass assign santri to a Kelas Madin
-   * @param {Array<string>} santriIds
-   * @param {string} targetKelas
-   * @returns {Promise<Object>}
-   */
   async assignSantriKelas(santriIds = [], targetKelas = '') {
     return new Promise((resolve) => {
       setTimeout(() => {
@@ -285,15 +353,10 @@ export const bukuIndukService = {
           message: `Berhasil menempatkan ${count} santri ke kelas ${targetKelas}`,
           data: { count, targetKelas },
         })
-      }, 250)
+      }, 200)
     })
   },
 
-  /**
-   * Mass remove santri from Kelas Madin
-   * @param {Array<string>} santriIds
-   * @returns {Promise<Object>}
-   */
   async removeSantriKelas(santriIds = []) {
     return new Promise((resolve) => {
       setTimeout(() => {
@@ -316,16 +379,10 @@ export const bukuIndukService = {
           message: `Berhasil mengeluarkan ${count} santri dari kelas`,
           data: { count },
         })
-      }, 250)
+      }, 200)
     })
   },
 
-  /**
-   * Mass assign santri to a Kelompok Belajar / Halaqah Kitab
-   * @param {Array<string>} santriIds
-   * @param {string} targetKelompok
-   * @returns {Promise<Object>}
-   */
   async assignSantriKelompok(santriIds = [], targetKelompok = '') {
     return new Promise((resolve) => {
       setTimeout(() => {
@@ -347,15 +404,10 @@ export const bukuIndukService = {
           message: `Berhasil menempatkan ${count} santri ke kelompok ${targetKelompok}`,
           data: { count, targetKelompok },
         })
-      }, 250)
+      }, 200)
     })
   },
 
-  /**
-   * Mass remove santri from Kelompok Belajar / Halaqah Kitab
-   * @param {Array<string>} santriIds
-   * @returns {Promise<Object>}
-   */
   async removeSantriKelompok(santriIds = []) {
     return new Promise((resolve) => {
       setTimeout(() => {
@@ -377,49 +429,131 @@ export const bukuIndukService = {
           message: `Berhasil mengeluarkan ${count} santri dari kelompok belajar`,
           data: { count },
         })
-      }, 250)
+      }, 200)
     })
   },
 
-  /**
-   * Get summary dashboard statistics for Buku Induk
-   * @returns {Promise<Object>}
-   */
+  // Master Guru / Asatidz (Terintegrasi ke Modul Absensi)
+  async getAllGuru(params = {}) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        let results = [...localGuru]
+        const { search, status } = params
+        if (search) {
+          const q = String(search).trim().toLowerCase()
+          results = results.filter(
+            (g) =>
+              String(g.nama || '').toLowerCase().includes(q) ||
+              String(g.kode_guru || '').toLowerCase().includes(q) ||
+              String(g.nip || '').toLowerCase().includes(q) ||
+              String(g.mapel || '').toLowerCase().includes(q) ||
+              String(g.jabatan || '').toLowerCase().includes(q)
+          )
+        }
+        if (status && status !== 'SEMUA') {
+          results = results.filter((g) => g.status === status)
+        }
+        resolve({
+          status: 'success',
+          code: 200,
+          message: 'Data guru dan asatidz berhasil dimuat',
+          data: results,
+        })
+      }, 180)
+    })
+  },
+
+  async createGuru(payload) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const nextNum = localGuru.length + 1
+        const newGuru = {
+          id: `gr-${Date.now()}`,
+          kode_guru: payload.kode_guru || `G${nextNum}`,
+          nip: payload.nip || `PPQ-MDN-${String(nextNum).padStart(3, '0')}`,
+          status: payload.status || 'AKTIF',
+          total_jam: Number(payload.total_jam) || 4,
+          ...payload,
+        }
+        localGuru.unshift(newGuru)
+        persistGuruState()
+        resolve({
+          status: 'success',
+          code: 201,
+          message: 'Data guru berhasil ditambahkan',
+          data: newGuru,
+        })
+      }, 220)
+    })
+  },
+
+  async updateGuru(id, payload) {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        const idx = localGuru.findIndex((g) => g.id === id)
+        if (idx === -1) {
+          reject({ status: 'error', code: 404, message: 'Data guru tidak ditemukan' })
+          return
+        }
+        localGuru[idx] = { ...localGuru[idx], ...payload }
+        persistGuruState()
+        resolve({
+          status: 'success',
+          code: 200,
+          message: 'Data guru berhasil diperbarui',
+          data: localGuru[idx],
+        })
+      }, 220)
+    })
+  },
+
+  async deleteGuru(id) {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        const idx = localGuru.findIndex((g) => g.id === id)
+        if (idx === -1) {
+          reject({ status: 'error', code: 404, message: 'Data guru tidak ditemukan' })
+          return
+        }
+        const removed = localGuru.splice(idx, 1)[0]
+        persistGuruState()
+        resolve({
+          status: 'success',
+          code: 200,
+          message: 'Data guru berhasil dihapus',
+          data: removed,
+        })
+      }, 200)
+    })
+  },
+
   async getStatistics() {
     return new Promise((resolve) => {
       setTimeout(() => {
-        // Base statistics synchronized with live institutional data
-        const delta = localBukuInduk.length - 5
-        const totalSiswa = 301 + (delta > 0 ? delta : 0)
-
+        const aktifCount = localBukuInduk.filter((s) => s.status === 'AKTIF').length
         resolve({
           status: 'success',
           code: 200,
           message: 'Statistik buku induk berhasil dimuat',
           data: {
-            tahun_ajaran: '2026/2027',
-            total_siswa: totalSiswa,
-            total_guru: 41,
-            total_kelas: 12,
+            tahun_ajaran: '2025/2026',
+            total_siswa: aktifCount,
+            total_guru: localGuru.length,
+            total_kelas: 39,
             alumni_lulus: 196,
             siswa_keluar: 37,
-            total_santri: totalSiswa,
-            total_aktif: totalSiswa,
+            total_santri: localBukuInduk.length,
+            total_aktif: aktifCount,
             total_baru: 84,
             total_mutasi: 37,
             total_lulus: 196,
             kelengkapan_berkas_persen: 96,
           },
         })
-      }, 250)
+      }, 200)
     })
   },
 
-  /**
-   * Get Mutasi Records (Mutasi Masuk & Mutasi Keluar)
-   * @param {Object} params - { jenis_mutasi }
-   * @returns {Promise<Object>}
-   */
   async getMutasiRecords(params = {}) {
     return new Promise((resolve) => {
       setTimeout(() => {
@@ -427,22 +561,16 @@ export const bukuIndukService = {
         if (params.jenis_mutasi && params.jenis_mutasi !== 'SEMUA') {
           results = results.filter((item) => item.jenis_mutasi === params.jenis_mutasi)
         }
-
         resolve({
           status: 'success',
           code: 200,
           message: 'Data riwayat mutasi berhasil dimuat',
           data: results,
         })
-      }, 250)
+      }, 200)
     })
   },
 
-  /**
-   * Record new mutasi
-   * @param {Object} payload
-   * @returns {Promise<Object>}
-   */
   async createMutasi(payload) {
     return new Promise((resolve) => {
       setTimeout(() => {
@@ -454,11 +582,11 @@ export const bukuIndukService = {
         }
         localMutasi.unshift(newMutasi)
 
-        // If mutasi keluar, update student status in Buku Induk to MUTASI
         if (payload.jenis_mutasi === 'MUTASI_KELUAR' && payload.santri_id) {
           const studentIndex = localBukuInduk.findIndex((s) => s.id === payload.santri_id)
           if (studentIndex !== -1) {
             localBukuInduk[studentIndex].status = 'MUTASI'
+            persistState()
           }
         }
 
@@ -468,21 +596,17 @@ export const bukuIndukService = {
           message: 'Catatan mutasi berhasil ditambahkan',
           data: newMutasi,
         })
-      }, 350)
+      }, 250)
     })
   },
 
-  /**
-   * Get recent 5 activities / updates for dashboard
-   * @returns {Promise<Object>}
-   */
   async getRecentActivities() {
     return new Promise((resolve) => {
       setTimeout(() => {
         const recent = localBukuInduk.slice(0, 5).map((item, idx) => ({
           ...item,
           waktu: `${idx * 15 + 10} menit yang lalu`,
-          keterangan: `Pembaruan data induk oleh Petugas Akademik`,
+          keterangan: 'Pembaruan data induk oleh Petugas Administrasi',
         }))
 
         resolve({
@@ -491,7 +615,7 @@ export const bukuIndukService = {
           message: 'Aktivitas terbaru berhasil dimuat',
           data: recent,
         })
-      }, 200)
+      }, 180)
     })
   },
 }

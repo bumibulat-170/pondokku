@@ -1,9 +1,9 @@
 <script setup>
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAppStore } from '@/stores/appStore'
 import { useAuthStore } from '@/stores/authStore'
-import { BaseBadge, BaseButton } from '@/components/base'
+import { BaseBadge } from '@/components/base'
 import {
   Menu,
   Sun,
@@ -11,22 +11,22 @@ import {
   Bell,
   LogOut,
   Grid,
-  Sparkles,
+  Palette,
   CheckCheck,
   User,
   PanelLeftClose,
   PanelLeftOpen,
   Calendar,
+  ChevronDown,
 } from 'lucide-vue-next'
 
+const route = useRoute()
 const router = useRouter()
 const appStore = useAppStore()
 const authStore = useAuthStore()
 
-// Unread notifications count
 const unreadCount = computed(() => appStore.unreadNotificationsCount)
 
-// Current formatted date
 const currentDate = computed(() => {
   return new Date().toLocaleDateString('id-ID', {
     weekday: 'short',
@@ -36,95 +36,182 @@ const currentDate = computed(() => {
   })
 })
 
+const isPathActive = (targetPath) => {
+  if (!targetPath) return false
+  if (targetPath.includes('?')) {
+    return route.fullPath === targetPath
+  }
+  return route.path === targetPath
+}
+
+const isGroupActive = (menu) => {
+  if (isPathActive(menu.path)) return true
+  if (Array.isArray(menu.children) && menu.children.length > 0) {
+    return menu.children.some((sub) => isPathActive(sub.path))
+  }
+  return false
+}
+
+const closeActiveDropdown = () => {
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur()
+  }
+}
+
+const handleNavigate = (path) => {
+  closeActiveDropdown()
+  router.push(path)
+}
+
 const handleLogout = () => {
+  closeActiveDropdown()
   authStore.logout()
   router.push('/login')
 }
 
 const handleGoToPortal = () => {
+  closeActiveDropdown()
   router.push('/portal')
 }
 
 const handleGoToDesignSystem = () => {
+  closeActiveDropdown()
   router.push('/design-system')
 }
 </script>
 
 <template>
   <header
-    class="sticky top-0 z-30 h-16 bg-base-100/80 backdrop-blur-xl border-b border-base-300 px-4 sm:px-6 transition-colors flex items-center justify-between gap-4"
+    class="sticky top-0 z-30 h-16 bg-base-100/90 backdrop-blur-md border-b border-base-300 px-3 sm:px-6 transition-colors flex items-center justify-between gap-3"
   >
-    <!-- Left Section: Single Sidebar Toggle Button -->
-    <div class="flex items-center gap-2 sm:gap-3">
-      <!-- Mobile Drawer Hamburger Toggle -->
+    <!-- Left Section: Sidebar Toggle & Grouped Module Submenu Navigation -->
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
       <button
         type="button"
-        class="btn btn-ghost btn-sm btn-circle lg:hidden text-base-content/70 hover:text-base-content"
-        aria-label="Toggle menu mobile"
+        class="btn btn-ghost btn-sm btn-square min-h-[44px] min-w-[44px] lg:hidden text-base-content/75 hover:text-base-content rounded-xl"
+        aria-label="Buka menu navigasi"
         @click="appStore.toggleMobileDrawer"
       >
-        <Menu class="w-5 h-5" />
+        <Menu class="w-5 h-5" aria-hidden="true" />
       </button>
 
-      <!-- Desktop Sidebar Collapse Toggle -->
       <button
         type="button"
-        class="hidden lg:flex btn btn-ghost btn-sm btn-circle text-base-content/70 hover:text-base-content rounded-xl border border-base-300/60"
+        class="hidden lg:inline-flex btn btn-ghost btn-sm btn-square text-base-content/75 hover:text-base-content rounded-xl border border-base-300/70"
         :aria-label="appStore.isSidebarCollapsed ? 'Perlebar sidebar' : 'Perkecil sidebar'"
         :title="appStore.isSidebarCollapsed ? 'Perlebar Sidebar' : 'Perkecil Sidebar'"
         @click="appStore.toggleSidebarCollapse"
       >
-        <PanelLeftOpen v-if="appStore.isSidebarCollapsed" class="w-5 h-5" />
-        <PanelLeftClose v-else class="w-5 h-5" />
+        <PanelLeftOpen v-if="appStore.isSidebarCollapsed" class="w-4 h-4" aria-hidden="true" />
+        <PanelLeftClose v-else class="w-4 h-4" aria-hidden="true" />
       </button>
+
+      <!-- Mobile Current Page Title -->
+      <span class="lg:hidden text-xs sm:text-sm font-bold text-base-content truncate">
+        {{ route.meta?.title || appStore.activeModule?.name || 'Sistem Pondok' }}
+      </span>
+
+      <!-- Desktop Grouped Menu & Submenu Bar -->
+      <nav
+        aria-label="Navigasi kelompok menu modul"
+        class="hidden lg:flex items-center gap-1 pl-1 border-l border-base-300"
+      >
+        <template v-for="menu in appStore.sidebarMenus" :key="`hdr-${menu.id}`">
+          <div
+            v-if="menu.children && menu.children.length > 0"
+            class="dropdown dropdown-bottom"
+          >
+            <button
+              type="button"
+              tabindex="0"
+              :class="[
+                'btn btn-sm rounded-xl font-semibold text-xs gap-1.5 px-3 normal-case transition-colors',
+                isGroupActive(menu)
+                  ? 'btn-primary text-white'
+                  : 'btn-ghost text-base-content/80 hover:bg-base-200 hover:text-base-content',
+              ]"
+            >
+              <span>{{ menu.title }}</span>
+              <ChevronDown class="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
+            </button>
+            <ul
+              tabindex="0"
+              class="dropdown-content menu p-1.5 mt-2 shadow-xl bg-base-100 rounded-2xl w-56 border border-base-300 z-50 space-y-0.5 text-xs"
+            >
+              <li v-for="sub in menu.children" :key="`hdr-sub-${sub.id}`">
+                <button
+                  type="button"
+                  :class="[
+                    'w-full text-left py-2 px-3 rounded-xl font-medium transition-colors',
+                    isPathActive(sub.path)
+                      ? 'bg-primary text-white font-semibold'
+                      : 'text-base-content/80 hover:bg-base-200 hover:text-base-content',
+                  ]"
+                  @click="handleNavigate(sub.path)"
+                >
+                  {{ sub.title }}
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <router-link
+            v-else
+            :to="menu.path"
+            :class="[
+              'btn btn-sm rounded-xl font-semibold text-xs px-3 normal-case transition-colors',
+              isPathActive(menu.path)
+                ? 'btn-primary text-white'
+                : 'btn-ghost text-base-content/80 hover:bg-base-200 hover:text-base-content',
+            ]"
+          >
+            {{ menu.title }}
+          </router-link>
+        </template>
+      </nav>
     </div>
 
-    <!-- Right Section: Actions (Date Badge, Theme Toggle, Notifications, User Menu) -->
-    <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-      <!-- Date Pill Badge (Inspired by screenshot) -->
-      <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-base-200/80 border border-base-300 text-[11px] font-medium text-base-content/70">
-        <Calendar class="w-3.5 h-3.5 text-primary" />
+    <!-- Right Section: Date, Theme, Notifications, User Profile -->
+    <div class="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
+      <div class="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-base-200/80 border border-base-300 text-xs font-medium text-base-content/80">
+        <Calendar class="w-3.5 h-3.5 text-primary" aria-hidden="true" />
         <span>{{ currentDate }}</span>
       </div>
 
-      <!-- 1. Light / Dark Theme Switcher Toggle -->
       <button
         type="button"
-        class="btn btn-ghost btn-sm btn-circle text-base-content/70 hover:text-base-content rounded-full border border-base-300/60"
+        class="btn btn-ghost btn-sm btn-square min-h-[44px] min-w-[44px] sm:min-h-8 sm:min-w-8 text-base-content/75 hover:text-base-content rounded-xl border border-base-300/70"
         :title="appStore.isDark ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'"
-        aria-label="Toggle tema tampilan"
+        aria-label="Ubah tema terang atau gelap"
         @click="appStore.toggleTheme"
       >
-        <Sun v-if="appStore.isDark" class="w-4 h-4 text-warning transition-transform hover:rotate-45" />
-        <Moon v-else class="w-4 h-4 text-secondary transition-transform hover:-rotate-12" />
+        <Sun v-if="appStore.isDark" class="w-4 h-4 text-warning" aria-hidden="true" />
+        <Moon v-else class="w-4 h-4 text-secondary" aria-hidden="true" />
       </button>
 
-      <!-- 2. Notification Dropdown -->
       <div class="dropdown dropdown-end">
-        <label
+        <button
+          type="button"
           tabindex="0"
-          role="button"
-          class="btn btn-ghost btn-sm btn-circle relative text-base-content/70 hover:text-base-content rounded-full border border-base-300/60"
-          aria-label="Notifikasi"
+          class="btn btn-ghost btn-sm btn-square min-h-[44px] min-w-[44px] sm:min-h-8 sm:min-w-8 relative text-base-content/75 hover:text-base-content rounded-xl border border-base-300/70"
+          aria-label="Buka daftar notifikasi"
         >
-          <Bell class="w-4 h-4" />
+          <Bell class="w-4 h-4" aria-hidden="true" />
           <BaseBadge
             v-if="unreadCount > 0"
             variant="error"
             size="xs"
-            class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 p-0.5 text-[10px] font-bold text-white flex items-center justify-center animate-pulse"
+            class="absolute -top-1 -right-1 min-w-[18px] h-[18px] p-0.5 text-[10px] font-bold text-white flex items-center justify-center"
           >
             {{ unreadCount }}
           </BaseBadge>
-        </label>
+        </button>
 
-        <!-- Dropdown Menu Content -->
         <div
           tabindex="0"
-          class="dropdown-content notification-dropdown-box menu p-0 shadow-2xl bg-base-100 rounded-2xl border border-base-300 z-50 overflow-hidden mt-2 sm:right-0 sm:w-96"
+          class="dropdown-content notification-dropdown-box menu p-0 shadow-xl bg-base-100 rounded-2xl border border-base-300 z-50 overflow-hidden mt-2 sm:right-0 sm:w-96"
         >
-          <!-- Notification Header -->
-          <div class="flex items-center justify-between px-4 py-3 bg-base-200/50 border-b border-base-300">
+          <div class="flex items-center justify-between px-4 py-3 bg-base-200/60 border-b border-base-300">
             <div class="flex items-center gap-2">
               <span class="font-bold text-sm text-base-content">Notifikasi</span>
               <BaseBadge v-if="unreadCount > 0" variant="primary" size="xs">
@@ -134,15 +221,14 @@ const handleGoToDesignSystem = () => {
             <button
               v-if="unreadCount > 0"
               type="button"
-              class="text-xs text-primary hover:underline font-medium flex items-center gap-1 cursor-pointer"
+              class="text-xs text-primary hover:underline font-semibold flex items-center gap-1 cursor-pointer"
               @click="appStore.markAllNotificationsRead"
             >
-              <CheckCheck class="w-3.5 h-3.5" />
+              <CheckCheck class="w-3.5 h-3.5" aria-hidden="true" />
               Tandai Dibaca
             </button>
           </div>
 
-          <!-- Notification Items List -->
           <div class="max-h-[calc(100dvh-8rem)] sm:max-h-72 overflow-y-auto divide-y divide-base-200">
             <template v-if="appStore.notifications && appStore.notifications.length > 0">
               <div
@@ -153,54 +239,54 @@ const handleGoToDesignSystem = () => {
                   !notif.read ? 'bg-primary/5' : '',
                 ]"
               >
-                <div class="mt-0.5 w-2 h-2 rounded-full flex-shrink-0" :class="!notif.read ? 'bg-primary' : 'bg-transparent'"></div>
+                <div class="mt-1 w-2 h-2 rounded-full flex-shrink-0" :class="!notif.read ? 'bg-primary' : 'bg-transparent'"></div>
                 <div class="flex-1 space-y-1 min-w-0">
                   <p class="font-semibold text-base-content">{{ notif.title }}</p>
-                  <p class="text-base-content/70 leading-relaxed break-words">{{ notif.message }}</p>
-                  <p class="text-[10px] text-base-content/40 pt-0.5">{{ notif.time }}</p>
+                  <p class="text-base-content/75 leading-relaxed break-words">{{ notif.message }}</p>
+                  <p class="text-[11px] text-base-content/60 pt-0.5">{{ notif.time }}</p>
                 </div>
               </div>
             </template>
-            <div v-else class="p-6 text-center text-xs text-base-content/60">
-              Belum ada notifikasi baru.
+            <div v-else class="p-6 text-center text-xs text-base-content/70">
+              Belum ada notifikasi baru saat ini.
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 3. User Profile Dropdown with Glowing Ring -->
       <div class="dropdown dropdown-end">
-        <label
+        <button
+          type="button"
           tabindex="0"
-          role="button"
-          class="btn btn-ghost btn-sm pl-1 pr-2.5 rounded-full flex items-center gap-2 border border-base-300/80 hover:border-primary/50"
+          aria-label="Buka menu profil pengguna"
+          class="btn btn-ghost btn-sm min-h-[44px] sm:min-h-8 pl-1.5 pr-2.5 rounded-xl flex items-center gap-2 border border-base-300/80 hover:border-primary/60"
         >
           <div class="avatar">
-            <div class="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs ring-2 ring-primary/40 ring-offset-base-100 ring-offset-1">
+            <div class="w-7 h-7 rounded-lg bg-primary/15 text-primary flex items-center justify-center font-bold text-xs">
               <img
                 v-if="authStore.user?.avatar"
                 :src="authStore.userAvatar"
                 :alt="authStore.userName"
-                class="w-full h-full object-cover rounded-full"
+                width="28"
+                height="28"
+                class="w-full h-full object-cover rounded-lg"
               />
-              <User v-else class="w-4 h-4" />
+              <User v-else class="w-4 h-4" aria-hidden="true" />
             </div>
           </div>
           <span class="text-xs font-semibold text-base-content hidden sm:inline max-w-[120px] truncate">
             {{ authStore.userName }}
           </span>
-        </label>
+        </button>
 
-        <!-- Dropdown Menu Content -->
         <ul
           tabindex="0"
-          class="dropdown-content menu p-2 shadow-2xl bg-base-100 rounded-2xl w-64 max-w-[calc(100vw-2rem)] border border-base-300 z-50 text-xs space-y-1 mt-2"
+          class="dropdown-content menu p-2 shadow-xl bg-base-100 rounded-2xl w-64 max-w-[calc(100vw-2rem)] border border-base-300 z-50 text-xs space-y-1 mt-2"
         >
-          <!-- User Profile Details Header -->
           <li class="menu-title px-3 py-2 border-b border-base-200 mb-1">
             <div class="flex flex-col gap-0.5">
               <span class="font-bold text-sm text-base-content">{{ authStore.userName }}</span>
-              <span class="text-[11px] text-base-content/60 truncate">{{ authStore.user?.email || 'admin@institusi.sch.id' }}</span>
+              <span class="text-[11px] text-base-content/70 truncate">{{ authStore.user?.email || 'admin@qomaruddin.com' }}</span>
               <div class="pt-1">
                 <BaseBadge variant="primary" size="xs">
                   {{ authStore.userRoleLabel }}
@@ -209,29 +295,27 @@ const handleGoToDesignSystem = () => {
             </div>
           </li>
 
-          <!-- Navigation Links -->
           <li>
-            <a @click="handleGoToPortal" class="py-2 flex items-center gap-2">
-              <Grid class="w-4 h-4 text-primary" />
+            <button type="button" class="py-2 flex items-center gap-2" @click="handleGoToPortal">
+              <Grid class="w-4 h-4 text-primary" aria-hidden="true" />
               <span>Pindah Modul (Portal)</span>
-            </a>
+            </button>
           </li>
 
           <li>
-            <a @click="handleGoToDesignSystem" class="py-2 flex items-center gap-2">
-              <Sparkles class="w-4 h-4 text-accent" />
+            <button type="button" class="py-2 flex items-center gap-2" @click="handleGoToDesignSystem">
+              <Palette class="w-4 h-4 text-secondary" aria-hidden="true" />
               <span>Prototype Design System</span>
-            </a>
+            </button>
           </li>
 
-          <div class="divider my-1"></div>
+          <li class="border-t border-base-200 my-1"></li>
 
-          <!-- Logout Button -->
           <li>
-            <a @click="handleLogout" class="py-2 text-error hover:bg-error/10 flex items-center gap-2 font-medium">
-              <LogOut class="w-4 h-4" />
+            <button type="button" class="py-2 text-error hover:bg-error/10 flex items-center gap-2 font-medium" @click="handleLogout">
+              <LogOut class="w-4 h-4" aria-hidden="true" />
               <span>Keluar (Logout)</span>
-            </a>
+            </button>
           </li>
         </ul>
       </div>
@@ -240,10 +324,6 @@ const handleGoToDesignSystem = () => {
 </template>
 
 <style scoped>
-/* Responsive Mobile Floating Notification Popover:
- * Uses fixed positioning with margin auto to center seamlessly on all mobile screens (<640px)
- * without being overridden by DaisyUI's (0,2,0) .dropdown-end .dropdown-content inset-inline-end rule.
- */
 @media (max-width: 639px) {
   .notification-dropdown-box {
     position: fixed !important;

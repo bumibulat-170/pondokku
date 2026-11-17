@@ -42,18 +42,6 @@
             "path": "/modules/buku-induk/master/tahun-ajaran"
           },
           {
-            "id": "bi-master-kelas",
-            "title": "Kelas Madin",
-            "icon": "BookOpen",
-            "path": "/modules/buku-induk/master/kelas-madin"
-          },
-          {
-            "id": "bi-master-rombel",
-            "title": "Kelompok Belajar",
-            "icon": "Users",
-            "path": "/modules/buku-induk/master/kelompok-belajar"
-          },
-          {
             "id": "bi-master-kamar",
             "title": "Kamar Asrama",
             "icon": "Home",
@@ -78,6 +66,26 @@
             "title": "Kelompok Kamar",
             "icon": "Layers",
             "path": "/modules/buku-induk/set-data/kelompok"
+          }
+        ]
+      },
+      {
+        "id": "bi-cetak-dokumen",
+        "title": "Cetak & Kartu",
+        "icon": "Printer",
+        "path": "/modules/buku-induk/kts",
+        "children": [
+          {
+            "id": "bi-cetak-kts",
+            "title": "Kartu Tanda Santri (KTS)",
+            "icon": "QrCode",
+            "path": "/modules/buku-induk/kts"
+          },
+          {
+            "id": "bi-cetak-induk",
+            "title": "Lembar Buku Induk",
+            "icon": "FileText",
+            "path": "/modules/buku-induk/cetak"
           }
         ]
       }
@@ -181,7 +189,7 @@
           {
             "id": "pd-cms-kegiatan",
             "title": "Kegiatan Siswa",
-            "icon": "Sparkles",
+            "icon": "CalendarCheck",
             "path": "/modules/pendaftaran/cms?tab=aktivitas"
           },
           {
@@ -215,46 +223,100 @@
         "children": []
       },
       {
-        "id": "ab-madin",
-        "title": "Absen Madin",
-        "icon": "GraduationCap",
-        "path": "/modules/absensi/madin",
-        "children": []
+        "id": "ab-presensi",
+        "title": "Absensi Santri",
+        "icon": "CalendarCheck",
+        "path": "/modules/absensi/presensi",
+        "children": [
+          {
+            "id": "ab-madin",
+            "title": "Absen Madin",
+            "icon": "GraduationCap",
+            "path": "/modules/absensi/madin"
+          },
+          {
+            "id": "ab-sholat",
+            "title": "Absen Sholat (QR KTS)",
+            "icon": "QrCode",
+            "path": "/modules/absensi/sholat"
+          },
+          {
+            "id": "ab-ngaji",
+            "title": "Absen Ngaji",
+            "icon": "BookOpen",
+            "path": "/modules/absensi/ngaji"
+          }
+        ]
       },
       {
-        "id": "ab-sholat",
-        "title": "Absen Sholat",
-        "icon": "Clock",
-        "path": "/modules/absensi/sholat",
-        "children": []
+        "id": "ab-master",
+        "title": "Master Absensi",
+        "icon": "Folder",
+        "path": "/modules/absensi/master",
+        "children": [
+          {
+            "id": "ab-master-mapel",
+            "title": "Mata Pelajaran",
+            "icon": "BookOpen",
+            "path": "/modules/absensi/master/mapel"
+          },
+          {
+            "id": "ab-master-kelas",
+            "title": "Kelas Madin",
+            "icon": "School",
+            "path": "/modules/absensi/master/kelas-madin"
+          },
+          {
+            "id": "ab-master-kelompok",
+            "title": "Kelompok Belajar",
+            "icon": "Users",
+            "path": "/modules/absensi/master/kelompok-belajar"
+          },
+          {
+            "id": "ab-master-jadwal-pelajaran",
+            "title": "Jadwal Pelajaran",
+            "icon": "Calendar",
+            "path": "/modules/absensi/master/jadwal-pelajaran"
+          },
+          {
+            "id": "ab-master-jadwal-ngaji",
+            "title": "Jadwal Ngaji",
+            "icon": "CalendarCheck",
+            "path": "/modules/absensi/master/jadwal-ngaji"
+          },
+          {
+            "id": "ab-master-jadwal-sholat",
+            "title": "Jadwal Waktu Sholat",
+            "icon": "Clock",
+            "path": "/modules/absensi/master/jadwal-sholat"
+          }
+        ]
       },
       {
-        "id": "ab-ngaji",
-        "title": "Absen Ngaji",
-        "icon": "BookOpen",
-        "path": "/modules/absensi/ngaji",
-        "children": []
-      },
-      {
-        "id": "ab-perizinan",
-        "title": "Perizinan Santri",
-        "icon": "FileCheck2",
-        "path": "/modules/absensi/perizinan",
-        "children": []
-      },
-      {
-        "id": "ab-rekapitulasi",
-        "title": "Rekapitulasi",
+        "id": "ab-laporan",
+        "title": "Izin & Rekapitulasi",
         "icon": "BarChart3",
-        "path": "/modules/absensi/rekapitulasi",
-        "children": []
-      },
-      {
-        "id": "ab-pengaturan",
-        "title": "Pengaturan Presensi",
-        "icon": "Settings",
-        "path": "/modules/absensi/pengaturan",
-        "children": []
+        "path": "/modules/absensi/laporan",
+        "children": [
+          {
+            "id": "ab-perizinan",
+            "title": "Perizinan Santri",
+            "icon": "FileCheck2",
+            "path": "/modules/absensi/perizinan"
+          },
+          {
+            "id": "ab-rekapitulasi",
+            "title": "Rekapitulasi",
+            "icon": "BarChart3",
+            "path": "/modules/absensi/rekapitulasi"
+          },
+          {
+            "id": "ab-pengaturan",
+            "title": "Pengaturan Presensi",
+            "icon": "Settings",
+            "path": "/modules/absensi/pengaturan"
+          }
+        ]
       }
     ]
   }

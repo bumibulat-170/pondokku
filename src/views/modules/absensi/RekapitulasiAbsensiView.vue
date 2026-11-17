@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { absensiService } from '@/services/absensiService'
 import {
   BaseCard,
@@ -24,10 +24,12 @@ import {
 } from 'lucide-vue-next'
 
 const loading = ref(false)
+const loadError = ref('')
 const recapList = ref([])
+const masterKelas = ref([])
 
 // Filters
-const selectedPeriode = ref('Bulan Ini (November 2026)')
+const selectedPeriode = ref('Semester Ganjil 2025/2026')
 const selectedKategori = ref('SEMUA')
 const selectedKelas = ref('SEMUA')
 const searchQuery = ref('')
@@ -37,39 +39,59 @@ const showDetailModal = ref(false)
 const selectedSantri = ref(null)
 
 const periodeOptions = [
-  'Bulan Ini (November 2026)',
-  'Semester Ganjil 2026/2027',
+  'Semester Ganjil 2025/2026',
   'Semester Genap 2025/2026',
+  'Bulan Berjalan',
 ]
 
-const kelasOptions = [
-  { value: 'SEMUA', label: 'Semua Kelas Madin' },
-  { value: 'Sifir Awal A PA', label: 'Sifir Awal A PA' },
-  { value: 'Sifir Awal B PI', label: 'Sifir Awal B PI' },
-  { value: 'Sifir Tsani PA', label: 'Sifir Tsani PA' },
-  { value: 'Sifir Tsani PI', label: 'Sifir Tsani PI' },
-  { value: '1 Ula PA', label: '1 Ula PA' },
-  { value: '1 Ula B PI', label: '1 Ula B PI' },
-  { value: '2 Ula PA', label: '2 Ula PA' },
-  { value: '1 Wustho PA', label: '1 Wustho PA' },
-]
+const kelasOptions = computed(() => {
+  const base = [{ value: 'SEMUA', label: 'Semua Kelas Madin (39 Kelas)' }]
+  if (masterKelas.value.length > 0) {
+    return [
+      ...base,
+      ...masterKelas.value.map((k) => ({
+        value: k.nama,
+        label: `${k.nama} (${k.gender})`,
+      })),
+    ]
+  }
+  return [
+    ...base,
+    { value: 'Sifir Awal A PA', label: 'Sifir Awal A PA' },
+    { value: 'Sifir Awal F PI', label: 'Sifir Awal F PI' },
+    { value: 'Sifir Tsani A PA', label: 'Sifir Tsani A PA' },
+    { value: 'Sifir Tsalis A PA', label: 'Sifir Tsalis A PA' },
+  ]
+})
 
 const loadRecap = async () => {
   loading.value = true
+  loadError.value = ''
   try {
-    const res = await absensiService.getRekapitulasi({
-      kelas: selectedKelas.value,
-      search: searchQuery.value,
-    })
+    const [res, kelasRes] = await Promise.all([
+      absensiService.getRekapitulasi({
+        kategori: selectedKategori.value,
+        kelas: selectedKelas.value,
+        search: searchQuery.value,
+      }),
+      masterKelas.value.length === 0 ? absensiService.getMasterKelasMadin() : Promise.resolve({ data: masterKelas.value }),
+    ])
     if (res?.data) {
       recapList.value = res.data
     }
+    if (kelasRes?.data) {
+      masterKelas.value = kelasRes.data
+    }
   } catch (err) {
-    console.error('Gagal memuat rekapitulasi:', err)
+    loadError.value = err.message || 'Gagal memuat rekapitulasi kehadiran santri.'
   } finally {
     loading.value = false
   }
 }
+
+watch(selectedKategori, () => {
+  loadRecap()
+})
 
 // Filtered List
 const filteredList = computed(() => {
@@ -221,8 +243,10 @@ onMounted(() => {
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <!-- Search -->
         <div class="relative w-full sm:w-72">
-          <Search class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40" />
+          <label for="rekap-search" class="sr-only">Cari santri atau nomor induk</label>
+          <Search class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40" aria-hidden="true" />
           <input
+            id="rekap-search"
             v-model="searchQuery"
             type="text"
             placeholder="Cari santri / nomor induk..."
@@ -268,7 +292,9 @@ onMounted(() => {
           </div>
 
           <!-- Periode Selector -->
+          <label for="rekap-periode" class="sr-only">Pilih Periode</label>
           <select
+            id="rekap-periode"
             v-model="selectedPeriode"
             class="select select-bordered select-sm bg-base-100 rounded-lg text-xs font-semibold"
           >
@@ -276,7 +302,9 @@ onMounted(() => {
           </select>
 
           <!-- Kelas Selector -->
+          <label for="rekap-kelas" class="sr-only">Filter Kelas Madin</label>
           <select
+            id="rekap-kelas"
             v-model="selectedKelas"
             class="select select-bordered select-sm bg-base-100 rounded-lg text-xs"
           >
@@ -291,6 +319,12 @@ onMounted(() => {
         </div>
       </div>
     </BaseCard>
+
+    <!-- Error State -->
+    <div v-if="loadError" class="alert alert-error text-xs sm:text-sm" role="alert">
+      <span>{{ loadError }}</span>
+      <BaseButton variant="outline" size="sm" @click="loadRecap">Muat Ulang</BaseButton>
+    </div>
 
     <!-- Table Rekapitulasi -->
     <BaseCard class="border border-base-200 overflow-hidden">

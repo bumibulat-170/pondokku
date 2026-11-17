@@ -17,6 +17,7 @@ import {
   AlertCircle,
   FileText,
   Trophy,
+  QrCode,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -90,6 +91,15 @@ const goToPrint = () => {
   }
 }
 
+const goToKts = () => {
+  if (santri.value?.id) {
+    router.push({
+      path: '/modules/buku-induk/kts',
+      query: { id: santri.value.id },
+    })
+  }
+}
+
 onMounted(() => {
   loadSantri()
 })
@@ -148,11 +158,23 @@ onMounted(() => {
         </div>
 
         <div class="flex items-center gap-2">
-          <!-- Print Button matching the screenshot (square button with printer icon) -->
+          <BaseButton
+            variant="outline"
+            size="sm"
+            title="Cetak Kartu Tanda Santri (QR Code)"
+            @click="goToKts"
+          >
+            <template #icon-left>
+              <QrCode class="w-4 h-4 text-primary" />
+            </template>
+            <span class="hidden sm:inline">Cetak KTS</span>
+          </BaseButton>
+
           <BaseButton
             variant="primary"
             size="sm"
             class="btn-square shadow-sm"
+            aria-label="Cetak Lembar Biodata Santri"
             title="Cetak Lembar Biodata Santri"
             @click="goToPrint"
           >
@@ -171,6 +193,12 @@ onMounted(() => {
             <span class="text-base-content/60 font-sans font-bold text-xs uppercase tracking-wider">NIS :</span>
             <span class="text-base-content font-bold px-2.5 py-0.5 rounded bg-base-200 text-sm">
               {{ santri.nomor_induk || '-' }}
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-base-content/60 font-sans font-bold text-xs uppercase tracking-wider">QR KTS :</span>
+            <span class="text-primary font-bold px-2.5 py-0.5 rounded bg-primary/10 text-xs">
+              {{ santri.kts_code || `KTS-PPQ-${santri.nomor_induk}` }}
             </span>
           </div>
           <div class="flex items-center gap-2">
@@ -210,6 +238,8 @@ onMounted(() => {
                 v-if="santri.foto_santri && !imageLoadError && !santri.foto_santri.includes('drive.google.com')"
                 :src="santri.foto_santri"
                 :alt="santri.nama_lengkap"
+                width="176"
+                height="224"
                 class="w-full h-full object-cover rounded-lg"
                 @error="imageLoadError = true"
               />
@@ -778,6 +808,18 @@ onMounted(() => {
           </BaseButton>
 
           <BaseButton
+            variant="outline"
+            size="md"
+            class="w-full sm:w-auto justify-center"
+            @click="goToKts"
+          >
+            <template #icon-left>
+              <QrCode class="w-4 h-4 text-primary" />
+            </template>
+            Cetak KTS (QR)
+          </BaseButton>
+
+          <BaseButton
             variant="primary"
             size="md"
             class="w-full sm:w-auto justify-center"
@@ -789,6 +831,14 @@ onMounted(() => {
             Cetak Lembar Biodata
           </BaseButton>
         </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div v-else class="card bg-base-100 border border-base-200 p-10 text-center shadow-sm">
+      <p class="text-sm font-semibold text-base-content">Data santri tidak tersedia.</p>
+      <div class="mt-3">
+        <BaseButton variant="outline" size="sm" @click="goBack">Kembali ke Daftar Santri</BaseButton>
       </div>
     </div>
   </div>

@@ -2,6 +2,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { bukuIndukService } from '@/services/bukuIndukService'
+import { absensiService } from '@/services/absensiService'
 import {
   BaseCard,
   BaseButton,
@@ -191,20 +192,16 @@ const statusOptions = [
   { label: 'Lulus', value: 'LULUS' },
 ]
 
-const kelasMadinOptions = [
-  { label: 'Sifir Awal A PA (Putra)', value: 'Sifir Awal A PA' },
-  { label: 'Sifir Awal B PI (Putri)', value: 'Sifir Awal B PI' },
-  { label: 'Sifir Tsani PA (Putra)', value: 'Sifir Tsani PA' },
-  { label: 'Sifir Tsani PI (Putri)', value: 'Sifir Tsani PI' },
-  { label: '1 Ula A PA (Putra)', value: '1 Ula A PA' },
-  { label: '1 Ula B PI (Putri)', value: '1 Ula B PI' },
-  { label: '2 Ula PA (Putra)', value: '2 Ula PA' },
-  { label: '2 Ula PI (Putri)', value: '2 Ula PI' },
-  { label: '1 Wustho PA (Putra)', value: '1 Wustho PA' },
-  { label: '1 Wustho PI (Putri)', value: '1 Wustho PI' },
-  { label: '2 Wustho PA (Putra)', value: '2 Wustho PA' },
-  { label: '1 Ulya (Aliyah - Campur)', value: '1 Ulya (Aliyah)' },
-]
+const kelasMadinOptions = ref([
+  { label: 'Sifir Awal A PA', value: 'Sifir Awal A PA' },
+  { label: 'Sifir Awal B PI', value: 'Sifir Awal B PI' },
+  { label: 'Sifir Tsani A PA', value: 'Sifir Tsani A PA' },
+  { label: 'Sifir Tsani B PI', value: 'Sifir Tsani B PI' },
+  { label: 'Sifir Tsalis A PA', value: 'Sifir Tsalis A PA' },
+  { label: 'Sifir Robi\' A PA', value: 'Sifir Robi\' A PA' },
+  { label: 'Sifir Khomis A PA', value: 'Sifir Khomis A PA' },
+  { label: 'Sifir Sadis A PA', value: 'Sifir Sadis A PA' },
+])
 
 const statusMondokOptions = [
   { label: 'Mondok (Santri Mukim)', value: 'Mondok (Santri Mukim)' },
@@ -217,16 +214,39 @@ const kategoriSantriOptions = [
   { label: 'BIASA (Santri Reguler Standar / Kalong)', value: 'BIASA' },
 ]
 
-const kelompokOptions = [
-  { label: 'Kelompok Sifir Awal (Tahsin & Pegon)', value: 'Kelompok Sifir Awal (Tahsin & Pegon)' },
-  { label: 'Kelompok Sifir Tsani (I\'dadiyah)', value: 'Kelompok Sifir Tsani (I\'dadiyah)' },
-  { label: 'Halaqah Kitab Safinatun Najah', value: 'Halaqah Kitab Safinatun Najah' },
-  { label: 'Halaqah Kitab Fathul Qorib', value: 'Halaqah Kitab Fathul Qorib' },
-  { label: 'Halaqah Kitab Jurumiyah', value: 'Halaqah Kitab Jurumiyah' },
-  { label: 'Halaqah Kitab Al-Imrithi', value: 'Halaqah Kitab Al-Imrithi' },
-  { label: 'Halaqah Kitab Ta\'limul Muta\'allim', value: 'Halaqah Kitab Ta\'limul Muta\'allim' },
-  { label: 'Halaqah Tahfidz Al-Qur\'an Juz 1-5', value: 'Halaqah Tahfidz Al-Qur\'an Juz 1-5' },
-]
+const kelompokOptions = ref([
+  { label: 'Ngaji Subuh - Tahfidz Juz 1-5 Putra', value: 'Ngaji Subuh - Tahfidz Juz 1-5 Putra' },
+  { label: 'Ngaji Subuh - Tahsin & Bin-Nadhor Putri', value: 'Ngaji Subuh - Tahsin & Bin-Nadhor Putri' },
+  { label: 'Ngaji Sore - Sorogan Fathul Qorib Putra', value: 'Ngaji Sore - Sorogan Fathul Qorib Putra' },
+  { label: 'Ngaji Sore - Sorogan Safinatun Najah Putri', value: 'Ngaji Sore - Sorogan Safinatun Najah Putri' },
+  { label: 'Belum Mengikuti Kelompok Ngaji Khusus', value: 'Belum Mengikuti Kelompok Ngaji Khusus' },
+])
+
+const loadMasterReferences = async () => {
+  try {
+    const [resKelas, resKelompok] = await Promise.all([
+      absensiService.getMasterKelasMadin(),
+      absensiService.getMasterKelompokBelajar(),
+    ])
+    if (resKelas?.data?.length) {
+      kelasMadinOptions.value = resKelas.data.map((k) => ({
+        label: `${k.nama} (${k.gender === 'PI' ? 'Putri' : 'Putra'})`,
+        value: k.nama,
+      }))
+    }
+    if (resKelompok?.data?.length) {
+      kelompokOptions.value = [
+        ...resKelompok.data.map((g) => ({
+          label: `${g.nama} (${g.waktu_ngaji === 'SUBUH' ? 'Ngaji Subuh' : 'Ngaji Sore'})`,
+          value: g.nama,
+        })),
+        { label: 'Belum Mengikuti Kelompok Ngaji Khusus', value: 'Belum Mengikuti Kelompok Ngaji Khusus' },
+      ]
+    }
+  } catch (err) {
+    console.error('Gagal memuat referensi kelas/kelompok:', err)
+  }
+}
 
 const pekerjaanOptions = [
   { label: 'PNS / TNI / Polri', value: 'PNS' },
@@ -341,6 +361,7 @@ const handleCancel = () => {
 }
 
 onMounted(() => {
+  loadMasterReferences()
   loadExistingData()
 })
 </script>
@@ -594,6 +615,8 @@ onMounted(() => {
                     v-if="form.foto_santri && !form.foto_santri.includes('drive.google.com')"
                     :src="form.foto_santri"
                     alt="Foto Profil Santri"
+                    width="128"
+                    height="176"
                     class="w-full h-full object-cover rounded-lg"
                   />
                   <div v-else class="flex flex-col items-center justify-center text-center p-2 text-base-content/40">
@@ -964,9 +987,9 @@ onMounted(() => {
             <Info class="w-4 h-4 text-primary shrink-0 mt-0.5" />
             <div class="text-base-content/80 leading-relaxed">
               <strong class="text-primary font-bold">Penempatan Massal Lebih Cepat:</strong>
-              Agar tidak perlu memilih satu per satu untuk setiap santri, Anda juga dapat mengalokasikan santri secara massal melalui menu
-              <span class="font-semibold text-base-content">Master &gt; Kelas Madin</span> dan
-              <span class="font-semibold text-base-content">Master &gt; Kelompok Belajar</span>. Data pada formulir ini otomatis tersinkronisasi.
+              Agar tidak perlu memilih satu per satu untuk setiap santri, Anda juga dapat mengalokasikan santri secara massal melalui
+              <span class="font-semibold text-base-content">Modul Absensi &gt; Master Kelas Madin</span> dan
+              <span class="font-semibold text-base-content">Modul Absensi &gt; Master Kelompok Belajar</span>. Data pada formulir ini otomatis tersinkronisasi.
             </div>
           </div>
 

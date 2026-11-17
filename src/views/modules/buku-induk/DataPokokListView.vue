@@ -28,6 +28,7 @@ import {
   X,
   AlertTriangle,
   RefreshCw,
+  QrCode,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -65,6 +66,7 @@ const tahunOptions = [
 
 // Table state
 const loading = ref(false)
+const loadError = ref('')
 const items = ref([])
 
 const columns = [
@@ -96,6 +98,7 @@ const showNotification = (msg) => {
 // Fetch list from service layer
 const loadData = async () => {
   loading.value = true
+  loadError.value = ''
   try {
     const res = await bukuIndukService.getAll({
       search: filters.search,
@@ -105,10 +108,17 @@ const loadData = async () => {
     })
     items.value = res.data || []
   } catch (err) {
-    console.error('Gagal memuat data buku induk:', err)
+    loadError.value = err.message || 'Gagal memuat daftar buku induk santri.'
   } finally {
     loading.value = false
   }
+}
+
+const handleOpenKts = (item = null) => {
+  router.push({
+    path: '/modules/buku-induk/kts',
+    query: item?.id ? { id: item.id } : undefined,
+  })
 }
 
 // Direct Page Navigation (No cramped popup modal!)
@@ -303,6 +313,17 @@ onMounted(() => {
         <BaseButton
           variant="outline"
           size="sm"
+          @click="handleOpenKts()"
+        >
+          <template #icon-left>
+            <QrCode class="w-4 h-4 text-primary" />
+          </template>
+          Cetak KTS (QR)
+        </BaseButton>
+
+        <BaseButton
+          variant="outline"
+          size="sm"
           @click="handleExportData"
         >
           <template #icon-left>
@@ -399,8 +420,24 @@ onMounted(() => {
       </div>
     </BaseCard>
 
+    <!-- Error State -->
+    <div
+      v-if="loadError"
+      class="alert alert-error shadow-sm text-xs sm:text-sm"
+      role="alert"
+    >
+      <AlertTriangle class="w-5 h-5 shrink-0" />
+      <span>{{ loadError }}</span>
+      <BaseButton variant="outline" size="sm" @click="loadData">
+        <template #icon-left>
+          <RefreshCw class="w-4 h-4" />
+        </template>
+        Muat Ulang
+      </BaseButton>
+    </div>
+
     <!-- Table Card -->
-    <BaseCard no-padding>
+    <BaseCard v-else no-padding>
       <div class="p-5">
         <BaseTable
           :columns="columns"
@@ -523,6 +560,18 @@ onMounted(() => {
                   >
                     <Edit class="w-4 h-4 text-warning shrink-0" />
                     <span>Edit</span>
+                  </button>
+                </li>
+
+                <!-- Cetak KTS QR -->
+                <li>
+                  <button
+                    type="button"
+                    class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                    @click="handleOpenKts(item)"
+                  >
+                    <QrCode class="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>Cetak KTS (QR)</span>
                   </button>
                 </li>
 

@@ -23,6 +23,7 @@ import {
 } from 'lucide-vue-next'
 
 const loading = ref(false)
+const loadError = ref('')
 const saving = ref(false)
 const notification = ref(null)
 
@@ -38,84 +39,75 @@ const jadwalKegiatan = ref([
   {
     id: 'md-01',
     kategori: 'MADIN',
-    nama: 'Madrasah Diniyah Sore',
-    waktu_mulai: '16:00',
-    waktu_selesai: '17:30',
-    lokasi: 'Gedung Madin Putra & Putri',
-    pengawas: 'Dewan Asatidz Madin',
-    wajib_untuk: 'Seluruh Santri',
-  },
-  {
-    id: 'md-02',
-    kategori: 'MADIN',
-    nama: 'Madrasah Diniyah Pagi / Wustho',
-    waktu_mulai: '07:30',
-    waktu_selesai: '09:00',
-    lokasi: 'Gedung Diniyah Kampus Utama',
-    pengawas: 'Ustadz H. Ridwan',
-    wajib_untuk: 'Santri Wustho & Ulya',
+    nama: 'Madrasah Diniyah Malam (Jam I & Jam II)',
+    waktu_mulai: '18:30',
+    waktu_selesai: '21:00',
+    lokasi: 'Gedung Madin Putra & Putri (39 Kelas Sifir)',
+    pengawas: 'Dewan Guru Pengampu Mapel Madin',
+    wajib_untuk: 'Seluruh Santri Sifir',
   },
   {
     id: 'sh-01',
     kategori: 'SHOLAT',
-    nama: 'Sholat Shubuh Berjamaah',
-    waktu_mulai: '04:30',
-    waktu_selesai: '05:15',
-    lokasi: "Masjid Jami' PP. Qomaruddin",
-    pengawas: 'Ustadz Zainal Abidin, S.Ag.',
+    nama: 'Sholat Subuh Berjamaah (Scan QR KTS)',
+    waktu_mulai: '04:05',
+    waktu_selesai: '05:00',
+    lokasi: "Pos Scanner Masjid Jami' & Musholla Putri",
+    pengawas: 'Pengurus Keamanan & Ubudiyah Pondok',
     wajib_untuk: 'Santri Mukim (PA & PI)',
   },
   {
     id: 'sh-02',
     kategori: 'SHOLAT',
-    nama: 'Sholat Ashar Berjamaah',
-    waktu_mulai: '15:15',
-    waktu_selesai: '15:45',
-    lokasi: "Masjid Jami' PP. Qomaruddin",
-    pengawas: 'Musyrif Keamanan Asrama',
-    wajib_untuk: 'Santri Mukim',
+    nama: 'Sholat Maghrib Berjamaah (Scan QR KTS)',
+    waktu_mulai: '17:20',
+    waktu_selesai: '18:10',
+    lokasi: "Pos Scanner Masjid Jami' & Musholla Putri",
+    pengawas: 'Pengurus Keamanan & Ubudiyah Pondok',
+    wajib_untuk: 'Santri Mukim (PA & PI)',
   },
   {
     id: 'sh-03',
     kategori: 'SHOLAT',
-    nama: 'Sholat Maghrib & Isya Berjamaah',
-    waktu_mulai: '17:45',
-    waktu_selesai: '20:00',
-    lokasi: "Masjid Jami' & Komplek Asrama",
-    pengawas: 'Pengurus Keamanan Asrama',
-    wajib_untuk: 'Santri Mukim',
+    nama: "Sholat Isya' Berjamaah (Scan QR KTS)",
+    waktu_mulai: '18:50',
+    waktu_selesai: '19:45',
+    lokasi: "Pos Scanner Masjid Jami' & Musholla Putri",
+    pengawas: 'Pengurus Keamanan & Ubudiyah Pondok',
+    wajib_untuk: 'Santri Mukim (PA & PI)',
   },
   {
     id: 'ng-01',
     kategori: 'NGAJI',
-    nama: 'Ngaji Kitab Kuning Ba\'da Maghrib',
-    waktu_mulai: '18:30',
-    waktu_selesai: '19:45',
-    lokasi: 'Serambi Masjid & Aula',
-    pengawas: 'Musyrif Halaqah Kitab',
-    wajib_untuk: 'Seluruh Kelompok Halaqah',
+    nama: 'Ngaji Subuh (Tahfidz, Sorogan & Kitab)',
+    waktu_mulai: '05:15',
+    waktu_selesai: '06:30',
+    lokasi: 'Serambi Masjid, Ruang Tahfidz & Musholla Putri',
+    pengawas: 'Ustadz & Ustadzah Pengampu Kelompok',
+    wajib_untuk: 'Santri Peserta Ngaji Subuh',
   },
   {
     id: 'ng-02',
     kategori: 'NGAJI',
-    nama: 'Ngaji Tahfidz & Sorogan Ba\'da Shubuh',
-    waktu_mulai: '05:30',
-    waktu_selesai: '06:30',
-    lokasi: 'Gedung Tahfidz & Serambi Masjid',
-    pengawas: 'Ustadz Hasan Basri, Lc.',
-    wajib_untuk: 'Santri Tahfidz & I\'dadiyah',
+    nama: 'Ngaji Sore (Tahsin, Pegon & Kitab Dasar)',
+    waktu_mulai: '15:45',
+    waktu_selesai: '17:00',
+    lokasi: 'Gedung Madin & Serambi Selatan Masjid',
+    pengawas: 'Ustadz & Ustadzah Pengampu Kelompok',
+    wajib_untuk: 'Santri Peserta Ngaji Sore',
   },
 ])
 
 const loadSettings = async () => {
   loading.value = true
+  loadError.value = ''
   try {
     const res = await absensiService.getPengaturan()
     if (res?.data) {
       config.value = { ...config.value, ...res.data }
     }
   } catch (err) {
-    console.error('Gagal memuat pengaturan:', err)
+    loadError.value = err.message || 'Gagal memuat konfigurasi aturan presensi.'
   } finally {
     loading.value = false
   }
@@ -184,8 +176,21 @@ onMounted(() => {
       <span>{{ notification.msg }}</span>
     </div>
 
+    <!-- Loading / Error States -->
+    <div v-if="loading" class="card bg-base-100 border border-base-200 p-10 text-center">
+      <div class="flex flex-col items-center gap-2">
+        <span class="loading loading-spinner loading-md text-primary"></span>
+        <p class="text-xs text-base-content/70">Memuat konfigurasi presensi pondok...</p>
+      </div>
+    </div>
+
+    <div v-else-if="loadError" class="alert alert-error text-xs sm:text-sm" role="alert">
+      <span>{{ loadError }}</span>
+      <BaseButton variant="outline" size="sm" @click="loadSettings">Muat Ulang</BaseButton>
+    </div>
+
     <!-- Main Grid Configuration -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-5">
       <!-- Left Column: Jadwal Kegiatan Wajib (2 Cols) -->
       <div class="lg:col-span-2 space-y-5">
         <BaseCard class="p-5 border border-base-200">

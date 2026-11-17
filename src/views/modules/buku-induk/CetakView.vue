@@ -19,12 +19,14 @@ import {
 
 const route = useRoute()
 const loading = ref(false)
+const loadError = ref('')
 const students = ref([])
 const selectedStudentId = ref('')
 
 // Load students list
 const loadStudents = async () => {
   loading.value = true
+  loadError.value = ''
   try {
     const res = await bukuIndukService.getAll()
     students.value = res.data || []
@@ -34,7 +36,7 @@ const loadStudents = async () => {
       selectedStudentId.value = students.value[0].id
     }
   } catch (err) {
-    console.error('Gagal memuat daftar santri untuk cetak:', err)
+    loadError.value = err.message || 'Gagal memuat daftar santri untuk pencetakan lembar buku induk.'
   } finally {
     loading.value = false
   }
@@ -129,16 +131,33 @@ onMounted(() => {
       </BaseCard>
     </div>
 
+    <!-- Loading / Error / Empty States -->
+    <div v-if="loading" class="card bg-base-100 border border-base-200 p-10 text-center print:hidden">
+      <div class="flex flex-col items-center gap-2">
+        <span class="loading loading-spinner loading-md text-primary"></span>
+        <p class="text-xs text-base-content/70">Memuat berkas arsip buku induk santri...</p>
+      </div>
+    </div>
+
+    <div v-else-if="loadError" class="alert alert-error text-xs sm:text-sm print:hidden" role="alert">
+      <span>{{ loadError }}</span>
+      <BaseButton variant="outline" size="sm" @click="loadStudents">Muat Ulang</BaseButton>
+    </div>
+
+    <BaseCard v-else-if="!currentStudent" class="p-10 text-center print:hidden">
+      <p class="text-sm font-semibold text-base-content">Belum ada santri yang dipilih untuk dicetak.</p>
+    </BaseCard>
+
     <!-- Official Printable Sheet (A4 Sheet Container) -->
     <div
-      v-if="currentStudent"
+      v-else
       id="printable-sheet"
       class="bg-white text-slate-900 border border-slate-300 rounded-xl shadow-lg p-8 sm:p-12 max-w-4xl mx-auto print:border-none print:shadow-none print:p-0 print:m-0 print:max-w-none print:text-black"
     >
       <!-- Kop Lembaga Resmi -->
       <div class="border-b-2 border-slate-900 pb-4 mb-6 flex items-center justify-between gap-4">
         <div class="w-16 h-16 rounded-xl bg-white p-1 border border-slate-300 flex items-center justify-center font-bold flex-shrink-0 overflow-hidden">
-          <img src="/images/Logo_Qomaruddin.png" alt="Logo Pondok Pesantren Qomaruddin" class="w-full h-full object-contain" />
+          <img src="/images/Logo_Qomaruddin.png" alt="Logo Pondok Pesantren Qomaruddin" width="56" height="56" class="w-full h-full object-contain" />
         </div>
         <div class="text-center flex-1 space-y-0.5">
           <h2 class="text-xs uppercase tracking-widest font-semibold text-slate-600">YAYASAN PONDOK PESANTREN QOMARUDDIN</h2>
@@ -300,10 +319,10 @@ onMounted(() => {
         </div>
 
         <div class="text-center space-y-1">
-          <p class="text-slate-600">Ditetapkan di: Jawa Barat</p>
+          <p class="text-slate-600">Ditetapkan di: Bungah, Gresik</p>
           <p class="text-slate-600">Pada tanggal: {{ new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) }}</p>
-          <p class="font-bold pt-10 text-slate-900 underline">K.H. Ahmad Dahlan, M.Pd.I</p>
-          <p class="text-[11px] text-slate-500">Mudir Ma'had / Kepala Satuan Pendidikan</p>
+          <p class="font-bold pt-10 text-slate-900 underline">KH. Muh. Ala'uddin</p>
+          <p class="text-[11px] text-slate-500">Pengasuh / Dewan Pembina Pondok Pesantren Qomaruddin</p>
         </div>
       </div>
     </div>
