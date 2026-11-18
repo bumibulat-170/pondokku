@@ -483,8 +483,8 @@ onMounted(() => {
     <!-- MODE 3: ALOKASI SANTRI (HALAMAN KERJA PENUH - NON-POPUP) -->
     <!-- ========================================== -->
     <template v-else-if="viewMode === 'alokasi' && selectedKelas">
-      <!-- Navigasi & Action Bar Atas -->
-      <div class="flex items-center justify-between gap-3">
+      <!-- Navigasi Atas -->
+      <div class="flex items-center justify-start">
         <BaseButton
           variant="ghost"
           size="sm"
@@ -494,22 +494,6 @@ onMounted(() => {
           <ArrowLeft class="w-4 h-4" />
           <span>Kembali ke Daftar Kelas</span>
         </BaseButton>
-
-        <div class="flex items-center gap-2">
-          <BaseButton variant="ghost" size="sm" @click="viewMode = 'list'">
-            Batal
-          </BaseButton>
-          <BaseButton
-            variant="primary"
-            size="sm"
-            class="gap-1.5 shadow-sm"
-            :loading="savingRoster"
-            @click="saveAlokasiSantri"
-          >
-            <Save class="w-4 h-4" />
-            <span>Simpan Alokasi Santri</span>
-          </BaseButton>
-        </div>
       </div>
 
       <!-- Main Allocation Card -->
@@ -633,73 +617,75 @@ onMounted(() => {
           <p class="text-xs text-base-content/60">Coba ubah kata kunci pencarian atau tab filter di atas.</p>
         </div>
 
-        <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          <div
-            v-for="s in filteredAlokasiSantri"
-            :key="s.id"
-            class="p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 text-xs"
-            :class="[
-              selectedSantriIds.includes(s.id)
-                ? 'bg-primary/10 border-primary/40 shadow-2xs'
-                : 'bg-base-100 hover:bg-base-200/50 border-base-200',
-            ]"
-            @click="toggleSantri(s.id)"
-          >
-            <!-- Checkbox & Detail -->
-            <div class="flex items-center gap-3 min-w-0">
-              <input
-                type="checkbox"
-                class="checkbox checkbox-primary checkbox-sm rounded-lg shrink-0 pointer-events-none"
-                :checked="selectedSantriIds.includes(s.id)"
-              />
+        <div v-else class="max-h-[520px] overflow-y-auto pr-1">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div
+              v-for="s in filteredAlokasiSantri"
+              :key="s.id"
+              class="p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 text-xs"
+              :class="[
+                selectedSantriIds.includes(s.id)
+                  ? 'bg-primary/10 border-primary/40 shadow-2xs'
+                  : 'bg-base-100 hover:bg-base-200/50 border-base-200',
+              ]"
+              @click="toggleSantri(s.id)"
+            >
+              <!-- Checkbox & Detail -->
+              <div class="flex items-center gap-3 min-w-0">
+                <input
+                  type="checkbox"
+                  class="checkbox checkbox-primary checkbox-sm rounded-lg shrink-0 pointer-events-none"
+                  :checked="selectedSantriIds.includes(s.id)"
+                />
 
-              <!-- Avatar Initial -->
-              <div
-                class="w-8 h-8 rounded-xl font-bold flex items-center justify-center shrink-0 text-xs"
-                :class="s.jenis_kelamin === 'P' ? 'bg-pink-100 text-pink-700 dark:bg-pink-950/50' : 'bg-blue-100 text-blue-700 dark:bg-blue-950/50'"
-              >
-                {{ s.nama_lengkap.charAt(0) }}
-              </div>
+                <!-- Avatar Initial -->
+                <div
+                  class="w-8 h-8 rounded-xl font-bold flex items-center justify-center shrink-0 text-xs"
+                  :class="s.jenis_kelamin === 'P' ? 'bg-pink-100 text-pink-700 dark:bg-pink-950/50' : 'bg-blue-100 text-blue-700 dark:bg-blue-950/50'"
+                >
+                  {{ s.nama_lengkap.charAt(0) }}
+                </div>
 
-              <!-- Nama & Info -->
-              <div class="min-w-0">
-                <div class="font-bold text-base-content truncate">{{ s.nama_lengkap }}</div>
-                <div class="text-[11px] text-base-content/65 font-mono flex items-center gap-2 mt-0.5">
-                  <span>NIS: {{ s.nomor_induk }}</span>
-                  <span>•</span>
-                  <span>{{ s.kamar_pondok || 'Asrama' }}</span>
+                <!-- Nama & Info -->
+                <div class="min-w-0">
+                  <div class="font-bold text-base-content truncate">{{ s.nama_lengkap }}</div>
+                  <div class="text-[11px] text-base-content/65 font-mono flex items-center gap-2 mt-0.5">
+                    <span>NIS: {{ s.nomor_induk }}</span>
+                    <span>•</span>
+                    <span>{{ s.kamar_pondok || 'Asrama' }}</span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Status Rombel Saat Ini & Terpilih Badge -->
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span
-                v-if="s.kelas_madin === selectedKelas.nama"
-                class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 text-[10px] font-semibold"
-              >
-                Kelas Ini
-              </span>
-              <span
-                v-else-if="s.kelas_madin"
-                class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950/40 text-[10px] font-semibold truncate max-w-[110px]"
-                :title="s.kelas_madin"
-              >
-                {{ s.kelas_madin }}
-              </span>
-              <span
-                v-else
-                class="px-2 py-0.5 rounded-md bg-base-200 text-base-content/60 text-[10px]"
-              >
-                Belum Ada
-              </span>
+              <!-- Status Rombel Saat Ini & Terpilih Badge -->
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span
+                  v-if="s.kelas_madin === selectedKelas.nama"
+                  class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 text-[10px] font-semibold"
+                >
+                  Kelas Ini
+                </span>
+                <span
+                  v-else-if="s.kelas_madin"
+                  class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950/40 text-[10px] font-semibold truncate max-w-[110px]"
+                  :title="s.kelas_madin"
+                >
+                  {{ s.kelas_madin }}
+                </span>
+                <span
+                  v-else
+                  class="px-2 py-0.5 rounded-md bg-base-200 text-base-content/60 text-[10px]"
+                >
+                  Belum Ada
+                </span>
 
-              <span
-                class="px-2 py-1 rounded-lg text-[10px] font-bold"
-                :class="selectedSantriIds.includes(s.id) ? 'bg-primary text-white' : 'bg-base-200 text-base-content/60'"
-              >
-                {{ selectedSantriIds.includes(s.id) ? 'Terpilih' : 'Pilih' }}
-              </span>
+                <span
+                  class="px-2 py-1 rounded-lg text-[10px] font-bold"
+                  :class="selectedSantriIds.includes(s.id) ? 'bg-primary text-white' : 'bg-base-200 text-base-content/60'"
+                >
+                  {{ selectedSantriIds.includes(s.id) ? 'Terpilih' : 'Pilih' }}
+                </span>
+              </div>
             </div>
           </div>
         </div>

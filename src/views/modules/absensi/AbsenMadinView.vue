@@ -709,8 +709,8 @@ onMounted(async () => {
     <!-- MODE 2: ATUR SANTRI KELAS (BEBAS POPUP) -->
     <!-- ========================================== -->
     <template v-else-if="viewMode === 'atur-santri'">
-      <!-- Navigation & Action Bar Atas -->
-      <div class="flex items-center justify-between gap-3">
+      <!-- Navigasi Atas -->
+      <div class="flex items-center justify-start">
         <BaseButton
           variant="ghost"
           size="sm"
@@ -720,22 +720,6 @@ onMounted(async () => {
           <ArrowLeft class="w-4 h-4" />
           <span>Kembali ke Lembar Absen</span>
         </BaseButton>
-
-        <div class="flex items-center gap-2">
-          <BaseButton variant="ghost" size="sm" @click="viewMode = 'sheet'">
-            Batal
-          </BaseButton>
-          <BaseButton
-            variant="primary"
-            size="sm"
-            class="gap-1.5 shadow-sm"
-            :loading="savingRoster"
-            @click="handleSaveSantriKelas"
-          >
-            <Save class="w-4 h-4" />
-            <span>Simpan Peserta Kelas</span>
-          </BaseButton>
-        </div>
       </div>
 
       <!-- Main Allocation Card -->
@@ -844,64 +828,66 @@ onMounted(async () => {
           </div>
         </div>
 
-        <!-- Santri Grid Cards -->
+        <!-- Santri Grid Cards (Scrollable Container) -->
         <div v-if="filteredModalSantri.length === 0" class="py-12 text-center space-y-2 border border-dashed border-base-300 rounded-2xl">
           <SearchX class="w-8 h-8 mx-auto text-base-content/40" />
           <p class="font-semibold text-sm text-base-content">Tidak Ada Santri Ditemukan</p>
           <p class="text-xs text-base-content/60">Coba ubah kata kunci pencarian atau tab filter di atas.</p>
         </div>
 
-        <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div
-            v-for="s in filteredModalSantri"
-            :key="s.id"
-            class="relative flex items-start gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer select-none"
-            :class="selectedSantriIds.includes(s.id)
-              ? 'border-primary/50 bg-primary/5 ring-1 ring-primary/20 shadow-xs'
-              : 'border-base-200 bg-base-100 hover:border-base-300 hover:bg-base-200/30'"
-            @click="toggleSantriSelection(s.id)"
-          >
-            <!-- Checkbox -->
-            <div class="pt-0.5">
-              <input
-                type="checkbox"
-                class="checkbox checkbox-primary checkbox-sm rounded-lg"
-                :checked="selectedSantriIds.includes(s.id)"
-                @click.stop
-                @change="toggleSantriSelection(s.id)"
-              />
-            </div>
-
-            <!-- Santri Meta -->
-            <div class="flex-1 min-w-0">
-              <div class="flex items-start justify-between gap-2">
-                <span class="font-bold text-xs text-base-content leading-tight truncate">
-                  {{ s.nama_lengkap }}
-                </span>
-                <span
-                  class="badge badge-xs font-mono font-medium shrink-0"
-                  :class="s.jenis_kelamin === 'P' ? 'badge-secondary' : 'badge-primary'"
-                >
-                  {{ s.jenis_kelamin === 'P' ? 'PI' : 'PA' }}
-                </span>
+        <div v-else class="max-h-[520px] overflow-y-auto pr-1">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div
+              v-for="s in filteredModalSantri"
+              :key="s.id"
+              class="relative flex items-start gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer select-none"
+              :class="selectedSantriIds.includes(s.id)
+                ? 'border-primary/50 bg-primary/5 ring-1 ring-primary/20 shadow-xs'
+                : 'border-base-200 bg-base-100 hover:border-base-300 hover:bg-base-200/30'"
+              @click="toggleSantriSelection(s.id)"
+            >
+              <!-- Checkbox -->
+              <div class="pt-0.5">
+                <input
+                  type="checkbox"
+                  class="checkbox checkbox-primary checkbox-sm rounded-lg"
+                  :checked="selectedSantriIds.includes(s.id)"
+                  @click.stop
+                  @change="toggleSantriSelection(s.id)"
+                />
               </div>
 
-              <div class="text-[11px] font-mono text-base-content/60 mt-1">
-                NIS: {{ s.nomor_induk }}
-              </div>
+              <!-- Santri Meta -->
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="font-bold text-xs text-base-content leading-tight truncate">
+                    {{ s.nama_lengkap }}
+                  </span>
+                  <span
+                    class="badge badge-xs font-mono font-medium shrink-0"
+                    :class="s.jenis_kelamin === 'P' ? 'badge-secondary' : 'badge-primary'"
+                  >
+                    {{ s.jenis_kelamin === 'P' ? 'PI' : 'PA' }}
+                  </span>
+                </div>
 
-              <div class="flex flex-wrap items-center gap-1.5 mt-2">
-                <span
-                  class="text-[10px] px-2 py-0.5 rounded-md font-medium"
-                  :class="s.kelas_madin === selectedKelas
-                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60'
-                    : s.kelas_madin ? 'bg-base-200 text-base-content/75' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60'"
-                >
-                  {{ s.kelas_madin ? `Kelas: ${s.kelas_madin}` : 'Belum Ada Kelas' }}
-                </span>
-                <span v-if="s.kamar_pondok" class="text-[10px] text-base-content/50">
-                  {{ s.kamar_pondok }}
-                </span>
+                <div class="text-[11px] font-mono text-base-content/60 mt-1">
+                  NIS: {{ s.nomor_induk }}
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                  <span
+                    class="text-[10px] px-2 py-0.5 rounded-md font-medium"
+                    :class="s.kelas_madin === selectedKelas
+                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60'
+                      : s.kelas_madin ? 'bg-base-200 text-base-content/75' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60'"
+                  >
+                    {{ s.kelas_madin ? `Kelas: ${s.kelas_madin}` : 'Belum Ada Kelas' }}
+                  </span>
+                  <span v-if="s.kamar_pondok" class="text-[10px] text-base-content/50">
+                    {{ s.kamar_pondok }}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
