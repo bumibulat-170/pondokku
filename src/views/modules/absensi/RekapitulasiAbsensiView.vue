@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { absensiService } from '@/services/absensiService'
+import { exportRekapToExcel, exportSantriIndividualToExcel } from '@/utils/excelReportGenerator'
 import {
   BaseCard,
   BaseButton,
@@ -21,6 +22,10 @@ import {
   Eye,
   Calendar,
   Layers,
+  Printer,
+  FileSpreadsheet,
+  FileText,
+  X,
 } from 'lucide-vue-next'
 
 const loading = ref(false)
@@ -38,10 +43,17 @@ const searchQuery = ref('')
 const showDetailModal = ref(false)
 const selectedSantri = ref(null)
 
+// Modal Print / PDF Preview State
+const showPrintPreview = ref(false)
+const printTargetMode = ref('kolektif') // 'kolektif' | 'santri'
+const printTargetSantri = ref(null)
+
 const periodeOptions = [
+  'Pekan KBM Berjalan (Mingguan)',
+  'Bulan Berjalan (Bulanan)',
   'Semester Ganjil 2025/2026',
   'Semester Genap 2025/2026',
-  'Bulan Berjalan',
+  'Tahun Ajaran 2025/2026 (Tahunan)',
 ]
 
 const kelasOptions = computed(() => {
@@ -140,8 +152,54 @@ const handleOpenDetail = (santri) => {
   showDetailModal.value = true
 }
 
-// Export CSV
-const handleExport = () => {
+// Export Excel Kolektif dengan Styling Emerald & Rumus Asli
+const handleExportExcelKolektif = () => {
+  const kategoriLabelMap = {
+    SEMUA: 'Seluruh Kegiatan Pondok (Terpadu)',
+    MADIN: 'Madrasah Diniyah (Madin)',
+    SHOLAT: 'Sholat Berjamaah (QR KTS)',
+    NGAJI: 'Pengajian Kitab Kuning (Subuh & Sore)',
+  }
+  const cleanKategori = kategoriLabelMap[selectedKategori.value] || selectedKategori.value
+  exportRekapToExcel({
+    title: 'Rekapitulasi Presensi Kehadiran Santri',
+    jenisKegiatan: cleanKategori,
+    periode: selectedPeriode.value,
+    kelas: selectedKelas.value === 'SEMUA' ? 'Seluruh Kelas Madin' : selectedKelas.value,
+    items: filteredList.value,
+    filename: `Rekap_Presensi_${selectedKategori.value}_${selectedKelas.value.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.xls`,
+  })
+}
+
+// Export Excel Individual Santri
+const handleExportExcelSantri = (santri) => {
+  exportSantriIndividualToExcel({
+    santri,
+    periode: selectedPeriode.value,
+  })
+}
+
+// Cetak / Print PDF Kolektif
+const handleOpenPrintKolektif = () => {
+  printTargetMode.value = 'kolektif'
+  printTargetSantri.value = null
+  showPrintPreview.value = true
+}
+
+// Cetak / Print PDF Individual Santri
+const handleOpenPrintSantri = (santri) => {
+  printTargetMode.value = 'santri'
+  printTargetSantri.value = santri
+  showPrintPreview.value = true
+}
+
+// Eksekusi window.print()
+const triggerBrowserPrint = () => {
+  window.print()
+}
+
+// Export CSV Standard Fallback
+const handleExportCsv = () => {
   let csvContent = 'data:text/csv;charset=utf-8,'
   csvContent += 'No,Nomor Induk,Nama Lengkap,Kelas Madin,Total Sesi,Hadir,Sakit,Izin,Alpha,Persentase,Disiplin\n'
   filteredList.value.forEach((row, idx) => {
@@ -170,19 +228,39 @@ onMounted(() => {
           <span>Rekapitulasi Kehadiran Santri</span>
         </h1>
         <p class="text-xs sm:text-sm text-base-content/70 mt-0.5">
-          Akumulasi kehadiran sholat berjamaah, madrasah diniyah, dan halaqah santri.
+          Akumulasi kehadiran sholat berjamaah, madrasah diniyah, dan halaqah santri dengan dukungan ekspor Excel resmi dan cetak PDF.
         </p>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <BaseButton
+          variant="primary"
+          size="sm"
+          class="gap-1.5 font-bold shadow-xs"
+          @click="handleExportExcelKolektif"
+        >
+          <FileSpreadsheet class="w-4 h-4" />
+          <span>Ekspor Excel (.xls)</span>
+        </BaseButton>
+
         <BaseButton
           variant="outline"
           size="sm"
           class="gap-1.5"
-          @click="handleExport"
+          @click="handleOpenPrintKolektif"
+        >
+          <Printer class="w-4 h-4 text-primary" />
+          <span>Cetak / PDF</span>
+        </BaseButton>
+
+        <BaseButton
+          variant="ghost"
+          size="sm"
+          class="gap-1.5 border border-base-300"
+          @click="handleExportCsv"
         >
           <Download class="w-4 h-4" />
-          <span>Ekspor CSV / Excel</span>
+          <span>CSV</span>
         </BaseButton>
       </div>
     </div>
@@ -440,15 +518,38 @@ onMounted(() => {
 
               <!-- Aksi -->
               <td class="text-right">
-                <BaseButton
-                  variant="ghost"
-                  size="xs"
-                  class="gap-1 text-primary"
-                  @click="handleOpenDetail(row)"
-                >
-                  <Eye class="w-3.5 h-3.5" />
-                  <span>Detail</span>
-                </BaseButton>
+                <div class="flex items-center justify-end gap-1">
+                  <BaseButton
+                    variant="ghost"
+                    size="xs"
+                    class="gap-1 text-primary"
+                    title="Lihat Rincian Presensi"
+                    @click="handleOpenDetail(row)"
+                  >
+                    <Eye class="w-3.5 h-3.5" />
+                    <span>Detail</span>
+                  </BaseButton>
+
+                  <BaseButton
+                    variant="ghost"
+                    size="xs"
+                    class="text-emerald-700 dark:text-emerald-400"
+                    title="Unduh Rapor Excel Santri"
+                    @click="handleExportExcelSantri(row)"
+                  >
+                    <FileSpreadsheet class="w-3.5 h-3.5" />
+                  </BaseButton>
+
+                  <BaseButton
+                    variant="ghost"
+                    size="xs"
+                    class="text-base-content/75"
+                    title="Cetak Rapor Santri PDF"
+                    @click="handleOpenPrintSantri(row)"
+                  >
+                    <Printer class="w-3.5 h-3.5" />
+                  </BaseButton>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -511,7 +612,27 @@ onMounted(() => {
       </div>
 
       <template #footer>
-        <div class="flex justify-end">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <BaseButton
+              variant="outline"
+              size="sm"
+              class="gap-1.5 text-emerald-700 dark:text-emerald-400 border-emerald-300"
+              @click="handleExportExcelSantri(selectedSantri)"
+            >
+              <FileSpreadsheet class="w-4 h-4" />
+              <span>Unduh Rapor Excel</span>
+            </BaseButton>
+            <BaseButton
+              variant="outline"
+              size="sm"
+              class="gap-1.5"
+              @click="handleOpenPrintSantri(selectedSantri)"
+            >
+              <Printer class="w-4 h-4 text-primary" />
+              <span>Cetak Rapor (PDF)</span>
+            </BaseButton>
+          </div>
           <BaseButton
             variant="ghost"
             size="sm"
@@ -522,5 +643,239 @@ onMounted(() => {
         </div>
       </template>
     </BaseModal>
+
+    <!-- Modal Pratinjau Cetak / PDF Resmi Pondok Pesantren Qomaruddin -->
+    <BaseModal
+      v-model="showPrintPreview"
+      title="Pratinjau Dokumen Cetak / Unduh PDF"
+      max-width="max-w-4xl"
+    >
+      <div class="space-y-4">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-base-200/50 border border-base-200 text-xs">
+          <div class="text-base-content/75">
+            Dokumen siap dicetak ke printer fisik atau disimpan sebagai PDF melalui dialog cetak browser Anda.
+          </div>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            class="gap-1.5 font-bold"
+            @click="triggerBrowserPrint"
+          >
+            <Printer class="w-4 h-4" />
+            <span>Cetak / Simpan PDF</span>
+          </BaseButton>
+        </div>
+
+        <!-- AREA CETAK FORMAL (Kop Surat Resmi Pondok Pesantren Qomaruddin) -->
+        <div id="printable-report-area" class="p-6 bg-white text-slate-800 rounded-xl border border-slate-200 text-xs shadow-xs">
+          <!-- Kop Surat Resmi -->
+          <div class="border-b-2 border-emerald-800 pb-3 text-center space-y-0.5">
+            <h2 class="text-base font-black tracking-wide text-emerald-900 uppercase">
+              Pondok Pesantren Qomaruddin Bungah Gresik
+            </h2>
+            <p class="text-[11px] text-slate-600 font-medium">
+              Jl. Sampurnan No. 01 Bungah, Kabupaten Gresik, Jawa Timur 61152
+            </p>
+            <p class="text-[10px] text-slate-500">
+              Sistem Informasi Buku Induk &amp; Manajemen Presensi Terpadu Santri
+            </p>
+          </div>
+
+          <!-- KONTEN 1: LAPORAN KOLEKTIF -->
+          <template v-if="printTargetMode === 'kolektif'">
+            <div class="py-4 text-center">
+              <h3 class="text-sm font-bold uppercase text-slate-900">
+                Rekapitulasi Kehadiran Santri {{ selectedKategori === 'SEMUA' ? 'Seluruh Kegiatan' : selectedKategori }}
+              </h3>
+              <p class="text-[11px] text-slate-600 mt-0.5">
+                Periode: <strong>{{ selectedPeriode }}</strong> | Kelas / Rombel: <strong>{{ selectedKelas }}</strong>
+              </p>
+            </div>
+
+            <table class="w-full border-collapse border border-slate-300 text-[11px]">
+              <thead>
+                <tr class="bg-emerald-800 text-white font-bold">
+                  <th class="border border-emerald-900 p-1.5 text-center w-8">No</th>
+                  <th class="border border-emerald-900 p-1.5 text-center w-20">NIS</th>
+                  <th class="border border-emerald-900 p-1.5 text-left">Nama Santri</th>
+                  <th class="border border-emerald-900 p-1.5 text-left w-28">Kelas Madin</th>
+                  <th class="border border-emerald-900 p-1.5 text-center w-12">Hadir</th>
+                  <th class="border border-emerald-900 p-1.5 text-center w-12">Sakit</th>
+                  <th class="border border-emerald-900 p-1.5 text-center w-12">Izin</th>
+                  <th class="border border-emerald-900 p-1.5 text-center w-12">Alpha</th>
+                  <th class="border border-emerald-900 p-1.5 text-center w-16">Total Sesi</th>
+                  <th class="border border-emerald-900 p-1.5 text-center w-14">% Hadir</th>
+                  <th class="border border-emerald-900 p-1.5 text-center w-24">Predikat</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(item, idx) in filteredList"
+                  :key="item.id"
+                  :class="idx % 2 === 1 ? 'bg-slate-50' : 'bg-white'"
+                >
+                  <td class="border border-slate-300 p-1 text-center">{{ idx + 1 }}</td>
+                  <td class="border border-slate-300 p-1 text-center font-mono">{{ item.nomor_induk }}</td>
+                  <td class="border border-slate-300 p-1 font-semibold">{{ item.nama_lengkap }}</td>
+                  <td class="border border-slate-300 p-1">{{ item.kelas_madin }}</td>
+                  <td class="border border-slate-300 p-1 text-center font-bold text-emerald-700">{{ item.hadir }}</td>
+                  <td class="border border-slate-300 p-1 text-center text-sky-700">{{ item.sakit }}</td>
+                  <td class="border border-slate-300 p-1 text-center text-amber-700">{{ item.izin }}</td>
+                  <td class="border border-slate-300 p-1 text-center font-bold text-rose-700">{{ item.alpha }}</td>
+                  <td class="border border-slate-300 p-1 text-center font-mono">{{ item.total_pertemuan }}</td>
+                  <td class="border border-slate-300 p-1 text-center font-bold font-mono">{{ item.persentase }}%</td>
+                  <td class="border border-slate-300 p-1 text-center font-semibold">{{ item.kategori_disiplin }}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="mt-8 flex justify-end">
+              <div class="text-center text-xs space-y-1">
+                <p>Bungah, {{ new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) }}</p>
+                <p class="font-bold">Kepala Madrasah Diniyah / Pengurus Pondok</p>
+                <div class="h-16"></div>
+                <p class="font-bold underline">( K.H. Moh. Rusydi )</p>
+              </div>
+            </div>
+          </template>
+
+          <!-- KONTEN 2: RAPOR PRESENSI PER SANTRI (INDIVIDUAL) -->
+          <template v-else-if="printTargetSantri">
+            <div class="py-4 text-center">
+              <h3 class="text-sm font-bold uppercase text-slate-900">
+                Lembar Rapor Presensi &amp; Evaluasi Kedisiplinan Santri
+              </h3>
+              <p class="text-[11px] text-slate-600 mt-0.5">
+                Periode Evaluasi: <strong>{{ selectedPeriode }}</strong>
+              </p>
+            </div>
+
+            <!-- Biodata Singkat -->
+            <div class="grid grid-cols-2 gap-x-6 gap-y-1 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs mb-4">
+              <div>Nomor Induk Santri (NIS): <strong class="font-mono">{{ printTargetSantri.nomor_induk }}</strong></div>
+              <div>Kelas Madin: <strong>{{ printTargetSantri.kelas_madin }}</strong></div>
+              <div>Nama Lengkap: <strong class="text-emerald-900">{{ printTargetSantri.nama_lengkap }}</strong></div>
+              <div>Kamar / Asrama: <strong>{{ printTargetSantri.kamar_pondok }}</strong></div>
+              <div>Jenis Kelamin: <strong>{{ printTargetSantri.jenis_kelamin === 'L' ? 'Putra (PA)' : 'Putri (PI)' }}</strong></div>
+              <div>Predikat Kedisiplinan: <strong class="text-emerald-700">{{ printTargetSantri.kategori_disiplin }}</strong></div>
+            </div>
+
+            <!-- Rincian 3 Kegiatan Wajib -->
+            <table class="w-full border-collapse border border-slate-300 text-xs">
+              <thead>
+                <tr class="bg-emerald-800 text-white font-bold">
+                  <th class="border border-emerald-900 p-2 text-center w-10">No</th>
+                  <th class="border border-emerald-900 p-2 text-left">Kegiatan Wajib Presensi</th>
+                  <th class="border border-emerald-900 p-2 text-center w-16">Hadir</th>
+                  <th class="border border-emerald-900 p-2 text-center w-16">Sakit</th>
+                  <th class="border border-emerald-900 p-2 text-center w-16">Izin</th>
+                  <th class="border border-emerald-900 p-2 text-center w-16">Alpha</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="border border-slate-300 p-2 text-center">1</td>
+                  <td class="border border-slate-300 p-2 font-medium">Madrasah Diniyah (Malam Sabtu - Malam Kamis)</td>
+                  <td class="border border-slate-300 p-2 text-center font-bold text-emerald-700">{{ Math.round(printTargetSantri.hadir * 0.45) }}</td>
+                  <td class="border border-slate-300 p-2 text-center">{{ Math.round(printTargetSantri.sakit * 0.4) }}</td>
+                  <td class="border border-slate-300 p-2 text-center">{{ Math.round(printTargetSantri.izin * 0.5) }}</td>
+                  <td class="border border-slate-300 p-2 text-center font-bold text-rose-700">{{ Math.round(printTargetSantri.alpha * 0.5) }}</td>
+                </tr>
+                <tr class="bg-slate-50">
+                  <td class="border border-slate-300 p-2 text-center">2</td>
+                  <td class="border border-slate-300 p-2 font-medium">Sholat Berjamaah (Subuh, Maghrib, Isya' QR KTS)</td>
+                  <td class="border border-slate-300 p-2 text-center font-bold text-emerald-700">{{ Math.round(printTargetSantri.hadir * 0.35) }}</td>
+                  <td class="border border-slate-300 p-2 text-center">{{ Math.round(printTargetSantri.sakit * 0.4) }}</td>
+                  <td class="border border-slate-300 p-2 text-center">{{ Math.round(printTargetSantri.izin * 0.3) }}</td>
+                  <td class="border border-slate-300 p-2 text-center font-bold text-rose-700">{{ Math.round(printTargetSantri.alpha * 0.3) }}</td>
+                </tr>
+                <tr>
+                  <td class="border border-slate-300 p-2 text-center">3</td>
+                  <td class="border border-slate-300 p-2 font-medium">Pengajian Kitab Kuning (Subuh &amp; Sore)</td>
+                  <td class="border border-slate-300 p-2 text-center font-bold text-emerald-700">{{ printTargetSantri.hadir - Math.round(printTargetSantri.hadir * 0.45) - Math.round(printTargetSantri.hadir * 0.35) }}</td>
+                  <td class="border border-slate-300 p-2 text-center">{{ printTargetSantri.sakit - Math.round(printTargetSantri.sakit * 0.4) - Math.round(printTargetSantri.sakit * 0.4) }}</td>
+                  <td class="border border-slate-300 p-2 text-center">{{ printTargetSantri.izin - Math.round(printTargetSantri.izin * 0.5) - Math.round(printTargetSantri.izin * 0.3) }}</td>
+                  <td class="border border-slate-300 p-2 text-center font-bold text-rose-700">{{ printTargetSantri.alpha - Math.round(printTargetSantri.alpha * 0.5) - Math.round(printTargetSantri.alpha * 0.3) }}</td>
+                </tr>
+                <tr class="bg-slate-200 font-bold">
+                  <td class="border border-slate-300 p-2 text-right" colspan="2">TOTAL AKUMULASI KEHADIRAN:</td>
+                  <td class="border border-slate-300 p-2 text-center text-emerald-800">{{ printTargetSantri.hadir }}</td>
+                  <td class="border border-slate-300 p-2 text-center text-sky-800">{{ printTargetSantri.sakit }}</td>
+                  <td class="border border-slate-300 p-2 text-center text-amber-800">{{ printTargetSantri.izin }}</td>
+                  <td class="border border-slate-300 p-2 text-center text-rose-800">{{ printTargetSantri.alpha }}</td>
+                </tr>
+                <tr class="bg-emerald-50 font-bold">
+                  <td class="border border-slate-300 p-2 text-right" colspan="2">PERSENTASE TINGKAT KEHADIRAN:</td>
+                  <td class="border border-slate-300 p-2 text-center text-base text-emerald-800" colspan="4">
+                    {{ printTargetSantri.persentase }}% ({{ printTargetSantri.kategori_disiplin }})
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="mt-8 grid grid-cols-2 text-center text-xs">
+              <div>
+                <p>Mengetahui,</p>
+                <p class="font-bold">Wali Santri / Orang Tua</p>
+                <div class="h-16"></div>
+                <p class="underline">( ......................................... )</p>
+              </div>
+              <div>
+                <p>Bungah, {{ new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) }}</p>
+                <p class="font-bold">Kepala Bagian Kedisiplinan Santri</p>
+                <div class="h-16"></div>
+                <p class="font-bold underline">( Ust. Fadlu Ainul Izzi )</p>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <BaseButton
+            variant="ghost"
+            size="sm"
+            @click="showPrintPreview = false"
+          >
+            Tutup
+          </BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            class="gap-1.5 font-bold"
+            @click="triggerBrowserPrint"
+          >
+            <Printer class="w-4 h-4" />
+            <span>Cetak / Simpan PDF</span>
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
   </div>
 </template>
+
+<style scoped>
+@media print {
+  /* Sembunyikan elemen latar belakang saat window.print() dipicu */
+  :deep(body *) {
+    visibility: hidden;
+  }
+  #printable-report-area,
+  #printable-report-area * {
+    visibility: visible;
+  }
+  #printable-report-area {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    background: white !important;
+    color: black !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
+</style>

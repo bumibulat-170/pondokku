@@ -50,6 +50,7 @@ const form = ref({
   id: '',
   kode_mapel: 'A',
   mapel: 'Tahaji',
+  mapel_2: '',
   kelompok_jenjang: 'Sifir Awal (PA & PI)',
   guru_pa: '',
   guru_pi: '',
@@ -85,9 +86,30 @@ const mapelOptions = computed(() =>
   mapelList.value.map((m) => ({ label: `[${m.kode}] ${m.nama}`, value: m.nama }))
 )
 
+const mapelKeduaOptions = computed(() => [
+  { label: 'Tidak ada (Hanya 1 Mapel)', value: '' },
+  ...mapelList.value
+    .filter((m) => m.nama !== form.value.mapel)
+    .map((m) => ({ label: `[${m.kode}] ${m.nama}`, value: m.nama })),
+])
+
 const guruOptions = computed(() =>
   guruList.value.map((g) => ({
     label: `${g.nama}${g.kode_guru ? ` (${g.kode_guru})` : ''}`,
+    value: g.nama,
+  }))
+)
+
+const guruPaOptions = computed(() =>
+  guruList.value.map((g) => ({
+    label: `${g.nama}${g.kode_guru ? ` (${g.kode_guru})` : ''} ${g.jenis_kelamin === 'L' ? '[Ustadz PA]' : '[Ustd. PI]'}`,
+    value: g.nama,
+  }))
+)
+
+const guruPiOptions = computed(() =>
+  guruList.value.map((g) => ({
+    label: `${g.nama}${g.kode_guru ? ` (${g.kode_guru})` : ''} ${g.jenis_kelamin === 'P' ? '[Ustadzah PI]' : '[Ustd. Khusus]'}`,
     value: g.nama,
   }))
 )
@@ -217,6 +239,7 @@ const handleOpenCreate = () => {
     id: '',
     kode_mapel: firstMapel?.kode || 'A',
     mapel: firstMapel?.nama || 'Tahaji',
+    mapel_2: '',
     kelompok_jenjang: 'Sifir Awal (PA & PI)',
     guru_pa: guruList.value[0]?.nama || "K.H. Muh. Ala'uddin",
     guru_pi: guruList.value[1]?.nama || "Ustd. Siti Maf'udah",
@@ -239,6 +262,7 @@ const handleOpenEdit = (item) => {
     id: item.id,
     kode_mapel: item.kode_mapel || 'A',
     mapel: item.mapel || '',
+    mapel_2: item.mapel_2 || '',
     kelompok_jenjang: item.kelompok_jenjang || 'Sifir Awal - Sadis',
     guru_pa: item.guru_pa || item.guru_pengampu || '',
     guru_pi: item.guru_pi || item.guru_pengampu || '',
@@ -421,14 +445,21 @@ onMounted(() => {
       subtitle="Pilih mata pelajaran, guru pengampu putra & putri, dan susunan jam KBM"
     >
       <form class="space-y-5 pt-2" @submit.prevent="handleSave">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <BaseSelect
             :model-value="form.mapel"
-            label="Mata Pelajaran"
+            label="Mata Pelajaran Utama"
             :options="mapelOptions"
             searchable
             search-placeholder="Cari mata pelajaran..."
             @update:model-value="handleMapelChange"
+          />
+          <BaseSelect
+            v-model="form.mapel_2"
+            label="Mata Pelajaran Kedua (Opsional)"
+            :options="mapelKeduaOptions"
+            searchable
+            search-placeholder="1 guru bisa ampu 2 mapel..."
           />
           <BaseInput
             v-model="form.kelompok_jenjang"
@@ -445,15 +476,15 @@ onMounted(() => {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <BaseSelect
             v-model="form.guru_pa"
-            label="Guru Pengampu Putra (PA) - Buku Induk"
-            :options="guruOptions"
+            label="Guru Pengampu Putra (PA) - Ustadz"
+            :options="guruPaOptions"
             searchable
             search-placeholder="Ketik nama atau kode ustadz (PA)..."
           />
           <BaseSelect
             v-model="form.guru_pi"
-            label="Guru Pengampu Putri (PI) - Buku Induk"
-            :options="guruOptions"
+            label="Guru Pengampu Putri (PI) - Ustadzah / Ustadz Khusus"
+            :options="guruPiOptions"
             searchable
             search-placeholder="Ketik nama atau kode ustadzah (PI)..."
           />
@@ -656,6 +687,9 @@ onMounted(() => {
                   <BaseBadge variant="primary" size="xs" class="font-mono font-bold">{{ item.kode_mapel }}</BaseBadge>
                   <span>{{ item.mapel }}</span>
                 </button>
+                <span v-if="item.mapel_2" class="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 text-[10px] font-semibold border border-emerald-200/60">
+                  + {{ item.mapel_2 }} (2 Mapel)
+                </span>
                 <span class="text-[11px] text-base-content/60 block mt-1">
                   {{ item.kelompok_jenjang || 'Madrasah Diniyah' }}
                 </span>

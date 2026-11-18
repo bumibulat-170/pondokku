@@ -1,7 +1,8 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { absensiService } from '@/services/absensiService'
+import { useAbsensiPersona } from '@/composables/useAbsensiPersona'
 import {
   BaseCard,
   BaseButton,
@@ -25,9 +26,16 @@ import {
   CheckSquare,
   Square,
   SearchX,
+  GraduationCap,
 } from 'lucide-vue-next'
 
 const router = useRouter()
+const route = useRoute()
+const {
+  activePersona,
+  selectedGuruName,
+  isGuru,
+} = useAbsensiPersona()
 
 const selectedTanggal = ref(new Date().toISOString().split('T')[0])
 const selectedWaktuNgaji = ref('SUBUH')
@@ -321,6 +329,9 @@ const handleSavePesertaKelompok = async () => {
 
 onMounted(async () => {
   await loadReferences()
+  if (route.query.kelompok) selectedKelompok.value = String(route.query.kelompok)
+  if (route.query.waktu) selectedWaktuNgaji.value = String(route.query.waktu)
+  if (route.query.guru) selectedPengampu.value = String(route.query.guru)
   await loadSheet()
 })
 </script>
@@ -329,6 +340,27 @@ onMounted(async () => {
   <div class="space-y-5 pb-24">
     <!-- MODE 1: LEMBAR PRESENSI -->
     <template v-if="viewMode === 'sheet'">
+      <!-- Banner Khusus Mode Guru Pengampu -->
+      <div
+        v-if="isGuru"
+        class="p-3.5 sm:p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-3"
+      >
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <GraduationCap class="w-5 h-5" />
+          </div>
+          <div>
+            <div class="text-xs font-bold text-base-content flex items-center gap-2">
+              <span>Mode Guru / Ustadz Pengampu Ngaji</span>
+              <span class="badge badge-success badge-xs text-white">{{ selectedGuruName }}</span>
+            </div>
+            <p class="text-[11px] text-base-content/75 mt-0.5">
+              Hanya kelompok ngaji yang Anda ampu yang ditampilkan untuk memudahkan absensi.
+            </p>
+          </div>
+        </div>
+      </div>
+
       <!-- Page Header -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div>

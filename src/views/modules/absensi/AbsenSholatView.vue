@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Smartphone,
   UserCheck,
+  RotateCcw,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -37,6 +38,7 @@ const scanFeedback = ref(null)
 
 // Kamera perangkat (HP / Laptop pengurus)
 const isCameraOpen = ref(false)
+const currentFacingMode = ref('environment') // 'environment' (belakang) | 'user' (depan)
 const cameraMode = ref('idle') // 'idle' | 'live' | 'simulated'
 const cameraNote = ref('')
 const videoRef = ref(null)
@@ -145,18 +147,12 @@ const loadSession = async () => {
   }
 }
 
-const toggleCameraScanner = async () => {
-  if (isCameraOpen.value) {
-    stopCamera()
-    return
-  }
-
-  isCameraOpen.value = true
+const startCameraStream = async () => {
   cameraNote.value = ''
   if (typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
     try {
       mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
+        video: { facingMode: currentFacingMode.value },
         audio: false,
       })
       cameraMode.value = 'live'
@@ -166,13 +162,47 @@ const toggleCameraScanner = async () => {
         }
       }, 60)
     } catch {
-      cameraMode.value = 'simulated'
-      cameraNote.value = 'Akses kamera tidak tersedia pada perangkat ini. Mode simulasi pos kamera KTS diaktifkan.'
+      try {
+        // Fallback untuk webcam laptop jika facingMode environment tidak ada
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false,
+        })
+        cameraMode.value = 'live'
+        setTimeout(() => {
+          if (videoRef.value && mediaStream) {
+            videoRef.value.srcObject = mediaStream
+          }
+        }, 60)
+      } catch {
+        cameraMode.value = 'simulated'
+        cameraNote.value = 'Akses kamera tidak tersedia pada perangkat ini. Mode simulasi pos kamera KTS diaktifkan.'
+      }
     }
   } else {
     cameraMode.value = 'simulated'
     cameraNote.value = 'Perangkat tidak memiliki modul kamera langsung. Gunakan tombol simulasi suguhkan KTS di bawah.'
   }
+}
+
+const switchCamera = async () => {
+  currentFacingMode.value = currentFacingMode.value === 'environment' ? 'user' : 'environment'
+  if (isCameraOpen.value) {
+    if (mediaStream) {
+      mediaStream.getTracks().forEach((track) => track.stop())
+      mediaStream = null
+    }
+    await startCameraStream()
+  }
+}
+
+const toggleCameraScanner = async () => {
+  if (isCameraOpen.value) {
+    stopCamera()
+    return
+  }
+  isCameraOpen.value = true
+  await startCameraStream()
 }
 
 const stopCamera = () => {
@@ -400,9 +430,14 @@ onUnmounted(() => {
                 height="360"
                 class="w-full max-h-64 object-cover rounded-lg"
               ></video>
-              <div class="mt-2 text-xs text-teal-300 font-medium flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-teal-400"></span>
-                <span>Kamera Aktif: Arahkan QR Code KTS santri ke tengah layar</span>
+              <div class="mt-2 text-xs text-teal-300 font-medium flex items-center justify-between w-full px-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+                  <span>Kamera Aktif: Arahkan QR Code KTS santri</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-teal-950/80 text-teal-300 border border-teal-500/30 text-[10px] font-mono">
+                  {{ currentFacingMode === 'environment' ? 'Kamera Belakang' : 'Kamera Depan' }}
+                </span>
               </div>
             </template>
 
@@ -428,18 +463,32 @@ onUnmounted(() => {
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <BaseButton
-              :variant="isCameraOpen ? 'error' : 'primary'"
-              size="sm"
-              class="min-h-[44px]"
-              @click="toggleCameraScanner"
-            >
-              <template #icon-left>
-                <CameraOff v-if="isCameraOpen" class="w-4 h-4" aria-hidden="true" />
-                <Camera v-else class="w-4 h-4" aria-hidden="true" />
-              </template>
-              {{ isCameraOpen ? 'Tutup Kamera Pengurus' : 'Buka Kamera Pengurus' }}
-            </BaseButton>
+            <div class="flex items-center gap-2">
+              <BaseButton
+                :variant="isCameraOpen ? 'error' : 'primary'"
+                size="sm"
+                class="min-h-[44px]"
+                @click="toggleCameraScanner"
+              >
+                <template #icon-left>
+                  <CameraOff v-if="isCameraOpen" class="w-4 h-4" aria-hidden="true" />
+                  <Camera v-else class="w-4 h-4" aria-hidden="true" />
+                </template>
+                {{ isCameraOpen ? 'Tutup Kamera' : 'Buka Kamera Pengurus' }}
+              </BaseButton>
+
+              <BaseButton
+                v-if="isCameraOpen"
+                variant="outline"
+                size="sm"
+                class="min-h-[44px] gap-1.5"
+                title="Beralih antara kamera belakang (HP) dan kamera depan (Webcam Laptop)"
+                @click="switchCamera"
+              >
+                <RotateCcw class="w-4 h-4" />
+                <span>Putar Kamera ({{ currentFacingMode === 'environment' ? 'Belakang' : 'Depan' }})</span>
+              </BaseButton>
+            </div>
 
             <span class="text-xs text-base-content/70">
               Pos Aktif: <strong>{{ selectedPosPerangkat }}</strong>

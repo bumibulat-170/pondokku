@@ -1,7 +1,8 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { absensiService } from '@/services/absensiService'
+import { useAbsensiPersona } from '@/composables/useAbsensiPersona'
 import {
   BaseCard,
   BaseButton,
@@ -27,15 +28,23 @@ import {
   CheckSquare,
   Square,
   SearchX,
+  Info,
 } from 'lucide-vue-next'
 
 const router = useRouter()
+const route = useRoute()
+const {
+  activePersona,
+  selectedGuruName,
+  isGuru,
+} = useAbsensiPersona()
 
 const selectedTanggal = ref(new Date().toISOString().split('T')[0])
 const selectedHari = ref('Malam Sabtu')
 const selectedJamKe = ref('I')
 const selectedKelas = ref('Sifir Awal A PA')
 const selectedMapel = ref('Tajwid')
+const selectedMapel2 = ref('')
 const selectedGuru = ref('Ust. Fadlu Ainul Izzi')
 const materiPokok = ref('')
 
@@ -98,12 +107,27 @@ const mapelOptions = computed(() =>
   }))
 )
 
-const guruOptions = computed(() =>
-  guruList.value.map((g) => ({
-    label: `${g.nama} (${g.kode_guru || 'Guru'} - ${g.mapel})`,
-    value: g.nama,
-  }))
-)
+const mapel2Options = computed(() => [
+  { label: '- Tidak ada (Hanya 1 Mapel) -', value: '' },
+  ...mapelList.value.map((m) => ({
+    label: `[${m.kode}] ${m.nama} - ${m.kitab_rujukan}`,
+    value: m.nama,
+  })),
+])
+
+const isKelasPutri = computed(() => selectedKelas.value.includes(' PI'))
+
+const guruOptions = computed(() => {
+  if (guruList.value.length === 0) return []
+  return guruList.value.map((g) => {
+    const isPi = g.jenis_kelamin === 'P' || g.nama.startsWith('Ustd.') || g.nama.startsWith('Nyai')
+    const prefix = isPi ? '[Ustd/PI]' : '[Ust/PA]'
+    return {
+      label: `${prefix} ${g.nama} (${g.kode_guru || 'Guru'} - ${g.mapel})`,
+      value: g.nama,
+    }
+  })
+})
 
 const showNotification = (msg, type = 'success') => {
   notification.value = { msg, type }
@@ -214,6 +238,7 @@ const handleSavePresensi = async () => {
       jam_ke: selectedJamKe.value,
       kelas_madin: selectedKelas.value,
       mapel: selectedMapel.value,
+      mapel_2: selectedMapel2.value,
       guru_pengampu: selectedGuru.value,
       materi_pokok: materiPokok.value,
       records: attendanceRows.value,
@@ -332,6 +357,13 @@ watch([selectedTanggal, selectedHari, selectedJamKe, selectedKelas], () => {
 
 onMounted(async () => {
   await loadMasterReferences()
+  if (route.query.kelas) selectedKelas.value = String(route.query.kelas)
+  if (route.query.mapel) selectedMapel.value = String(route.query.mapel)
+  if (route.query.guru) selectedGuru.value = String(route.query.guru)
+  if (route.query.hari) selectedHari.value = String(route.query.hari)
+  if (isGuru.value && selectedGuruName.value) {
+    selectedGuru.value = selectedGuruName.value
+  }
   await loadSheet()
 })
 </script>
@@ -340,6 +372,35 @@ onMounted(async () => {
   <div class="space-y-5 pb-24">
     <!-- MODE 1: LEMBAR PRESENSI -->
     <template v-if="viewMode === 'sheet'">
+      <!-- Banner Khusus Mode Guru Pengampu -->
+      <div
+        v-if="isGuru"
+        class="p-3.5 sm:p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-3"
+      >
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <GraduationCap class="w-5 h-5" />
+          </div>
+          <div>
+            <div class="text-xs font-bold text-base-content flex items-center gap-2">
+              <span>Mode Guru Pengampu Aktif</span>
+              <span class="badge badge-success badge-xs text-white">{{ selectedGuruName }}</span>
+            </div>
+            <p class="text-[11px] text-base-content/75 mt-0.5">
+              Jadwal dan kelas telah otomatis disesuaikan. Silakan periksa daftar santri di bawah lalu klik Simpan Presensi.
+            </p>
+          </div>
+        </div>
+        <BaseButton
+          variant="ghost"
+          size="xs"
+          class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold"
+          @click="router.push('/modules/absensi')"
+        >
+          Lihat Jadwal Hari Ini
+        </BaseButton>
+      </div>
+
       <!-- Page Header -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div>
@@ -413,23 +474,42 @@ onMounted(async () => {
           :options="jamOptions"
         />
 
-        <BaseSelect
-          v-model="selectedKelas"
-          label="Kelas Madin (Sifir)"
-          :options="kelasOptions"
-        />
+        <div>
+          <BaseSelect
+            v-model="selectedKelas"
+            label="Kelas Madin (Sifir)"
+            :options="kelasOptions"
+          />
+          <div class="mt-1 text-[11px] text-base-content/60 flex items-center gap-1.5">
+            <span>Rombel:</span>
+            <span
+              class="badge badge-xs font-semibold"
+              :class="isKelasPutri ? 'badge-secondary text-white' : 'badge-primary text-white'"
+            >
+              {{ isKelasPutri ? 'Putri (PI)' : 'Putra (PA)' }}
+            </span>
+          </div>
+        </div>
 
         <BaseSelect
           v-model="selectedMapel"
-          label="Mata Pelajaran Madin"
+          label="Mata Pelajaran Utama"
           :options="mapelOptions"
         />
 
         <BaseSelect
-          v-model="selectedGuru"
-          label="Guru Pengampu (Data Buku Induk)"
-          :options="guruOptions"
+          v-model="selectedMapel2"
+          label="Mata Pelajaran Ke-2 (Opsional: 1 Guru 2 Matkul)"
+          :options="mapel2Options"
         />
+
+        <div class="sm:col-span-2 lg:col-span-3">
+          <BaseSelect
+            v-model="selectedGuru"
+            label="Guru Pengampu (Data Dewan Guru Buku Induk)"
+            :options="guruOptions"
+          />
+        </div>
       </div>
 
       <div class="mt-4 pt-4 border-t border-base-200 grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
