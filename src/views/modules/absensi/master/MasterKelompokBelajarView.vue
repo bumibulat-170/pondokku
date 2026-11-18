@@ -481,6 +481,8 @@ onMounted(() => {
             v-model="form.pengampu"
             label="Ustadz / Ustadzah Pengampu (Buku Induk)"
             :options="guruOptions"
+            searchable
+            search-placeholder="Cari nama ustadz / ustadzah pengampu..."
           />
           <BaseInput
             v-model="form.kuota"

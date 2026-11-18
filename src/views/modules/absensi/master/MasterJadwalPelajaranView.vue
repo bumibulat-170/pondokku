@@ -426,6 +426,8 @@ onMounted(() => {
             :model-value="form.mapel"
             label="Mata Pelajaran"
             :options="mapelOptions"
+            searchable
+            search-placeholder="Cari mata pelajaran..."
             @update:model-value="handleMapelChange"
           />
           <BaseInput
@@ -445,11 +447,15 @@ onMounted(() => {
             v-model="form.guru_pa"
             label="Guru Pengampu Putra (PA) - Buku Induk"
             :options="guruOptions"
+            searchable
+            search-placeholder="Ketik nama atau kode ustadz (PA)..."
           />
           <BaseSelect
             v-model="form.guru_pi"
             label="Guru Pengampu Putri (PI) - Buku Induk"
             :options="guruOptions"
+            searchable
+            search-placeholder="Ketik nama atau kode ustadzah (PI)..."
           />
         </div>
 
@@ -510,14 +516,14 @@ onMounted(() => {
               </div>
 
               <div class="sm:col-span-3">
-                <label :for="`kbm-kelas-${idx}`" class="block font-semibold text-base-content/75 mb-1">Kelas Sifir</label>
-                <select
-                  :id="`kbm-kelas-${idx}`"
+                <BaseSelect
                   v-model="slot.kelas_madin"
-                  class="select select-bordered select-sm w-full bg-base-100 rounded-lg text-xs"
-                >
-                  <option v-for="k in kelasOptions" :key="k" :value="k">{{ k }}</option>
-                </select>
+                  label="Kelas Sifir"
+                  :options="kelasOptions"
+                  size="sm"
+                  searchable
+                  search-placeholder="Cari kelas Sifir..."
+                />
               </div>
 
               <div class="sm:col-span-1 flex justify-end">

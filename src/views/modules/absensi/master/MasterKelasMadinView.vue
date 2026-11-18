@@ -399,6 +399,13 @@ onMounted(() => {
             required
           />
           <BaseSelect
+            v-model="form.wali_kelas"
+            label="Wali Kelas (Buku Induk)"
+            :options="guruOptions"
+            searchable
+            search-placeholder="Cari nama ustadz / wali kelas..."
+          />
+          <BaseSelect
             v-model="form.tingkat"
             label="Tingkat Sifir"
             :options="formTingkatOptions"

@@ -7,6 +7,7 @@ import {
   BaseButton,
   BaseBadge,
   BaseActionMenu,
+  BaseSelect,
 } from '@/components/base'
 import {
   FileCheck2,
@@ -113,6 +114,14 @@ const studentOptions = computed(() => {
   }))
 })
 
+// Opsi dropdown santri dengan format teks pencarian lengkap
+const studentSelectOptions = computed(() => {
+  return allSantri.value.map((s) => ({
+    label: `${s.nama_lengkap} (NIS: ${s.nomor_induk}) : ${s.kelas_madin || 'Sifir Awal'} [${s.jenis_kelamin === 'P' ? 'Putri' : 'Putra'}]`,
+    value: s.id,
+  }))
+})
+
 // Filtered data
 const filteredList = computed(() => {
   return perizinanList.value.filter((item) => {
@@ -206,8 +215,7 @@ const handleCancelForm = () => {
 }
 
 // Santri dipilih pada Formulir
-const handleSelectStudent = (event) => {
-  const santriId = event.target.value
+const handleSelectStudentById = (santriId) => {
   const found = studentOptions.value.find((s) => s.id === santriId)
   if (found) {
     formData.value.santri_id = found.id
@@ -216,7 +224,14 @@ const handleSelectStudent = (event) => {
     formData.value.jenis_kelamin = found.jenis_kelamin
     formData.value.kelas_madin = found.kelas_madin
     formData.value.kamar_pondok = found.kamar_pondok
+  } else {
+    formData.value.santri_id = ''
+    formData.value.nama_santri = ''
   }
+}
+
+const handleSelectStudent = (event) => {
+  handleSelectStudentById(event?.target?.value)
 }
 
 // Submit Formulir
@@ -396,25 +411,17 @@ onMounted(() => {
             </div>
 
             <div>
-              <label for="select-santri-izin" class="block text-xs font-semibold text-base-content mb-1.5">
-                Nama Santri & Nomor Induk <span class="text-rose-500">*</span>
-              </label>
-              <select
-                id="select-santri-izin"
-                class="select select-bordered select-sm w-full bg-base-100 rounded-xl text-xs"
-                :value="formData.santri_id"
+              <BaseSelect
+                :model-value="formData.santri_id"
+                label="Nama Santri & Nomor Induk (Buku Induk)"
+                :options="studentSelectOptions"
                 :disabled="isEditing"
-                @change="handleSelectStudent"
-              >
-                <option value="" disabled>-- Pilih nama santri dari daftar Buku Induk --</option>
-                <option
-                  v-for="s in studentOptions"
-                  :key="s.id"
-                  :value="s.id"
-                >
-                  {{ s.nama_lengkap }} (NIS: {{ s.nomor_induk }}) : {{ s.kelas_madin }} [{{ s.jenis_kelamin === 'P' ? 'Putri' : 'Putra' }}]
-                </option>
-              </select>
+                required
+                searchable
+                search-placeholder="Ketik nama santri atau NIS..."
+                placeholder="-- Pilih nama santri dari daftar Buku Induk --"
+                @update:model-value="handleSelectStudentById"
+              />
             </div>
 
             <!-- Kartu Preview Santri Terpilih -->
