@@ -1,6 +1,5 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import { absensiService } from '@/services/absensiService'
 import {
   BaseCard,
@@ -12,59 +11,15 @@ import {
   QrCode,
   BookOpen,
   FileCheck2,
-  Printer,
   School,
   Users,
-  Calendar,
-  CalendarCheck,
   Clock,
   AlertCircle,
 } from 'lucide-vue-next'
 
-const router = useRouter()
-
 const loading = ref(true)
 const errorMsg = ref('')
 const summary = ref(null)
-
-const masterShortcuts = [
-  {
-    title: 'Mata Pelajaran Madin',
-    desc: '15 mapel kurikulum diniyah beserta pembagian asatidz pengampu',
-    path: '/modules/absensi/master/mapel',
-    icon: BookOpen,
-  },
-  {
-    title: 'Kelas Madin (Sifir)',
-    desc: 'Data kelas Sifir Awal hingga Sadis, wali kelas, dan alokasi santri',
-    path: '/modules/absensi/master/kelas-madin',
-    icon: School,
-  },
-  {
-    title: 'Kelompok Belajar',
-    desc: 'Kelompok halaqah ngaji subuh dan sore beserta peserta terpilih',
-    path: '/modules/absensi/master/kelompok-belajar',
-    icon: Users,
-  },
-  {
-    title: 'Jadwal Pelajaran',
-    desc: 'Jadwal Malam Sabtu hingga Malam Kamis (Jam I & Jam II)',
-    path: '/modules/absensi/master/jadwal-pelajaran',
-    icon: Calendar,
-  },
-  {
-    title: 'Jadwal Ngaji',
-    desc: 'Pengaturan waktu Ngaji Subuh & Ngaji Sore beserta pengampu',
-    path: '/modules/absensi/master/jadwal-ngaji',
-    icon: CalendarCheck,
-  },
-  {
-    title: 'Jadwal Waktu Sholat',
-    desc: 'Pengaturan jam scan QR KTS untuk Subuh, Maghrib, dan Isya\'',
-    path: '/modules/absensi/master/jadwal-sholat',
-    icon: Clock,
-  },
-]
 
 const loadDashboard = async () => {
   loading.value = true
@@ -86,163 +41,181 @@ onMounted(() => {
 
 <template>
   <div class="space-y-6">
-    <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold text-base-content">
-          Pusat Operasional Presensi Pondok Pesantren
-        </h1>
-        <p class="text-xs sm:text-sm text-base-content/75 mt-1">
-          Kelola presensi <strong>Madrasah Diniyah</strong>, <strong>Sholat Berjamaah (QR KTS)</strong>, dan <strong>Pengajian Kitab (Subuh & Sore)</strong> yang terhubung langsung dengan Buku Induk.
-        </p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <BaseButton
-          variant="outline"
-          size="sm"
-          class="min-h-[44px] sm:min-h-9"
-          @click="router.push('/modules/buku-induk/kts')"
-        >
-          <template #icon-left>
-            <Printer class="w-4 h-4 text-primary" aria-hidden="true" />
-          </template>
-          Cetak Kartu KTS
-        </BaseButton>
-        <BaseButton
-          variant="primary"
-          size="sm"
-          class="min-h-[44px] sm:min-h-9"
-          @click="router.push('/modules/absensi/perizinan')"
-        >
-          <template #icon-left>
-            <FileCheck2 class="w-4 h-4" aria-hidden="true" />
-          </template>
-          Perizinan Santri
-        </BaseButton>
-      </div>
+    <!-- Clean Page Header (Tanpa duplikasi tombol menu di samping judul) -->
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold text-base-content">
+        Dashboard Presensi &amp; Kedisiplinan
+      </h1>
+      <p class="text-xs sm:text-sm text-base-content/70 mt-1">
+        Ringkasan pemantauan kehadiran <strong>Madrasah Diniyah</strong>, <strong>Sholat Berjamaah (QR KTS)</strong>, dan <strong>Ngaji Subuh &amp; Sore</strong>.
+      </p>
     </div>
 
-    <!-- Loading -->
+    <!-- State 1: Loading -->
     <div v-if="loading" class="p-12 text-center bg-base-100 rounded-2xl border border-base-300 space-y-3">
       <span class="loading loading-spinner loading-md text-primary"></span>
-      <p class="text-sm text-base-content/75">Memuat data operasional absensi dan master jadwal...</p>
+      <p class="text-sm text-base-content/75">Memuat ringkasan kehadiran santri...</p>
     </div>
 
-    <!-- Error -->
-    <div v-else-if="errorMsg" class="p-10 text-center bg-base-100 rounded-2xl border border-base-300 space-y-3">
+    <!-- State 2: Error -->
+    <div v-else-if="errorMsg" class="p-10 text-center bg-base-100 rounded-2xl border border-base-300 space-y-3" role="alert">
       <AlertCircle class="w-8 h-8 text-error mx-auto" aria-hidden="true" />
       <p class="text-sm font-semibold text-base-content">{{ errorMsg }}</p>
       <BaseButton variant="outline" size="sm" @click="loadDashboard">Muat Ulang</BaseButton>
     </div>
 
-    <template v-else-if="summary">
-      <!-- Focal Section: 3 Alur Presensi Utama (Varied Hierarchy: Primary QR Sholat + Madin + Ngaji) -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- 1. Absen Madin -->
-        <BaseCard class="lg:col-span-4 flex flex-col justify-between" title="1. Absen Madin" subtitle="Oleh Guru Pengampu per Mata Pelajaran">
-          <div class="space-y-3 pt-2 text-xs text-base-content/80">
-            <p class="leading-relaxed">
-              Presensi kelas malam (Malam Sabtu s/d Malam Kamis, Jam I & Jam II) sesuai pembagian mata pelajaran dan wali kelas Sifir.
-            </p>
-            <div class="grid grid-cols-2 gap-2 p-3 rounded-xl bg-base-200/70 border border-base-300">
-              <div>
-                <span class="text-[11px] text-base-content/65 block">Kelas Sifir</span>
-                <strong class="text-base font-bold text-base-content">{{ summary.madinStats?.kelasAktif }} Kelas</strong>
+    <!-- State 3: Empty -->
+    <BaseCard v-else-if="!summary" class="p-10 text-center">
+      <p class="text-sm font-semibold text-base-content">Belum ada data ringkasan presensi yang tersedia.</p>
+    </BaseCard>
+
+    <template v-else>
+      <!-- 4 Kartu Metrik Ringkasan Utama -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-xs flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <Users class="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div class="min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-base-content/60 block truncate">Santri Aktif</span>
+            <strong class="text-lg sm:text-xl font-black text-base-content block">{{ summary.totalSantri }} Santri</strong>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-xs flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <School class="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div class="min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-base-content/60 block truncate">Kelas Madin</span>
+            <strong class="text-lg sm:text-xl font-black text-base-content block">{{ summary.totalKelasMadin }} Kelas</strong>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-xs flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <QrCode class="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div class="min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-base-content/60 block truncate">Scan Sholat QR</span>
+            <strong class="text-lg sm:text-xl font-black text-base-content block">{{ summary.scanSholatCount }} Scan</strong>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-xs flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <FileCheck2 class="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div class="min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-base-content/60 block truncate">Izin Aktif</span>
+            <strong class="text-lg sm:text-xl font-black text-base-content block">{{ summary.activeIzin }} Santri</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ikhtisar 3 Kegiatan Presensi Harian (Clean Informational Overview) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- 1. Madin -->
+        <BaseCard>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                  <GraduationCap class="w-4 h-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 class="text-sm font-bold text-base-content">Presensi Madin</h2>
+                  <p class="text-[11px] text-base-content/60">Malam Sabtu s/d Malam Kamis</p>
+                </div>
               </div>
-              <div>
-                <span class="text-[11px] text-base-content/65 block">Mata Pelajaran</span>
-                <strong class="text-base font-bold text-base-content">{{ summary.madinStats?.mapelCount }} Mapel</strong>
+              <BaseBadge variant="primary" size="xs">Jam I &amp; II</BaseBadge>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-base-200 text-center text-xs">
+              <div class="p-2 rounded-xl bg-base-200/60">
+                <span class="text-[10px] text-base-content/60 block">Kelas Sifir</span>
+                <strong class="font-mono text-sm text-base-content">{{ summary.madinStats?.kelasAktif }}</strong>
+              </div>
+              <div class="p-2 rounded-xl bg-base-200/60">
+                <span class="text-[10px] text-base-content/60 block">Mapel Aktif</span>
+                <strong class="font-mono text-sm text-base-content">{{ summary.madinStats?.mapelCount }}</strong>
+              </div>
+              <div class="p-2 rounded-xl bg-base-200/60">
+                <span class="text-[10px] text-base-content/60 block">Dewan Guru</span>
+                <strong class="font-mono text-sm text-base-content">{{ summary.totalGuru }}</strong>
               </div>
             </div>
-          </div>
-          <div class="pt-4 mt-4 border-t border-base-200">
-            <BaseButton variant="primary" size="sm" block class="min-h-[44px]" @click="router.push('/modules/absensi/madin')">
-              <template #icon-left>
-                <GraduationCap class="w-4 h-4" aria-hidden="true" />
-              </template>
-              Buka Absen Madin
-            </BaseButton>
           </div>
         </BaseCard>
 
-        <!-- 2. Absen Sholat (QR Code KTS) -->
-        <BaseCard class="lg:col-span-4 flex flex-col justify-between" title="2. Absen Sholat (QR KTS)" subtitle="Pemantauan Subuh, Maghrib, dan Isya'">
-          <div class="space-y-3 pt-2 text-xs text-base-content/80">
-            <p class="leading-relaxed">
-              Santri menyuguhkan QR Code Kartu Tanda Santri (KTS) ke kamera HP atau laptop yang disiapkan pengurus pondok di pos masjid.
-            </p>
-            <div class="grid grid-cols-2 gap-2 p-3 rounded-xl bg-base-200/70 border border-base-300">
-              <div>
-                <span class="text-[11px] text-base-content/65 block">Waktu Diabsen</span>
-                <strong class="text-base font-bold text-base-content">3 Sholat</strong>
+        <!-- 2. Sholat QR KTS -->
+        <BaseCard>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+                  <QrCode class="w-4 h-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 class="text-sm font-bold text-base-content">Presensi Sholat (QR KTS)</h2>
+                  <p class="text-[11px] text-base-content/60">Subuh, Maghrib, dan Isya'</p>
+                </div>
               </div>
-              <div>
-                <span class="text-[11px] text-base-content/65 block">Scan Tercatat</span>
-                <strong class="text-base font-bold text-primary">{{ summary.scanSholatCount }} Scan</strong>
+              <BaseBadge variant="secondary" size="xs">3 Sesi Wajib</BaseBadge>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-base-200 text-center text-xs">
+              <div class="p-2 rounded-xl bg-base-200/60">
+                <span class="text-[10px] text-base-content/60 block">Waktu Sholat</span>
+                <strong class="font-mono text-sm text-base-content">{{ summary.sholatStats?.posAktif || 3 }}</strong>
+              </div>
+              <div class="p-2 rounded-xl bg-base-200/60">
+                <span class="text-[10px] text-base-content/60 block">Log Scan</span>
+                <strong class="font-mono text-sm text-primary">{{ summary.scanSholatCount }}</strong>
+              </div>
+              <div class="p-2 rounded-xl bg-base-200/60">
+                <span class="text-[10px] text-base-content/60 block">Metode</span>
+                <strong class="text-xs text-base-content">QR KTS</strong>
               </div>
             </div>
-          </div>
-          <div class="pt-4 mt-4 border-t border-base-200">
-            <BaseButton variant="secondary" size="sm" block class="min-h-[44px]" @click="router.push('/modules/absensi/sholat')">
-              <template #icon-left>
-                <QrCode class="w-4 h-4" aria-hidden="true" />
-              </template>
-              Buka Scanner Sholat
-            </BaseButton>
           </div>
         </BaseCard>
 
-        <!-- 3. Absen Ngaji (Subuh & Sore) -->
-        <BaseCard class="lg:col-span-4 flex flex-col justify-between" title="3. Absen Ngaji" subtitle="Ngaji Subuh & Ngaji Sore Terpilih">
-          <div class="space-y-3 pt-2 text-xs text-base-content/80">
-            <p class="leading-relaxed">
-              Khusus santri yang terdaftar pada kelompok halaqah Subuh dan Sore bersama ustadz/ustadzah pengampu dari Buku Induk.
-            </p>
-            <div class="grid grid-cols-2 gap-2 p-3 rounded-xl bg-base-200/70 border border-base-300">
-              <div>
-                <span class="text-[11px] text-base-content/65 block">Kelompok Aktif</span>
-                <strong class="text-base font-bold text-base-content">{{ summary.totalKelompokNgaji }} Halaqah</strong>
+        <!-- 3. Ngaji Subuh & Sore -->
+        <BaseCard>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <BookOpen class="w-4 h-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 class="text-sm font-bold text-base-content">Presensi Ngaji</h2>
+                  <p class="text-[11px] text-base-content/60">Kelompok Subuh &amp; Sore Terpilih</p>
+                </div>
               </div>
-              <div>
-                <span class="text-[11px] text-base-content/65 block">Santri Peserta</span>
-                <strong class="text-base font-bold text-base-content">{{ summary.pesertaNgajiCount }} Santri</strong>
+              <BaseBadge variant="success" size="xs">Selektif</BaseBadge>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-base-200 text-center text-xs">
+              <div class="p-2 rounded-xl bg-base-200/60">
+                <span class="text-[10px] text-base-content/60 block">Subuh</span>
+                <strong class="font-mono text-sm text-base-content">{{ summary.ngajiStats?.kelompokSubuh }} Klp</strong>
+              </div>
+              <div class="p-2 rounded-xl bg-base-200/60">
+                <span class="text-[10px] text-base-content/60 block">Sore</span>
+                <strong class="font-mono text-sm text-base-content">{{ summary.ngajiStats?.kelompokSore }} Klp</strong>
+              </div>
+              <div class="p-2 rounded-xl bg-base-200/60">
+                <span class="text-[10px] text-base-content/60 block">Peserta BI</span>
+                <strong class="font-mono text-sm text-base-content">{{ summary.pesertaNgajiCount }}</strong>
               </div>
             </div>
-          </div>
-          <div class="pt-4 mt-4 border-t border-base-200">
-            <BaseButton variant="outline" size="sm" block class="min-h-[44px]" @click="router.push('/modules/absensi/ngaji')">
-              <template #icon-left>
-                <BookOpen class="w-4 h-4 text-primary" aria-hidden="true" />
-              </template>
-              Buka Absen Ngaji
-            </BaseButton>
           </div>
         </BaseCard>
       </div>
 
-      <!-- Master Data Absensi Directory (6 Menu Master) -->
-      <BaseCard title="Kelola Data Master & Jadwal Absensi" subtitle="Seluruh data kelas madin, kelompok belajar, mata pelajaran, dan jadwal dikelola terpusat pada modul ini">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-2">
-          <button
-            v-for="item in masterShortcuts"
-            :key="item.path"
-            type="button"
-            class="text-left p-4 rounded-xl border border-base-300 bg-base-100 hover:border-primary hover:bg-base-200/50 transition-colors flex items-start gap-3.5"
-            @click="router.push(item.path)"
-          >
-            <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <component :is="item.icon" class="w-5 h-5" aria-hidden="true" />
-            </div>
-            <div class="min-w-0">
-              <h3 class="font-bold text-sm text-base-content">{{ item.title }}</h3>
-              <p class="text-xs text-base-content/70 mt-0.5 leading-relaxed">{{ item.desc }}</p>
-            </div>
-          </button>
-        </div>
-      </BaseCard>
-
-      <!-- Bottom Split: Jadwal 3 Waktu Sholat & Perizinan Santri -->
+      <!-- Bottom Split: Jadwal 3 Waktu Sholat & Pemantauan Izin Santri -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <BaseCard title="Jadwal Pos Scan Sholat Wajib" subtitle="Tiga sesi sholat berjamaah yang dipantau dengan QR Code KTS">
           <div class="divide-y divide-base-200 pt-1">
@@ -252,17 +225,20 @@ onMounted(() => {
               class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
             >
               <div>
-                <div class="font-bold text-sm text-base-content">{{ sh.nama }}</div>
-                <div class="text-base-content/70 mt-0.5">
-                  Scan: <strong class="font-mono">{{ sh.jam_buka_scan }} - {{ sh.jam_tutup_scan }} WIB</strong> (Batas Tepat: {{ sh.batas_tepat_waktu }})
+                <div class="font-bold text-sm text-base-content flex items-center gap-1.5">
+                  <Clock class="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+                  <span>{{ sh.nama }}</span>
                 </div>
-                <div class="text-[11px] text-base-content/65 mt-0.5">
+                <div class="text-base-content/70 mt-0.5">
+                  Jam Scan: <strong class="font-mono">{{ sh.jam_buka_scan }} - {{ sh.jam_tutup_scan }} WIB</strong> (Tepat waktu s/d {{ sh.batas_tepat_waktu }})
+                </div>
+                <div class="text-[11px] text-base-content/60 mt-0.5">
                   Pemantau: {{ (sh.pengurus_pemantau || []).join(', ') }}
                 </div>
               </div>
-              <BaseButton variant="ghost" size="xs" class="border border-base-300 self-start sm:self-center" @click="router.push('/modules/absensi/sholat')">
-                Buka Pos
-              </BaseButton>
+              <BaseBadge variant="success" outline size="xs" class="self-start sm:self-center shrink-0">
+                Pos Aktif
+              </BaseBadge>
             </div>
           </div>
         </BaseCard>
@@ -280,7 +256,7 @@ onMounted(() => {
               <div class="min-w-0">
                 <div class="font-bold text-sm text-base-content truncate">{{ iz.nama_santri }}</div>
                 <div class="text-base-content/75 mt-0.5">{{ iz.jenis_izin }}: {{ iz.alasan }}</div>
-                <div class="text-[11px] text-base-content/65 font-mono mt-0.5">
+                <div class="text-[11px] text-base-content/60 font-mono mt-0.5">
                   {{ iz.nomor_surat }} • Kembali: {{ iz.tanggal_kembali }}
                 </div>
               </div>

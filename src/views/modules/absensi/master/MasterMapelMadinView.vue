@@ -62,12 +62,10 @@ const jenjangOptions = [
 ]
 
 const columns = [
-  { key: 'kode', label: 'Kode', class: 'font-mono font-bold w-20 text-center' },
-  { key: 'nama', label: 'Mata Pelajaran', class: 'font-bold min-w-[160px]' },
-  { key: 'kitab_rujukan', label: 'Kitab Rujukan', class: 'min-w-[210px]' },
-  { key: 'jenjang', label: 'Jenjang Sifir', class: 'min-w-[150px]' },
-  { key: 'guru_pengampu', label: 'Guru Pengampu (Buku Induk)', class: 'min-w-[230px]' },
-  { key: 'total_jam', label: 'Total Jam', class: 'text-center font-mono w-24' },
+  { key: 'kode', label: 'Kode', class: 'font-mono font-bold w-24 text-center' },
+  { key: 'nama', label: 'Mata Pelajaran', class: 'font-bold min-w-[200px]' },
+  { key: 'guru_pengampu', label: 'Guru Pengampu (Buku Induk)', class: 'min-w-[280px]' },
+  { key: 'total_jam', label: 'Total Jam', class: 'text-center font-mono w-28' },
 ]
 
 const showToast = (msg) => {
@@ -250,26 +248,17 @@ onMounted(() => {
     </div>
 
     <!-- MODE DETAIL -->
-    <BaseCard v-if="viewMode === 'detail' && selectedItem" :title="`Detail Mata Pelajaran: [${selectedItem.kode}] ${selectedItem.nama}`" subtitle="Informasi kitab rujukan dan daftar ustadz/ustadzah pengampu">
+    <BaseCard v-if="viewMode === 'detail' && selectedItem" :title="`Detail Mata Pelajaran: [${selectedItem.kode}] ${selectedItem.nama}`" subtitle="Informasi beban jam mingguan dan daftar ustadz/ustadzah pengampu">
       <div class="space-y-5 pt-2 text-sm">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-base-200/60 border border-base-300">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-base-200/60 border border-base-300">
           <div>
             <span class="text-xs text-base-content/65 block">Kode Mapel</span>
             <strong class="font-mono text-base text-primary">{{ selectedItem.kode }}</strong>
           </div>
           <div>
-            <span class="text-xs text-base-content/65 block">Jenjang Sifir</span>
-            <strong class="text-base text-base-content">{{ selectedItem.jenjang }}</strong>
-          </div>
-          <div>
             <span class="text-xs text-base-content/65 block">Total Beban Jam</span>
             <strong class="font-mono text-base text-base-content">{{ selectedItem.total_jam }} Jam / Pekan</strong>
           </div>
-        </div>
-
-        <div class="space-y-1">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-base-content/70">Kitab Rujukan Utama</h3>
-          <p class="font-semibold text-base-content">{{ selectedItem.kitab_rujukan || '-' }}</p>
         </div>
 
         <div class="space-y-1">
@@ -309,7 +298,7 @@ onMounted(() => {
     </BaseCard>
 
     <!-- MODE FORM (TAMBAH / EDIT) -->
-    <BaseCard v-else-if="viewMode === 'form'" :title="form.id ? 'Edit Mata Pelajaran Madin' : 'Tambah Mata Pelajaran Baru'" subtitle="Tetapkan kode pelajaran, kitab rujukan, dan pilih guru pengampu dari Buku Induk">
+    <BaseCard v-else-if="viewMode === 'form'" :title="form.id ? 'Edit Mata Pelajaran Madin' : 'Tambah Mata Pelajaran Baru'" subtitle="Tetapkan kode pelajaran dan pilih guru pengampu dari Buku Induk">
       <form class="space-y-5 pt-2" @submit.prevent="handleSave">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <BaseInput
@@ -326,21 +315,6 @@ onMounted(() => {
               required
             />
           </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="sm:col-span-2">
-            <BaseInput
-              v-model="form.kitab_rujukan"
-              label="Kitab Rujukan"
-              placeholder="Contoh: Al-Jurumiyah & Al-Imrithi"
-            />
-          </div>
-          <BaseSelect
-            v-model="form.jenjang"
-            label="Jenjang Kelas Sifir"
-            :options="jenjangOptions"
-          />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">

@@ -200,117 +200,307 @@
       {
         "id": "kb-01",
         "nama": "Ngaji Subuh Tafsir & Hadits Putra",
+        "kategori": "Ngaji Subuh",
         "waktu_ngaji": "SUBUH",
         "materi": "Tafsir Al-Jalalain & Riyadlus Sholihin",
         "pengampu": "K.H. Muh. Ala'uddin",
         "lokasi": "Serambi Utama Masjid Jami' Qomaruddin",
-        "kuota": 40
+        "kuota": 40,
+        "jumlah_default": 28,
+        "mapel_aktif": ["Tafsir", "Akhlaq"]
       },
       {
         "id": "kb-02",
         "nama": "Ngaji Subuh Fathul Qorib Putra",
+        "kategori": "Kitab Kuning",
         "waktu_ngaji": "SUBUH",
         "materi": "Kitab Fathul Qorib Al-Mujib (Sorogan)",
         "pengampu": "Ust. H. Ainun Ni'am",
         "lokasi": "Aula Gedung Asrama Putra Al-Fattah",
-        "kuota": 35
+        "kuota": 35,
+        "jumlah_default": 24,
+        "mapel_aktif": ["Fiqih", "BMK", "Nahwu"]
       },
       {
         "id": "kb-03",
         "nama": "Ngaji Subuh Tahfidz Al-Qur'an Putra",
+        "kategori": "Tahfidz Al-Qur'an",
         "waktu_ngaji": "SUBUH",
         "materi": "Setoran Hafalan & Murojaah Juz 1-15",
         "pengampu": "Ust. Fadlu Ainul Izzi",
         "lokasi": "Ruang Tahfidz Komplek Al-Ghazali",
-        "kuota": 25
+        "kuota": 25,
+        "jumlah_default": 19,
+        "mapel_aktif": ["Tajwid", "Tahaji"]
       },
       {
         "id": "kb-04",
         "nama": "Ngaji Subuh Riyadlus Sholihin Putri",
+        "kategori": "Ngaji Subuh",
         "waktu_ngaji": "SUBUH",
         "materi": "Kitab Riyadlus Sholihin & Adabul Alim",
         "pengampu": "Bu Nyai Hj. Halimatus Sa'diyah",
         "lokasi": "Musholla Utama Asrama Putri Khadijah",
-        "kuota": 45
+        "kuota": 45,
+        "jumlah_default": 32,
+        "mapel_aktif": ["Akhlaq", "Tauhid"]
       },
       {
         "id": "kb-05",
         "nama": "Ngaji Subuh Tahfidz & Tajwid Putri",
+        "kategori": "Tahfidz Al-Qur'an",
         "waktu_ngaji": "SUBUH",
         "materi": "Tahfidzul Qur'an & Tuhfatul Athfal",
         "pengampu": "Ustd. Nurul Mufidah",
         "lokasi": "Gedung Tahfidz Putri Lt. 1",
-        "kuota": 30
+        "kuota": 30,
+        "jumlah_default": 22,
+        "mapel_aktif": ["Tajwid", "Tahaji"]
       },
       {
         "id": "kb-06",
         "nama": "Ngaji Sore Tahsin & Pegon Putra",
+        "kategori": "Ngaji Sore",
         "waktu_ngaji": "SORE",
         "materi": "Bimbingan Baca Kitab Dasar & Pegon",
         "pengampu": "Ust. Sufyan Hadi",
         "lokasi": "Gedung Madin Putra R. 101",
-        "kuota": 35
+        "kuota": 35,
+        "jumlah_default": 26,
+        "mapel_aktif": ["Pego", "Tahaji", "Ibadah"]
       },
       {
         "id": "kb-07",
         "nama": "Ngaji Sore Safinatun Najah Putra",
+        "kategori": "Kitab Kuning",
         "waktu_ngaji": "SORE",
         "materi": "Sorogan Safinatun Najah & Tashrifan",
         "pengampu": "Ust. M. Wahyu Amrulloh",
         "lokasi": "Serambi Selatan Masjid Jami'",
-        "kuota": 35
+        "kuota": 35,
+        "jumlah_default": 25,
+        "mapel_aktif": ["Fiqih", "Shorof"]
       },
       {
         "id": "kb-08",
         "nama": "Ngaji Sore Tahsin & Pegon Putri",
+        "kategori": "Ngaji Sore",
         "waktu_ngaji": "SORE",
         "materi": "Yanbu'a Lanjutan & Makna Gandul Pegon",
         "pengampu": "Ustd. Lilik Zuliyatin",
         "lokasi": "Aula Asrama Putri Khadijah",
-        "kuota": 35
+        "kuota": 35,
+        "jumlah_default": 27,
+        "mapel_aktif": ["Pego", "Tajwid"]
       },
       {
         "id": "kb-09",
         "nama": "Ngaji Sore Akhlaqul Banat Putri",
+        "kategori": "Madrasah Diniyah",
         "waktu_ngaji": "SORE",
         "materi": "Kitab Akhlaqul Lil Banat & Risalatul Mahidl",
         "pengampu": "Ustd. Ilmiyah",
         "lokasi": "Musholla Komplek Aisyah Putri",
-        "kuota": 35
+        "kuota": 35,
+        "jumlah_default": 29,
+        "mapel_aktif": ["Akhlaq", "Ibadah", "Fiqih"]
       }
     ],
     "jadwalPelajaran": [
-      { "id": "jp-01", "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal A PA", "kode_mapel": "F", "mapel": "Tajwid", "kode_guru": "IZ", "guru_pengampu": "Ust. Fadlu Ainul Izzi" },
-      { "id": "jp-02", "hari": "Malam Sabtu", "jam_ke": "II", "waktu": "20:15 - 21:00", "kelas_madin": "Sifir Awal A PA", "kode_mapel": "E", "mapel": "Nahwu", "kode_guru": "NN", "guru_pengampu": "Ust. Anwaril Yunus" },
-      { "id": "jp-03", "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal B PA", "kode_mapel": "E", "mapel": "Nahwu", "kode_guru": "NN", "guru_pengampu": "Ust. Anwaril Yunus" },
-      { "id": "jp-04", "hari": "Malam Sabtu", "jam_ke": "II", "waktu": "20:15 - 21:00", "kelas_madin": "Sifir Awal B PA", "kode_mapel": "F", "mapel": "Tajwid", "kode_guru": "IZ", "guru_pengampu": "Ust. Fadlu Ainul Izzi" },
-      { "id": "jp-05", "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal C PA", "kode_mapel": "D", "mapel": "Shorof", "kode_guru": "WY", "guru_pengampu": "Ust. M. Wahyu Amrulloh" },
-      { "id": "jp-06", "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal F PI", "kode_mapel": "E", "mapel": "Nahwu", "kode_guru": "HA", "guru_pengampu": "Ust. Hasyim Asyari" },
-      { "id": "jp-07", "hari": "Malam Sabtu", "jam_ke": "II", "waktu": "20:15 - 21:00", "kelas_madin": "Sifir Awal F PI", "kode_mapel": "D", "mapel": "Shorof", "kode_guru": "SN", "guru_pengampu": "Ustd. Siti Maf'udah" },
-      { "id": "jp-08", "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Tsani A PA", "kode_mapel": "F", "mapel": "Tajwid", "kode_guru": "DI", "guru_pengampu": "Ust. Muhammad Sholichu Dinik" },
-      { "id": "jp-09", "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Tsani F PI", "kode_mapel": "D", "mapel": "Shorof", "kode_guru": "IT", "guru_pengampu": "Ust. Iqbal Thoriq" },
-      { "id": "jp-10", "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Tsalis A PA", "kode_mapel": "I", "mapel": "Tauhid", "kode_guru": "AX", "guru_pengampu": "Ust. Alek Salim" },
-      { "id": "jp-11", "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Robi' A PA", "kode_mapel": "G", "mapel": "Akhlaq", "kode_guru": "MA", "guru_pengampu": "Ust. H. Ahmad Mahdi" },
-      { "id": "jp-12", "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Khomis A PA", "kode_mapel": "I", "mapel": "Tauhid", "kode_guru": "AN", "guru_pengampu": "K.H. Abdul Qodir" },
-      { "id": "jp-13", "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Sadis A PA", "kode_mapel": "E", "mapel": "Nahwu", "kode_guru": "AD", "guru_pengampu": "Ust. Ahmad Musaddad Adib" },
-      { "id": "jp-14", "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Sadis B PI", "kode_mapel": "M", "mapel": "Balaghoh", "kode_guru": "FA", "guru_pengampu": "Ustd. Hj. Mas Fauziah" },
-      { "id": "jp-15", "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Mahasiswa", "kode_mapel": "K", "mapel": "Ushul Fiqih", "kode_guru": "SY", "guru_pengampu": "Ust. Syamsul Arifin" },
-      { "id": "jp-16", "hari": "Malam Ahad", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal A PA", "kode_mapel": "C", "mapel": "Pego", "kode_guru": "HB", "guru_pengampu": "Ust. Habibulloh Kamal" },
-      { "id": "jp-17", "hari": "Malam Ahad", "jam_ke": "II", "waktu": "20:15 - 21:00", "kelas_madin": "Sifir Awal A PA", "kode_mapel": "D", "mapel": "Shorof", "kode_guru": "WY", "guru_pengampu": "Ust. M. Wahyu Amrulloh" },
-      { "id": "jp-18", "hari": "Malam Ahad", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Tsani A PA", "kode_mapel": "H", "mapel": "Fiqih", "kode_guru": "MR", "guru_pengampu": "Ust. Makrus" },
-      { "id": "jp-19", "hari": "Malam Ahad", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Sadis B PI", "kode_mapel": "J", "mapel": "Tafsir", "kode_guru": "AL", "guru_pengampu": "K.H. Muh. Ala'uddin" },
-      { "id": "jp-20", "hari": "Malam Ahad", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Mahasiswa", "kode_mapel": "H", "mapel": "Fiqih", "kode_guru": "IK", "guru_pengampu": "Ust. Ismail Kholilur Rohman" },
-      { "id": "jp-21", "hari": "Malam Senin", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal A PA", "kode_mapel": "C", "mapel": "Pego", "kode_guru": "HB", "guru_pengampu": "Ust. Habibulloh Kamal" },
-      { "id": "jp-22", "hari": "Malam Senin", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Sadis A PA", "kode_mapel": "N", "mapel": "Mantiq", "kode_guru": "AG", "guru_pengampu": "Ust. Agil Muhammad" },
-      { "id": "jp-23", "hari": "Malam Senin", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Mahasiswa", "kode_mapel": "O", "mapel": "Tarikh", "kode_guru": "LH", "guru_pengampu": "Ust. H. Lutfi Hakim" },
-      { "id": "jp-24", "hari": "Malam Selasa", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal A PA", "kode_mapel": "B", "mapel": "Ibadah", "kode_guru": "NR", "guru_pengampu": "Ust. Nasiruddin" },
-      { "id": "jp-25", "hari": "Malam Selasa", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Sadis B PI", "kode_mapel": "H", "mapel": "Fiqih", "kode_guru": "AA", "guru_pengampu": "K.H. Asnafi Arif" },
-      { "id": "jp-26", "hari": "Malam Rabu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal A PA", "kode_mapel": "A", "mapel": "Tahaji", "kode_guru": "AH", "guru_pengampu": "Ust. Ahmad Syaikhu" },
-      { "id": "jp-27", "hari": "Malam Rabu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Mahasiswa", "kode_mapel": "J", "mapel": "Tafsir", "kode_guru": "NJ", "guru_pengampu": "Ust. Moh. Najib Mujadid" },
-      { "id": "jp-28", "hari": "Malam Kamis", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal A PA", "kode_mapel": "E", "mapel": "Nahwu", "kode_guru": "NN", "guru_pengampu": "Ust. Anwaril Yunus" },
-      { "id": "jp-29", "hari": "Malam Kamis", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Sadis A PA", "kode_mapel": "J", "mapel": "Tafsir", "kode_guru": "AL", "guru_pengampu": "K.H. Muh. Ala'uddin" },
-      { "id": "jp-30", "hari": "Malam Kamis", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Sadis B PI", "kode_mapel": "H", "mapel": "Fiqih", "kode_guru": "AT", "guru_pengampu": "K.H. Ali Musthofa" },
-      { "id": "jp-31", "hari": "Malam Kamis", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Mahasiswa", "kode_mapel": "L", "mapel": "BMK", "kode_guru": "MU", "guru_pengampu": "Ust. Mudhofar Usman" }
+      {
+        "id": "jp-01",
+        "kode_mapel": "A",
+        "mapel": "Tahaji",
+        "kelompok_jenjang": "Sifir Awal (PA & PI)",
+        "guru_pa": "Ust. Ahmad Syaikhu",
+        "guru_pi": "Ustd. Siti Maf'udah",
+        "susunan_kbm": [
+          { "hari": "Malam Ahad", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal A PA" },
+          { "hari": "Malam Rabu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal F PI" }
+        ],
+        "status": "AKTIF"
+      },
+      {
+        "id": "jp-02",
+        "kode_mapel": "B",
+        "mapel": "Ibadah",
+        "kelompok_jenjang": "Sifir Awal (PA & PI)",
+        "guru_pa": "Ust. Nasiruddin",
+        "guru_pi": "Ustd. Lilik Zuliyatin",
+        "susunan_kbm": [
+          { "hari": "Malam Selasa", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal A PA" },
+          { "hari": "Malam Kamis", "jam_ke": "II", "waktu": "20:15 - 21:00", "kelas_madin": "Sifir Awal G PI" }
+        ],
+        "status": "AKTIF"
+      },
+      {
+        "id": "jp-03",
+        "kode_mapel": "C",
+        "mapel": "Pego",
+        "kelompok_jenjang": "Sifir Awal (PA & PI)",
+        "guru_pa": "Ust. Habibulloh Kamal",
+        "guru_pi": "Ustd. Ida Rahayu",
+        "susunan_kbm": [
+          { "hari": "Malam Ahad", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal B PA" },
+          { "hari": "Malam Senin", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal H PI" }
+        ],
+        "status": "AKTIF"
+      },
+      {
+        "id": "jp-04",
+        "kode_mapel": "D",
+        "mapel": "Shorof",
+        "kelompok_jenjang": "Sifir Awal - Tsalis",
+        "guru_pa": "Ust. M. Wahyu Amrulloh",
+        "guru_pi": "Ustd. Siti Maf'udah",
+        "susunan_kbm": [
+          { "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal C PA" },
+          { "hari": "Malam Sabtu", "jam_ke": "II", "waktu": "20:15 - 21:00", "kelas_madin": "Sifir Awal F PI" },
+          { "hari": "Malam Ahad", "jam_ke": "II", "waktu": "20:15 - 21:00", "kelas_madin": "Sifir Tsani A PA" }
+        ],
+        "status": "AKTIF"
+      },
+      {
+        "id": "jp-05",
+        "kode_mapel": "E",
+        "mapel": "Nahwu",
+        "kelompok_jenjang": "Sifir Awal - Sadis",
+        "guru_pa": "Ust. Anwaril Yunus",
+        "guru_pi": "Ustd. Hj. Mas Fauziah",
+        "susunan_kbm": [
+          { "hari": "Malam Sabtu", "jam_ke": "II", "waktu": "20:15 - 21:00", "kelas_madin": "Sifir Awal A PA" },
+          { "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal F PI" },
+          { "hari": "Malam Kamis", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Sadis A PA" }
+        ],
+        "status": "AKTIF"
+      },
+      {
+        "id": "jp-06",
+        "kode_mapel": "F",
+        "mapel": "Tajwid",
+        "kelompok_jenjang": "Sifir Awal - Tsalis",
+        "guru_pa": "Ust. Fadlu Ainul Izzi",
+        "guru_pi": "Ustd. Nurul Mufidah",
+        "susunan_kbm": [
+          { "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Awal A PA" },
+          { "hari": "Malam Selasa", "jam_ke": "II", "waktu": "20:15 - 21:00", "kelas_madin": "Sifir Tsalis D PI" }
+        ],
+        "status": "AKTIF"
+      },
+      {
+        "id": "jp-07",
+        "kode_mapel": "G",
+        "mapel": "Akhlaq",
+        "kelompok_jenjang": "Sifir Tsani - Khomis",
+        "guru_pa": "Ust. H. Ahmad Mahdi",
+        "guru_pi": "Bu Nyai Hj. Halimatus Sa'diyah",
+        "susunan_kbm": [
+          { "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Robi' A PA" },
+          { "hari": "Malam Rabu", "jam_ke": "II", "waktu": "20:15 - 21:00", "kelas_madin": "Sifir Khomis C PI" }
+        ],
+        "status": "AKTIF"
+      },
+      {
+        "id": "jp-08",
+        "kode_mapel": "H",
+        "mapel": "Fiqih",
+        "kelompok_jenjang": "Sifir Tsani - Mahasiswa",
+        "guru_pa": "K.H. Ali Musthofa",
+        "guru_pi": "Ustd. Ilmiyah",
+        "susunan_kbm": [
+          { "hari": "Malam Ahad", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Tsani A PA" },
+          { "hari": "Malam Selasa", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Sadis B PI" },
+          { "hari": "Malam Kamis", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Mahasiswa" }
+        ],
+        "status": "AKTIF"
+      },
+      {
+        "id": "jp-09",
+        "kode_mapel": "I",
+        "mapel": "Tauhid",
+        "kelompok_jenjang": "Sifir Tsani - Khomis",
+        "guru_pa": "K.H. Abdul Qodir",
+        "guru_pi": "Ustd. Qorry 'Aina",
+        "susunan_kbm": [
+          { "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Tsalis A PA" },
+          { "hari": "Malam Senin", "jam_ke": "II", "waktu": "20:15 - 21:00", "kelas_madin": "Sifir Tsani H PI" }
+        ],
+        "status": "AKTIF"
+      },
+      {
+        "id": "jp-10",
+        "kode_mapel": "J",
+        "mapel": "Tafsir",
+        "kelompok_jenjang": "Sifir Sadis & Mahasiswa",
+        "guru_pa": "K.H. Muh. Ala'uddin",
+        "guru_pi": "Ust. Moh. Najib Mujadid",
+        "susunan_kbm": [
+          { "hari": "Malam Ahad", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Sadis B PI" },
+          { "hari": "Malam Kamis", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Sadis A PA" }
+        ],
+        "status": "AKTIF"
+      },
+      {
+        "id": "jp-11",
+        "kode_mapel": "K",
+        "mapel": "Ushul Fiqih",
+        "kelompok_jenjang": "Sifir Sadis & Mahasiswa",
+        "guru_pa": "K.H. Asnafi Arif",
+        "guru_pi": "Ust. Syamsul Arifin",
+        "susunan_kbm": [
+          { "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Mahasiswa" }
+        ],
+        "status": "AKTIF"
+      },
+      {
+        "id": "jp-12",
+        "kode_mapel": "L",
+        "mapel": "BMK",
+        "kelompok_jenjang": "Sifir Robi' - Mahasiswa",
+        "guru_pa": "Ust. Mudhofar Usman",
+        "guru_pi": "Ust. Imam Bashori",
+        "susunan_kbm": [
+          { "hari": "Malam Kamis", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Mahasiswa" },
+          { "hari": "Malam Rabu", "jam_ke": "II", "waktu": "20:15 - 21:00", "kelas_madin": "Sifir Robi' C PI" }
+        ],
+        "status": "AKTIF"
+      },
+      {
+        "id": "jp-13",
+        "kode_mapel": "M",
+        "mapel": "Balaghoh",
+        "kelompok_jenjang": "Sifir Sadis",
+        "guru_pa": "Ust. Ahmad Musaddad Adib",
+        "guru_pi": "Ustd. Hj. Mas Fauziah",
+        "susunan_kbm": [
+          { "hari": "Malam Sabtu", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Sadis B PI" }
+        ],
+        "status": "AKTIF"
+      },
+      {
+        "id": "jp-14",
+        "kode_mapel": "N",
+        "mapel": "Mantiq",
+        "kelompok_jenjang": "Sifir Sadis",
+        "guru_pa": "Ust. Agil Muhammad",
+        "guru_pi": "Ust. Agil Muhammad",
+        "susunan_kbm": [
+          { "hari": "Malam Senin", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Sifir Sadis A PA" }
+        ],
+        "status": "AKTIF"
+      },
+      {
+        "id": "jp-15",
+        "kode_mapel": "O",
+        "mapel": "Tarikh",
+        "kelompok_jenjang": "Takmiliyah Mahasiswa",
+        "guru_pa": "Ust. H. Lutfi Hakim",
+        "guru_pi": "Ust. H. Lutfi Hakim",
+        "susunan_kbm": [
+          { "hari": "Malam Senin", "jam_ke": "I", "waktu": "19:30 - 20:15", "kelas_madin": "Mahasiswa" }
+        ],
+        "status": "NONAKTIF"
+      }
     ],
     "jadwalNgaji": [
       {

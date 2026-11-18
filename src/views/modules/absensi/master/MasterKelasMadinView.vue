@@ -97,13 +97,10 @@ const guruOptions = computed(() =>
 )
 
 const columns = [
-  { key: 'nama', label: 'Kelas Sifir', class: 'font-bold min-w-[160px]' },
-  { key: 'tingkat', label: 'Tingkat', class: 'min-w-[130px]' },
-  { key: 'gender', label: 'PA/PI', class: 'text-center w-20' },
-  { key: 'wali_kelas', label: 'Wali Kelas (Buku Induk)', class: 'min-w-[200px]' },
-  { key: 'ampu_mapel', label: 'Ampu Mapel', class: 'text-center w-32' },
-  { key: 'no_wa', label: 'Nomor WA', class: 'font-mono min-w-[140px]' },
-  { key: 'jumlah', label: 'Santri', class: 'text-center min-w-[110px]' },
+  { key: 'nama', label: 'Kelas Sifir', class: 'font-bold min-w-[200px]' },
+  { key: 'tingkat', label: 'Tingkat', class: 'min-w-[160px]' },
+  { key: 'gender', label: 'PA/PI', class: 'text-center w-28' },
+  { key: 'jumlah', label: 'Jumlah Santri', class: 'text-center min-w-[140px]' },
 ]
 
 const showToast = (msg) => {
@@ -294,7 +291,7 @@ onMounted(() => {
           <span>Master Kelas Madin (Sifir 2025-2026)</span>
         </h1>
         <p class="text-xs sm:text-sm text-base-content/75 mt-1">
-          Daftar wali kelas, status ampu pelajaran, dan penempatan santri Madrasah Diniyah Qomaruddin yang terintegrasi dengan Buku Induk.
+          Daftar tingkatan kelas Sifir dan penempatan santri Madrasah Diniyah Qomaruddin yang terintegrasi dengan Buku Induk.
         </p>
       </div>
 
@@ -334,24 +331,20 @@ onMounted(() => {
     </div>
 
     <!-- MODE DETAIL -->
-    <BaseCard v-if="viewMode === 'detail' && selectedKelas" :title="`Detail Kelas: ${selectedKelas.nama}`" :subtitle="`Tingkat ${selectedKelas.tingkat} • Wali Kelas: ${selectedKelas.wali_kelas}`">
+    <BaseCard v-if="viewMode === 'detail' && selectedKelas" :title="`Detail Kelas: ${selectedKelas.nama}`" :subtitle="`Tingkat ${selectedKelas.tingkat}`">
       <div class="space-y-5 pt-2">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-base-200/60 border border-base-300 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-base-200/60 border border-base-300 text-xs">
           <div>
             <span class="text-base-content/65 block">Rombel</span>
             <strong class="text-sm text-base-content">{{ selectedKelas.gender === 'PA' ? 'Putra (PA)' : 'Putri (PI)' }}</strong>
           </div>
           <div>
-            <span class="text-base-content/65 block">Status Ampu Mapel</span>
-            <strong class="text-sm text-base-content">{{ selectedKelas.ampu_mapel ? 'Mengampu Mapel (V)' : 'Wali Non-Mapel (X)' }}</strong>
+            <span class="text-base-content/65 block">Tingkat Sifir</span>
+            <strong class="text-sm text-base-content">{{ selectedKelas.tingkat }}</strong>
           </div>
           <div>
-            <span class="text-base-content/65 block">Kontak WA Wali</span>
-            <strong class="font-mono text-sm text-base-content">{{ selectedKelas.no_wa || '-' }}</strong>
-          </div>
-          <div>
-            <span class="text-base-content/65 block">Santri Terhubung BI</span>
-            <strong class="text-sm text-primary">{{ santriInSelectedKelas.length }} Santri (Rekap: {{ selectedKelas.jumlah_excel }})</strong>
+            <span class="text-base-content/65 block">Jumlah Santri</span>
+            <strong class="text-sm text-primary">{{ santriInSelectedKelas.length || selectedKelas.jumlah_excel || 0 }} / {{ selectedKelas.kuota }} Santri</strong>
           </div>
         </div>
 
@@ -395,9 +388,9 @@ onMounted(() => {
     </BaseCard>
 
     <!-- MODE FORM -->
-    <BaseCard v-else-if="viewMode === 'form'" :title="form.id ? 'Edit Kelas Madin' : 'Tambah Kelas Madin Baru'" subtitle="Pilih wali kelas langsung dari data dewan guru Buku Induk">
+    <BaseCard v-else-if="viewMode === 'form'" :title="form.id ? 'Edit Kelas Madin' : 'Tambah Kelas Madin Baru'" subtitle="Atur nama kelas Sifir, kategori rombel, dan kuota santri">
       <form class="space-y-4 pt-2" @submit.prevent="handleSave">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <BaseInput
             v-model="form.nama"
             label="Nama Kelas Sifir"
@@ -414,37 +407,10 @@ onMounted(() => {
             label="Kategori Rombel"
             :options="formGenderOptions"
           />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <BaseSelect
-            :model-value="form.wali_kelas"
-            label="Wali Kelas (Guru Buku Induk)"
-            :options="guruOptions"
-            @update:model-value="handleWaliChange"
-          />
-          <BaseSelect
-            v-model="form.ampu_mapel"
-            label="Keterangan Mengampu Mapel"
-            :options="ampuOptions"
-          />
-          <BaseInput
-            v-model="form.no_wa"
-            label="Nomor WhatsApp Wali Kelas"
-            placeholder="Contoh: 0856-4531-2755"
-          />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <BaseInput
             v-model="form.kuota"
             type="number"
             label="Kapasitas Kuota Kelas"
-          />
-          <BaseInput
-            v-model="form.jumlah_excel"
-            type="number"
-            label="Jumlah Rombel Terdata (Rekap Madin)"
           />
         </div>
 
@@ -466,8 +432,8 @@ onMounted(() => {
         <BaseInput
           v-model="searchQuery"
           type="search"
-          label="Cari Kelas / Wali Kelas"
-          placeholder="Ketik Awal A, Tsani, atau nama ustadz..."
+          label="Cari Kelas Madin"
+          placeholder="Ketik Sifir Awal A, Tsani, Tsalis..."
         />
         <BaseSelect
           v-model="tingkatFilter"
@@ -492,6 +458,8 @@ onMounted(() => {
         :columns="columns"
         :items="filteredList"
         :loading="loading"
+        paginated
+        :page-size="10"
         empty-text="Tidak ada kelas madin yang cocok dengan filter."
       >
         <template #cell-gender="{ value }">
@@ -500,15 +468,9 @@ onMounted(() => {
           </BaseBadge>
         </template>
 
-        <template #cell-ampu_mapel="{ value }">
-          <BaseBadge :variant="value ? 'success' : 'neutral'" outline size="xs">
-            {{ value ? 'V (Ampu)' : 'X (Non-Mapel)' }}
-          </BaseBadge>
-        </template>
-
         <template #cell-jumlah="{ item }">
           <span class="font-mono text-xs font-bold">
-            {{ item.terisi_buku_induk || 0 }} BI / {{ item.jumlah_excel || item.kuota }}
+            {{ item.terisi_buku_induk || item.jumlah_excel || 0 }} / {{ item.kuota }} Santri
           </span>
         </template>
 
@@ -617,7 +579,7 @@ onMounted(() => {
     <!-- Delete Modal -->
     <BaseModal v-model="isDeleteModalOpen" title="Hapus Kelas Madin" max-width="md">
       <p v-if="itemToDelete" class="text-sm text-base-content/80">
-        Apakah Anda yakin ingin menghapus kelas <strong>{{ itemToDelete.nama }}</strong> (Wali: {{ itemToDelete.wali_kelas }})?
+        Apakah Anda yakin ingin menghapus kelas <strong>{{ itemToDelete.nama }}</strong>?
       </p>
       <template #footer>
         <BaseButton variant="ghost" size="sm" @click="isDeleteModalOpen = false">Batal</BaseButton>

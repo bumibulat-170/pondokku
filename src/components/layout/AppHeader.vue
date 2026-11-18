@@ -17,7 +17,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Calendar,
-  ChevronDown,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -36,31 +35,14 @@ const currentDate = computed(() => {
   })
 })
 
-const isPathActive = (targetPath) => {
-  if (!targetPath) return false
-  if (targetPath.includes('?')) {
-    return route.fullPath === targetPath
-  }
-  return route.path === targetPath
-}
-
-const isGroupActive = (menu) => {
-  if (isPathActive(menu.path)) return true
-  if (Array.isArray(menu.children) && menu.children.length > 0) {
-    return menu.children.some((sub) => isPathActive(sub.path))
-  }
-  return false
-}
+const currentPageTitle = computed(() => {
+  return route.meta?.title || appStore.activeModule?.name || 'Sistem Informasi Pondok'
+})
 
 const closeActiveDropdown = () => {
   if (document.activeElement && typeof document.activeElement.blur === 'function') {
     document.activeElement.blur()
   }
-}
-
-const handleNavigate = (path) => {
-  closeActiveDropdown()
-  router.push(path)
 }
 
 const handleLogout = () => {
@@ -84,8 +66,8 @@ const handleGoToDesignSystem = () => {
   <header
     class="sticky top-0 z-30 h-16 bg-base-100/90 backdrop-blur-md border-b border-base-300 px-3 sm:px-6 transition-colors flex items-center justify-between gap-3"
   >
-    <!-- Left Section: Sidebar Toggle & Grouped Module Submenu Navigation -->
-    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+    <!-- Left Section: Sidebar Toggle & Clean Page Context -->
+    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
       <button
         type="button"
         class="btn btn-ghost btn-sm btn-square min-h-[44px] min-w-[44px] lg:hidden text-base-content/75 hover:text-base-content rounded-xl"
@@ -106,74 +88,23 @@ const handleGoToDesignSystem = () => {
         <PanelLeftClose v-else class="w-4 h-4" aria-hidden="true" />
       </button>
 
-      <!-- Mobile Current Page Title -->
-      <span class="lg:hidden text-xs sm:text-sm font-bold text-base-content truncate">
-        {{ route.meta?.title || appStore.activeModule?.name || 'Sistem Pondok' }}
-      </span>
-
-      <!-- Desktop Grouped Menu & Submenu Bar -->
-      <nav
-        aria-label="Navigasi kelompok menu modul"
-        class="hidden lg:flex items-center gap-1 pl-1 border-l border-base-300"
-      >
-        <template v-for="menu in appStore.sidebarMenus" :key="`hdr-${menu.id}`">
-          <div
-            v-if="menu.children && menu.children.length > 0"
-            class="dropdown dropdown-bottom"
-          >
-            <button
-              type="button"
-              tabindex="0"
-              :class="[
-                'btn btn-sm rounded-xl font-semibold text-xs gap-1.5 px-3 normal-case transition-colors',
-                isGroupActive(menu)
-                  ? 'btn-primary text-white'
-                  : 'btn-ghost text-base-content/80 hover:bg-base-200 hover:text-base-content',
-              ]"
-            >
-              <span>{{ menu.title }}</span>
-              <ChevronDown class="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
-            </button>
-            <ul
-              tabindex="0"
-              class="dropdown-content menu p-1.5 mt-2 shadow-xl bg-base-100 rounded-2xl w-56 border border-base-300 z-50 space-y-0.5 text-xs"
-            >
-              <li v-for="sub in menu.children" :key="`hdr-sub-${sub.id}`">
-                <button
-                  type="button"
-                  :class="[
-                    'w-full text-left py-2 px-3 rounded-xl font-medium transition-colors',
-                    isPathActive(sub.path)
-                      ? 'bg-primary text-white font-semibold'
-                      : 'text-base-content/80 hover:bg-base-200 hover:text-base-content',
-                  ]"
-                  @click="handleNavigate(sub.path)"
-                >
-                  {{ sub.title }}
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          <router-link
-            v-else
-            :to="menu.path"
-            :class="[
-              'btn btn-sm rounded-xl font-semibold text-xs px-3 normal-case transition-colors',
-              isPathActive(menu.path)
-                ? 'btn-primary text-white'
-                : 'btn-ghost text-base-content/80 hover:bg-base-200 hover:text-base-content',
-            ]"
-          >
-            {{ menu.title }}
-          </router-link>
-        </template>
-      </nav>
+      <div class="flex items-center gap-2 min-w-0 pl-0.5 lg:pl-2 lg:border-l lg:border-base-300">
+        <span
+          v-if="appStore.activeModule?.name"
+          class="hidden sm:inline-block text-xs font-semibold text-primary whitespace-nowrap"
+        >
+          {{ appStore.activeModule.name }}
+        </span>
+        <span v-if="appStore.activeModule?.name" class="hidden sm:inline-block text-base-content/30 text-xs">/</span>
+        <span class="text-xs sm:text-sm font-bold text-base-content truncate">
+          {{ currentPageTitle }}
+        </span>
+      </div>
     </div>
 
     <!-- Right Section: Date, Theme, Notifications, User Profile -->
     <div class="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
-      <div class="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-base-200/80 border border-base-300 text-xs font-medium text-base-content/80">
+      <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-base-200/80 border border-base-300 text-xs font-medium text-base-content/80">
         <Calendar class="w-3.5 h-3.5 text-primary" aria-hidden="true" />
         <span>{{ currentDate }}</span>
       </div>

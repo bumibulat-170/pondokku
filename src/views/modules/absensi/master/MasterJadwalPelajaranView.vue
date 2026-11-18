@@ -5,7 +5,6 @@ import {
   BaseCard,
   BaseButton,
   BaseBadge,
-  BaseTable,
   BaseInput,
   BaseSelect,
   BaseModal,
@@ -21,6 +20,9 @@ import {
   CheckCircle2,
   AlertCircle,
   ChevronDown,
+  ArrowUpDown,
+  Clock,
+  Inbox,
 } from 'lucide-vue-next'
 
 const viewMode = ref('list') // 'list' | 'form' | 'detail'
@@ -35,7 +37,9 @@ const mapelList = ref([])
 const guruList = ref([])
 
 const searchQuery = ref('')
-const hariFilter = ref('SEMUA')
+const statusFilter = ref('SEMUA')
+const sortField = ref('kode_mapel')
+const sortAsc = ref(true)
 
 const selectedJadwal = ref(null)
 const isDeleteModalOpen = ref(false)
@@ -43,35 +47,37 @@ const itemToDelete = ref(null)
 
 const form = ref({
   id: '',
-  hari: 'Malam Sabtu',
-  jam_ke: 'I',
-  waktu: '19:30 - 20:15',
-  kelas_madin: 'Sifir Awal A PA',
-  kode_mapel: 'F',
-  mapel: 'Tajwid',
-  kode_guru: 'IZ',
-  guru_pengampu: 'Ust. Fadlu Ainul Izzi',
+  kode_mapel: 'A',
+  mapel: 'Tahaji',
+  kelompok_jenjang: 'Sifir Awal (PA & PI)',
+  guru_pa: '',
+  guru_pi: '',
+  status: 'AKTIF',
+  susunan_kbm: [],
 })
 
-const hariFilterOptions = [
-  { label: 'Semua Malam (Sabtu - Kamis)', value: 'SEMUA' },
-  { label: 'Malam Sabtu', value: 'Malam Sabtu' },
-  { label: 'Malam Ahad', value: 'Malam Ahad' },
-  { label: 'Malam Senin', value: 'Malam Senin' },
-  { label: 'Malam Selasa', value: 'Malam Selasa' },
-  { label: 'Malam Rabu', value: 'Malam Rabu' },
-  { label: 'Malam Kamis', value: 'Malam Kamis' },
+const statusFilterOptions = [
+  { label: 'Semua Status Jadwal', value: 'SEMUA' },
+  { label: 'Status Aktif', value: 'AKTIF' },
+  { label: 'Status Nonaktif', value: 'NONAKTIF' },
 ]
 
-const formHariOptions = hariFilterOptions.filter((h) => h.value !== 'SEMUA')
+const formStatusOptions = [
+  { label: 'Aktif (Berjalan)', value: 'AKTIF' },
+  { label: 'Nonaktif (Ditangguhkan)', value: 'NONAKTIF' },
+]
 
-const jamOptions = [
-  { label: 'Jam I (19:30 - 20:15 WIB)', value: 'I' },
-  { label: 'Jam II (20:15 - 21:00 WIB)', value: 'II' },
+const hariOptions = [
+  'Malam Sabtu',
+  'Malam Ahad',
+  'Malam Senin',
+  'Malam Selasa',
+  'Malam Rabu',
+  'Malam Kamis',
 ]
 
 const kelasOptions = computed(() =>
-  kelasList.value.map((k) => ({ label: k.nama, value: k.nama }))
+  kelasList.value.map((k) => k.nama)
 )
 
 const mapelOptions = computed(() =>
@@ -79,16 +85,11 @@ const mapelOptions = computed(() =>
 )
 
 const guruOptions = computed(() =>
-  guruList.value.map((g) => ({ label: `${g.nama} (${g.kode_guru})`, value: g.nama }))
+  guruList.value.map((g) => ({
+    label: `${g.nama}${g.kode_guru ? ` (${g.kode_guru})` : ''}`,
+    value: g.nama,
+  }))
 )
-
-const columns = [
-  { key: 'hari', label: 'Hari / Malam', class: 'font-bold min-w-[130px]' },
-  { key: 'jam_ke', label: 'Jam Ke', class: 'text-center w-24' },
-  { key: 'kelas_madin', label: 'Kelas Sifir', class: 'font-bold min-w-[150px]' },
-  { key: 'mapel', label: 'Mata Pelajaran', class: 'min-w-[160px]' },
-  { key: 'guru_pengampu', label: 'Guru Mengajar (Buku Induk)', class: 'min-w-[210px]' },
-]
 
 const showToast = (msg) => {
   notification.value = msg
@@ -112,61 +113,140 @@ const loadData = async () => {
     mapelList.value = resMapel.data || []
     guruList.value = resGuru.data || []
   } catch (err) {
-    errorMsg.value = err?.message || 'Gagal memuat master jadwal pelajaran madin.'
+    errorMsg.value = err?.message || 'Gagal memuat master jadwal pelajaran.'
   } finally {
     loading.value = false
   }
 }
 
+const getSusunanArray = (item) => {
+  if (Array.isArray(item.susunan_kbm) && item.susunan_kbm.length > 0) {
+    return item.susunan_kbm
+  }
+  if (item.hari && item.kelas_madin) {
+    return [
+      {
+        hari: item.hari,
+        jam_ke: item.jam_ke || 'I',
+        waktu: item.waktu || '19:30 - 20:15',
+        kelas_madin: item.kelas_madin,
+      },
+    ]
+  }
+  return []
+}
+
+const toggleSort = (field) => {
+  if (sortField.value === field) {
+    sortAsc.value = !sortAsc.value
+  } else {
+    sortField.value = field
+    sortAsc.value = true
+  }
+}
+
 const filteredList = computed(() => {
   const q = searchQuery.value.toLowerCase().trim()
-  return jadwalList.value.filter((j) => {
-    if (hariFilter.value !== 'SEMUA' && j.hari !== hariFilter.value) return false
+  const filtered = jadwalList.value.filter((j) => {
+    const st = j.status || 'AKTIF'
+    if (statusFilter.value !== 'SEMUA' && st !== statusFilter.value) return false
     if (!q) return true
+    const susunanText = getSusunanArray(j)
+      .map((s) => `${s.hari} ${s.kelas_madin}`)
+      .join(' ')
+      .toLowerCase()
     return (
-      j.kelas_madin?.toLowerCase().includes(q) ||
       j.mapel?.toLowerCase().includes(q) ||
+      j.kode_mapel?.toLowerCase().includes(q) ||
+      j.guru_pa?.toLowerCase().includes(q) ||
+      j.guru_pi?.toLowerCase().includes(q) ||
       j.guru_pengampu?.toLowerCase().includes(q) ||
-      j.kode_guru?.toLowerCase().includes(q)
+      susunanText.includes(q)
     )
   })
-})
 
-const handleJamChange = (val) => {
-  form.value.jam_ke = val
-  form.value.waktu = val === 'I' ? '19:30 - 20:15' : '20:15 - 21:00'
-}
+  return [...filtered].sort((a, b) => {
+    if (sortField.value === 'susunan_kbm') {
+      const lenA = getSusunanArray(a).length
+      const lenB = getSusunanArray(b).length
+      return sortAsc.value ? lenA - lenB : lenB - lenA
+    }
+    if (sortField.value === 'guru_pa') {
+      const ga = String(a.guru_pa || a.guru_pengampu || '').toLowerCase()
+      const gb = String(b.guru_pa || b.guru_pengampu || '').toLowerCase()
+      return sortAsc.value ? ga.localeCompare(gb) : gb.localeCompare(ga)
+    }
+    const va = String(a[sortField.value] || '').toLowerCase()
+    const vb = String(b[sortField.value] || '').toLowerCase()
+    return sortAsc.value ? va.localeCompare(vb) : vb.localeCompare(va)
+  })
+})
 
 const handleMapelChange = (val) => {
   form.value.mapel = val
   const found = mapelList.value.find((m) => m.nama === val)
-  if (found) form.value.kode_mapel = found.kode
+  if (found) {
+    form.value.kode_mapel = found.kode
+    if (!form.value.kelompok_jenjang && found.jenjang) {
+      form.value.kelompok_jenjang = found.jenjang
+    }
+  }
 }
 
-const handleGuruChange = (val) => {
-  form.value.guru_pengampu = val
-  const found = guruList.value.find((g) => g.nama === val)
-  if (found) form.value.kode_guru = found.kode_guru
-}
-
-const handleOpenCreate = () => {
-  form.value = {
-    id: '',
+const addSesiRow = () => {
+  form.value.susunan_kbm.push({
     hari: 'Malam Sabtu',
     jam_ke: 'I',
     waktu: '19:30 - 20:15',
-    kelas_madin: kelasList.value[0]?.nama || 'Sifir Awal A PA',
-    kode_mapel: mapelList.value[0]?.kode || 'A',
-    mapel: mapelList.value[0]?.nama || 'Tahaji',
-    kode_guru: guruList.value[0]?.kode_guru || 'AL',
-    guru_pengampu: guruList.value[0]?.nama || "K.H. Muh. Ala'uddin",
+    kelas_madin: kelasOptions.value[0] || 'Sifir Awal A PA',
+  })
+}
+
+const removeSesiRow = (idx) => {
+  form.value.susunan_kbm.splice(idx, 1)
+}
+
+const handleRowJamChange = (row) => {
+  row.waktu = row.jam_ke === 'I' ? '19:30 - 20:15' : '20:15 - 21:00'
+}
+
+const handleOpenCreate = () => {
+  const firstMapel = mapelList.value[0]
+  form.value = {
+    id: '',
+    kode_mapel: firstMapel?.kode || 'A',
+    mapel: firstMapel?.nama || 'Tahaji',
+    kelompok_jenjang: 'Sifir Awal (PA & PI)',
+    guru_pa: guruList.value[0]?.nama || "K.H. Muh. Ala'uddin",
+    guru_pi: guruList.value[1]?.nama || "Ustd. Siti Maf'udah",
+    status: 'AKTIF',
+    susunan_kbm: [
+      {
+        hari: 'Malam Sabtu',
+        jam_ke: 'I',
+        waktu: '19:30 - 20:15',
+        kelas_madin: kelasOptions.value[0] || 'Sifir Awal A PA',
+      },
+    ],
   }
   viewMode.value = 'form'
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 const handleOpenEdit = (item) => {
-  form.value = { ...item }
+  form.value = {
+    id: item.id,
+    kode_mapel: item.kode_mapel || 'A',
+    mapel: item.mapel || '',
+    kelompok_jenjang: item.kelompok_jenjang || 'Sifir Awal - Sadis',
+    guru_pa: item.guru_pa || item.guru_pengampu || '',
+    guru_pi: item.guru_pi || item.guru_pengampu || '',
+    status: item.status || 'AKTIF',
+    susunan_kbm: JSON.parse(JSON.stringify(getSusunanArray(item))),
+  }
+  if (form.value.susunan_kbm.length === 0) {
+    addSesiRow()
+  }
   viewMode.value = 'form'
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
@@ -177,13 +257,27 @@ const handleOpenDetail = (item) => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
+const handleToggleStatus = async (item) => {
+  const nextStatus = (item.status || 'AKTIF') === 'AKTIF' ? 'NONAKTIF' : 'AKTIF'
+  await absensiService.saveJadwalPelajaran({
+    ...item,
+    status: nextStatus,
+  })
+  await loadData()
+  showToast(`Status jadwal [${item.kode_mapel}] ${item.mapel} diubah menjadi ${nextStatus}.`)
+}
+
 const handleSave = async () => {
+  if (!form.value.mapel) return
   saving.value = true
   try {
-    await absensiService.saveJadwalPelajaran({ ...form.value })
+    await absensiService.saveJadwalPelajaran({
+      ...form.value,
+      susunan_kbm: form.value.susunan_kbm.filter((s) => s.hari && s.kelas_madin),
+    })
     await loadData()
     viewMode.value = 'list'
-    showToast(`Jadwal pelajaran ${form.value.kelas_madin} (${form.value.hari} Jam ${form.value.jam_ke}) berhasil disimpan.`)
+    showToast(`Jadwal KBM mata pelajaran "${form.value.mapel}" berhasil disimpan.`)
   } finally {
     saving.value = false
   }
@@ -196,11 +290,12 @@ const promptDelete = (item) => {
 
 const confirmDelete = async () => {
   if (!itemToDelete.value) return
+  const namaMapel = itemToDelete.value.mapel
   await absensiService.deleteJadwalPelajaran(itemToDelete.value.id)
   isDeleteModalOpen.value = false
   itemToDelete.value = null
   await loadData()
-  showToast('Jadwal pelajaran berhasil dihapus.')
+  showToast(`Jadwal pelajaran "${namaMapel}" berhasil dihapus.`)
 }
 
 onMounted(() => {
@@ -215,10 +310,10 @@ onMounted(() => {
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-base-content flex items-center gap-2.5">
           <Calendar class="w-6 h-6 text-primary shrink-0" aria-hidden="true" />
-          <span>Master Jadwal Pelajaran Madin (2025-2026)</span>
+          <span>Master Jadwal Pelajaran Madin</span>
         </h1>
         <p class="text-xs sm:text-sm text-base-content/75 mt-1">
-          Jadwal tatap muka Malam Sabtu hingga Malam Kamis (Jam I & Jam II) Madrasah Diniyah Takmiliyah Qomaruddin.
+          Pengaturan mata pelajaran, guru pengampu putra & putri dari Buku Induk, serta susunan jadwal KBM harian.
         </p>
       </div>
 
@@ -246,7 +341,7 @@ onMounted(() => {
           <template #icon-left>
             <Plus class="w-4 h-4" aria-hidden="true" />
           </template>
-          Tambah Jadwal Pelajaran
+          Tambah Jadwal KBM
         </BaseButton>
       </div>
     </div>
@@ -258,26 +353,53 @@ onMounted(() => {
     </div>
 
     <!-- MODE DETAIL -->
-    <BaseCard v-if="viewMode === 'detail' && selectedJadwal" title="Rincian Jadwal Pelajaran Madin" :subtitle="`${selectedJadwal.hari} • Jam Ke-${selectedJadwal.jam_ke}`">
-      <div class="space-y-4 pt-2">
+    <BaseCard
+      v-if="viewMode === 'detail' && selectedJadwal"
+      :title="`Detail Jadwal KBM: [${selectedJadwal.kode_mapel}] ${selectedJadwal.mapel}`"
+      :subtitle="selectedJadwal.kelompok_jenjang || 'Madrasah Diniyah Qomaruddin'"
+    >
+      <div class="space-y-5 pt-2">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-base-200/60 border border-base-300 text-xs">
           <div>
-            <span class="text-base-content/65 block">Kelas Sifir</span>
-            <strong class="text-sm text-base-content">{{ selectedJadwal.kelas_madin }}</strong>
+            <span class="text-base-content/65 block">Guru Pengampu Putra (PA)</span>
+            <strong class="text-sm text-base-content">{{ selectedJadwal.guru_pa || selectedJadwal.guru_pengampu || '-' }}</strong>
           </div>
           <div>
-            <span class="text-base-content/65 block">Mata Pelajaran</span>
-            <strong class="text-sm text-primary">[{{ selectedJadwal.kode_mapel }}] {{ selectedJadwal.mapel }}</strong>
+            <span class="text-base-content/65 block">Guru Pengampu Putri (PI)</span>
+            <strong class="text-sm text-base-content">{{ selectedJadwal.guru_pi || selectedJadwal.guru_pengampu || '-' }}</strong>
           </div>
           <div>
-            <span class="text-base-content/65 block">Waktu Tatap Muka</span>
-            <strong class="font-mono text-sm text-base-content">{{ selectedJadwal.waktu }} WIB</strong>
+            <span class="text-base-content/65 block">Status Jadwal</span>
+            <BaseBadge :variant="(selectedJadwal.status || 'AKTIF') === 'AKTIF' ? 'success' : 'neutral'" size="sm" class="mt-0.5">
+              {{ selectedJadwal.status || 'AKTIF' }}
+            </BaseBadge>
           </div>
         </div>
 
-        <div class="p-4 rounded-xl border border-base-300 bg-base-100 text-xs space-y-1">
-          <span class="text-base-content/65 block">Guru Pengajar (Kode Guru: {{ selectedJadwal.kode_guru }})</span>
-          <strong class="text-base text-base-content">{{ selectedJadwal.guru_pengampu }}</strong>
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold text-base-content">Susunan Jadwal KBM</h3>
+          <div class="overflow-x-auto border border-base-300 rounded-xl">
+            <table class="table table-zebra w-full text-xs">
+              <thead class="bg-base-200/80">
+                <tr>
+                  <th class="w-12">No</th>
+                  <th>Hari / Malam</th>
+                  <th>Jam Ke</th>
+                  <th>Rentang Waktu</th>
+                  <th>Kelas Sifir</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(slot, idx) in getSusunanArray(selectedJadwal)" :key="idx">
+                  <td class="font-mono">{{ idx + 1 }}</td>
+                  <td class="font-bold">{{ slot.hari }}</td>
+                  <td class="font-mono">Jam {{ slot.jam_ke }}</td>
+                  <td class="font-mono">{{ slot.waktu }} WIB</td>
+                  <td class="font-semibold text-primary">{{ slot.kelas_madin }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <div class="pt-2">
@@ -285,52 +407,131 @@ onMounted(() => {
             <template #icon-left>
               <Edit class="w-4 h-4" aria-hidden="true" />
             </template>
-            Edit Jadwal Ini
+            Edit Susunan Jadwal
           </BaseButton>
         </div>
       </div>
     </BaseCard>
 
     <!-- MODE FORM -->
-    <BaseCard v-else-if="viewMode === 'form'" :title="form.id ? 'Edit Jadwal Pelajaran' : 'Tambah Jadwal Pelajaran Baru'" subtitle="Jadwal ini otomatis mengisi mata pelajaran dan guru pengampu pada halaman Absen Madin">
-      <form class="space-y-4 pt-2" @submit.prevent="handleSave">
+    <BaseCard
+      v-else-if="viewMode === 'form'"
+      :title="form.id ? 'Edit Jadwal Pelajaran KBM' : 'Tambah Jadwal Pelajaran KBM'"
+      subtitle="Pilih mata pelajaran, guru pengampu putra & putri, dan susunan jam KBM"
+    >
+      <form class="space-y-5 pt-2" @submit.prevent="handleSave">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <BaseSelect
-            v-model="form.hari"
-            label="Hari / Malam"
-            :options="formHariOptions"
-          />
-          <BaseSelect
-            :model-value="form.jam_ke"
-            label="Jam Pelajaran"
-            :options="jamOptions"
-            @update:model-value="handleJamChange"
-          />
-          <BaseInput
-            v-model="form.waktu"
-            label="Rentang Waktu (WIB)"
-            placeholder="19:30 - 20:15"
-          />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <BaseSelect
-            v-model="form.kelas_madin"
-            label="Kelas Sifir"
-            :options="kelasOptions"
-          />
           <BaseSelect
             :model-value="form.mapel"
             label="Mata Pelajaran"
             :options="mapelOptions"
             @update:model-value="handleMapelChange"
           />
-          <BaseSelect
-            :model-value="form.guru_pengampu"
-            label="Guru Pengajar (Buku Induk)"
-            :options="guruOptions"
-            @update:model-value="handleGuruChange"
+          <BaseInput
+            v-model="form.kelompok_jenjang"
+            label="Cakupan Kelas / Jenjang"
+            placeholder="Contoh: Sifir Awal (PA & PI)"
           />
+          <BaseSelect
+            v-model="form.status"
+            label="Status Jadwal KBM"
+            :options="formStatusOptions"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <BaseSelect
+            v-model="form.guru_pa"
+            label="Guru Pengampu Putra (PA) - Buku Induk"
+            :options="guruOptions"
+          />
+          <BaseSelect
+            v-model="form.guru_pi"
+            label="Guru Pengampu Putri (PI) - Buku Induk"
+            :options="guruOptions"
+          />
+        </div>
+
+        <!-- Susunan Jadwal KBM Builder -->
+        <div class="space-y-3 pt-3 border-t border-base-200">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-base-content">Susunan Jadwal KBM</h3>
+              <p class="text-xs text-base-content/65">Tambahkan hari malam, jam pelajaran, dan kelas Sifir yang terjadwal.</p>
+            </div>
+            <BaseButton type="button" variant="outline" size="xs" @click="addSesiRow">
+              <template #icon-left>
+                <Plus class="w-3.5 h-3.5" aria-hidden="true" />
+              </template>
+              Tambah Sesi KBM
+            </BaseButton>
+          </div>
+
+          <div class="space-y-2">
+            <div
+              v-for="(slot, idx) in form.susunan_kbm"
+              :key="idx"
+              class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 rounded-xl bg-base-200/50 border border-base-300 items-end text-xs"
+            >
+              <div class="sm:col-span-3">
+                <label :for="`kbm-hari-${idx}`" class="block font-semibold text-base-content/75 mb-1">Hari / Malam</label>
+                <select
+                  :id="`kbm-hari-${idx}`"
+                  v-model="slot.hari"
+                  class="select select-bordered select-sm w-full bg-base-100 rounded-lg text-xs"
+                >
+                  <option v-for="h in hariOptions" :key="h" :value="h">{{ h }}</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label :for="`kbm-jam-${idx}`" class="block font-semibold text-base-content/75 mb-1">Jam Ke</label>
+                <select
+                  :id="`kbm-jam-${idx}`"
+                  v-model="slot.jam_ke"
+                  class="select select-bordered select-sm w-full bg-base-100 rounded-lg text-xs"
+                  @change="handleRowJamChange(slot)"
+                >
+                  <option value="I">Jam I</option>
+                  <option value="II">Jam II</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label :for="`kbm-waktu-${idx}`" class="block font-semibold text-base-content/75 mb-1">Waktu (WIB)</label>
+                <input
+                  :id="`kbm-waktu-${idx}`"
+                  v-model="slot.waktu"
+                  type="text"
+                  class="input input-bordered input-sm w-full bg-base-100 rounded-lg text-xs font-mono"
+                  placeholder="19:30 - 20:15"
+                />
+              </div>
+
+              <div class="sm:col-span-3">
+                <label :for="`kbm-kelas-${idx}`" class="block font-semibold text-base-content/75 mb-1">Kelas Sifir</label>
+                <select
+                  :id="`kbm-kelas-${idx}`"
+                  v-model="slot.kelas_madin"
+                  class="select select-bordered select-sm w-full bg-base-100 rounded-lg text-xs"
+                >
+                  <option v-for="k in kelasOptions" :key="k" :value="k">{{ k }}</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-1 flex justify-end">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm btn-square text-error hover:bg-error/10"
+                  aria-label="Hapus baris sesi KBM"
+                  :disabled="form.susunan_kbm.length <= 1"
+                  @click="removeSesiRow(idx)"
+                >
+                  <Trash2 class="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-4 border-t border-base-200">
@@ -339,7 +540,7 @@ onMounted(() => {
             <template #icon-left>
               <Save class="w-4 h-4" aria-hidden="true" />
             </template>
-            Simpan Jadwal Pelajaran
+            Simpan Jadwal KBM
           </BaseButton>
         </div>
       </form>
@@ -351,13 +552,13 @@ onMounted(() => {
         <BaseInput
           v-model="searchQuery"
           type="search"
-          label="Cari Kelas / Mapel / Guru"
-          placeholder="Ketik Awal A, Nahwu, atau nama ustadz..."
+          label="Cari Mapel / Guru / Jadwal"
+          placeholder="Ketik Nahwu, Fiqih, atau nama ustadz..."
         />
         <BaseSelect
-          v-model="hariFilter"
-          label="Filter Hari Malam"
-          :options="hariFilterOptions"
+          v-model="statusFilter"
+          label="Filter Status"
+          :options="statusFilterOptions"
         />
       </div>
 
@@ -367,68 +568,182 @@ onMounted(() => {
         <BaseButton variant="outline" size="sm" @click="loadData">Muat Ulang</BaseButton>
       </div>
 
-      <BaseTable
-        v-else
-        :columns="columns"
-        :items="filteredList"
-        :loading="loading"
-        empty-text="Belum ada jadwal pelajaran yang sesuai filter."
-      >
-        <template #cell-jam_ke="{ item }">
-          <div class="font-mono text-xs font-bold">Jam {{ item.jam_ke }}</div>
-          <div class="text-[10px] text-base-content/65 font-mono">{{ item.waktu }}</div>
-        </template>
+      <!-- Tabel Jadwal Pelajaran Sesuai Format Referensi -->
+      <div v-else class="overflow-x-auto rounded-xl border border-base-300 bg-base-100 shadow-xs">
+        <table class="table w-full text-sm">
+          <thead class="bg-sky-50/80 dark:bg-base-200/90 text-slate-600 dark:text-base-content/80 text-xs uppercase tracking-wider font-bold border-b border-base-300">
+            <tr>
+              <th class="py-3.5 px-4 min-w-[180px]">
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-1.5 uppercase font-bold hover:text-primary transition-colors text-left"
+                  @click="toggleSort('mapel')"
+                >
+                  <span>Mata Pelajaran</span>
+                  <ArrowUpDown class="w-3.5 h-3.5 opacity-60 shrink-0" aria-hidden="true" />
+                </button>
+              </th>
+              <th class="py-3.5 px-4 min-w-[230px]">
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-1.5 uppercase font-bold hover:text-primary transition-colors text-left"
+                  @click="toggleSort('guru_pa')"
+                >
+                  <span>Guru Pengampu (PA &amp; PI)</span>
+                  <ArrowUpDown class="w-3.5 h-3.5 opacity-60 shrink-0" aria-hidden="true" />
+                </button>
+              </th>
+              <th class="py-3.5 px-4 min-w-[290px]">
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-1.5 uppercase font-bold hover:text-primary transition-colors text-left"
+                  @click="toggleSort('susunan_kbm')"
+                >
+                  <span>Susunan Jadwal KBM</span>
+                  <ArrowUpDown class="w-3.5 h-3.5 opacity-60 shrink-0" aria-hidden="true" />
+                </button>
+              </th>
+              <th class="py-3.5 px-4 text-center min-w-[110px]">
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-1.5 uppercase font-bold hover:text-primary transition-colors"
+                  @click="toggleSort('status')"
+                >
+                  <span>Status</span>
+                  <ArrowUpDown class="w-3.5 h-3.5 opacity-60 shrink-0" aria-hidden="true" />
+                </button>
+              </th>
+              <th class="py-3.5 px-4 text-center w-28">Aksi</th>
+            </tr>
+          </thead>
 
-        <template #cell-mapel="{ item }">
-          <BaseBadge variant="primary" outline size="xs" class="mr-1.5 font-mono">{{ item.kode_mapel }}</BaseBadge>
-          <span class="font-semibold">{{ item.mapel }}</span>
-        </template>
+          <tbody class="divide-y divide-base-200">
+            <template v-if="loading">
+              <tr v-for="n in 5" :key="`skel-jp-${n}`">
+                <td colspan="5" class="py-3.5 px-4">
+                  <div class="h-4 bg-base-200 rounded w-full"></div>
+                </td>
+              </tr>
+            </template>
 
-        <template #cell-guru_pengampu="{ item }">
-          <span class="font-medium">{{ item.guru_pengampu }}</span>
-          <span v-if="item.kode_guru" class="ml-1.5 text-[11px] font-mono text-base-content/60">({{ item.kode_guru }})</span>
-        </template>
+            <tr v-else-if="filteredList.length === 0">
+              <td colspan="5" class="py-12 text-center text-base-content/60">
+                <Inbox class="w-9 h-9 mx-auto mb-2 opacity-40" aria-hidden="true" />
+                <p class="text-sm font-medium">Belum ada jadwal pelajaran yang sesuai filter.</p>
+              </td>
+            </tr>
 
-        <template #actions="{ item, index }">
-          <div :class="['dropdown dropdown-end', index >= filteredList.length - 2 && filteredList.length > 3 ? 'dropdown-top' : 'dropdown-bottom']">
-            <button
-              tabindex="0"
-              type="button"
-              class="btn btn-xs sm:btn-sm min-h-[36px] btn-outline border-base-300 rounded-xl gap-1 text-xs"
+            <tr
+              v-else
+              v-for="(item, index) in filteredList"
+              :key="item.id"
+              class="hover:bg-base-200/40 transition-colors"
             >
-              <span>Aksi</span>
-              <ChevronDown class="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-            <ul tabindex="0" class="dropdown-content menu z-50 p-1.5 shadow-xl bg-base-100 rounded-2xl w-40 border border-base-300 text-xs space-y-0.5">
-              <li>
-                <button type="button" class="flex items-center gap-2 py-2 px-3 rounded-xl" @click="handleOpenDetail(item)">
-                  <Eye class="w-4 h-4 text-primary" aria-hidden="true" />
-                  <span>Lihat Detail</span>
+              <!-- MATA PELAJARAN -->
+              <td class="py-3.5 px-4 align-top">
+                <button
+                  type="button"
+                  class="text-left font-bold text-base-content hover:text-primary transition-colors flex items-center gap-2"
+                  @click="handleOpenDetail(item)"
+                >
+                  <BaseBadge variant="primary" size="xs" class="font-mono font-bold">{{ item.kode_mapel }}</BaseBadge>
+                  <span>{{ item.mapel }}</span>
                 </button>
-              </li>
-              <li>
-                <button type="button" class="flex items-center gap-2 py-2 px-3 rounded-xl" @click="handleOpenEdit(item)">
-                  <Edit class="w-4 h-4 text-warning" aria-hidden="true" />
-                  <span>Edit</span>
-                </button>
-              </li>
-              <li class="border-t border-base-200 my-0.5"></li>
-              <li>
-                <button type="button" class="flex items-center gap-2 py-2 px-3 text-error hover:bg-error/10 rounded-xl" @click="promptDelete(item)">
-                  <Trash2 class="w-4 h-4" aria-hidden="true" />
-                  <span>Hapus</span>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </template>
-      </BaseTable>
+                <span class="text-[11px] text-base-content/60 block mt-1">
+                  {{ item.kelompok_jenjang || 'Madrasah Diniyah' }}
+                </span>
+              </td>
+
+              <!-- GURU PENGAMPU (PA & PI) -->
+              <td class="py-3.5 px-4 align-top space-y-1.5 text-xs">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono font-bold text-[10px] shrink-0">PA</span>
+                  <span class="font-medium text-base-content">{{ item.guru_pa || item.guru_pengampu || '-' }}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-secondary/10 text-secondary font-mono font-bold text-[10px] shrink-0">PI</span>
+                  <span class="font-medium text-base-content">{{ item.guru_pi || item.guru_pengampu || '-' }}</span>
+                </div>
+              </td>
+
+              <!-- SUSUNAN JADWAL KBM -->
+              <td class="py-3.5 px-4 align-top">
+                <div class="space-y-1.5">
+                  <div
+                    v-for="(slot, sIdx) in getSusunanArray(item)"
+                    :key="sIdx"
+                    class="flex flex-wrap items-center gap-1.5 text-xs bg-base-200/60 border border-base-300/70 rounded-lg px-2.5 py-1"
+                  >
+                    <Clock class="w-3 h-3 text-primary shrink-0" aria-hidden="true" />
+                    <span class="font-semibold text-base-content">{{ slot.hari }}</span>
+                    <span class="text-base-content/40">•</span>
+                    <span class="font-mono text-[11px] text-base-content/80">Jam {{ slot.jam_ke }} ({{ slot.waktu }})</span>
+                    <span class="text-base-content/40">•</span>
+                    <span class="font-semibold text-primary text-[11px]">{{ slot.kelas_madin }}</span>
+                  </div>
+                </div>
+              </td>
+
+              <!-- STATUS -->
+              <td class="py-3.5 px-4 text-center align-middle whitespace-nowrap">
+                <BaseBadge
+                  :variant="(item.status || 'AKTIF') === 'AKTIF' ? 'success' : 'neutral'"
+                  size="sm"
+                >
+                  {{ (item.status || 'AKTIF') === 'AKTIF' ? 'Aktif' : 'Nonaktif' }}
+                </BaseBadge>
+              </td>
+
+              <!-- AKSI -->
+              <td class="py-3.5 px-4 text-center align-middle whitespace-nowrap">
+                <div :class="['dropdown dropdown-end', index >= filteredList.length - 2 && filteredList.length > 3 ? 'dropdown-top' : 'dropdown-bottom']">
+                  <button
+                    tabindex="0"
+                    type="button"
+                    class="btn btn-xs sm:btn-sm min-h-[36px] btn-outline border-base-300 rounded-xl gap-1 text-xs"
+                  >
+                    <span>Aksi</span>
+                    <ChevronDown class="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                  <ul tabindex="0" class="dropdown-content menu z-50 p-1.5 shadow-xl bg-base-100 rounded-2xl w-44 border border-base-300 text-xs space-y-0.5 text-left">
+                    <li>
+                      <button type="button" class="flex items-center gap-2 py-2 px-3 rounded-xl" @click="handleOpenDetail(item)">
+                        <Eye class="w-4 h-4 text-primary" aria-hidden="true" />
+                        <span>Lihat Detail</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="flex items-center gap-2 py-2 px-3 rounded-xl" @click="handleOpenEdit(item)">
+                        <Edit class="w-4 h-4 text-warning" aria-hidden="true" />
+                        <span>Edit Jadwal</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="flex items-center gap-2 py-2 px-3 rounded-xl" @click="handleToggleStatus(item)">
+                        <CheckCircle2 class="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                        <span>{{ (item.status || 'AKTIF') === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan' }}</span>
+                      </button>
+                    </li>
+                    <li class="border-t border-base-200 my-0.5"></li>
+                    <li>
+                      <button type="button" class="flex items-center gap-2 py-2 px-3 text-error hover:bg-error/10 rounded-xl" @click="promptDelete(item)">
+                        <Trash2 class="w-4 h-4" aria-hidden="true" />
+                        <span>Hapus</span>
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </BaseCard>
 
     <!-- Delete Modal -->
     <BaseModal v-model="isDeleteModalOpen" title="Hapus Jadwal Pelajaran" max-width="md">
       <p v-if="itemToDelete" class="text-sm text-base-content/80">
-        Hapus jadwal <strong>{{ itemToDelete.mapel }}</strong> kelas <strong>{{ itemToDelete.kelas_madin }}</strong> ({{ itemToDelete.hari }} Jam {{ itemToDelete.jam_ke }})?
+        Apakah Anda yakin ingin menghapus jadwal KBM mata pelajaran <strong>[{{ itemToDelete.kode_mapel }}] {{ itemToDelete.mapel }}</strong>?
       </p>
       <template #footer>
         <BaseButton variant="ghost" size="sm" @click="isDeleteModalOpen = false">Batal</BaseButton>

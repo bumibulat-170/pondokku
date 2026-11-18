@@ -4,8 +4,8 @@ import { bukuIndukService } from '@/services/bukuIndukService'
 const KEYS = {
   MAPEL: 'absensi_master_mapel_v2',
   KELAS: 'absensi_master_kelas_v2',
-  KELOMPOK: 'absensi_master_kelompok_v2',
-  JADWAL_PELAJARAN: 'absensi_jadwal_pelajaran_v2',
+  KELOMPOK: 'absensi_master_kelompok_v3',
+  JADWAL_PELAJARAN: 'absensi_jadwal_pelajaran_v3',
   JADWAL_NGAJI: 'absensi_jadwal_ngaji_v2',
   JADWAL_SHOLAT: 'absensi_jadwal_sholat_v2',
   SHEET_MADIN: 'absensi_sheet_madin_v2',
@@ -136,10 +136,29 @@ export const absensiService = {
         })
         const santriKelas = resSantri.data || []
 
-        // Cek jadwal otomatis jika ada
-        const matchedJadwal = localJadwalPelajaran.find(
-          (j) => j.hari === hari && j.jam_ke === jam_ke && j.kelas_madin === kelas_madin
-        )
+        // Cek jadwal otomatis baik format susunan_kbm maupun flat
+        let matchedJadwal = null
+        for (const item of localJadwalPelajaran) {
+          if (item.status === 'NONAKTIF') continue
+          if (Array.isArray(item.susunan_kbm)) {
+            const slot = item.susunan_kbm.find(
+              (s) => s.hari === hari && s.jam_ke === jam_ke && s.kelas_madin === kelas_madin
+            )
+            if (slot) {
+              const isPutri = String(kelas_madin || '').toUpperCase().includes('PI')
+              matchedJadwal = {
+                ...slot,
+                kode_mapel: item.kode_mapel,
+                mapel: item.mapel,
+                guru_pengampu: isPutri ? item.guru_pi || item.guru_pa : item.guru_pa || item.guru_pi,
+              }
+              break
+            }
+          } else if (item.hari === hari && item.jam_ke === jam_ke && item.kelas_madin === kelas_madin) {
+            matchedJadwal = item
+            break
+          }
+        }
 
         const sheetKey = `${tanggal}__${jam_ke}__${kelas_madin}`
         const savedSheet = localSheetMadin[sheetKey] || null
@@ -550,9 +569,13 @@ export const absensiService = {
         const allSantri = resSantri.data || []
         const enriched = localKelompok.map((k) => {
           const anggota = allSantri.filter((s) => s.kelompok_belajar === k.nama)
+          const jumlahSantri = anggota.length > 0 ? anggota.length : Number(k.jumlah_default || 0)
           return {
             ...k,
+            kategori: k.kategori || (k.waktu_ngaji === 'SUBUH' ? 'Ngaji Subuh' : 'Ngaji Sore'),
+            mapel_aktif: Array.isArray(k.mapel_aktif) ? k.mapel_aktif : [],
             terisi: anggota.length,
+            jumlah_santri: jumlahSantri,
           }
         })
         resolve({ status: 'success', code: 200, data: enriched })
