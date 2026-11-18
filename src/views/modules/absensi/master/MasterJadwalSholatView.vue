@@ -9,6 +9,7 @@ import {
   BaseInput,
   BaseSelect,
   BaseModal,
+  BaseActionMenu,
 } from '@/components/base'
 import {
   Clock,
@@ -396,37 +397,27 @@ onMounted(() => {
         </template>
 
         <template #actions="{ item }">
-          <div class="dropdown dropdown-end">
-            <button
-              tabindex="0"
-              type="button"
-              class="btn btn-xs sm:btn-sm min-h-[36px] btn-outline border-base-300 rounded-xl gap-1 text-xs"
-            >
-              <span>Aksi</span>
-              <ChevronDown class="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-            <ul tabindex="0" class="dropdown-content menu z-50 p-1.5 shadow-xl bg-base-100 rounded-2xl w-40 border border-base-300 text-xs space-y-0.5">
-              <li>
-                <button type="button" class="flex items-center gap-2 py-2 px-3 rounded-xl" @click="handleOpenDetail(item)">
-                  <Eye class="w-4 h-4 text-primary" aria-hidden="true" />
-                  <span>Lihat Detail</span>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="flex items-center gap-2 py-2 px-3 rounded-xl" @click="handleOpenEdit(item)">
-                  <Edit class="w-4 h-4 text-warning" aria-hidden="true" />
-                  <span>Edit</span>
-                </button>
-              </li>
-              <li class="border-t border-base-200 my-0.5"></li>
-              <li>
-                <button type="button" class="flex items-center gap-2 py-2 px-3 text-error hover:bg-error/10 rounded-xl" @click="promptDelete(item)">
-                  <Trash2 class="w-4 h-4" aria-hidden="true" />
-                  <span>Hapus</span>
-                </button>
-              </li>
-            </ul>
-          </div>
+          <BaseActionMenu label="Aksi">
+            <template #header>
+              <div class="font-bold text-sm text-base-content">{{ item.waktu_sholat }}</div>
+              <div class="text-[11px] text-base-content/60 font-mono">{{ item.jam_mulai }} - {{ item.jam_selesai }}</div>
+            </template>
+            <template #default="{ close }">
+              <button type="button" class="w-full flex items-center gap-2 py-2 px-3 rounded-xl hover:bg-base-200 text-left text-xs" @click="handleOpenDetail(item); close()">
+                <Eye class="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                <span>Lihat Detail</span>
+              </button>
+              <button type="button" class="w-full flex items-center gap-2 py-2 px-3 rounded-xl hover:bg-base-200 text-left text-xs" @click="handleOpenEdit(item); close()">
+                <Edit class="w-4 h-4 text-warning shrink-0" aria-hidden="true" />
+                <span>Edit</span>
+              </button>
+              <div class="divider my-0.5"></div>
+              <button type="button" class="w-full flex items-center gap-2 py-2 px-3 text-error hover:bg-error/10 rounded-xl text-left text-xs" @click="promptDelete(item); close()">
+                <Trash2 class="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Hapus</span>
+              </button>
+            </template>
+          </BaseActionMenu>
         </template>
       </BaseTable>
     </BaseCard>
