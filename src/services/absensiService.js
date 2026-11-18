@@ -13,6 +13,7 @@ const KEYS = {
   SHEET_NGAJI: 'absensi_sheet_ngaji_v2',
   PERIZINAN: 'absensi_perizinan_v2',
   PENGATURAN: 'absensi_pengaturan_v2',
+  USERS: 'absensi_users_v2',
 }
 
 const loadStorage = (key, fallback) => {
@@ -48,6 +49,128 @@ let localScanSholat = loadStorage(KEYS.SCAN_SHOLAT, absensiMock.data.logScanShol
 let localSheetNgaji = loadStorage(KEYS.SHEET_NGAJI, {})
 let localPerizinan = loadStorage(KEYS.PERIZINAN, absensiMock.data.perizinanSantri || [])
 let localPengaturan = loadStorage(KEYS.PENGATURAN, absensiMock.data.pengaturanPresensi || {})
+
+const DEFAULT_USERS_ABSENSI = [
+  {
+    id: 'usr-abs-01',
+    username: 'admin_it',
+    nama: 'Abdullah Syauqillah, S.Kom.',
+    role: 'SUPERADMIN_IT',
+    role_label: 'Superadmin IT Presensi',
+    gender: 'L',
+    mapel: 'Arsitektur Sistem & Database',
+    no_wa: '081234567890',
+    status: 'AKTIF',
+    last_login: 'Hari ini, 08:30 WIB',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Abdullah',
+  },
+  {
+    id: 'usr-abs-02',
+    username: 'pengurus_madin',
+    nama: 'Ust. M. Wahyu Amrulloh',
+    role: 'PENGURUS_ABSENSI',
+    role_label: 'Admin Pengurus Presensi',
+    gender: 'L',
+    mapel: 'Penjadwalan KBM & Alokasi Santri',
+    no_wa: '085648044862',
+    status: 'AKTIF',
+    last_login: 'Hari ini, 07:45 WIB',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Wahyu',
+  },
+  {
+    id: 'usr-abs-03',
+    username: 'guru_fadlu',
+    nama: 'Ust. Fadlu Ainul Izzi',
+    role: 'GURU_MADIN',
+    role_label: 'Guru Madin (Ustadz PA)',
+    gender: 'L',
+    mapel: 'Tajwid & Fasholatan',
+    no_wa: '085712345678',
+    status: 'AKTIF',
+    last_login: 'Kemarin, 19:40 WIB',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Fadlu',
+  },
+  {
+    id: 'usr-abs-04',
+    username: 'guru_wasil',
+    nama: 'Ust. Ahmad Wasil',
+    role: 'GURU_MADIN',
+    role_label: 'Guru Madin (Ustadz PA)',
+    gender: 'L',
+    mapel: 'Nahwu Jurumiyah',
+    no_wa: '085698765432',
+    status: 'AKTIF',
+    last_login: '3 hari lalu',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Wasil',
+  },
+  {
+    id: 'usr-abs-05',
+    username: 'guru_lilik',
+    nama: 'Ustd. Lilik Zuliyatin',
+    role: 'GURU_MADIN',
+    role_label: 'Guru Madin (Ustadzah PI)',
+    gender: 'P',
+    mapel: 'Akhlaq & Pegon',
+    no_wa: '085708774556',
+    status: 'AKTIF',
+    last_login: 'Kemarin, 19:35 WIB',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Lilik',
+  },
+  {
+    id: 'usr-abs-06',
+    username: 'guru_mafudah',
+    nama: "Ustd. Siti Maf'udah",
+    role: 'GURU_MADIN',
+    role_label: 'Guru Madin (Ustadzah PI)',
+    gender: 'P',
+    mapel: 'Tajwid & Fasholatan',
+    no_wa: '085733445566',
+    status: 'AKTIF',
+    last_login: '2 hari lalu',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Mafudah',
+  },
+  {
+    id: 'usr-abs-07',
+    username: 'ustadz_alauddin',
+    nama: "K.H. Muh. Ala'uddin",
+    role: 'USTADZ_NGAJI',
+    role_label: 'Ustadz Pengampu Ngaji Kitab',
+    gender: 'L',
+    mapel: 'Tafsir Jalalain & Hadits Bukhari (Subuh & Sore)',
+    no_wa: '081299887766',
+    status: 'AKTIF',
+    last_login: 'Hari ini, 05:15 WIB',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Alauddin',
+  },
+  {
+    id: 'usr-abs-08',
+    username: 'kepala_rusydi',
+    nama: 'K.H. Moh. Rusydi',
+    role: 'KEPALA_MADIN',
+    role_label: 'Kepala Madin / Pengasuh',
+    gender: 'L',
+    mapel: 'Fathul Qorib (Kelas Mahasiswa) & Supervisi KBM',
+    no_wa: '085611223344',
+    status: 'AKTIF',
+    last_login: 'Hari ini, 09:10 WIB',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Rusydi',
+  },
+  {
+    id: 'usr-abs-09',
+    username: 'pos_sholat_anwar',
+    nama: 'Ust. Anwaril Yunus',
+    role: 'PETUGAS_SHOLAT',
+    role_label: 'Petugas Pos Scan Sholat QR',
+    gender: 'L',
+    mapel: 'Pengawas Sholat Subuh, Maghrib, Isya',
+    no_wa: '085645312755',
+    status: 'AKTIF',
+    last_login: 'Hari ini, 04:30 WIB',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Anwaril',
+  },
+]
+
+let localUsers = loadStorage(KEYS.USERS, DEFAULT_USERS_ABSENSI)
 
 export const absensiService = {
   // Konektor langsung ke Buku Induk
@@ -913,6 +1036,105 @@ export const absensiService = {
           data: localPengaturan,
         })
       }, 220)
+    })
+  },
+
+  // ==============================================================
+  // MANAJEMEN USER PRESENSI (Pengguna & Hak Akses Modul Presensi)
+  // ==============================================================
+  async getUsersAbsensi(params = {}) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        let list = [...localUsers]
+        if (params.role && params.role !== 'SEMUA') {
+          list = list.filter((u) => u.role === params.role)
+        }
+        if (params.gender && params.gender !== 'SEMUA') {
+          list = list.filter((u) => u.gender === params.gender)
+        }
+        if (params.search) {
+          const q = params.search.toLowerCase().trim()
+          list = list.filter(
+            (u) =>
+              u.nama.toLowerCase().includes(q) ||
+              u.username.toLowerCase().includes(q) ||
+              (u.mapel && u.mapel.toLowerCase().includes(q))
+          )
+        }
+        resolve({
+          status: 'success',
+          code: 200,
+          data: list,
+          total: list.length,
+        })
+      }, 150)
+    })
+  },
+
+  async saveUserAbsensi(userPayload) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        if (userPayload.id) {
+          const idx = localUsers.findIndex((u) => u.id === userPayload.id)
+          if (idx !== -1) {
+            localUsers[idx] = {
+              ...localUsers[idx],
+              ...userPayload,
+              updated_at: new Date().toISOString(),
+            }
+          }
+        } else {
+          const newId = `usr-abs-${Date.now().toString().slice(-4)}`
+          const newUser = {
+            id: newId,
+            avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(userPayload.username || 'User')}`,
+            status: 'AKTIF',
+            last_login: 'Belum pernah login',
+            created_at: new Date().toISOString(),
+            ...userPayload,
+          }
+          localUsers.unshift(newUser)
+        }
+        saveStorage(KEYS.USERS, localUsers)
+        resolve({
+          status: 'success',
+          code: 200,
+          message: userPayload.id ? 'Data user presensi berhasil diperbarui' : 'User presensi baru berhasil didaftarkan',
+          data: localUsers,
+        })
+      }, 200)
+    })
+  },
+
+  async deleteUserAbsensi(userId) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        localUsers = localUsers.filter((u) => u.id !== userId)
+        saveStorage(KEYS.USERS, localUsers)
+        resolve({
+          status: 'success',
+          code: 200,
+          message: 'User presensi berhasil dihapus',
+          data: localUsers,
+        })
+      }, 180)
+    })
+  },
+
+  async resetUserPassword(userId, newPassword = 'password123') {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const target = localUsers.find((u) => u.id === userId)
+        if (target) {
+          target.password_reset_at = new Date().toISOString()
+          saveStorage(KEYS.USERS, localUsers)
+        }
+        resolve({
+          status: 'success',
+          code: 200,
+          message: `Kata sandi akun ${target?.nama || 'pengguna'} berhasil direset ke: ${newPassword}`,
+        })
+      }, 200)
     })
   },
 }

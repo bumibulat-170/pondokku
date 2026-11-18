@@ -317,6 +317,13 @@
             "path": "/modules/absensi/pengaturan"
           }
         ]
+      },
+      {
+        "id": "ab-user-admin",
+        "title": "User Presensi",
+        "icon": "ShieldCheck",
+        "path": "/modules/absensi/users",
+        "children": []
       }
     ]
   }

@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { absensiService } from '@/services/absensiService'
-import { useAbsensiPersona } from '@/composables/useAbsensiPersona'
+import { useAuthStore } from '@/stores/authStore'
 import {
   BaseCard,
   BaseButton,
@@ -31,11 +31,11 @@ import {
 
 const router = useRouter()
 const route = useRoute()
-const {
-  activePersona,
-  selectedGuruName,
-  isGuru,
-} = useAbsensiPersona()
+const authStore = useAuthStore()
+
+const currentUserRole = computed(() => String(authStore.user?.role || 'ADMIN').toUpperCase())
+const isGuru = computed(() => currentUserRole.value.includes('GURU') || currentUserRole.value.includes('USTADZ'))
+const loggedInGuruName = computed(() => authStore.user?.name || '')
 
 const selectedTanggal = ref(new Date().toISOString().split('T')[0])
 const selectedWaktuNgaji = ref('SUBUH')
@@ -351,8 +351,8 @@ onMounted(async () => {
           </div>
           <div>
             <div class="text-xs font-bold text-base-content flex items-center gap-2">
-              <span>Mode Guru / Ustadz Pengampu Ngaji</span>
-              <span class="badge badge-success badge-xs text-white">{{ selectedGuruName }}</span>
+              <span>Sesi Login Guru / Ustadz Pengampu Ngaji</span>
+              <span class="badge badge-success badge-xs text-white">{{ loggedInGuruName }}</span>
             </div>
             <p class="text-[11px] text-base-content/75 mt-0.5">
               Hanya kelompok ngaji yang Anda ampu yang ditampilkan untuk memudahkan absensi.

@@ -2,8 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { absensiService } from '@/services/absensiService'
-import { useAbsensiPersona } from '@/composables/useAbsensiPersona'
-import AbsensiPersonaSwitcher from '@/components/modules/absensi/AbsensiPersonaSwitcher.vue'
+import { useAuthStore } from '@/stores/authStore'
 import {
   BaseCard,
   BaseButton,
@@ -27,29 +26,30 @@ import {
 } from 'lucide-vue-next'
 
 const router = useRouter()
-const {
-  activePersona,
-  selectedGuruName,
-  isGuru,
-  isKepala,
-  isAdminPengurus,
-  isAdminIT,
-} = useAbsensiPersona()
+const authStore = useAuthStore()
+
+// Mengetahui peran dan identitas pengguna yang saat ini login
+const currentUserRole = computed(() => String(authStore.user?.role || 'SUPERADMIN_IT').toUpperCase())
+const currentUserName = computed(() => authStore.user?.name || authStore.userName || 'Abdullah Syauqillah, S.Kom.')
+
+const isGuru = computed(() => currentUserRole.value.includes('GURU'))
+const isKepala = computed(() => currentUserRole.value.includes('KEPALA'))
+const isAdminPengurus = computed(() => currentUserRole.value.includes('PENGURUS'))
+const isAdminIT = computed(() => !isGuru.value && !isKepala.value && !isAdminPengurus.value)
 
 const loading = ref(true)
 const errorMsg = ref('')
 const summary = ref(null)
 
-// Jadwal mengajar spesifik guru pengampu (untuk simulasi Guru Sepuh / Ustadz)
+// Jadwal mengajar spesifik guru pengampu (menyesuaikan nama guru yang login)
 const jadwalGuruAktif = computed(() => {
-  const gName = selectedGuruName.value
   return [
     {
       id: 'jg-1',
       hari: 'Malam Sabtu',
       jamKe: 'Jam I (19:30 - 20:15 WIB)',
       kelas: 'Sifir Awal A PA',
-      mapel: 'Tajwid & Fasholatan',
+      mapel: authStore.user?.mapel || 'Tajwid & Fasholatan',
       mapel2: 'Pedoman Arab Pegon',
       totalSantri: 32,
       statusPresensi: 'BELUM',
@@ -86,7 +86,7 @@ const navigateToPresensiGuru = (item) => {
     query: {
       kelas: item.kelas,
       mapel: item.mapel,
-      guru: selectedGuruName.value,
+      guru: currentUserName.value,
       hari: item.hari,
     },
   })
@@ -112,32 +112,15 @@ onMounted(() => {
 
 <template>
   <div class="space-y-6">
-    <!-- Clean Page Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold text-base-content">
-          Dashboard Presensi &amp; Kedisiplinan
-        </h1>
-        <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-          Ringkasan pemantauan kehadiran <strong>Madrasah Diniyah</strong>, <strong>Sholat Berjamaah (QR KTS)</strong>, dan <strong>Ngaji Subuh &amp; Sore</strong>.
-        </p>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <BaseButton
-          variant="outline"
-          size="sm"
-          class="gap-1.5"
-          @click="router.push('/modules/absensi/rekap')"
-        >
-          <Calendar class="w-4 h-4" />
-          <span>Lihat Rekapitulasi</span>
-        </BaseButton>
-      </div>
+    <!-- Clean Page Header (Tanpa duplikasi tombol menu samping dan tanpa simulasi bar) -->
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold text-base-content">
+        Dashboard Presensi &amp; Kedisiplinan
+      </h1>
+      <p class="text-xs sm:text-sm text-base-content/70 mt-1">
+        Ringkasan pemantauan kehadiran <strong>Madrasah Diniyah</strong>, <strong>Sholat Berjamaah (QR KTS)</strong>, dan <strong>Ngaji Subuh &amp; Sore</strong>.
+      </p>
     </div>
-
-    <!-- Switcher Simulasi Multi-Peran (Superadmin IT, Pengurus, Guru Sepuh, Kepala Madin) -->
-    <AbsensiPersonaSwitcher />
 
     <!-- State 1: Loading -->
     <div v-if="loading" class="p-12 text-center bg-base-100 rounded-2xl border border-base-300 space-y-3">

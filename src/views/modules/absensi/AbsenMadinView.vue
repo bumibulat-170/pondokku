@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { absensiService } from '@/services/absensiService'
-import { useAbsensiPersona } from '@/composables/useAbsensiPersona'
+import { useAuthStore } from '@/stores/authStore'
 import {
   BaseCard,
   BaseButton,
@@ -33,11 +33,11 @@ import {
 
 const router = useRouter()
 const route = useRoute()
-const {
-  activePersona,
-  selectedGuruName,
-  isGuru,
-} = useAbsensiPersona()
+const authStore = useAuthStore()
+
+const currentUserRole = computed(() => String(authStore.user?.role || 'ADMIN').toUpperCase())
+const isGuru = computed(() => currentUserRole.value.includes('GURU'))
+const loggedInGuruName = computed(() => authStore.user?.name || '')
 
 const selectedTanggal = ref(new Date().toISOString().split('T')[0])
 const selectedHari = ref('Malam Sabtu')
@@ -361,8 +361,8 @@ onMounted(async () => {
   if (route.query.mapel) selectedMapel.value = String(route.query.mapel)
   if (route.query.guru) selectedGuru.value = String(route.query.guru)
   if (route.query.hari) selectedHari.value = String(route.query.hari)
-  if (isGuru.value && selectedGuruName.value) {
-    selectedGuru.value = selectedGuruName.value
+  if (isGuru.value && loggedInGuruName.value) {
+    selectedGuru.value = loggedInGuruName.value
   }
   await loadSheet()
 })
@@ -383,11 +383,11 @@ onMounted(async () => {
           </div>
           <div>
             <div class="text-xs font-bold text-base-content flex items-center gap-2">
-              <span>Mode Guru Pengampu Aktif</span>
-              <span class="badge badge-success badge-xs text-white">{{ selectedGuruName }}</span>
+              <span>Sesi Login Guru Pengampu</span>
+              <span class="badge badge-success badge-xs text-white">{{ loggedInGuruName }}</span>
             </div>
             <p class="text-[11px] text-base-content/75 mt-0.5">
-              Jadwal dan kelas telah otomatis disesuaikan. Silakan periksa daftar santri di bawah lalu klik Simpan Presensi.
+              Jadwal dan kelas telah otomatis disesuaikan dengan akun login Anda. Silakan periksa daftar santri di bawah lalu klik Simpan Presensi.
             </p>
           </div>
         </div>

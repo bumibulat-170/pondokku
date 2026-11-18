@@ -309,6 +309,12 @@ const routes = [
             component: () => import('@/views/modules/absensi/PengaturanAbsensiView.vue'),
             meta: { title: 'Pengaturan Presensi', requiresAuth: true, module: 'ABSENSI' },
           },
+          {
+            path: 'users',
+            name: 'absensi-users',
+            component: () => import('@/views/modules/absensi/master/MasterUserAbsensiView.vue'),
+            meta: { title: 'User Presensi', requiresAuth: true, module: 'ABSENSI' },
+          },
         ],
       },
     ],
