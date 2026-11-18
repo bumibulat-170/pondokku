@@ -8,7 +8,6 @@ import {
   BaseBadge,
   BaseInput,
   BaseSelect,
-  BaseModal,
 } from '@/components/base'
 import {
   BookOpen,
@@ -20,6 +19,12 @@ import {
   UserPlus,
   Award,
   Users,
+  ArrowLeft,
+  Check,
+  X,
+  CheckSquare,
+  Square,
+  SearchX,
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -43,10 +48,11 @@ const kelompokList = ref([])
 const guruList = ref([])
 const attendanceRows = ref([])
 
-// Modal Pilih Santri Peserta Ngaji dari Buku Induk
-const isPesertaModalOpen = ref(false)
+// View mode: 'sheet' | 'atur-santri' (Bebas dari popup modal)
+const viewMode = ref('sheet')
 const pesertaModalLoading = ref(false)
 const santriSearch = ref('')
+const activeTabSantri = ref('semua') // 'semua' | 'terpilih' | 'belum_ikut'
 const allSantriBi = ref([])
 const selectedSantriIds = ref([])
 const savingPeserta = ref(false)
@@ -213,15 +219,17 @@ const handleSavePresensi = async () => {
 }
 
 const openPilihPesertaModal = async () => {
-  isPesertaModalOpen.value = true
   pesertaModalLoading.value = true
   santriSearch.value = ''
+  activeTabSantri.value = 'semua'
   try {
     const res = await absensiService.getSantriBukuInduk({ status: 'AKTIF' })
     allSantriBi.value = res.data || []
     selectedSantriIds.value = allSantriBi.value
       .filter((s) => s.kelompok_belajar === selectedKelompok.value)
       .map((s) => s.id)
+    viewMode.value = 'atur-santri'
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   } catch (err) {
     console.error('Gagal memuat data santri buku induk:', err)
   } finally {
@@ -229,22 +237,52 @@ const openPilihPesertaModal = async () => {
   }
 }
 
+const santriCounts = computed(() => {
+  const isPutriGroup = (selectedKelompok.value || '').toLowerCase().includes('putri')
+  const isPutraGroup = (selectedKelompok.value || '').toLowerCase().includes('putra')
+  const pool = allSantriBi.value.filter((s) => {
+    if (isPutriGroup && s.jenis_kelamin !== 'P') return false
+    if (isPutraGroup && s.jenis_kelamin !== 'L') return false
+    return true
+  })
+  const total = pool.length
+  const terpilih = pool.filter((s) => selectedSantriIds.value.includes(s.id)).length
+  const belum_ikut = pool.filter((s) => !s.kelompok_belajar || s.kelompok_belajar === '-').length
+  return { total, terpilih, belum_ikut }
+})
+
 const filteredModalSantri = computed(() => {
   const q = santriSearch.value.toLowerCase().trim()
-  const isPutriGroup = selectedKelompok.value.toLowerCase().includes('putri')
-  const isPutraGroup = selectedKelompok.value.toLowerCase().includes('putra')
+  const isPutriGroup = (selectedKelompok.value || '').toLowerCase().includes('putri')
+  const isPutraGroup = (selectedKelompok.value || '').toLowerCase().includes('putra')
 
   return allSantriBi.value.filter((s) => {
     if (isPutriGroup && s.jenis_kelamin !== 'P') return false
     if (isPutraGroup && s.jenis_kelamin !== 'L') return false
+
+    if (activeTabSantri.value === 'terpilih' && !selectedSantriIds.value.includes(s.id)) return false
+    if (activeTabSantri.value === 'belum_ikut' && s.kelompok_belajar && s.kelompok_belajar !== '-') return false
+
     if (!q) return true
     return (
       s.nama_lengkap?.toLowerCase().includes(q) ||
       s.nomor_induk?.toLowerCase().includes(q) ||
-      s.kelas_madin?.toLowerCase().includes(q)
+      s.kelas_madin?.toLowerCase().includes(q) ||
+      s.kelompok_belajar?.toLowerCase().includes(q) ||
+      s.kamar_pondok?.toLowerCase().includes(q)
     )
   })
 })
+
+const selectAllFiltered = () => {
+  const currentFilteredIds = filteredModalSantri.value.map((s) => s.id)
+  const combined = Array.from(new Set([...selectedSantriIds.value, ...currentFilteredIds]))
+  selectedSantriIds.value = combined
+}
+
+const deselectAll = () => {
+  selectedSantriIds.value = []
+}
 
 const toggleSantriSelection = (id) => {
   const idx = selectedSantriIds.value.indexOf(id)
@@ -270,7 +308,7 @@ const handleSavePesertaKelompok = async () => {
       await absensiService.assignSantriToKelompok(selectedSantriIds.value, selectedKelompok.value)
     }
 
-    isPesertaModalOpen.value = false
+    viewMode.value = 'sheet'
     await loadReferences()
     await loadSheet()
     showNotification(`Daftar peserta ${selectedKelompok.value} berhasil diperbarui dari Buku Induk.`)
@@ -289,7 +327,9 @@ onMounted(async () => {
 
 <template>
   <div class="space-y-5 pb-24">
-    <!-- Page Header -->
+    <!-- MODE 1: LEMBAR PRESENSI -->
+    <template v-if="viewMode === 'sheet'">
+      <!-- Page Header -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-base-content flex flex-wrap items-center gap-2.5">
@@ -638,73 +678,234 @@ onMounted(async () => {
         </BaseButton>
       </div>
     </div>
+    </template>
 
-    <!-- Modal Pilih Peserta Santri Ngaji dari Buku Induk -->
-    <BaseModal
-      v-model="isPesertaModalOpen"
-      :title="`Pilih Peserta ${selectedKelompok}`"
-      max-width="2xl"
-    >
-      <div class="space-y-4">
-        <p class="text-xs text-base-content/75">
-          Pilih siapa saja santri aktif dari Buku Induk yang mengikuti kelompok <strong>{{ selectedKelompok }}</strong>.
-        </p>
+    <!-- ========================================== -->
+    <!-- MODE 2: ATUR PESERTA NGAJI (BEBAS POPUP) -->
+    <!-- ========================================== -->
+    <template v-else-if="viewMode === 'atur-santri'">
+      <!-- Navigation & Action Bar Atas -->
+      <div class="flex items-center justify-between gap-3">
+        <BaseButton
+          variant="ghost"
+          size="sm"
+          class="gap-1.5 -ml-2 text-xs text-base-content/70 hover:text-base-content"
+          @click="viewMode = 'sheet'"
+        >
+          <ArrowLeft class="w-4 h-4" />
+          <span>Kembali ke Lembar Absen</span>
+        </BaseButton>
 
-        <div class="relative">
-          <Search class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/50" aria-hidden="true" />
-          <label for="modal-search-santri-ngaji" class="sr-only">Cari santri</label>
-          <input
-            id="modal-search-santri-ngaji"
-            v-model="santriSearch"
-            type="search"
-            placeholder="Cari nama santri, NIS, atau kelas madin..."
-            class="input input-bordered input-sm w-full pl-9 rounded-xl text-xs bg-base-100"
-          />
-        </div>
-
-        <div v-if="pesertaModalLoading" class="py-8 text-center">
-          <span class="loading loading-spinner loading-md text-primary"></span>
-        </div>
-
-        <div v-else class="max-h-80 overflow-y-auto divide-y divide-base-200 border border-base-300 rounded-xl">
-          <label
-            v-for="s in filteredModalSantri"
-            :key="s.id"
-            :for="`chk-ngj-${s.id}`"
-            class="flex items-center justify-between gap-3 p-3 hover:bg-base-200/60 transition-colors cursor-pointer"
+        <div class="flex items-center gap-2">
+          <BaseButton variant="ghost" size="sm" @click="viewMode = 'sheet'">
+            Batal
+          </BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            class="gap-1.5 shadow-sm"
+            :loading="savingPeserta"
+            @click="handleSavePesertaKelompok"
           >
-            <div class="flex items-center gap-3 min-w-0">
-              <input
-                :id="`chk-ngj-${s.id}`"
-                type="checkbox"
-                class="checkbox checkbox-primary checkbox-sm rounded"
-                :checked="selectedSantriIds.includes(s.id)"
-                @change="toggleSantriSelection(s.id)"
-              />
-              <div class="min-w-0">
-                <div class="font-bold text-xs text-base-content truncate">{{ s.nama_lengkap }}</div>
-                <div class="text-[11px] text-base-content/70 font-mono">
-                  NIS {{ s.nomor_induk }} • {{ s.kelas_madin }} • {{ s.kelompok_belajar || 'Belum ikut kelompok ngaji' }}
-                </div>
-              </div>
-            </div>
-            <BaseBadge :variant="selectedSantriIds.includes(s.id) ? 'primary' : 'neutral'" size="xs">
-              {{ selectedSantriIds.includes(s.id) ? 'Ikut Ngaji' : s.jenis_kelamin }}
-            </BaseBadge>
-          </label>
-        </div>
-
-        <div class="text-xs text-base-content/75 pt-1">
-          Total peserta terpilih: <strong>{{ selectedSantriIds.length }} santri</strong>
+            <Save class="w-4 h-4" />
+            <span>Simpan Peserta Ngaji</span>
+          </BaseButton>
         </div>
       </div>
 
-      <template #footer>
-        <BaseButton variant="ghost" size="sm" @click="isPesertaModalOpen = false">Batal</BaseButton>
-        <BaseButton variant="primary" size="sm" :loading="savingPeserta" @click="handleSavePesertaKelompok">
-          Simpan Peserta Ngaji
-        </BaseButton>
-      </template>
-    </BaseModal>
+      <!-- Main Allocation Card -->
+      <BaseCard class="p-4 sm:p-6 border border-base-200 shadow-sm space-y-5">
+        <!-- Header Info Kelompok -->
+        <div class="border-b border-base-200 pb-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary font-bold flex items-center justify-center">
+                <Users class="w-5 h-5" />
+              </div>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-base-content">
+                  Pilih Peserta: {{ selectedKelompok }}
+                </h2>
+                <p class="text-xs text-base-content/65 mt-0.5">
+                  Centang santri aktif dari Buku Induk yang mengikuti pengajian kitab kelompok ini.
+                </p>
+              </div>
+            </div>
+
+            <!-- Badges -->
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="px-3 py-1.5 rounded-xl bg-base-200/80 font-medium">
+                Waktu: <strong>{{ selectedWaktuNgaji === 'SUBUH' ? 'Ngaji Subuh' : 'Ngaji Sore' }}</strong>
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-base-200/80 font-medium">
+                Pengampu: <strong>{{ selectedPengampu }}</strong>
+              </span>
+              <span class="px-3 py-1.5 rounded-xl font-bold border bg-emerald-50 text-emerald-700 border-emerald-200">
+                Terpilih: {{ selectedSantriIds.length }} Santri
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-base-200/40 p-3 rounded-2xl border border-base-200">
+          <!-- Search Input -->
+          <div class="relative w-full sm:w-80">
+            <Search class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-base-content/45" aria-hidden="true" />
+            <input
+              v-model="santriSearch"
+              type="text"
+              placeholder="Cari nama santri, NIS, atau kamar..."
+              class="input input-sm input-bordered w-full pl-9 pr-7 rounded-xl text-xs bg-base-100 focus:border-primary"
+            />
+            <button
+              v-if="santriSearch"
+              type="button"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-base-content/50 hover:text-base-content p-0.5"
+              @click="santriSearch = ''"
+            >
+              <X class="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <!-- Filter Tabs & Bulk Actions -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Tabs -->
+            <div class="join border border-base-300 rounded-xl bg-base-100 p-0.5 text-xs">
+              <button
+                type="button"
+                class="join-item btn btn-xs border-0"
+                :class="activeTabSantri === 'semua' ? 'btn-primary text-white' : 'btn-ghost text-base-content/70'"
+                @click="activeTabSantri = 'semua'"
+              >
+                Semua ({{ santriCounts.total }})
+              </button>
+              <button
+                type="button"
+                class="join-item btn btn-xs border-0"
+                :class="activeTabSantri === 'terpilih' ? 'btn-primary text-white' : 'btn-ghost text-base-content/70'"
+                @click="activeTabSantri = 'terpilih'"
+              >
+                Terpilih ({{ selectedSantriIds.length }})
+              </button>
+              <button
+                type="button"
+                class="join-item btn btn-xs border-0"
+                :class="activeTabSantri === 'belum_ikut' ? 'btn-primary text-white' : 'btn-ghost text-base-content/70'"
+                @click="activeTabSantri = 'belum_ikut'"
+              >
+                Belum Ikut ({{ santriCounts.belum_ikut }})
+              </button>
+            </div>
+
+            <!-- Bulk Select Buttons -->
+            <button
+              type="button"
+              class="btn btn-xs btn-outline rounded-xl gap-1"
+              @click="selectAllFiltered"
+            >
+              <CheckSquare class="w-3.5 h-3.5" />
+              <span>Pilih Semua</span>
+            </button>
+            <button
+              v-if="selectedSantriIds.length > 0"
+              type="button"
+              class="btn btn-xs btn-ghost text-error rounded-xl gap-1"
+              @click="deselectAll"
+            >
+              <Square class="w-3.5 h-3.5" />
+              <span>Batal Centang</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Santri Grid Cards -->
+        <div v-if="filteredModalSantri.length === 0" class="py-12 text-center space-y-2 border border-dashed border-base-300 rounded-2xl">
+          <SearchX class="w-8 h-8 mx-auto text-base-content/40" />
+          <p class="font-semibold text-sm text-base-content">Tidak Ada Santri Ditemukan</p>
+          <p class="text-xs text-base-content/60">Coba ubah kata kunci pencarian atau tab filter di atas.</p>
+        </div>
+
+        <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div
+            v-for="s in filteredModalSantri"
+            :key="s.id"
+            class="relative flex items-start gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer select-none"
+            :class="selectedSantriIds.includes(s.id)
+              ? 'border-primary/50 bg-primary/5 ring-1 ring-primary/20 shadow-xs'
+              : 'border-base-200 bg-base-100 hover:border-base-300 hover:bg-base-200/30'"
+            @click="toggleSantriSelection(s.id)"
+          >
+            <!-- Checkbox -->
+            <div class="pt-0.5">
+              <input
+                type="checkbox"
+                class="checkbox checkbox-primary checkbox-sm rounded-lg"
+                :checked="selectedSantriIds.includes(s.id)"
+                @click.stop
+                @change="toggleSantriSelection(s.id)"
+              />
+            </div>
+
+            <!-- Santri Meta -->
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-bold text-xs text-base-content leading-tight truncate">
+                  {{ s.nama_lengkap }}
+                </span>
+                <span
+                  class="badge badge-xs font-mono font-medium shrink-0"
+                  :class="s.jenis_kelamin === 'P' ? 'badge-secondary' : 'badge-primary'"
+                >
+                  {{ s.jenis_kelamin === 'P' ? 'PI' : 'PA' }}
+                </span>
+              </div>
+
+              <div class="text-[11px] font-mono text-base-content/60 mt-1">
+                NIS: {{ s.nomor_induk }} • {{ s.kelas_madin || 'Madin' }}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                <span
+                  class="text-[10px] px-2 py-0.5 rounded-md font-medium"
+                  :class="selectedSantriIds.includes(s.id)
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60'
+                    : s.kelompok_belajar ? 'bg-base-200 text-base-content/75' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60'"
+                >
+                  {{ s.kelompok_belajar ? s.kelompok_belajar : 'Belum Ada Kelompok' }}
+                </span>
+                <span v-if="s.kamar_pondok" class="text-[10px] text-base-content/50">
+                  {{ s.kamar_pondok }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Bottom Save Bar for Alokasi -->
+        <div class="sticky bottom-0 z-10 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 p-4 bg-base-100/95 backdrop-blur-md border-t border-base-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-b-2xl shadow-lg">
+          <div class="flex items-center gap-2 text-xs text-base-content/80">
+            <Check class="w-4 h-4 text-primary" />
+            <span>Total santri terpilih: <strong class="text-primary font-bold">{{ selectedSantriIds.length }} santri</strong></span>
+          </div>
+
+          <div class="flex items-center justify-end gap-2">
+            <BaseButton variant="ghost" size="sm" @click="viewMode = 'sheet'">
+              Batal
+            </BaseButton>
+            <BaseButton
+              variant="primary"
+              size="sm"
+              class="gap-1.5"
+              :loading="savingPeserta"
+              @click="handleSavePesertaKelompok"
+            >
+              <Save class="w-4 h-4" />
+              <span>Simpan Peserta Ngaji</span>
+            </BaseButton>
+          </div>
+        </div>
+      </BaseCard>
+    </template>
   </div>
 </template>
