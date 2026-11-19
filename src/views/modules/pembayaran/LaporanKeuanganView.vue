@@ -445,11 +445,11 @@ onMounted(() => {
                     :class="[
                       'w-7 h-7 mx-auto rounded flex items-center justify-center',
                       row.months[b.key] === 'LUNAS'
-                        ? 'bg-success text-success-content'
+                        ? 'bg-emerald-600 text-white'
                         : row.months[b.key] === 'CICILAN'
-                        ? 'bg-warning text-warning-content'
+                        ? 'bg-amber-500 text-white'
                         : row.months[b.key] === 'BELUM_LUNAS'
-                        ? 'bg-error text-error-content'
+                        ? 'bg-rose-600 text-white'
                         : 'bg-base-200 text-base-content/35',
                     ]"
                   >

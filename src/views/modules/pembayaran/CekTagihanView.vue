@@ -9,7 +9,6 @@ import {
   BaseBadge,
   BaseInput,
   BaseSelect,
-  BaseModal,
 } from '@/components/base'
 import {
   Search,
@@ -40,7 +39,6 @@ const loading = ref(false)
 const errorMsg = ref('')
 const feedbackMsg = ref(null)
 const matrixData = ref(null)
-const showMatrixModal = ref(false)
 
 // Kamera QR KTS
 const isCameraOpen = ref(false)
@@ -92,7 +90,6 @@ const handleCekTagihan = async (customQuery = null) => {
     const res = await pembayaranService.getCekTagihanMatrix(target, selectedTahunAjaran.value)
     matrixData.value = res.data
     selectedSantriId.value = res.data.santri.id
-    showMatrixModal.value = true
   } catch (err) {
     errorMsg.value = err?.message || 'Gagal memuat status tagihan santri.'
   } finally {
@@ -125,7 +122,6 @@ const handleKirimTagihanWA = () => {
 
 const goToPembayaranSantri = () => {
   if (!matrixData.value) return
-  showMatrixModal.value = false
   router.push({
     path: '/modules/pembayaran/transaksi/bayar',
     query: { nis: matrixData.value.santri.nomor_induk },
@@ -315,21 +311,16 @@ onUnmounted(() => {
       </div>
     </BaseCard>
 
-    <!-- Preview Ringkas Inline jika sudah pernah dicek -->
+    <!-- Hasil Cek Tagihan Inline (Langsung Terlihat Tanpa Popup) -->
     <BaseCard
       v-if="matrixData"
       :title="`${matrixData.santri.nomor_induk} - ${matrixData.santri.nama_lengkap}`"
-      :subtitle="`Tahun Ajaran ${matrixData.tahun_ajaran} | ${matrixData.santri.kelas_madin} | ${matrixData.santri.kamar_pondok}`"
+      :subtitle="`Tahun Ajaran ${matrixData.tahun_ajaran} | ${matrixData.santri.kelas_madin} | ${matrixData.santri.kamar_pondok} | Wali: ${matrixData.santri.nama_wali}`"
     >
       <template #header-action>
-        <div class="flex items-center gap-2">
-          <BaseBadge :variant="getKategoriBadge(matrixData.santri.kategori_santri)" size="sm">
-            Kategori {{ matrixData.santri.kategori_santri }}
-          </BaseBadge>
-          <BaseButton variant="outline" size="xs" @click="showMatrixModal = true">
-            Buka Tampilan Penuh
-          </BaseButton>
-        </div>
+        <BaseBadge :variant="getKategoriBadge(matrixData.santri.kategori_santri)" size="sm">
+          Kategori {{ matrixData.santri.kategori_santri }}
+        </BaseBadge>
       </template>
 
       <div class="space-y-5">
@@ -359,9 +350,9 @@ onUnmounted(() => {
               BULANAN (TAHUN AJARAN {{ matrixData.tahun_ajaran }})
             </h3>
             <div class="flex items-center gap-3 text-[11px] text-base-content/70">
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-success inline-block"></span> Lunas</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-warning inline-block"></span> Cicilan</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-error inline-block"></span> Belum Lunas</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> Lunas</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> Cicilan</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-600 inline-block"></span> Belum Lunas</span>
               <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-base-300 inline-block"></span> Belum Terbit</span>
             </div>
           </div>
@@ -387,11 +378,11 @@ onUnmounted(() => {
                       :class="[
                         'h-9 rounded-lg flex items-center justify-center font-bold transition-transform hover:scale-105',
                         cell.status === 'LUNAS'
-                          ? 'bg-success text-success-content'
+                          ? 'bg-emerald-600 text-white'
                           : cell.status === 'CICILAN'
-                          ? 'bg-warning text-warning-content'
+                          ? 'bg-amber-500 text-white'
                           : cell.status === 'BELUM_LUNAS'
-                          ? 'bg-error text-error-content'
+                          ? 'bg-rose-600 text-white'
                           : 'bg-base-200 text-base-content/40 border border-base-300',
                       ]"
                     >
@@ -472,96 +463,5 @@ onUnmounted(() => {
         </div>
       </div>
     </BaseCard>
-
-    <!-- Modal Pop-Up Ringkasan Cek Tagihan (Seperti Screenshot 3) -->
-    <BaseModal
-      v-model="showMatrixModal"
-      :title="matrixData ? `${matrixData.santri.nomor_induk} - ${matrixData.santri.nama_lengkap} (${matrixData.santri.kelas_madin})` : 'Status Tagihan Santri'"
-      max-width="4xl"
-    >
-      <div v-if="matrixData" class="space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-base-200">
-          <div class="text-sm">
-            Tahun Ajaran: <strong class="text-base-content">{{ matrixData.tahun_ajaran }}</strong>
-          </div>
-          <div class="flex items-center gap-2">
-            <BaseBadge :variant="getKategoriBadge(matrixData.santri.kategori_santri)" size="sm">
-              {{ matrixData.santri.kategori_santri }}
-            </BaseBadge>
-            <span class="text-xs text-base-content/65">Wali: <strong>{{ matrixData.santri.nama_wali }}</strong></span>
-          </div>
-        </div>
-
-        <!-- BULANAN Matrix -->
-        <div class="space-y-2">
-          <div class="text-xs font-extrabold uppercase text-base-content/80">BULANAN</div>
-          <div class="overflow-x-auto rounded-xl border border-base-300">
-            <table class="table table-sm w-full text-xs text-center">
-              <thead class="bg-base-200 font-bold border-b border-base-300">
-                <tr>
-                  <th class="text-left px-3 py-2.5 min-w-[160px]">Tipe Pembayaran</th>
-                  <th v-for="b in BULAN_TAHUN_AJARAN" :key="'m-' + b.key" class="px-1.5 py-2.5 w-11">
-                    {{ b.key }}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="row in matrixData.bulanan_rows" :key="'mr-' + row.tipe_pembayaran">
-                  <td class="text-left px-3 py-2.5 font-bold">{{ row.tipe_pembayaran }}</td>
-                  <td v-for="cell in row.months" :key="'mc-' + cell.key" class="p-1">
-                    <div
-                      :class="[
-                        'h-8 rounded-md flex items-center justify-center font-bold',
-                        cell.status === 'LUNAS'
-                          ? 'bg-success text-success-content'
-                          : cell.status === 'CICILAN'
-                          ? 'bg-warning text-warning-content'
-                          : cell.status === 'BELUM_LUNAS'
-                          ? 'bg-error text-error-content'
-                          : 'bg-base-200 text-base-content/40',
-                      ]"
-                    >
-                      <Check v-if="cell.status === 'LUNAS'" class="w-4 h-4 stroke-[3]" />
-                      <Clock v-else-if="cell.status === 'CICILAN'" class="w-3.5 h-3.5" />
-                      <X v-else-if="cell.status === 'BELUM_LUNAS'" class="w-4 h-4 stroke-[3]" />
-                      <span v-else class="text-[10px]">-</span>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between p-3.5 rounded-xl bg-base-200/70 border border-base-300 text-xs">
-          <span>Total Sisa Tagihan Belum Lunas:</span>
-          <strong
-            class="text-base font-mono font-extrabold tabular-nums"
-            :class="matrixData.total_sisa_tagihan > 0 ? 'text-error' : 'text-success'"
-          >
-            {{ formatRupiah(matrixData.total_sisa_tagihan) }}
-          </strong>
-        </div>
-      </div>
-
-      <template #footer>
-        <BaseButton variant="success" size="sm" @click="handleKirimTagihanWA">
-          <template #icon-left><MessageCircle class="w-4 h-4" /></template>
-          Kirim Tagihan
-        </BaseButton>
-        <BaseButton
-          v-if="matrixData?.total_sisa_tagihan > 0"
-          variant="primary"
-          size="sm"
-          @click="goToPembayaranSantri"
-        >
-          <template #icon-left><CreditCard class="w-4 h-4" /></template>
-          Bayar Sekarang
-        </BaseButton>
-        <BaseButton variant="outline" size="sm" @click="showMatrixModal = false">
-          Tutup
-        </BaseButton>
-      </template>
-    </BaseModal>
   </div>
 </template>
