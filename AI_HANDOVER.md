@@ -28,10 +28,18 @@
      - Rekapitulasi Presensi Mingguan, Bulanan, dan Semester/Tahunan.
      - Generator Excel Spreadsheet XML (`.xls`) profesional dengan rumus asli (`=SUM`, `=ROUND`, `=IF`) dan tema emerald pondok.
      - Pratinjau Dokumen Cetak resmi ber-Kop Surat **Pondok Pesantren Qomaruddin Bungah Gresik** (kolektif dan per-santri).
-  5. **Fase 5: Modul Pembayaran & Keuangan Santri (`PEMBAYARAN`) (PRIORITAS UTAMA SELANJUTNYA)**:
-     - Tagihan SPP / Syahriah bulanan berdasarkan kategori santri (VIP, Reguler, Biasa).
-     - Biaya Asrama, Biaya Katering, Biaya Madin, dan Kasir Pembayaran Santri.
-     - Cetak Kwitansi Resmi dengan nomor unik dan ekspor laporan keuangan kas masuk.
+  5. **Fase 5: Modul Pembayaran & Keuangan Santri (`PEMBAYARAN`) (100% Selesai)**:
+     - Dashboard Keuangan adaptif (Kas Hari Ini, Total Kas Masuk, Sisa Piutang, Kolektibilitas, Arus Kas 7 Hari, Realisasi Kategori VIP/Reguler/Biasa, Distribusi Metode Pembayaran).
+     - Master Tarif & Pos Pembayaran terstruktur berdasarkan kategori santri (VIP, Reguler, Biasa) serta pos insidental/tahunan (Uang Gedung, Kitab Kuning, Imtihan, Poskestren).
+     - Beasiswa & Keringanan Santri (persentase & nominal tetap) yang terhubung otomatis dengan penerbitan tagihan.
+     - Generate Tagihan Massal format *full-page inline workspace* (bebas modal bersarang) dengan anti-duplikat otomatis.
+     - Loket Kasir Pembayaran Santri dengan pencarian Buku Induk, Scan QR KTS (kamera depan/belakang), dukungan pembayaran lunas & cicilan sebagian, hitung kembalian otomatis, dan Cetak Kwitansi Resmi ber-Kop Surat PP. Qomaruddin (nomor seri `KW-PPQ-...` & terbilang otomatis).
+     - Riwayat Transaksi (cetak ulang kwitansi & Void transaksi yang otomatis mengembalikan saldo tagihan).
+     - Buku Piutang & Tunggakan Santri dengan Cetak Surat Pemberitahuan Resmi Wali Santri, pengingat WhatsApp, dan ekspor Excel piutang berumus asli.
+     - Laporan Keuangan Harian/Bulanan/Tahunan dengan ekspor Spreadsheet XML Excel berumus asli (`=SUM`, `=AVERAGE`) dan Pratinjau Cetak PDF resmi.
+     - Manajemen User Keuangan Mandiri (`/modules/pembayaran/users`) dengan 4 peran (`SUPERADMIN_IT`, `BENDAHARA_PONDOK`, `KASIR_ASRAMA`, `PETUGAS_BANK_MINI`) dan 1-klik **Login Akun**.
+  6. **Fase 6: Modul Akademik & Raport Madin / Tahfidz (`AKADEMIK`) (PRIORITAS UTAMA SELANJUTNYA)**:
+     - Penilaian Mapel Diniyah, Ujian Semester, Setoran Hafalan Al-Qur'an, dan Cetak Raport resmi.
 
 ---
 
@@ -229,6 +237,15 @@ Proyek ini dikembangkan menggunakan git worktree terisolasi. Setiap perubahan ko
 | `/modules/absensi/perizinan` | `PerizinanSantriView.vue` | Kelola Surat Izin Keluar Pondok (SIP) |
 | `/modules/absensi/rekapitulasi` | `RekapitulasiAbsensiView.vue` | Rekapitulasi Presensi, Excel Rumus & Cetak PDF |
 | `/modules/absensi/pengaturan` | `PengaturanAbsensiView.vue` | Pengaturan Jam Sesi & Toleransi |
+| `/modules/pembayaran/dashboard` | `DashboardPembayaranView.vue` | Dashboard Keuangan & Arus Kas Santri |
+| `/modules/pembayaran/kasir` | `KasirPembayaranView.vue` | Loket Kasir Pembayaran, Scan KTS & Cetak Kwitansi Resmi |
+| `/modules/pembayaran/transaksi` | `RiwayatTransaksiView.vue` | Arsip Riwayat Transaksi, Cetak Ulang Kwitansi & Void |
+| `/modules/pembayaran/tagihan` | `GenerateTagihanView.vue` | Daftar Tagihan & Bulk Billing Generator Inline |
+| `/modules/pembayaran/tunggakan` | `BukuPiutangView.vue` | Buku Piutang, Surat Tagihan Wali & Pengingat WA |
+| `/modules/pembayaran/master/tarif` | `MasterTarifView.vue` | Master Tarif Kategori VIP/Reguler/Biasa & Pos Biaya |
+| `/modules/pembayaran/master/keringanan` | `MasterKeringananView.vue` | Manajemen Beasiswa & Keringanan Santri |
+| `/modules/pembayaran/laporan` | `LaporanKeuanganView.vue` | Laporan Keuangan Kas Masuk (Excel Rumus & Cetak PDF) |
+| `/modules/pembayaran/users` | `MasterUserKeuanganView.vue` | Manajemen User Keuangan & 1-Klik Login Akun |
 
 ---
 

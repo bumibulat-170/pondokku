@@ -9,6 +9,7 @@ import {
   BookOpen,
   UserPlus,
   CalendarCheck,
+  Wallet,
   Sparkles,
   ArrowRight,
   LogOut,
@@ -233,7 +234,15 @@ onMounted(() => {
             <!-- Badge in Header Slot -->
             <template #header-action>
               <BaseBadge
-                :variant="mod.code === 'BUKU_INDUK' ? 'primary' : mod.code === 'ABSENSI' ? 'accent' : 'secondary'"
+                :variant="
+                  mod.code === 'BUKU_INDUK'
+                    ? 'primary'
+                    : mod.code === 'ABSENSI'
+                    ? 'accent'
+                    : mod.code === 'PEMBAYARAN'
+                    ? 'success'
+                    : 'secondary'
+                "
                 size="sm"
               >
                 {{ mod.badge }}
@@ -249,12 +258,15 @@ onMounted(() => {
                     ? 'bg-primary/10 text-primary'
                     : mod.code === 'ABSENSI'
                     ? 'bg-accent/10 text-accent'
+                    : mod.code === 'PEMBAYARAN'
+                    ? 'bg-success/10 text-success'
                     : 'bg-secondary/10 text-secondary'
                 "
               >
                 <BookOpen v-if="mod.icon === 'BookOpen'" class="w-6 h-6" />
                 <UserPlus v-else-if="mod.icon === 'UserPlus'" class="w-6 h-6" />
                 <CalendarCheck v-else-if="mod.icon === 'CalendarCheck'" class="w-6 h-6" />
+                <Wallet v-else-if="mod.icon === 'Wallet'" class="w-6 h-6" />
                 <Layers v-else class="w-6 h-6" />
               </div>
 

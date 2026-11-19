@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Generator File Excel (.xls Spreadsheet XML/HTML) Profesional
  * Dilengkapi Pewarnaan Header Elegan, Zebra Striping, dan Rumus Excel Otomatis (=SUM, =ROUND, =IF)
  */
@@ -351,6 +351,329 @@ export function exportSantriIndividualToExcel({
   const link = document.createElement('a')
   link.href = url
   link.download = safeFilename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+}
+
+/**
+ * Generator File Excel Laporan Keuangan Kas Masuk (.xls Spreadsheet XML)
+ * Dilengkapi format Rupiah asli Excel dan rumus otomatis (=SUM, =AVERAGE)
+ */
+export function exportLaporanKeuanganToExcel({
+  title = 'Laporan Rekapitulasi Kas Masuk Santri',
+  periode = 'Tahun Ajaran 2026/2027',
+  kategori = 'Semua Kategori',
+  metode = 'Semua Metode',
+  items = [],
+  filename = 'Laporan_Kas_Masuk_PPQ.xls',
+}) {
+  const sanitize = (val) => String(val ?? '').replace(/[<>&"]/g, '')
+
+  let html = `
+  <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <!--[if gte mso 9]>
+    <xml>
+      <x:ExcelWorkbook>
+        <x:ExcelWorksheets>
+          <x:ExcelWorksheet>
+            <x:Name>Kas Masuk Santri</x:Name>
+            <x:WorksheetOptions>
+              <x:DisplayGridlines/>
+            </x:WorksheetOptions>
+          </x:ExcelWorksheet>
+        </x:ExcelWorksheets>
+      </x:ExcelWorkbook>
+    </xml>
+    <![endif]-->
+    <style>
+      body { font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; font-size: 11pt; color: #1e293b; }
+      table { border-collapse: collapse; width: 100%; }
+      .kop-title { font-size: 14pt; font-weight: bold; color: #064e3b; text-align: left; }
+      .kop-sub { font-size: 10pt; color: #475569; }
+      .th-head {
+        background-color: #047857;
+        color: #ffffff;
+        font-weight: bold;
+        text-align: center;
+        border: 1px solid #065f46;
+        padding: 8px 6px;
+      }
+      .td-center { text-align: center; border: 1px solid #cbd5e1; padding: 6px 5px; }
+      .td-left { text-align: left; border: 1px solid #cbd5e1; padding: 6px 8px; }
+      .td-money {
+        text-align: right;
+        border: 1px solid #cbd5e1;
+        padding: 6px 8px;
+        mso-number-format: '"Rp "#,##0';
+      }
+      .row-zebra { background-color: #f8fafc; }
+      .total-row {
+        background-color: #ecfdf5;
+        font-weight: bold;
+        border: 2px solid #047857;
+        color: #064e3b;
+      }
+    </style>
+  </head>
+  <body>
+    <table>
+      <tr>
+        <td colspan="9" class="kop-title">PONDOK PESANTREN QOMARUDDIN BUNGAH GRESIK</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="kop-sub">${sanitize(title)}</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="kop-sub">Periode: ${sanitize(periode)} | Kategori Santri: ${sanitize(kategori)} | Metode: ${sanitize(metode)}</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="kop-sub">Dicetak pada: ${new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}</td>
+      </tr>
+      <tr><td colspan="9"></td></tr>
+
+      <thead>
+        <tr>
+          <th class="th-head" style="width: 45px;">No</th>
+          <th class="th-head" style="width: 155px;">No. Kwitansi</th>
+          <th class="th-head" style="width: 115px;">Tanggal</th>
+          <th class="th-head" style="width: 90px;">NIS</th>
+          <th class="th-head" style="width: 240px;">Nama Lengkap Santri</th>
+          <th class="th-head" style="width: 90px;">Kategori</th>
+          <th class="th-head" style="width: 135px;">Metode Bayar</th>
+          <th class="th-head" style="width: 165px;">Petugas Kasir</th>
+          <th class="th-head" style="width: 145px;">Nominal Masuk (Rp)</th>
+        </tr>
+      </thead>
+      <tbody>
+  `
+
+  const startRow = 7
+
+  items.forEach((item, idx) => {
+    const zebraClass = idx % 2 === 1 ? ' class="row-zebra"' : ''
+    const tanggalText = item.tanggal_bayar
+      ? new Date(item.tanggal_bayar).toLocaleDateString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        })
+      : '-'
+
+    html += `
+      <tr${zebraClass}>
+        <td class="td-center">${idx + 1}</td>
+        <td class="td-center" style="mso-number-format:'\\@';">${sanitize(item.no_kwitansi)}</td>
+        <td class="td-center">${sanitize(tanggalText)}</td>
+        <td class="td-center" style="mso-number-format:'\\@';">${sanitize(item.nomor_induk)}</td>
+        <td class="td-left">${sanitize(item.nama_santri)}</td>
+        <td class="td-center">${sanitize(item.kategori_santri)}</td>
+        <td class="td-center">${sanitize(item.metode_pembayaran)}</td>
+        <td class="td-left">${sanitize(item.kasir_nama)}</td>
+        <td class="td-money">${Number(item.total_bayar || 0)}</td>
+      </tr>
+    `
+  })
+
+  if (items.length > 0) {
+    const endRow = startRow + items.length - 1
+    const sumFormula = `=SUM(I${startRow}:I${endRow})`
+    const avgFormula = `=ROUND(AVERAGE(I${startRow}:I${endRow}), 0)`
+    const countFormula = `=COUNTA(B${startRow}:B${endRow})`
+
+    html += `
+      <tr class="total-row">
+        <td colspan="7" class="td-left" style="text-align: right; padding-right: 12px;">TOTAL KAS MASUK (<span x:fmla="${countFormula}">${items.length}</span> TRANSAKSI):</td>
+        <td class="td-center">TOTAL</td>
+        <td class="td-money" x:fmla="${sumFormula}"></td>
+      </tr>
+      <tr style="background-color: #f8fafc; font-weight: bold;">
+        <td colspan="8" class="td-left" style="text-align: right; padding-right: 12px;">RATA-RATA NOMINAL PER TRANSAKSI:</td>
+        <td class="td-money" x:fmla="${avgFormula}"></td>
+      </tr>
+    `
+  }
+
+  html += `
+      </tbody>
+    </table>
+    <br/>
+    <table>
+      <tr>
+        <td colspan="5"></td>
+        <td colspan="4" style="text-align: center; font-size: 10pt;">
+          Bungah, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}<br/>
+          Mengetahui,<br/>
+          <strong>Bendahara Umum Pondok Pesantren Qomaruddin</strong><br/><br/><br/><br/>
+          ( <strong>H. Ahmad Munir, S.E.</strong> )
+        </td>
+      </tr>
+    </table>
+  </body>
+  </html>
+  `
+
+  const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+}
+
+/**
+ * Generator File Excel Buku Piutang / Tunggakan Santri (.xls Spreadsheet XML)
+ * Dilengkapi rumus pengurangan sisa (=F{row}-G{row}) dan total (=SUM)
+ */
+export function exportTunggakanToExcel({
+  title = 'Rekapitulasi Buku Piutang & Tunggakan Santri',
+  periode = 'Tahun Ajaran 2026/2027',
+  items = [],
+  filename = 'Buku_Piutang_Tunggakan_PPQ.xls',
+}) {
+  const sanitize = (val) => String(val ?? '').replace(/[<>&"]/g, '')
+
+  let html = `
+  <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <!--[if gte mso 9]>
+    <xml>
+      <x:ExcelWorkbook>
+        <x:ExcelWorksheets>
+          <x:ExcelWorksheet>
+            <x:Name>Buku Piutang Santri</x:Name>
+            <x:WorksheetOptions>
+              <x:DisplayGridlines/>
+            </x:WorksheetOptions>
+          </x:ExcelWorksheet>
+        </x:ExcelWorksheets>
+      </x:ExcelWorkbook>
+    </xml>
+    <![endif]-->
+    <style>
+      body { font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; font-size: 11pt; color: #1e293b; }
+      table { border-collapse: collapse; width: 100%; }
+      .kop-title { font-size: 14pt; font-weight: bold; color: #064e3b; text-align: left; }
+      .kop-sub { font-size: 10pt; color: #475569; }
+      .th-head {
+        background-color: #047857;
+        color: #ffffff;
+        font-weight: bold;
+        text-align: center;
+        border: 1px solid #065f46;
+        padding: 8px 6px;
+      }
+      .td-center { text-align: center; border: 1px solid #cbd5e1; padding: 6px 5px; }
+      .td-left { text-align: left; border: 1px solid #cbd5e1; padding: 6px 8px; }
+      .td-money {
+        text-align: right;
+        border: 1px solid #cbd5e1;
+        padding: 6px 8px;
+        mso-number-format: '"Rp "#,##0';
+      }
+      .row-zebra { background-color: #f8fafc; }
+      .text-danger { color: #b91c1c; font-weight: bold; }
+      .total-row {
+        background-color: #fef2f2;
+        font-weight: bold;
+        border: 2px solid #b91c1c;
+        color: #991b1b;
+      }
+    </style>
+  </head>
+  <body>
+    <table>
+      <tr>
+        <td colspan="9" class="kop-title">PONDOK PESANTREN QOMARUDDIN BUNGAH GRESIK</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="kop-sub">${sanitize(title)} - ${sanitize(periode)}</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="kop-sub">Dicetak pada: ${new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}</td>
+      </tr>
+      <tr><td colspan="9"></td></tr>
+
+      <thead>
+        <tr>
+          <th class="th-head" style="width: 45px;">No</th>
+          <th class="th-head" style="width: 90px;">NIS</th>
+          <th class="th-head" style="width: 240px;">Nama Lengkap Santri</th>
+          <th class="th-head" style="width: 140px;">Kelas / Kamar</th>
+          <th class="th-head" style="width: 85px;">Kategori</th>
+          <th class="th-head" style="width: 90px;">Jml Pos</th>
+          <th class="th-head" style="width: 140px;">Total Kewajiban</th>
+          <th class="th-head" style="width: 140px;">Sudah Dibayar</th>
+          <th class="th-head" style="width: 150px;">Sisa Tunggakan</th>
+        </tr>
+      </thead>
+      <tbody>
+  `
+
+  const startRow = 6
+
+  items.forEach((item, idx) => {
+    const rowNum = startRow + idx
+    const zebraClass = idx % 2 === 1 ? ' class="row-zebra"' : ''
+    const sisaFormula = `=G${rowNum}-H${rowNum}`
+
+    html += `
+      <tr${zebraClass}>
+        <td class="td-center">${idx + 1}</td>
+        <td class="td-center" style="mso-number-format:'\\@';">${sanitize(item.nomor_induk)}</td>
+        <td class="td-left">${sanitize(item.nama_santri)}</td>
+        <td class="td-left">${sanitize(item.kelas_madin)}</td>
+        <td class="td-center">${sanitize(item.kategori_santri)}</td>
+        <td class="td-center">${Number(item.jumlah_tagihan_belum || 0)}</td>
+        <td class="td-money">${Number(item.total_kewajiban || 0)}</td>
+        <td class="td-money">${Number(item.total_terbayar || 0)}</td>
+        <td class="td-money text-danger" x:fmla="${sisaFormula}">${Number(item.total_tunggakan || 0)}</td>
+      </tr>
+    `
+  })
+
+  if (items.length > 0) {
+    const endRow = startRow + items.length - 1
+    html += `
+      <tr class="total-row">
+        <td colspan="6" class="td-left" style="text-align: right; padding-right: 12px;">TOTAL PIUTANG / TUNGGAKAN AKTIF:</td>
+        <td class="td-money" x:fmla="=SUM(G${startRow}:G${endRow})"></td>
+        <td class="td-money" x:fmla="=SUM(H${startRow}:H${endRow})"></td>
+        <td class="td-money" x:fmla="=SUM(I${startRow}:I${endRow})"></td>
+      </tr>
+    `
+  }
+
+  html += `
+      </tbody>
+    </table>
+    <br/>
+    <table>
+      <tr>
+        <td colspan="5"></td>
+        <td colspan="4" style="text-align: center; font-size: 10pt;">
+          Bungah, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}<br/>
+          <strong>Bendahara Umum Pondok Pesantren Qomaruddin</strong><br/><br/><br/><br/>
+          ( <strong>H. Ahmad Munir, S.E.</strong> )
+        </td>
+      </tr>
+    </table>
+  </body>
+  </html>
+  `
+
+  const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)

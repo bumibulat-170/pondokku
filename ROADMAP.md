@@ -13,8 +13,8 @@ Dokumen ini memuat peta jalan (*roadmap*) pengembangan menyeluruh, rekapitulasi 
 | **Fase 2** | Modul Buku Induk Santri (`BUKU_INDUK`) | **SELESAI (100%)** | Data Pokok, Detail Dossier, Cetak KTS (QR Code), Mutasi, Master Guru (89 Asatidz) |
 | **Fase 3** | Modul Penerimaan Santri Baru (`PENDAFTARAN`) | **SELESAI (100%)** | Landing Page Publik, Portal Calon Santri, Verifikasi Berkas, CMS Web, Pengaturan PSB |
 | **Fase 4** | Modul Absensi & Kedisiplinan (`ABSENSI`) | **SELESAI (100%)** | 3 Absen Terpadu, Dual Mapel, PA/PI, Putar Kamera Sholat, User Presensi, Ekspor Excel Rumus & Cetak PDF |
-| **Fase 5** | Modul Pembayaran & Keuangan Santri (`PEMBAYARAN`) | **SELANJUTNYA (Prioritas Utama)** | Kategori Santri (VIP, Reguler, Biasa), Tagihan SPP/Syahriah, Kasir, Kwitansi |
-| **Fase 6** | Modul Akademik & Raport Madin / Tahfidz | **TERENCANA** | Penilaian Mapel Diniyah, Ujian Semester, Setoran Hafalan Al-Qur'an, Cetak Raport |
+| **Fase 5** | Modul Pembayaran & Keuangan Santri (`PEMBAYARAN`) | **SELESAI (100%)** | Tarif VIP/Reguler/Biasa, Bulk Billing, Loket Kasir & QR KTS, Kwitansi Resmi, Buku Piutang, Laporan Excel/PDF, User Keuangan |
+| **Fase 6** | Modul Akademik & Raport Madin / Tahfidz | **SELANJUTNYA (Prioritas Utama)** | Penilaian Mapel Diniyah, Ujian Semester, Setoran Hafalan Al-Qur'an, Cetak Raport |
 | **Fase 7** | Modul Kamtib, Poin Pelanggaran & Takzir | **TERENCANA** | Buku Saku Pelanggaran, Poin Kedisiplinan, Surat Panggilan Wali, Catatan Takzir |
 | **Fase 8** | Integrasi Backend REST API & Multi-Tenant DB | **TERENCANA** | Sambungan Service Layer ke API Laravel/Node.js, Autentikasi JWT/Sanctum |
 
@@ -118,30 +118,24 @@ Dokumen ini memuat peta jalan (*roadmap*) pengembangan menyeluruh, rekapitulasi 
 
 ## 2. Fase Berikutnya (Upcoming Milestones & Prioritas Utama)
 
-### 🚀 FASE 5: Modul Pembayaran & Keuangan Santri (`/modules/pembayaran`)
+### ✅ FASE 5: Modul Pembayaran & Keuangan Santri (`/modules/pembayaran`) - SELESAI (100%)
 *Menindaklanjuti kategori santri (VIP, REGULER, BIASA) yang telah disiapkan pada Buku Induk.*
 
-1. **Dashboard Keuangan Pesantren**:
-   - Total penerimaan SPP/Syahriah bulan berjalan.
-   - Sisa piutang / tunggakan santri per jenjang & kamar.
-   - Grafik arus kas pemasukan harian dan metode pembayaran terfavorit.
-2. **Master Tarif & Pos Pembayaran**:
-   - Pengaturan tarif tagihan berkala berdasarkan **Kategori Santri**:
-     - **Santri VIP**: Tarif fasilitas kamar ber-AC, katering khusus, laundry terpadu, madin reguler.
-     - **Santri Reguler**: Tarif standar asrama mukim, makan 3x sehari, madin, dan listrik.
-     - **Santri Biasa / Non-Mukim**: Tarif madin & iuran pengembangan pesantren.
-   - Pos pembayaran lain: Uang Gedung/Pangkal, Biaya Kitab Kuning, Seragam, Ujian Semester, dan Iuran Kesehatan (Poskestren).
-3. **Billing & Pembuatan Tagihan Santri**:
-   - Pembuatan invoice / tagihan bulanan massal (*bulk billing generator*) per tahun ajaran aktif.
-   - Diskon beasiswa / keringanan santri berprestasi atau yatim piatu.
-4. **Kasir Loket Pesantren & Transaksi Pembayaran**:
-   - Pencatatan setoran tunai santri/wali di loket administrasi.
-   - Dukungan pembayaran non-tunai (Transfer Bank, QRIS, Virtual Account).
-   - Cetak Kwitansi Resmi Pembayaran Pesantren dengan nomor seri unik dan tanda tangan bendahara.
-5. **Riwayat Transaksi & Buku Piutang (Tunggakan)**:
-   - Pemantauan santri yang belum melunasi kewajiban syahriah.
-   - Cetak Surat Tagihan / Pemberitahuan Tunggakan untuk wali santri.
-   - Ekspor rekapitulasi keuangan kas pesantren (Excel / PDF).
+- [x] **Dashboard Keuangan Pesantren (`/modules/pembayaran/dashboard`)**:
+  - Total kas masuk hari ini, akumulatif kas masuk, sisa piutang, dan rasio kolektibilitas.
+  - Grafik arus kas harian 7 hari terakhir, realisasi per kategori (VIP, Reguler, Biasa), dan distribusi metode pembayaran.
+- [x] **Master Tarif & Pos Pembayaran (`/modules/pembayaran/master/tarif`)**:
+  - Ringkasan paket bulanan otomatis untuk Santri VIP, Reguler, dan Biasa + CRUD pos biaya insidental/tahunan.
+- [x] **Beasiswa & Keringanan Santri (`/modules/pembayaran/master/keringanan`)**:
+  - Diskon persentase (%) dan nominal tetap (Rp) terhubung otomatis ke penerbitan tagihan.
+- [x] **Billing & Pembuatan Tagihan Santri (`/modules/pembayaran/tagihan`)**:
+  - Generator tagihan massal (*bulk billing generator*) berformat *full-page inline workspace* dengan anti-duplikat otomatis.
+- [x] **Kasir Loket Pesantren & Kwitansi Resmi (`/modules/pembayaran/kasir`)**:
+  - Pencarian nama/NIS santri dan pemindai kamera QR KTS, dukungan pembayaran Lunas & Cicilan, metode Tunai / Transfer / QRIS / VA, serta Cetak Kwitansi Resmi ber-Kop Surat PP. Qomaruddin & terbilang otomatis.
+- [x] **Riwayat Transaksi (`/modules/pembayaran/transaksi`) & Buku Piutang (`/modules/pembayaran/tunggakan`)**:
+  - Cetak ulang kwitansi, Void transaksi dengan pengembalian saldo tagihan, Cetak Surat Tagihan Resmi wali santri, pengingat WhatsApp, dan ekspor Excel piutang berumus asli.
+- [x] **Laporan Keuangan (`/modules/pembayaran/laporan`) & User Keuangan (`/modules/pembayaran/users`)**:
+  - Laporan kas masuk harian/bulanan/tahunan (Excel rumus & Cetak PDF resmi) serta manajemen user keuangan dengan 1-klik Login Akun.
 
 ---
 

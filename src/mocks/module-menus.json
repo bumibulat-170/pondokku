@@ -325,6 +325,89 @@
         "path": "/modules/absensi/users",
         "children": []
       }
+    ],
+    "PEMBAYARAN": [
+      {
+        "id": "pb-dashboard",
+        "title": "Dashboard Keuangan",
+        "icon": "LayoutDashboard",
+        "path": "/modules/pembayaran/dashboard",
+        "children": []
+      },
+      {
+        "id": "pb-kasir-group",
+        "title": "Loket & Transaksi",
+        "icon": "Wallet",
+        "path": "/modules/pembayaran/kasir",
+        "children": [
+          {
+            "id": "pb-kasir",
+            "title": "Loket Kasir Santri",
+            "icon": "CreditCard",
+            "path": "/modules/pembayaran/kasir"
+          },
+          {
+            "id": "pb-transaksi",
+            "title": "Riwayat & Kwitansi",
+            "icon": "Receipt",
+            "path": "/modules/pembayaran/transaksi"
+          }
+        ]
+      },
+      {
+        "id": "pb-tagihan-group",
+        "title": "Tagihan & Piutang",
+        "icon": "Layers",
+        "path": "/modules/pembayaran/tagihan",
+        "children": [
+          {
+            "id": "pb-tagihan",
+            "title": "Tagihan & Generate Massal",
+            "icon": "FileText",
+            "path": "/modules/pembayaran/tagihan"
+          },
+          {
+            "id": "pb-tunggakan",
+            "title": "Buku Piutang & Tunggakan",
+            "icon": "AlertCircle",
+            "path": "/modules/pembayaran/tunggakan"
+          }
+        ]
+      },
+      {
+        "id": "pb-master-group",
+        "title": "Master Keuangan",
+        "icon": "Folder",
+        "path": "/modules/pembayaran/master/tarif",
+        "children": [
+          {
+            "id": "pb-master-tarif",
+            "title": "Tarif & Pos Pembayaran",
+            "icon": "Sliders",
+            "path": "/modules/pembayaran/master/tarif"
+          },
+          {
+            "id": "pb-master-keringanan",
+            "title": "Beasiswa & Keringanan",
+            "icon": "Award",
+            "path": "/modules/pembayaran/master/keringanan"
+          }
+        ]
+      },
+      {
+        "id": "pb-laporan",
+        "title": "Laporan Keuangan",
+        "icon": "BarChart3",
+        "path": "/modules/pembayaran/laporan",
+        "children": []
+      },
+      {
+        "id": "pb-users",
+        "title": "User Keuangan",
+        "icon": "ShieldCheck",
+        "path": "/modules/pembayaran/users",
+        "children": []
+      }
     ]
   }
 }

@@ -317,6 +317,72 @@ const routes = [
           },
         ],
       },
+      {
+        path: 'pembayaran',
+        redirect: '/modules/pembayaran/dashboard',
+        children: [
+          {
+            path: 'dashboard',
+            name: 'pembayaran-dashboard',
+            component: () => import('@/views/modules/pembayaran/DashboardPembayaranView.vue'),
+            meta: { title: 'Dashboard Keuangan Santri', requiresAuth: true, module: 'PEMBAYARAN' },
+          },
+          {
+            path: 'kasir',
+            name: 'pembayaran-kasir',
+            component: () => import('@/views/modules/pembayaran/KasirPembayaranView.vue'),
+            meta: { title: 'Loket Kasir Pembayaran Santri', requiresAuth: true, module: 'PEMBAYARAN' },
+          },
+          {
+            path: 'transaksi',
+            name: 'pembayaran-transaksi',
+            component: () => import('@/views/modules/pembayaran/RiwayatTransaksiView.vue'),
+            meta: { title: 'Riwayat Transaksi & Kwitansi', requiresAuth: true, module: 'PEMBAYARAN' },
+          },
+          {
+            path: 'tagihan',
+            name: 'pembayaran-tagihan',
+            component: () => import('@/views/modules/pembayaran/GenerateTagihanView.vue'),
+            meta: { title: 'Tagihan & Generate Massal', requiresAuth: true, module: 'PEMBAYARAN' },
+          },
+          {
+            path: 'tunggakan',
+            name: 'pembayaran-tunggakan',
+            component: () => import('@/views/modules/pembayaran/BukuPiutangView.vue'),
+            meta: { title: 'Buku Piutang & Tunggakan Santri', requiresAuth: true, module: 'PEMBAYARAN' },
+          },
+          {
+            path: 'master',
+            redirect: '/modules/pembayaran/master/tarif',
+            children: [
+              {
+                path: 'tarif',
+                name: 'pembayaran-master-tarif',
+                component: () => import('@/views/modules/pembayaran/master/MasterTarifView.vue'),
+                meta: { title: 'Master Tarif & Pos Pembayaran', requiresAuth: true, module: 'PEMBAYARAN' },
+              },
+              {
+                path: 'keringanan',
+                name: 'pembayaran-master-keringanan',
+                component: () => import('@/views/modules/pembayaran/master/MasterKeringananView.vue'),
+                meta: { title: 'Beasiswa & Keringanan Santri', requiresAuth: true, module: 'PEMBAYARAN' },
+              },
+            ],
+          },
+          {
+            path: 'laporan',
+            name: 'pembayaran-laporan',
+            component: () => import('@/views/modules/pembayaran/LaporanKeuanganView.vue'),
+            meta: { title: 'Laporan & Rekapitulasi Keuangan', requiresAuth: true, module: 'PEMBAYARAN' },
+          },
+          {
+            path: 'users',
+            name: 'pembayaran-users',
+            component: () => import('@/views/modules/pembayaran/master/MasterUserKeuanganView.vue'),
+            meta: { title: 'User Keuangan Pondok', requiresAuth: true, module: 'PEMBAYARAN' },
+          },
+        ],
+      },
     ],
   },
   {

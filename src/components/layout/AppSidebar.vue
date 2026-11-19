@@ -40,6 +40,10 @@ import {
   HelpCircle,
   Target,
   QrCode,
+  Wallet,
+  CreditCard,
+  Receipt,
+  AlertCircle,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -83,6 +87,10 @@ const iconMap = {
   HelpCircle,
   Target,
   QrCode,
+  Wallet,
+  CreditCard,
+  Receipt,
+  AlertCircle,
 }
 
 // Dedicated submenu icon mapping to prevent plain circular fallback
@@ -130,6 +138,14 @@ const submenuIconMap = {
   'ab-perizinan': FileCheck2,
   'ab-rekapitulasi': BarChart3,
   'ab-pengaturan': Settings,
+
+  // Modul Pembayaran & Keuangan Submenus
+  'pb-kasir': CreditCard,
+  'pb-transaksi': Receipt,
+  'pb-tagihan': FileText,
+  'pb-tunggakan': AlertCircle,
+  'pb-master-tarif': Sliders,
+  'pb-master-keringanan': Award,
 }
 
 // Resolve Lucide icon component dynamically from string name or item ID
@@ -152,6 +168,7 @@ const activeModuleName = computed(() => {
   if (route.meta.module === 'BUKU_INDUK') return 'Buku Induk'
   if (route.meta.module === 'PENDAFTARAN') return 'Pendaftaran'
   if (route.meta.module === 'ABSENSI') return 'Absensi'
+  if (route.meta.module === 'PEMBAYARAN') return 'Pembayaran & Keuangan'
   return 'Sistem Pondok'
 })
 
@@ -218,19 +235,30 @@ const handleResize = () => {
   }
 }
 
+// Helper pemetaan nama modul dari kode modul
+const resolveModuleName = (code) => {
+  if (code === 'BUKU_INDUK') return 'Modul Buku Induk'
+  if (code === 'ABSENSI') return 'Modul Absensi'
+  if (code === 'PEMBAYARAN') return 'Modul Pembayaran & Keuangan'
+  return 'Modul Pendaftaran'
+}
+
 // Ensure active menus are loaded if direct URL visit occurs
 onMounted(async () => {
   window.addEventListener('resize', handleResize)
-  const currentModuleCode = route.meta.module || (route.path.includes('absensi') ? 'ABSENSI' : route.path.includes('pendaftaran') ? 'PENDAFTARAN' : 'BUKU_INDUK')
+  const currentModuleCode =
+    route.meta.module ||
+    (route.path.includes('pembayaran')
+      ? 'PEMBAYARAN'
+      : route.path.includes('absensi')
+      ? 'ABSENSI'
+      : route.path.includes('pendaftaran')
+      ? 'PENDAFTARAN'
+      : 'BUKU_INDUK')
   if (!appStore.activeModule || appStore.activeModule.code !== currentModuleCode) {
-    const moduleName = currentModuleCode === 'BUKU_INDUK'
-      ? 'Modul Buku Induk'
-      : currentModuleCode === 'ABSENSI'
-        ? 'Modul Absensi'
-        : 'Modul Pendaftaran'
     appStore.activeModule = {
       code: currentModuleCode,
-      name: moduleName,
+      name: resolveModuleName(currentModuleCode),
     }
   }
   await appStore.loadMenusForActiveModule()
@@ -252,14 +280,9 @@ watch(
   () => route.meta.module,
   async (newModule) => {
     if (newModule && appStore.activeModule?.code !== newModule) {
-      const moduleName = newModule === 'BUKU_INDUK'
-        ? 'Modul Buku Induk'
-        : newModule === 'ABSENSI'
-          ? 'Modul Absensi'
-          : 'Modul Pendaftaran'
       appStore.activeModule = {
         code: newModule,
-        name: moduleName,
+        name: resolveModuleName(newModule),
       }
       await appStore.loadMenusForActiveModule()
     }

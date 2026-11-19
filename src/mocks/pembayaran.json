@@ -1,0 +1,275 @@
+{
+  "status": "success",
+  "code": 200,
+  "message": "Data master pembayaran dan keuangan santri PP. Qomaruddin berhasil dimuat",
+  "data": {
+    "tahun_ajaran_aktif": "2026/2027",
+    "tarif_pos": [
+      {
+        "id": "pos-01",
+        "kode": "SYH-VIP",
+        "nama": "Syahriah / SPP Bulanan (VIP)",
+        "kategori_santri": "VIP",
+        "frekuensi": "BULANAN",
+        "nominal": 350000,
+        "keterangan": "Iuran pokok pendidikan pesantren dan pembinaan asrama VIP",
+        "aktif": true
+      },
+      {
+        "id": "pos-02",
+        "kode": "KTR-VIP",
+        "nama": "Katering & Konsumsi Khusus 3x (VIP)",
+        "kategori_santri": "VIP",
+        "frekuensi": "BULANAN",
+        "nominal": 550000,
+        "keterangan": "Menu gizi harian 3x sehari, air mineral galon, dan snack sore",
+        "aktif": true
+      },
+      {
+        "id": "pos-03",
+        "kode": "ASR-VIP",
+        "nama": "Fasilitas Asrama AC & Laundry (VIP)",
+        "kategori_santri": "VIP",
+        "frekuensi": "BULANAN",
+        "nominal": 300000,
+        "keterangan": "Pemeliharaan kamar ber-AC, listrik, air, dan layanan cuci setrika",
+        "aktif": true
+      },
+      {
+        "id": "pos-04",
+        "kode": "MDN-VIP",
+        "nama": "Iuran Madin & Kegiatan Diniyah (VIP)",
+        "kategori_santri": "VIP",
+        "frekuensi": "BULANAN",
+        "nominal": 100000,
+        "keterangan": "Operasional KBM Madrasah Diniyah dan kegiatan halaqah kitab",
+        "aktif": true
+      },
+      {
+        "id": "pos-05",
+        "kode": "SYH-REG",
+        "nama": "Syahriah / SPP Bulanan (Reguler)",
+        "kategori_santri": "REGULER",
+        "frekuensi": "BULANAN",
+        "nominal": 200000,
+        "keterangan": "Iuran pokok bulanan santri mukim reguler",
+        "aktif": true
+      },
+      {
+        "id": "pos-06",
+        "kode": "KTR-REG",
+        "nama": "Katering / Makan Harian 3x (Reguler)",
+        "kategori_santri": "REGULER",
+        "frekuensi": "BULANAN",
+        "nominal": 375000,
+        "keterangan": "Konsumsi makan harian dapur umum pesantren 3x sehari",
+        "aktif": true
+      },
+      {
+        "id": "pos-07",
+        "kode": "ASR-REG",
+        "nama": "Uang Asrama, Listrik & Air (Reguler)",
+        "kategori_santri": "REGULER",
+        "frekuensi": "BULANAN",
+        "nominal": 125000,
+        "keterangan": "Biaya pemeliharaan kamar asrama mukim, listrik, dan kebersihan",
+        "aktif": true
+      },
+      {
+        "id": "pos-08",
+        "kode": "MDN-REG",
+        "nama": "Iuran Madin & Kitab (Reguler)",
+        "kategori_santri": "REGULER",
+        "frekuensi": "BULANAN",
+        "nominal": 75000,
+        "keterangan": "Operasional pembelajaran Madrasah Diniyah malam dan ngaji kitab",
+        "aktif": true
+      },
+      {
+        "id": "pos-09",
+        "kode": "SYH-BSA",
+        "nama": "Syahriah Madin Bulanan (Biasa)",
+        "kategori_santri": "BIASA",
+        "frekuensi": "BULANAN",
+        "nominal": 125000,
+        "keterangan": "Syahriah bulanan santri non-mukim / kalong",
+        "aktif": true
+      },
+      {
+        "id": "pos-10",
+        "kode": "MDN-BSA",
+        "nama": "Iuran Madin & Kitab (Biasa)",
+        "kategori_santri": "BIASA",
+        "frekuensi": "BULANAN",
+        "nominal": 75000,
+        "keterangan": "Operasional KBM Madrasah Diniyah dan evaluasi berkala",
+        "aktif": true
+      },
+      {
+        "id": "pos-11",
+        "kode": "PNG-BSA",
+        "nama": "Infaq Pengembangan Pesantren (Biasa)",
+        "kategori_santri": "BIASA",
+        "frekuensi": "BULANAN",
+        "nominal": 50000,
+        "keterangan": "Kontribusi pemeliharaan sarana masjid dan kelas diniyah",
+        "aktif": true
+      },
+      {
+        "id": "pos-12",
+        "kode": "GDG-ALL",
+        "nama": "Uang Gedung / Infaq Pembangunan",
+        "kategori_santri": "SEMUA",
+        "frekuensi": "INSIDENTAL",
+        "nominal": 1500000,
+        "keterangan": "Dibayarkan sekali saat santri baru masuk (dapat dicicil)",
+        "aktif": true
+      },
+      {
+        "id": "pos-13",
+        "kode": "KTB-ALL",
+        "nama": "Paket Kitab Kuning & Seragam Madin",
+        "kategori_santri": "SEMUA",
+        "frekuensi": "TAHUNAN",
+        "nominal": 350000,
+        "keterangan": "Paket kitab kuning sesuai jenjang Sifir dan atribut madin",
+        "aktif": true
+      },
+      {
+        "id": "pos-14",
+        "kode": "UJI-ALL",
+        "nama": "Biaya Ujian Semester (Imtihan Madin)",
+        "kategori_santri": "SEMUA",
+        "frekuensi": "SEMESTERAN",
+        "nominal": 100000,
+        "keterangan": "Penyelenggaraan ujian semester ganjil/genap dan cetak raport",
+        "aktif": true
+      },
+      {
+        "id": "pos-15",
+        "kode": "KES-ALL",
+        "nama": "Iuran Kesehatan Poskestren",
+        "kategori_santri": "SEMUA",
+        "frekuensi": "TAHUNAN",
+        "nominal": 75000,
+        "keterangan": "Layanan pemeriksaan dasar dan obat-obatan Pos Kesehatan Pesantren",
+        "aktif": true
+      }
+    ],
+    "keringanan": [
+      {
+        "id": "krg-01",
+        "santri_id": "mdn-007",
+        "nomor_induk": "2507",
+        "nama_santri": "MOH. AHSAN KAMALI",
+        "kelas_madin": "Sifir Awal C PA",
+        "kategori_santri": "REGULER",
+        "jenis_program": "Beasiswa Yatim / Piatu",
+        "tipe_potongan": "PERSEN",
+        "nilai_potongan": 50,
+        "berlaku_hingga": "2027-06-30",
+        "status": "AKTIF",
+        "keterangan": "Disetujui Pengasuh Pondok berdasarkan surat keterangan desa"
+      },
+      {
+        "id": "krg-02",
+        "santri_id": "mdn-012",
+        "nomor_induk": "2512",
+        "nama_santri": "ANDHINI AMALIA",
+        "kelas_madin": "Sifir Awal F PI",
+        "kategori_santri": "REGULER",
+        "jenis_program": "Beasiswa Tahfidz Al-Qur'an",
+        "tipe_potongan": "PERSEN",
+        "nilai_potongan": 25,
+        "berlaku_hingga": "2027-06-30",
+        "status": "AKTIF",
+        "keterangan": "Hafalan mutqin minimal 5 juz kategori santri putri"
+      },
+      {
+        "id": "krg-03",
+        "santri_id": "mdn-032",
+        "nomor_induk": "1226",
+        "nama_santri": "ABDULLAH GHIFA ANEQ RIDHO",
+        "kelas_madin": "Sifir Tsalis A PA",
+        "kategori_santri": "REGULER",
+        "jenis_program": "Keringanan Bersaudara (2+ Santri)",
+        "tipe_potongan": "NOMINAL",
+        "nilai_potongan": 100000,
+        "berlaku_hingga": "2027-06-30",
+        "status": "AKTIF",
+        "keterangan": "Memiliki saudara kandung yang juga mukim aktif di PP. Qomaruddin"
+      },
+      {
+        "id": "krg-04",
+        "santri_id": "mdn-049",
+        "nomor_induk": "0236",
+        "nama_santri": "AHMAD ANSHORI",
+        "kelas_madin": "Sifir Sadis A PA",
+        "kategori_santri": "REGULER",
+        "jenis_program": "Beasiswa Prestasi & Khidmah Pondok",
+        "tipe_potongan": "PERSEN",
+        "nilai_potongan": 30,
+        "berlaku_hingga": "2027-06-30",
+        "status": "AKTIF",
+        "keterangan": "Pengurus kamar senior dan juara 1 musabaqah qira'atul kutub"
+      }
+    ],
+    "users_keuangan": [
+      {
+        "id": "uk-01",
+        "username": "bendahara.umum",
+        "password": "password123",
+        "nama": "H. Ahmad Munir, S.E.",
+        "role": "BENDAHARA_PONDOK",
+        "role_label": "Bendahara Umum Pondok",
+        "loket": "Kantor Bendahara Pusat",
+        "no_wa": "081231004411",
+        "status": "AKTIF"
+      },
+      {
+        "id": "uk-02",
+        "username": "kasir.putra",
+        "password": "password123",
+        "nama": "Ust. Khoirul Anam",
+        "role": "KASIR_ASRAMA",
+        "role_label": "Kasir Loket Putra",
+        "loket": "Loket 1 - Asrama Putra Al-Fattah",
+        "no_wa": "085645112201",
+        "status": "AKTIF"
+      },
+      {
+        "id": "uk-03",
+        "username": "kasir.putri",
+        "password": "password123",
+        "nama": "Ustd. Siti Aminah, S.Pd.",
+        "role": "KASIR_ASRAMA",
+        "role_label": "Kasir Loket Putri",
+        "loket": "Loket 2 - Asrama Putri Khadijah",
+        "no_wa": "085645112202",
+        "status": "AKTIF"
+      },
+      {
+        "id": "uk-04",
+        "username": "bankmini.ppq",
+        "password": "password123",
+        "nama": "M. Rizal Efendi",
+        "role": "PETUGAS_BANK_MINI",
+        "role_label": "Petugas Bank Mini & Transfer",
+        "loket": "Unit Bank Mini Syariah PP. Qomaruddin",
+        "no_wa": "081330558899",
+        "status": "AKTIF"
+      },
+      {
+        "id": "uk-05",
+        "username": "admin.keuangan",
+        "password": "password123",
+        "nama": "Abdullah Syauqillah, S.Kom.",
+        "role": "SUPERADMIN_IT",
+        "role_label": "Superadmin IT Keuangan",
+        "loket": "Pusat Data & IT Pesantren",
+        "no_wa": "085645312755",
+        "status": "AKTIF"
+      }
+    ]
+  }
+}
