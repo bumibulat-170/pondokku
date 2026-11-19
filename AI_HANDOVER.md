@@ -28,16 +28,14 @@
      - Rekapitulasi Presensi Mingguan, Bulanan, dan Semester/Tahunan.
      - Generator Excel Spreadsheet XML (`.xls`) profesional dengan rumus asli (`=SUM`, `=ROUND`, `=IF`) dan tema emerald pondok.
      - Pratinjau Dokumen Cetak resmi ber-Kop Surat **Pondok Pesantren Qomaruddin Bungah Gresik** (kolektif dan per-santri).
-  5. **Fase 5: Modul Pembayaran & Keuangan Santri (`PEMBAYARAN`) (100% Selesai)**:
-     - Dashboard Keuangan adaptif (Kas Hari Ini, Total Kas Masuk, Sisa Piutang, Kolektibilitas, Arus Kas 7 Hari, Realisasi Kategori VIP/Reguler/Biasa, Distribusi Metode Pembayaran).
-     - Master Tarif & Pos Pembayaran terstruktur berdasarkan kategori santri (VIP, Reguler, Biasa) serta pos insidental/tahunan (Uang Gedung, Kitab Kuning, Imtihan, Poskestren).
-     - Beasiswa & Keringanan Santri (persentase & nominal tetap) yang terhubung otomatis dengan penerbitan tagihan.
-     - Generate Tagihan Massal format *full-page inline workspace* (bebas modal bersarang) dengan anti-duplikat otomatis.
-     - Loket Kasir Pembayaran Santri dengan pencarian Buku Induk, Scan QR KTS (kamera depan/belakang), dukungan pembayaran lunas & cicilan sebagian, hitung kembalian otomatis, dan Cetak Kwitansi Resmi ber-Kop Surat PP. Qomaruddin (nomor seri `KW-PPQ-...` & terbilang otomatis).
-     - Riwayat Transaksi (cetak ulang kwitansi & Void transaksi yang otomatis mengembalikan saldo tagihan).
-     - Buku Piutang & Tunggakan Santri dengan Cetak Surat Pemberitahuan Resmi Wali Santri, pengingat WhatsApp, dan ekspor Excel piutang berumus asli.
-     - Laporan Keuangan Harian/Bulanan/Tahunan dengan ekspor Spreadsheet XML Excel berumus asli (`=SUM`, `=AVERAGE`) dan Pratinjau Cetak PDF resmi.
-     - Manajemen User Keuangan Mandiri (`/modules/pembayaran/users`) dengan 4 peran (`SUPERADMIN_IT`, `BENDAHARA_PONDOK`, `KASIR_ASRAMA`, `PETUGAS_BANK_MINI`) dan 1-klik **Login Akun**.
+  5. **Fase 5: Modul Pembayaran Santri (`PEMBAYARAN`) (100% Selesai)**:
+     - Dashboard Pembayaran Santri (Status WhatsApp Notifikasi Online, 8 metrik santri/kelas/kelompok keringanan, 4 metrik penerimaan & sisa tagihan, tabel Transaksi Pembayaran Hari Ini, tren penerimaan 7 hari, dan realisasi VIP/Reguler/Biasa).
+     - Cek Tagihan Santri (`/modules/pembayaran/cek-tagihan`): Pencarian santri & Scan QR KTS, Matriks 12 Bulan (Jul-Jun) dengan penanda hijau Lunas / kuning Cicilan / merah Belum Lunas, Tagihan Umum, dan tombol Kirim Tagihan (WhatsApp).
+     - Transaksi Pembayaran Santri (`/modules/pembayaran/transaksi/bayar`): Alur 3 tahap (Pilih Santri -> Pembayaran Sekarang [Tagihan, Diskon, Total Tagihan, Nominal Bayar, Keterangan] -> Lakukan Pembayaran), dukungan lunas & cicilan, serta Cetak Bukti Pembayaran Resmi ber-Kop PP. Qomaruddin & terbilang otomatis.
+     - Riwayat Pembayaran (`/modules/pembayaran/transaksi`): Arsip bukti pembayaran, cetak ulang, dan Void transaksi.
+     - Tagihan Santri (`/modules/pembayaran/tagihan-santri` & `/modules/pembayaran/tagihan`): Daftar Tagihan Santri belum lunas (Cetak Surat Tagihan Wali, Kirim WhatsApp, Ekspor Excel) serta Generate Tagihan Massal format *full-page inline workspace*.
+     - Laporan Pembayaran 3 Tab (`/modules/pembayaran/laporan`): Harian (Excel rumus & PDF resmi), Pembayaran Bulanan (matriks 12 bulan), dan Pembayaran Umum.
+     - Master Pembayaran: Tipe Pembayaran & Tarif (VIP, Reguler, Biasa), Keringanan & Beasiswa (Anak Yatim/Kurang Mampu, Berprestasi, Tahfidz, Putra/Putri Guru), dan User Pembayaran Mandiri (`/modules/pembayaran/users`) dengan 1-klik Login Akun.
   6. **Fase 6: Modul Akademik & Raport Madin / Tahfidz (`AKADEMIK`) (PRIORITAS UTAMA SELANJUTNYA)**:
      - Penilaian Mapel Diniyah, Ujian Semester, Setoran Hafalan Al-Qur'an, dan Cetak Raport resmi.
 
@@ -237,15 +235,16 @@ Proyek ini dikembangkan menggunakan git worktree terisolasi. Setiap perubahan ko
 | `/modules/absensi/perizinan` | `PerizinanSantriView.vue` | Kelola Surat Izin Keluar Pondok (SIP) |
 | `/modules/absensi/rekapitulasi` | `RekapitulasiAbsensiView.vue` | Rekapitulasi Presensi, Excel Rumus & Cetak PDF |
 | `/modules/absensi/pengaturan` | `PengaturanAbsensiView.vue` | Pengaturan Jam Sesi & Toleransi |
-| `/modules/pembayaran/dashboard` | `DashboardPembayaranView.vue` | Dashboard Keuangan & Arus Kas Santri |
-| `/modules/pembayaran/kasir` | `KasirPembayaranView.vue` | Loket Kasir Pembayaran, Scan KTS & Cetak Kwitansi Resmi |
-| `/modules/pembayaran/transaksi` | `RiwayatTransaksiView.vue` | Arsip Riwayat Transaksi, Cetak Ulang Kwitansi & Void |
-| `/modules/pembayaran/tagihan` | `GenerateTagihanView.vue` | Daftar Tagihan & Bulk Billing Generator Inline |
-| `/modules/pembayaran/tunggakan` | `BukuPiutangView.vue` | Buku Piutang, Surat Tagihan Wali & Pengingat WA |
-| `/modules/pembayaran/master/tarif` | `MasterTarifView.vue` | Master Tarif Kategori VIP/Reguler/Biasa & Pos Biaya |
-| `/modules/pembayaran/master/keringanan` | `MasterKeringananView.vue` | Manajemen Beasiswa & Keringanan Santri |
-| `/modules/pembayaran/laporan` | `LaporanKeuanganView.vue` | Laporan Keuangan Kas Masuk (Excel Rumus & Cetak PDF) |
-| `/modules/pembayaran/users` | `MasterUserKeuanganView.vue` | Manajemen User Keuangan & 1-Klik Login Akun |
+| `/modules/pembayaran/dashboard` | `DashboardPembayaranView.vue` | Dashboard Pembayaran Santri & Transaksi Hari Ini |
+| `/modules/pembayaran/cek-tagihan` | `CekTagihanView.vue` | Cek Tagihan Matriks 12 Bulan (Jul-Jun) & Scan QR KTS |
+| `/modules/pembayaran/transaksi/bayar` | `PembayaranSantriView.vue` | Transaksi Pembayaran Santri & Cetak Bukti Resmi |
+| `/modules/pembayaran/transaksi` | `RiwayatTransaksiView.vue` | Riwayat Pembayaran, Cetak Ulang Bukti & Void |
+| `/modules/pembayaran/tagihan-santri` | `TagihanSantriView.vue` | Daftar Tagihan Santri, Surat Tagihan Wali & Kirim WA |
+| `/modules/pembayaran/tagihan` | `GenerateTagihanView.vue` | Generate Tagihan Massal Inline |
+| `/modules/pembayaran/master/tarif` | `MasterTarifView.vue` | Master Tipe Pembayaran & Tarif VIP/Reguler/Biasa |
+| `/modules/pembayaran/master/keringanan` | `MasterKeringananView.vue` | Keringanan & Beasiswa (Yatim, Berprestasi, Tahfidz, Anak Guru) |
+| `/modules/pembayaran/laporan` | `LaporanKeuanganView.vue` | Laporan Harian, Pembayaran Bulanan (12 Bln) & Pembayaran Umum |
+| `/modules/pembayaran/users` | `MasterUserKeuanganView.vue` | Manajemen User Pembayaran & 1-Klik Login Akun |
 
 ---
 

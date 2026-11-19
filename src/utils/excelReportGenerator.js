@@ -444,7 +444,7 @@ export function exportLaporanKeuanganToExcel({
           <th class="th-head" style="width: 240px;">Nama Lengkap Santri</th>
           <th class="th-head" style="width: 90px;">Kategori</th>
           <th class="th-head" style="width: 135px;">Metode Bayar</th>
-          <th class="th-head" style="width: 165px;">Petugas Kasir</th>
+          <th class="th-head" style="width: 165px;">Petugas Pembayaran</th>
           <th class="th-head" style="width: 145px;">Nominal Masuk (Rp)</th>
         </tr>
       </thead>
@@ -472,7 +472,7 @@ export function exportLaporanKeuanganToExcel({
         <td class="td-left">${sanitize(item.nama_santri)}</td>
         <td class="td-center">${sanitize(item.kategori_santri)}</td>
         <td class="td-center">${sanitize(item.metode_pembayaran)}</td>
-        <td class="td-left">${sanitize(item.kasir_nama)}</td>
+        <td class="td-left">${sanitize(item.petugas_nama || item.kasir_nama || '-')}</td>
         <td class="td-money">${Number(item.total_bayar || 0)}</td>
       </tr>
     `
@@ -528,14 +528,14 @@ export function exportLaporanKeuanganToExcel({
 }
 
 /**
- * Generator File Excel Buku Piutang / Tunggakan Santri (.xls Spreadsheet XML)
- * Dilengkapi rumus pengurangan sisa (=F{row}-G{row}) dan total (=SUM)
+ * Generator File Excel Daftar Tagihan Santri (.xls Spreadsheet XML)
+ * Dilengkapi rumus pengurangan sisa (=G{row}-H{row}) dan total (=SUM)
  */
 export function exportTunggakanToExcel({
-  title = 'Rekapitulasi Buku Piutang & Tunggakan Santri',
+  title = 'Rekapitulasi Daftar Tagihan Santri Belum Lunas',
   periode = 'Tahun Ajaran 2026/2027',
   items = [],
-  filename = 'Buku_Piutang_Tunggakan_PPQ.xls',
+  filename = 'Daftar_Tagihan_Santri_PPQ.xls',
 }) {
   const sanitize = (val) => String(val ?? '').replace(/[<>&"]/g, '')
 
@@ -548,7 +548,7 @@ export function exportTunggakanToExcel({
       <x:ExcelWorkbook>
         <x:ExcelWorksheets>
           <x:ExcelWorksheet>
-            <x:Name>Buku Piutang Santri</x:Name>
+            <x:Name>Tagihan Santri</x:Name>
             <x:WorksheetOptions>
               <x:DisplayGridlines/>
             </x:WorksheetOptions>
@@ -609,9 +609,9 @@ export function exportTunggakanToExcel({
           <th class="th-head" style="width: 140px;">Kelas / Kamar</th>
           <th class="th-head" style="width: 85px;">Kategori</th>
           <th class="th-head" style="width: 90px;">Jml Pos</th>
-          <th class="th-head" style="width: 140px;">Total Kewajiban</th>
+          <th class="th-head" style="width: 140px;">Total Tagihan</th>
           <th class="th-head" style="width: 140px;">Sudah Dibayar</th>
-          <th class="th-head" style="width: 150px;">Sisa Tunggakan</th>
+          <th class="th-head" style="width: 150px;">Sisa Tagihan</th>
         </tr>
       </thead>
       <tbody>
@@ -623,6 +623,7 @@ export function exportTunggakanToExcel({
     const rowNum = startRow + idx
     const zebraClass = idx % 2 === 1 ? ' class="row-zebra"' : ''
     const sisaFormula = `=G${rowNum}-H${rowNum}`
+    const sisaVal = Number(item.sisa_tagihan ?? item.total_tunggakan ?? 0)
 
     html += `
       <tr${zebraClass}>
@@ -634,7 +635,7 @@ export function exportTunggakanToExcel({
         <td class="td-center">${Number(item.jumlah_tagihan_belum || 0)}</td>
         <td class="td-money">${Number(item.total_kewajiban || 0)}</td>
         <td class="td-money">${Number(item.total_terbayar || 0)}</td>
-        <td class="td-money text-danger" x:fmla="${sisaFormula}">${Number(item.total_tunggakan || 0)}</td>
+        <td class="td-money text-danger" x:fmla="${sisaFormula}">${sisaVal}</td>
       </tr>
     `
   })
@@ -643,7 +644,7 @@ export function exportTunggakanToExcel({
     const endRow = startRow + items.length - 1
     html += `
       <tr class="total-row">
-        <td colspan="6" class="td-left" style="text-align: right; padding-right: 12px;">TOTAL PIUTANG / TUNGGAKAN AKTIF:</td>
+        <td colspan="6" class="td-left" style="text-align: right; padding-right: 12px;">TOTAL SISA TAGIHAN SANTRI AKTIF:</td>
         <td class="td-money" x:fmla="=SUM(G${startRow}:G${endRow})"></td>
         <td class="td-money" x:fmla="=SUM(H${startRow}:H${endRow})"></td>
         <td class="td-money" x:fmla="=SUM(I${startRow}:I${endRow})"></td>

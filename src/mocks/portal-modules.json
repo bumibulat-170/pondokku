@@ -50,16 +50,16 @@
     {
       "id": "mod-04",
       "code": "PEMBAYARAN",
-      "name": "Modul Pembayaran & Keuangan",
-      "description": "Manajemen tarif syahriah santri (VIP, Reguler, Biasa), tagihan bulanan massal, loket kasir & scan KTS, cetak kwitansi resmi, buku piutang, dan laporan kas pondok.",
+      "name": "Modul Pembayaran Santri",
+      "description": "Pengelolaan cek tagihan 12 bulan, transaksi pembayaran santri & scan QR KTS, tarif syahriah (VIP, Reguler, Biasa), beasiswa/keringanan, cetak bukti pembayaran, dan laporan harian/bulanan/umum.",
       "icon": "Wallet",
       "route": "/modules/pembayaran/dashboard",
-      "badge": "Keuangan & Kasir",
+      "badge": "Pembayaran Santri",
       "allowed_roles": [
         "ADMIN_UTAMA",
         "SUPERADMIN_IT",
         "BENDAHARA_PONDOK",
-        "KASIR_ASRAMA",
+        "PETUGAS_PEMBAYARAN",
         "PETUGAS_BANK_MINI"
       ],
       "is_active": true

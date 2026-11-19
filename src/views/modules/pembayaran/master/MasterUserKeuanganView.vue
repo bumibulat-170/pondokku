@@ -46,8 +46,8 @@ const formData = ref({
   username: '',
   password: '',
   nama: '',
-  role: 'KASIR_ASRAMA',
-  loket: 'Loket 1 - Asrama Putra Al-Fattah',
+  role: 'PETUGAS_PEMBAYARAN',
+  unit_tugas: 'Bagian Administrasi Putra Al-Fattah',
   no_wa: '',
   status: 'AKTIF',
 })
@@ -64,12 +64,12 @@ const userToDelete = ref(null)
 const roleOptions = [
   { value: 'SUPERADMIN_IT', label: 'Superadmin IT Keuangan' },
   { value: 'BENDAHARA_PONDOK', label: 'Bendahara Umum Pondok' },
-  { value: 'KASIR_ASRAMA', label: 'Kasir Loket Asrama' },
+  { value: 'PETUGAS_PEMBAYARAN', label: 'Petugas Pembayaran Santri' },
   { value: 'PETUGAS_BANK_MINI', label: 'Petugas Bank Mini & Transfer' },
 ]
 
 const roleFilterOptions = [
-  { value: 'SEMUA', label: 'Semua Peran Keuangan' },
+  { value: 'SEMUA', label: 'Semua Peran Petugas' },
   ...roleOptions,
 ]
 
@@ -80,8 +80,8 @@ const statusOptions = [
 
 const tableColumns = [
   { key: 'nama', label: 'Petugas & Username' },
-  { key: 'role', label: 'Peran Keuangan', class: 'text-center' },
-  { key: 'loket', label: 'Penempatan Loket / Unit' },
+  { key: 'role', label: 'Peran Akses', class: 'text-center' },
+  { key: 'unit_tugas', label: 'Unit Penugasan' },
   { key: 'no_wa', label: 'Kontak WA' },
   { key: 'status', label: 'Status', class: 'text-center' },
 ]
@@ -96,7 +96,7 @@ const showToast = (msg, type = 'success') => {
 const getRoleBadgeVariant = (role) => {
   if (role === 'SUPERADMIN_IT') return 'neutral'
   if (role === 'BENDAHARA_PONDOK') return 'primary'
-  if (role === 'KASIR_ASRAMA') return 'success'
+  if (role === 'PETUGAS_PEMBAYARAN') return 'success'
   return 'secondary'
 }
 
@@ -107,8 +107,8 @@ const filteredUsers = computed(() => {
       const q = searchQuery.value.toLowerCase().trim()
       const matchNama = u.nama?.toLowerCase().includes(q)
       const matchUser = u.username?.toLowerCase().includes(q)
-      const matchLoket = u.loket?.toLowerCase().includes(q)
-      if (!matchNama && !matchUser && !matchLoket) return false
+      const matchUnit = u.unit_tugas?.toLowerCase().includes(q)
+      if (!matchNama && !matchUser && !matchUnit) return false
     }
     return true
   })
@@ -120,7 +120,7 @@ const loadUsers = async () => {
     const res = await pembayaranService.getUsersKeuangan()
     userList.value = res.data || []
   } catch (err) {
-    showToast(err?.message || 'Gagal memuat daftar user keuangan.', 'error')
+    showToast(err?.message || 'Gagal memuat daftar user pembayaran.', 'error')
   } finally {
     loading.value = false
   }
@@ -133,8 +133,8 @@ const openAddModal = () => {
     username: '',
     password: 'password123',
     nama: '',
-    role: 'KASIR_ASRAMA',
-    loket: 'Loket 1 - Asrama Putra Al-Fattah',
+    role: 'PETUGAS_PEMBAYARAN',
+    unit_tugas: 'Bagian Administrasi Putra Al-Fattah',
     no_wa: '',
     status: 'AKTIF',
   }
@@ -158,7 +158,7 @@ const handleSaveUser = async () => {
     showFormModal.value = false
     await loadUsers()
   } catch (err) {
-    showToast(err?.message || 'Gagal menyimpan user keuangan.', 'error')
+    showToast(err?.message || 'Gagal menyimpan akun petugas.', 'error')
   } finally {
     formLoading.value = false
   }
@@ -197,11 +197,10 @@ const confirmDelete = async () => {
     showDeleteModal.value = false
     await loadUsers()
   } catch (err) {
-    showToast(err?.message || 'Gagal menghapus user keuangan.', 'error')
+    showToast(err?.message || 'Gagal menghapus akun petugas.', 'error')
   }
 }
 
-// Fitur 1-Klik Login Akun Instan (sesuai pola Fase 4)
 const handleInstantLogin = (userItem) => {
   const newProfile = {
     id: userItem.id,
@@ -210,13 +209,13 @@ const handleInstantLogin = (userItem) => {
     email: `${userItem.username}@qomaruddin.ponpes.id`,
     role: userItem.role,
     role_label: userItem.role_label,
-    loket: userItem.loket,
+    unit_tugas: userItem.unit_tugas,
     avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(userItem.nama)}`,
   }
 
   authStore.user = newProfile
   if (!authStore.token) {
-    authStore.token = 'mock-keuangan-session-token-2026'
+    authStore.token = 'mock-pembayaran-session-token-2026'
     safeSetItem('access_token', authStore.token)
   }
   safeSetJSON('user_profile', newProfile)
@@ -224,8 +223,8 @@ const handleInstantLogin = (userItem) => {
   showToast(`Berhasil beralih sesi aktif sebagai ${userItem.nama} (${userItem.role_label}).`, 'success')
 
   setTimeout(() => {
-    if (userItem.role === 'KASIR_ASRAMA') {
-      router.push('/modules/pembayaran/kasir')
+    if (userItem.role === 'PETUGAS_PEMBAYARAN') {
+      router.push('/modules/pembayaran/transaksi/bayar')
     } else {
       router.push('/modules/pembayaran/dashboard')
     }
@@ -243,16 +242,16 @@ onMounted(() => {
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-base-content">
-          Manajemen User Keuangan Pondok
+          Manajemen User Pembayaran Pondok
         </h1>
         <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-          Pengelolaan akun terisolasi untuk Bendahara Umum, Kasir Loket Asrama, dan Petugas Bank Mini dengan fitur 1-klik Login Akun.
+          Pengelolaan akun terisolasi untuk Bendahara Umum, Petugas Pembayaran Putra/Putri, dan Petugas Bank Mini dengan 1-klik Login Akun.
         </p>
       </div>
 
       <BaseButton variant="primary" size="sm" @click="openAddModal">
         <template #icon-left><Plus class="w-4 h-4" /></template>
-        Tambah Petugas Keuangan
+        Tambah Petugas Pembayaran
       </BaseButton>
     </div>
 
@@ -269,7 +268,7 @@ onMounted(() => {
       <span>{{ feedbackMsg.msg }}</span>
     </div>
 
-    <!-- Sesi Aktif Saat Ini -->
+    <!-- Sesi Aktif -->
     <div class="p-4 rounded-2xl bg-base-100 border border-base-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
@@ -288,14 +287,14 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- Tabel Daftar User Keuangan -->
+    <!-- Tabel Daftar User -->
     <BaseCard>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <div class="sm:col-span-2">
           <BaseInput
             v-model="searchQuery"
             size="sm"
-            placeholder="Cari nama petugas, username, atau nama loket..."
+            placeholder="Cari nama petugas, username, atau unit penugasan..."
           >
             <template #icon-left><Search class="w-4 h-4" /></template>
           </BaseInput>
@@ -307,7 +306,7 @@ onMounted(() => {
         :columns="tableColumns"
         :items="filteredUsers"
         :loading="loading"
-        empty-text="Belum ada akun petugas keuangan sesuai filter."
+        empty-text="Belum ada akun petugas pembayaran sesuai filter."
       >
         <template #cell-nama="{ item }">
           <div class="font-bold text-xs text-base-content">{{ item.nama }}</div>
@@ -320,8 +319,8 @@ onMounted(() => {
           </BaseBadge>
         </template>
 
-        <template #cell-loket="{ item }">
-          <span class="text-xs text-base-content/80">{{ item.loket || '-' }}</span>
+        <template #cell-unit_tugas="{ item }">
+          <span class="text-xs text-base-content/80">{{ item.unit_tugas || '-' }}</span>
         </template>
 
         <template #cell-no_wa="{ item }">
@@ -362,7 +361,7 @@ onMounted(() => {
     <!-- Modal Tambah / Edit Petugas -->
     <BaseModal
       v-model="showFormModal"
-      :title="isEditMode ? 'Ubah Akun Petugas Keuangan' : 'Tambah Akun Petugas Keuangan'"
+      :title="isEditMode ? 'Ubah Akun Petugas Pembayaran' : 'Tambah Akun Petugas Pembayaran'"
       max-width="lg"
     >
       <div class="space-y-4">
@@ -376,7 +375,7 @@ onMounted(() => {
           <BaseInput
             v-model="formData.username"
             label="Username Login"
-            placeholder="Contoh: kasir.putra"
+            placeholder="Contoh: admin.bayar.putra"
             required
           />
         </div>
@@ -397,9 +396,9 @@ onMounted(() => {
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <BaseInput
-            v-model="formData.loket"
-            label="Penempatan Loket / Unit"
-            placeholder="Contoh: Loket 1 - Asrama Putra"
+            v-model="formData.unit_tugas"
+            label="Unit Penugasan"
+            placeholder="Contoh: Bagian Administrasi Putra Al-Fattah"
           />
           <BaseInput
             v-model="formData.no_wa"
@@ -442,7 +441,7 @@ onMounted(() => {
     <!-- Modal Hapus Akun -->
     <BaseModal v-model="showDeleteModal" title="Hapus Akun Petugas" max-width="sm">
       <p v-if="userToDelete" class="text-xs leading-relaxed text-base-content/80">
-        Apakah Anda yakin ingin menghapus akun petugas keuangan <strong>{{ userToDelete.nama }}</strong>?
+        Apakah Anda yakin ingin menghapus akun petugas pembayaran <strong>{{ userToDelete.nama }}</strong>?
       </p>
       <template #footer>
         <BaseButton variant="ghost" size="sm" @click="showDeleteModal = false">Batal</BaseButton>

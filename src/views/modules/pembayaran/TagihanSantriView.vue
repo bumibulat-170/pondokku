@@ -24,12 +24,13 @@ import {
   Copy,
   CheckCircle2,
   Users,
+  FileCheck2,
 } from 'lucide-vue-next'
 
 const router = useRouter()
 
 const loading = ref(true)
-const tunggakanList = ref([])
+const tagihanSantriList = ref([])
 const feedbackMsg = ref(null)
 
 // Filter
@@ -37,7 +38,7 @@ const searchQuery = ref('')
 const filterKategori = ref('SEMUA')
 const filterMinBulan = ref('0')
 
-// Modal Surat Tagihan Wali Santri
+// Modal Surat Pemberitahuan Tagihan Wali Santri
 const showSuratModal = ref(false)
 const activeSuratSantri = ref(null)
 
@@ -49,18 +50,18 @@ const kategoriOptions = [
 ]
 
 const minBulanOptions = [
-  { value: '0', label: 'Semua Tingkat Tunggakan' },
-  { value: '2', label: 'Menunggak >= 2 Pos / Bulan' },
-  { value: '3', label: 'Menunggak >= 3 Pos / Bulan (Prioritas)' },
+  { value: '0', label: 'Semua Santri Belum Lunas' },
+  { value: '2', label: 'Belum Lunas >= 2 Pos / Bulan' },
+  { value: '3', label: 'Belum Lunas >= 3 Pos / Bulan (Prioritas)' },
 ]
 
 const tableColumns = [
   { key: 'nama_santri', label: 'Santri & Asrama' },
   { key: 'kategori_santri', label: 'Kategori', class: 'text-center' },
-  { key: 'jumlah_tagihan_belum', label: 'Pos Tertunggak', class: 'text-center' },
-  { key: 'total_kewajiban', label: 'Total Kewajiban', class: 'text-right' },
-  { key: 'total_terbayar', label: 'Terbayar', class: 'text-right' },
-  { key: 'total_tunggakan', label: 'Sisa Piutang', class: 'text-right' },
+  { key: 'jumlah_tagihan_belum', label: 'Pos Belum Lunas', class: 'text-center' },
+  { key: 'total_kewajiban', label: 'Total Tagihan', class: 'text-right' },
+  { key: 'total_terbayar', label: 'Sudah Dibayar', class: 'text-right' },
+  { key: 'sisa_tagihan', label: 'Sisa Tagihan', class: 'text-right' },
 ]
 
 const showToast = (msg, type = 'success') => {
@@ -76,27 +77,27 @@ const getKategoriBadge = (kat) => {
   return 'primary'
 }
 
-const loadTunggakan = async () => {
+const loadTagihanSantri = async () => {
   loading.value = true
   try {
-    const res = await pembayaranService.getTunggakanList({
+    const res = await pembayaranService.getTagihanSantriList({
       kategori: filterKategori.value,
       min_bulan: Number(filterMinBulan.value || 0),
       search: searchQuery.value,
     })
-    tunggakanList.value = res.data || []
+    tagihanSantriList.value = res.data || []
   } catch (err) {
-    showToast(err?.message || 'Gagal memuat buku piutang santri.', 'error')
+    showToast(err?.message || 'Gagal memuat daftar tagihan santri.', 'error')
   } finally {
     loading.value = false
   }
 }
 
 const totalRingkasan = computed(() => {
-  const santriCount = tunggakanList.value.length
-  const totalPiutang = tunggakanList.value.reduce((s, r) => s + Number(r.total_tunggakan || 0), 0)
-  const prioritasCount = tunggakanList.value.filter((r) => r.jumlah_tagihan_belum >= 3).length
-  return { santriCount, totalPiutang, prioritasCount }
+  const santriCount = tagihanSantriList.value.length
+  const totalSisa = tagihanSantriList.value.reduce((s, r) => s + Number(r.sisa_tagihan || 0), 0)
+  const prioritasCount = tagihanSantriList.value.filter((r) => r.jumlah_tagihan_belum >= 3).length
+  return { santriCount, totalSisa, prioritasCount }
 })
 
 const openSuratTagihan = (item) => {
@@ -104,24 +105,28 @@ const openSuratTagihan = (item) => {
   showSuratModal.value = true
 }
 
-const goToKasir = (item) => {
-  router.push({ path: '/modules/pembayaran/kasir', query: { nis: item.nomor_induk } })
+const goToPembayaran = (item) => {
+  router.push({ path: '/modules/pembayaran/transaksi/bayar', query: { nis: item.nomor_induk } })
+}
+
+const goToCekMatriks = (item) => {
+  router.push({ path: '/modules/pembayaran/cek-tagihan', query: { nis: item.nomor_induk } })
 }
 
 const buildWaReminderText = (item) => {
-  const rincianText = (item.rincian_tunggakan || [])
+  const rincianText = (item.rincian_tagihan || [])
     .map((r, i) => `${i + 1}. ${r.judul_tagihan}: ${formatRupiah(r.sisa_tagihan)}`)
     .join('\n')
-  return `Assalamu'alaikum Wr. Wb.\nYth. Bapak/Ibu ${item.nama_wali || 'Wali Santri'},\n\nDengan hormat, kami dari Bagian Keuangan Pondok Pesantren Qomaruddin Bungah Gresik menginformasikan rincian administrasi syahriah santri atas nama:\nNama: ${item.nama_santri}\nNIS: ${item.nomor_induk}\nKelas: ${item.kelas_madin}\n\nRincian tagihan yang belum terselesaikan:\n${rincianText}\n\nTotal Sisa Kewajiban: ${formatRupiah(item.total_tunggakan)}\n\nPembayaran dapat dilakukan melalui Loket Kasir Pondok atau transfer resmi rekening Pesantren. Terima kasih atas perhatian dan kerja samanya.\nWassalamu'alaikum Wr. Wb.`
+  return `Assalamu'alaikum Wr. Wb.\nYth. Bapak/Ibu ${item.nama_wali || 'Wali Santri'},\n\nDengan hormat, kami dari Bagian Administrasi Pembayaran Pondok Pesantren Qomaruddin Bungah Gresik menginformasikan rincian tagihan syahriah santri atas nama:\nNama: ${item.nama_santri}\nNIS: ${item.nomor_induk}\nKelas: ${item.kelas_madin}\n\nRincian tagihan yang belum terselesaikan:\n${rincianText}\n\nTotal Sisa Tagihan: ${formatRupiah(item.sisa_tagihan)}\n\nPembayaran dapat dilakukan melalui Bagian Administrasi Pondok atau transfer resmi rekening Pesantren. Terima kasih atas perhatian dan kerja samanya.\nWassalamu'alaikum Wr. Wb.`
 }
 
 const copyWaReminder = async (item) => {
   const text = buildWaReminderText(item)
   try {
     await navigator.clipboard.writeText(text)
-    showToast(`Pesan pengingat untuk wali ${item.nama_santri} berhasil disalin ke clipboard.`, 'success')
+    showToast(`Pesan pemberitahuan untuk wali ${item.nama_santri} berhasil disalin.`, 'success')
   } catch {
-    showToast('Gagal menyalin otomatis. Silakan gunakan tombol WhatsApp.', 'error')
+    showToast('Gagal menyalin otomatis. Silakan gunakan tombol Kirim WhatsApp.', 'error')
   }
 }
 
@@ -133,15 +138,15 @@ const openWhatsAppWali = (item) => {
 }
 
 const handleExportExcel = () => {
-  if (tunggakanList.value.length === 0) {
-    showToast('Tidak ada data tunggakan untuk diekspor.', 'error')
+  if (tagihanSantriList.value.length === 0) {
+    showToast('Tidak ada data tagihan santri untuk diekspor.', 'error')
     return
   }
   exportTunggakanToExcel({
-    title: 'Buku Piutang & Rekapitulasi Tunggakan Santri',
+    title: 'Rekapitulasi Daftar Tagihan Santri Belum Lunas',
     periode: 'Tahun Ajaran 2026/2027',
-    items: tunggakanList.value,
-    filename: `Buku_Piutang_PPQ_${new Date().toISOString().slice(0, 10)}.xls`,
+    items: tagihanSantriList.value,
+    filename: `Daftar_Tagihan_Santri_PPQ_${new Date().toISOString().slice(0, 10)}.xls`,
   })
 }
 
@@ -150,11 +155,11 @@ const triggerPrintSurat = () => {
 }
 
 watch([filterKategori, filterMinBulan], () => {
-  loadTunggakan()
+  loadTagihanSantri()
 })
 
 onMounted(() => {
-  loadTunggakan()
+  loadTagihanSantri()
 })
 </script>
 
@@ -164,16 +169,16 @@ onMounted(() => {
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-base-content">
-          Buku Piutang &amp; Tunggakan Santri
+          Daftar Tagihan Santri
         </h1>
         <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-          Pemantauan sisa kewajiban syahriah santri, cetak surat pemberitahuan wali santri, dan ekspor laporan piutang.
+          Pemantauan santri yang masih memiliki sisa tagihan syahriah/umum, cetak surat tagihan wali santri, dan pengingat WhatsApp.
         </p>
       </div>
 
       <BaseButton variant="outline" size="sm" @click="handleExportExcel">
         <template #icon-left><FileSpreadsheet class="w-4 h-4 text-success" /></template>
-        Ekspor Excel Piutang (.xls)
+        Ekspor Excel Tagihan (.xls)
       </BaseButton>
     </div>
 
@@ -190,7 +195,7 @@ onMounted(() => {
       <span>{{ feedbackMsg.msg }}</span>
     </div>
 
-    <!-- 3 Kartu Ringkasan Piutang -->
+    <!-- 3 Kartu Ringkasan Tagihan Santri -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <div class="p-4 rounded-2xl bg-base-100 border border-base-300 flex items-center justify-between">
         <div>
@@ -206,7 +211,7 @@ onMounted(() => {
 
       <div class="p-4 rounded-2xl bg-base-100 border border-base-300 flex items-center justify-between">
         <div>
-          <div class="text-xs text-base-content/60">Prioritas (&gt;= 3 Pos Tertunggak)</div>
+          <div class="text-xs text-base-content/60">Prioritas (&gt;= 3 Pos Belum Lunas)</div>
           <div class="text-2xl font-extrabold text-error tabular-nums mt-0.5">
             {{ totalRingkasan.prioritasCount }} Santri
           </div>
@@ -217,14 +222,14 @@ onMounted(() => {
       </div>
 
       <div class="p-4 rounded-2xl bg-base-100 border border-base-300">
-        <div class="text-xs text-base-content/60">Total Akumulasi Piutang Aktif</div>
+        <div class="text-xs text-base-content/60">Total Akumulasi Sisa Tagihan</div>
         <div class="text-2xl font-extrabold font-mono text-error tabular-nums mt-0.5">
-          {{ formatRupiah(totalRingkasan.totalPiutang) }}
+          {{ formatRupiah(totalRingkasan.totalSisa) }}
         </div>
       </div>
     </div>
 
-    <!-- Filter & Tabel Buku Piutang -->
+    <!-- Filter & Tabel Daftar Tagihan Santri -->
     <BaseCard>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         <div class="lg:col-span-2">
@@ -232,8 +237,8 @@ onMounted(() => {
             v-model="searchQuery"
             size="sm"
             placeholder="Cari Nama Santri, NIS, Kelas Madin, atau Kamar Asrama..."
-            @keyup.enter="loadTunggakan"
-            @blur="loadTunggakan"
+            @keyup.enter="loadTagihanSantri"
+            @blur="loadTagihanSantri"
           >
             <template #icon-left><Search class="w-4 h-4" /></template>
           </BaseInput>
@@ -245,11 +250,11 @@ onMounted(() => {
 
       <BaseTable
         :columns="tableColumns"
-        :items="tunggakanList"
+        :items="tagihanSantriList"
         :loading="loading"
         paginated
         :page-size="10"
-        empty-text="Alhamdulillah, tidak ada santri yang memiliki tunggakan sesuai filter."
+        empty-text="Alhamdulillah, tidak ada santri yang memiliki sisa tagihan sesuai filter."
       >
         <template #cell-nama_santri="{ item }">
           <div class="font-bold text-xs text-base-content">{{ item.nama_santri }}</div>
@@ -284,22 +289,31 @@ onMounted(() => {
           <span class="font-mono text-xs text-success tabular-nums">{{ formatRupiah(item.total_terbayar) }}</span>
         </template>
 
-        <template #cell-total_tunggakan="{ item }">
+        <template #cell-sisa_tagihan="{ item }">
           <span class="font-mono font-extrabold text-xs text-error tabular-nums">
-            {{ formatRupiah(item.total_tunggakan) }}
+            {{ formatRupiah(item.sisa_tagihan) }}
           </span>
         </template>
 
         <template #actions="{ item }">
-          <BaseActionMenu label="Aksi" :menu-width="230">
+          <BaseActionMenu label="Aksi" :menu-width="235">
             <template #default="{ close }">
               <button
                 type="button"
                 class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-left hover:bg-primary/10 text-primary font-semibold"
-                @click="goToKasir(item); close()"
+                @click="goToPembayaran(item); close()"
               >
                 <CreditCard class="w-4 h-4" />
-                <span>Bayar di Loket Kasir</span>
+                <span>Input Pembayaran Santri</span>
+              </button>
+
+              <button
+                type="button"
+                class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-left hover:bg-base-200 text-base-content font-medium"
+                @click="goToCekMatriks(item); close()"
+              >
+                <FileCheck2 class="w-4 h-4 text-primary" />
+                <span>Lihat Matriks 12 Bulan</span>
               </button>
 
               <button
@@ -317,7 +331,7 @@ onMounted(() => {
                 @click="openWhatsAppWali(item); close()"
               >
                 <MessageCircle class="w-4 h-4" />
-                <span>Kirim Pengingat WhatsApp</span>
+                <span>Kirim Tagihan WhatsApp</span>
               </button>
 
               <button
@@ -334,10 +348,10 @@ onMounted(() => {
       </BaseTable>
     </BaseCard>
 
-    <!-- Modal Pratinjau & Cetak Surat Pemberitahuan Tunggakan Resmi -->
+    <!-- Modal Pratinjau & Cetak Surat Pemberitahuan Tagihan Resmi -->
     <BaseModal
       v-model="showSuratModal"
-      title="Surat Pemberitahuan Administrasi Santri"
+      title="Surat Pemberitahuan Tagihan Santri"
       max-width="3xl"
     >
       <div v-if="activeSuratSantri" class="space-y-4">
@@ -365,11 +379,10 @@ onMounted(() => {
             </div>
           </div>
 
-          <!-- Nomor Surat & Tujuan -->
           <div class="flex justify-between gap-4">
             <div class="space-y-0.5">
               <div>Nomor : <strong>{{ `042/KEU-PPQ/${new Date().getFullYear()}` }}</strong></div>
-              <div>Perihal : <strong>Pemberitahuan Administrasi Syahriah Santri</strong></div>
+              <div>Perihal : <strong>Pemberitahuan Tagihan Administrasi Santri</strong></div>
             </div>
             <div class="text-right">
               Bungah, {{ formatDateLongID() }}
@@ -385,10 +398,9 @@ onMounted(() => {
 
           <p>
             <em>Assalamu'alaikum Warahmatullahi Wabarakatuh.</em><br />
-            Semoga rahmat dan karunia Allah SWT senantiasa menyertai Bapak/Ibu sekeluarga. Bersama surat ini, kami dari Bagian Keuangan Pondok Pesantren Qomaruddin Bungah Gresik menyampaikan rincian kewajiban administrasi santri yang tercatat belum terselesaikan hingga tanggal surat ini diterbitkan:
+            Semoga rahmat dan karunia Allah SWT senantiasa menyertai Bapak/Ibu sekeluarga. Bersama surat ini, kami dari Bagian Administrasi Pembayaran Pondok Pesantren Qomaruddin Bungah Gresik menyampaikan rincian tagihan santri yang tercatat belum terselesaikan hingga tanggal surat ini diterbitkan:
           </p>
 
-          <!-- Identitas Singkat Santri -->
           <div class="grid grid-cols-2 gap-2 p-3 rounded-lg bg-slate-50 border border-slate-200">
             <div>Nama Santri: <strong>{{ activeSuratSantri.nama_santri }}</strong></div>
             <div>Nomor Induk (NIS): <strong class="font-mono">{{ activeSuratSantri.nomor_induk }}</strong></div>
@@ -396,7 +408,6 @@ onMounted(() => {
             <div>Kategori Tarif: <strong class="text-emerald-800">{{ activeSuratSantri.kategori_santri }}</strong></div>
           </div>
 
-          <!-- Tabel Rincian Tunggakan -->
           <table class="w-full border-collapse border border-slate-300 text-[11px]">
             <thead>
               <tr class="bg-emerald-800 text-white font-bold">
@@ -404,12 +415,12 @@ onMounted(() => {
                 <th class="border border-emerald-900 p-2 text-left">Uraian Tagihan</th>
                 <th class="border border-emerald-900 p-2 text-center w-24">Jatuh Tempo</th>
                 <th class="border border-emerald-900 p-2 text-right w-28">Tagihan</th>
-                <th class="border border-emerald-900 p-2 text-right w-28">Sisa Bayar</th>
+                <th class="border border-emerald-900 p-2 text-right w-28">Sisa Tagihan</th>
               </tr>
             </thead>
             <tbody>
               <tr
-                v-for="(r, idx) in activeSuratSantri.rincian_tunggakan"
+                v-for="(r, idx) in activeSuratSantri.rincian_tagihan"
                 :key="r.id"
                 :class="idx % 2 === 1 ? 'bg-slate-50' : 'bg-white'"
               >
@@ -425,21 +436,21 @@ onMounted(() => {
             <tfoot>
               <tr class="bg-rose-50 font-extrabold text-rose-900">
                 <td colspan="4" class="border border-slate-300 p-2 text-right uppercase">
-                  Total Sisa Kewajiban Administrasi
+                  Total Sisa Tagihan Santri
                 </td>
                 <td class="border border-slate-300 p-2 text-right font-mono text-sm">
-                  {{ formatRupiah(activeSuratSantri.total_tunggakan) }}
+                  {{ formatRupiah(activeSuratSantri.sisa_tagihan) }}
                 </td>
               </tr>
             </tfoot>
           </table>
 
           <p class="italic text-[11px] text-slate-700">
-            Terbilang: <strong>"{{ terbilangRupiah(activeSuratSantri.total_tunggakan) }}"</strong>
+            Terbilang: <strong>"{{ terbilangRupiah(activeSuratSantri.sisa_tagihan) }}"</strong>
           </p>
 
           <p>
-            Mohon kiranya Bapak/Ibu dapat menyelesaikan administrasi tersebut melalui Loket Kasir Pondok Pesantren Qomaruddin atau transfer ke Rekening Resmi Bank Syariah Indonesia (BSI) Yayasan Pondok Pesantren Qomaruddin. Apabila Bapak/Ibu telah melakukan pembayaran sebelum surat ini diterima, mohon abaikan surat ini dan berkenan menunjukkan bukti transfer kepada kasir pondok.
+            Mohon kiranya Bapak/Ibu dapat menyelesaikan tagihan tersebut melalui Bagian Administrasi Pondok Pesantren Qomaruddin atau transfer ke Rekening Resmi Bank Syariah Indonesia (BSI) Yayasan Pondok Pesantren Qomaruddin. Apabila Bapak/Ibu telah menyelesaikan pembayaran sebelum surat ini diterima, mohon abaikan surat ini dan berkenan menunjukkan bukti transfer kepada petugas administrasi pondok.
           </p>
 
           <p><em>Wassalamu'alaikum Warahmatullahi Wabarakatuh.</em></p>

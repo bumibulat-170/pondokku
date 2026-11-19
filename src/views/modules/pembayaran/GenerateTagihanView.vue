@@ -120,8 +120,8 @@ const summaryFiltered = computed(() => {
   return { count: tagihanList.value.length, total, terbayar, sisa }
 })
 
-const goToKasirForSantri = (item) => {
-  router.push({ path: '/modules/pembayaran/kasir', query: { nis: item.nomor_induk } })
+const goToPembayaranForSantri = (item) => {
+  router.push({ path: '/modules/pembayaran/transaksi/bayar', query: { nis: item.nomor_induk } })
 }
 
 const confirmDeleteBill = (item) => {
@@ -451,7 +451,7 @@ onMounted(async () => {
                 v-if="item.status !== 'LUNAS'"
                 variant="primary"
                 size="xs"
-                @click="goToKasirForSantri(item)"
+                @click="goToPembayaranForSantri(item)"
               >
                 <template #icon-left><CreditCard class="w-3.5 h-3.5" /></template>
                 Bayar

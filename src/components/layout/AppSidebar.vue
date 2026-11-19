@@ -139,13 +139,18 @@ const submenuIconMap = {
   'ab-rekapitulasi': BarChart3,
   'ab-pengaturan': Settings,
 
-  // Modul Pembayaran & Keuangan Submenus
-  'pb-kasir': CreditCard,
-  'pb-transaksi': Receipt,
-  'pb-tagihan': FileText,
-  'pb-tunggakan': AlertCircle,
+  // Modul Pembayaran Santri Submenus
+  'pb-cek-tagihan': FileCheck2,
+  'pb-bayar-santri': CreditCard,
+  'pb-riwayat': Receipt,
+  'pb-tagihan-santri': AlertCircle,
+  'pb-tagihan-generate': FileText,
+  'pb-lap-harian': Clock,
+  'pb-lap-bulanan': CalendarCheck,
+  'pb-lap-umum': FileText,
   'pb-master-tarif': Sliders,
   'pb-master-keringanan': Award,
+  'pb-master-users': ShieldCheck,
 }
 
 // Resolve Lucide icon component dynamically from string name or item ID

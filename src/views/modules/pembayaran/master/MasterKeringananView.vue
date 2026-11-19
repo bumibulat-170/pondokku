@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { pembayaranService } from '@/services/pembayaranService'
+import { pembayaranService, KERINGANAN_KELOMPOK_OPTIONS } from '@/services/pembayaranService'
 import { formatRupiah, formatDateID } from '@/utils/formatCurrency'
 import {
   BaseCard,
@@ -19,12 +19,16 @@ import {
   CheckCircle2,
   AlertCircle,
   Save,
+  Users,
+  BookOpen,
+  UserCheck,
 } from 'lucide-vue-next'
 
 const loading = ref(true)
 const keringananList = ref([])
 const santriMaster = ref([])
 const feedbackMsg = ref(null)
+const selectedKelompokTab = ref('SEMUA')
 
 // Modal Form
 const showFormModal = ref(false)
@@ -33,7 +37,8 @@ const formLoading = ref(false)
 const formData = ref({
   id: null,
   santri_id: '',
-  jenis_program: 'Beasiswa Yatim / Piatu',
+  kategori_kelompok: 'YATIM_KURANG_MAMPU',
+  jenis_program: 'Anak Yatim / Kurang Mampu',
   tipe_potongan: 'PERSEN',
   nilai_potongan: 50,
   berlaku_hingga: '2027-06-30',
@@ -43,15 +48,6 @@ const formData = ref({
 
 const showDeleteModal = ref(false)
 const itemToDelete = ref(null)
-
-const programOptions = [
-  { value: 'Beasiswa Yatim / Piatu', label: 'Beasiswa Yatim / Piatu' },
-  { value: 'Beasiswa Tahfidz Al-Qur\'an', label: 'Beasiswa Tahfidz Al-Qur\'an' },
-  { value: 'Keringanan Bersaudara (2+ Santri)', label: 'Keringanan Bersaudara (2+ Santri)' },
-  { value: 'Beasiswa Prestasi & Khidmah Pondok', label: 'Beasiswa Prestasi & Khidmah Pondok' },
-  { value: 'Putra / Putri Dewan Asatidz', label: 'Putra / Putri Dewan Asatidz' },
-  { value: 'Keringanan Ekonomi Keluarga', label: 'Keringanan Ekonomi Keluarga' },
-]
 
 const tipePotonganOptions = [
   { value: 'PERSEN', label: 'Persentase (%)' },
@@ -72,11 +68,27 @@ const santriDropdownOptions = computed(() =>
 
 const tableColumns = [
   { key: 'nama_santri', label: 'Santri Penerima' },
-  { key: 'jenis_program', label: 'Program Beasiswa / Keringanan' },
-  { key: 'nilai_potongan', label: 'Besaran Potongan', class: 'text-center' },
+  { key: 'jenis_program', label: 'Kelompok Keringanan / Beasiswa' },
+  { key: 'nilai_potongan', label: 'Besaran Diskon', class: 'text-center' },
   { key: 'berlaku_hingga', label: 'Berlaku Hingga', class: 'text-center' },
   { key: 'status', label: 'Status', class: 'text-center' },
 ]
+
+const kelompokStats = computed(() => {
+  const count = (key) =>
+    keringananList.value.filter((k) => k.kategori_kelompok === key && k.status === 'AKTIF').length
+  return [
+    { key: 'YATIM_KURANG_MAMPU', label: 'Anak Yatim / Kurang Mampu', count: count('YATIM_KURANG_MAMPU'), icon: Users, color: 'text-info bg-info/15' },
+    { key: 'BERPRESTASI', label: 'Santri Berprestasi', count: count('BERPRESTASI'), icon: Award, color: 'text-error bg-error/15' },
+    { key: 'TAHFIDZ', label: 'Santri Tahfidz', count: count('TAHFIDZ'), icon: BookOpen, color: 'text-accent bg-accent/15' },
+    { key: 'ANAK_GURU', label: 'Putra / Putri Guru', count: count('ANAK_GURU'), icon: UserCheck, color: 'text-success bg-success/15' },
+  ]
+})
+
+const filteredList = computed(() => {
+  if (selectedKelompokTab.value === 'SEMUA') return keringananList.value
+  return keringananList.value.filter((k) => k.kategori_kelompok === selectedKelompokTab.value)
+})
 
 const showToast = (msg, type = 'success') => {
   feedbackMsg.value = { msg, type }
@@ -107,12 +119,21 @@ const loadData = async () => {
   }
 }
 
+const syncProgramLabel = (val) => {
+  const found = KERINGANAN_KELOMPOK_OPTIONS.find((o) => o.value === val)
+  if (found) formData.value.jenis_program = found.label
+}
+
 const openAddModal = () => {
   isEditMode.value = false
+  const defaultKelompok =
+    selectedKelompokTab.value !== 'SEMUA' ? selectedKelompokTab.value : 'YATIM_KURANG_MAMPU'
+  const found = KERINGANAN_KELOMPOK_OPTIONS.find((o) => o.value === defaultKelompok)
   formData.value = {
     id: null,
     santri_id: '',
-    jenis_program: 'Beasiswa Yatim / Piatu',
+    kategori_kelompok: defaultKelompok,
+    jenis_program: found?.label || 'Anak Yatim / Kurang Mampu',
     tipe_potongan: 'PERSEN',
     nilai_potongan: 50,
     berlaku_hingga: '2027-06-30',
@@ -183,10 +204,10 @@ onMounted(() => {
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-base-content">
-          Beasiswa &amp; Keringanan Santri
+          Keringanan &amp; Beasiswa Santri
         </h1>
         <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-          Kelola daftar santri penerima beasiswa yatim, tahfidz, prestasi, atau keringanan ekonomi yang otomatis memotong tagihan syahriah bulanan.
+          Kelola kelompok santri penerima potongan tagihan (Anak Yatim/Kurang Mampu, Berprestasi, Tahfidz, dan Putra/Putri Guru).
         </p>
       </div>
 
@@ -209,15 +230,45 @@ onMounted(() => {
       <span>{{ feedbackMsg.msg }}</span>
     </div>
 
+    <!-- 4 Kartu Filter Kelompok Penerima (Mengacu Screenshot Master & Dashboard) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <button
+        v-for="item in kelompokStats"
+        :key="item.key"
+        type="button"
+        :class="[
+          'p-4 rounded-2xl border text-left transition-all flex items-center gap-3.5',
+          selectedKelompokTab === item.key
+            ? 'bg-primary/10 border-primary shadow-sm'
+            : 'bg-base-100 border-base-300 hover:border-primary/50',
+        ]"
+        @click="selectedKelompokTab = selectedKelompokTab === item.key ? 'SEMUA' : item.key"
+      >
+        <div :class="['w-11 h-11 rounded-xl flex items-center justify-center shrink-0', item.color]">
+          <component :is="item.icon" class="w-5 h-5" />
+        </div>
+        <div class="min-w-0">
+          <div class="text-[11px] font-semibold text-base-content/65 truncate">{{ item.label }}</div>
+          <div class="text-lg font-extrabold text-base-content tabular-nums">{{ item.count }} Santri</div>
+        </div>
+      </button>
+    </div>
+
     <!-- Tabel Keringanan -->
     <BaseCard>
+      <template v-if="selectedKelompokTab !== 'SEMUA'" #header-action>
+        <BaseButton variant="ghost" size="xs" @click="selectedKelompokTab = 'SEMUA'">
+          Tampilkan Semua Kelompok
+        </BaseButton>
+      </template>
+
       <BaseTable
         :columns="tableColumns"
-        :items="keringananList"
+        :items="filteredList"
         :loading="loading"
         searchable
-        search-placeholder="Cari nama santri, NIS, atau program beasiswa..."
-        empty-text="Belum ada santri penerima keringanan terdaftar."
+        search-placeholder="Cari nama santri, NIS, atau kelompok keringanan..."
+        empty-text="Belum ada santri penerima keringanan pada kelompok ini."
       >
         <template #cell-nama_santri="{ item }">
           <div class="font-bold text-xs text-base-content">{{ item.nama_santri }}</div>
@@ -243,8 +294,8 @@ onMounted(() => {
           <BaseBadge variant="success" size="sm">
             {{
               item.tipe_potongan === 'PERSEN'
-                ? `Potongan ${item.nilai_potongan}%`
-                : `Potongan ${formatRupiah(item.nilai_potongan)}`
+                ? `Diskon ${item.nilai_potongan}%`
+                : `Diskon ${formatRupiah(item.nilai_potongan)}`
             }}
           </BaseBadge>
         </template>
@@ -277,7 +328,7 @@ onMounted(() => {
     <!-- Modal Tambah / Edit Keringanan -->
     <BaseModal
       v-model="showFormModal"
-      :title="isEditMode ? 'Ubah Keringanan Santri' : 'Tambah Penerima Beasiswa / Keringanan'"
+      :title="isEditMode ? 'Ubah Keringanan Santri' : 'Tambah Penerima Keringanan / Beasiswa'"
       max-width="lg"
     >
       <div class="space-y-4">
@@ -292,23 +343,24 @@ onMounted(() => {
         />
 
         <BaseSelect
-          v-model="formData.jenis_program"
-          label="Program Beasiswa / Keringanan"
-          :options="programOptions"
+          v-model="formData.kategori_kelompok"
+          label="Kelompok Keringanan"
+          :options="KERINGANAN_KELOMPOK_OPTIONS"
           required
+          @change="syncProgramLabel"
         />
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <BaseSelect
             v-model="formData.tipe_potongan"
-            label="Skema Potongan"
+            label="Skema Diskon"
             :options="tipePotonganOptions"
             required
           />
           <BaseInput
             v-model.number="formData.nilai_potongan"
             type="number"
-            :label="formData.tipe_potongan === 'PERSEN' ? 'Persentase Potongan (%)' : 'Nominal Potongan (Rp)'"
+            :label="formData.tipe_potongan === 'PERSEN' ? 'Persentase Diskon (%)' : 'Nominal Diskon (Rp)'"
             required
           />
         </div>

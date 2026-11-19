@@ -2,14 +2,14 @@ import pembayaranMock from '@/mocks/pembayaran.json'
 import { bukuIndukService } from '@/services/bukuIndukService'
 
 const STORAGE_KEYS = {
-  TARIF: 'ppq_keuangan_tarif_v1',
-  KERINGANAN: 'ppq_keuangan_keringanan_v1',
-  TAGIHAN: 'ppq_keuangan_tagihan_v1',
-  TRANSAKSI: 'ppq_keuangan_transaksi_v1',
-  USERS: 'ppq_keuangan_users_v1',
+  TARIF: 'ppq_pembayaran_tarif_v2',
+  KERINGANAN: 'ppq_pembayaran_keringanan_v2',
+  TAGIHAN: 'ppq_pembayaran_tagihan_v2',
+  TRANSAKSI: 'ppq_pembayaran_transaksi_v2',
+  USERS: 'ppq_pembayaran_users_v2',
 }
 
-const DELAY_MS = 280
+const DELAY_MS = 220
 
 const withDelay = (fn) =>
   new Promise((resolve, reject) => {
@@ -45,23 +45,25 @@ const writeLS = (key, val) => {
   }
 }
 
-export const PERIODE_BULAN_OPTIONS = [
-  'Juli 2026',
-  'Agustus 2026',
-  'September 2026',
-  'Oktober 2026',
-  'November 2026',
-  'Desember 2026',
-  'Januari 2027',
-  'Februari 2027',
-  'Maret 2027',
-  'April 2027',
-  'Mei 2027',
-  'Juni 2027',
+export const BULAN_TAHUN_AJARAN = [
+  { key: 'Jul', label: 'Juli 2026', code: '202607', due: '2026-07-10', semester: '1' },
+  { key: 'Agu', label: 'Agustus 2026', code: '202608', due: '2026-08-10', semester: '1' },
+  { key: 'Sep', label: 'September 2026', code: '202609', due: '2026-09-10', semester: '1' },
+  { key: 'Okt', label: 'Oktober 2026', code: '202610', due: '2026-10-10', semester: '1' },
+  { key: 'Nov', label: 'November 2026', code: '202611', due: '2026-11-10', semester: '1' },
+  { key: 'Des', label: 'Desember 2026', code: '202612', due: '2026-12-10', semester: '1' },
+  { key: 'Jan', label: 'Januari 2027', code: '202701', due: '2027-01-10', semester: '2' },
+  { key: 'Feb', label: 'Februari 2027', code: '202702', due: '2027-02-10', semester: '2' },
+  { key: 'Mar', label: 'Maret 2027', code: '202703', due: '2027-03-10', semester: '2' },
+  { key: 'Apr', label: 'April 2027', code: '202704', due: '2027-04-10', semester: '2' },
+  { key: 'Mei', label: 'Mei 2027', code: '202705', due: '2027-05-10', semester: '2' },
+  { key: 'Jun', label: 'Juni 2027', code: '202706', due: '2027-06-10', semester: '2' },
 ]
 
+export const PERIODE_BULAN_OPTIONS = BULAN_TAHUN_AJARAN.map((b) => b.label)
+
 export const METODE_BAYAR_OPTIONS = [
-  { value: 'TUNAI', label: 'Tunai (Loket Kasir)' },
+  { value: 'TUNAI', label: 'Tunai (Administrasi Pondok)' },
   { value: 'TRANSFER_BANK', label: 'Transfer Bank (BSI / BRI / Mandiri)' },
   { value: 'QRIS', label: 'QRIS Pesantren Qomaruddin' },
   { value: 'VIRTUAL_ACCOUNT', label: 'Virtual Account Santri' },
@@ -69,7 +71,13 @@ export const METODE_BAYAR_OPTIONS = [
 
 export const KATEGORI_SANTRI_LIST = ['VIP', 'REGULER', 'BIASA']
 
-// Helper: hitung total tarif bulanan aktif untuk suatu kategori
+export const KERINGANAN_KELOMPOK_OPTIONS = [
+  { value: 'YATIM_KURANG_MAMPU', label: 'Anak Yatim / Kurang Mampu' },
+  { value: 'BERPRESTASI', label: 'Santri Berprestasi' },
+  { value: 'TAHFIDZ', label: 'Santri Tahfidz Al-Qur\'an' },
+  { value: 'ANAK_GURU', label: 'Putra / Putri Dewan Guru' },
+]
+
 const computePaketBulanan = (tarifList, kategori) => {
   const kat = String(kategori || 'REGULER').toUpperCase()
   const items = tarifList.filter(
@@ -79,7 +87,6 @@ const computePaketBulanan = (tarifList, kategori) => {
   return { items, total }
 }
 
-// Helper: hitung potongan keringanan aktif santri pada suatu nominal
 const computePotonganSantri = (keringananList, santriId, nominalBruto) => {
   const aktif = keringananList.find(
     (k) => k.santri_id === santriId && k.status === 'AKTIF'
@@ -103,7 +110,6 @@ const loadSantriMaster = async () => {
   const res = await bukuIndukService.getAll()
   const raw = res?.data || []
   return raw.map((s, idx) => {
-    // Pastikan kategori santri selalu valid (VIP / REGULER / BIASA)
     let kat = String(s.kategori_santri || '').toUpperCase()
     if (!['VIP', 'REGULER', 'BIASA'].includes(kat)) {
       kat = idx % 9 === 0 ? 'BIASA' : 'REGULER'
@@ -150,20 +156,22 @@ const ensureInitialized = async () => {
       return
     }
 
-    // Seed tagihan & transaksi realistis berdasarkan santri aktual di Buku Induk
     const santriList = await loadSantriMaster()
     const seededTagihan = []
     const seededTransaksi = []
 
+    // Seed Semester 1 (Juli - Desember 2026) untuk simulasi realistis 12 bulan (Jul-Jun)
     const activePeriods = [
-      { label: 'Agustus 2026', code: '202608', due: '2026-08-10', paidRate: 0.88 },
-      { label: 'September 2026', code: '202609', due: '2026-09-10', paidRate: 0.82 },
-      { label: 'Oktober 2026', code: '202610', due: '2026-10-10', paidRate: 0.72 },
-      { label: 'November 2026', code: '202611', due: '2026-11-10', paidRate: 0.48 },
+      { ...BULAN_TAHUN_AJARAN[0], paidRate: 0.90 }, // Juli 2026
+      { ...BULAN_TAHUN_AJARAN[1], paidRate: 0.86 }, // Agustus 2026
+      { ...BULAN_TAHUN_AJARAN[2], paidRate: 0.80 }, // September 2026
+      { ...BULAN_TAHUN_AJARAN[3], paidRate: 0.72 }, // Oktober 2026
+      { ...BULAN_TAHUN_AJARAN[4], paidRate: 0.52 }, // November 2026
+      { ...BULAN_TAHUN_AJARAN[5], paidRate: 0.20 }, // Desember 2026
     ]
 
     const metodePool = ['TUNAI', 'TRANSFER_BANK', 'QRIS', 'VIRTUAL_ACCOUNT']
-    const kasirPool = [
+    const petugasPool = [
       'Ust. Khoirul Anam',
       'Ustd. Siti Aminah, S.Pd.',
       'M. Rizal Efendi',
@@ -182,7 +190,6 @@ const ensureInitialized = async () => {
 
       activePeriods.forEach((period, pIdx) => {
         const tagihanId = `tgh-${period.code}-${santri.nomor_induk}`
-        // Pseudo-deterministik berbasis index agar selalu konsisten & natural
         const hashVal = ((sIdx * 17 + pIdx * 31) % 100) / 100
 
         let status = 'BELUM_LUNAS'
@@ -191,7 +198,7 @@ const ensureInitialized = async () => {
         if (hashVal < period.paidRate) {
           status = 'LUNAS'
           nominalTerbayar = netNominal
-        } else if (hashVal < period.paidRate + 0.1) {
+        } else if (hashVal < period.paidRate + 0.08 && pIdx <= 4) {
           status = 'CICILAN'
           nominalTerbayar = Math.round((netNominal * 0.5) / 5000) * 5000
         }
@@ -204,7 +211,7 @@ const ensureInitialized = async () => {
 
         const tagihanObj = {
           id: tagihanId,
-          kode_tagihan: `INV-${period.code}-${santri.nomor_induk}`,
+          kode_tagihan: `TAG-${period.code}-${santri.nomor_induk}`,
           santri_id: santri.id,
           nomor_induk: santri.nomor_induk,
           kts_code: santri.kts_code,
@@ -215,9 +222,12 @@ const ensureInitialized = async () => {
           kategori_santri: santri.kategori_santri,
           nama_wali: santri.nama_wali,
           telepon_wali: santri.telepon_wali,
+          bulan_key: period.key,
           periode_bulan: period.label,
+          semester: period.semester,
           tahun_ajaran: pembayaranMock.data.tahun_ajaran_aktif,
           judul_tagihan: `Syahriah & Paket ${santri.kategori_santri} - ${period.label}`,
+          tipe_pembayaran: 'SPP / Syahriah Bulanan',
           jenis_tagihan: 'BULANAN',
           rincian_pos: rincianPos,
           nominal_bruto: paket.total,
@@ -233,17 +243,15 @@ const ensureInitialized = async () => {
 
         seededTagihan.push(tagihanObj)
 
-        // Buat catatan transaksi kas masuk untuk tagihan yang sudah dibayar / dicicil
         if (nominalTerbayar > 0) {
           const metode = metodePool[(sIdx + pIdx) % metodePool.length]
-          const kasir =
+          const petugas =
             metode === 'TUNAI'
               ? santri.jenis_kelamin === 'P'
                 ? 'Ustd. Siti Aminah, S.Pd.'
                 : 'Ust. Khoirul Anam'
-              : kasirPool[(sIdx + pIdx) % kasirPool.length]
+              : petugasPool[(sIdx + pIdx) % petugasPool.length]
 
-          // Sebagian transaksi November disebar dalam 7 hari terakhir agar grafik harian & kas hari ini hidup
           let txDate
           if (period.code === '202611') {
             const daysAgo = sIdx % 7
@@ -257,11 +265,13 @@ const ensureInitialized = async () => {
             )
           }
 
-          const kwNum = `KW-PPQ-${period.code}-${String(kwCounter++).padStart(4, '0')}`
+          const kwNum = `BP-PPQ-${period.code}-${String(kwCounter++).padStart(4, '0')}`
           seededTransaksi.push({
             id: `trx-${kwNum}`,
             no_kwitansi: kwNum,
             tanggal_bayar: txDate.toISOString(),
+            tahun_ajaran: pembayaranMock.data.tahun_ajaran_aktif,
+            semester: period.semester,
             santri_id: santri.id,
             nomor_induk: santri.nomor_induk,
             nama_santri: santri.nama_lengkap,
@@ -269,6 +279,9 @@ const ensureInitialized = async () => {
             kamar_pondok: santri.kamar_pondok || '-',
             kategori_santri: santri.kategori_santri,
             nama_wali: santri.nama_wali,
+            jenis_tagihan: 'BULANAN',
+            tipe_pembayaran: tagihanObj.judul_tagihan,
+            total_tagihan_awal: netNominal,
             tagihan_ids: [tagihanId],
             rincian_bayar: [
               {
@@ -288,24 +301,24 @@ const ensureInitialized = async () => {
               metode === 'TUNAI'
                 ? '-'
                 : `${metode.slice(0, 3)}-${period.code}${String(10000 + sIdx * 13)}`,
-            kasir_nama: kasir,
+            petugas_nama: petugas,
             catatan:
               status === 'CICILAN'
-                ? 'Pembayaran angsuran tahap 1 di loket pondok'
-                : 'Pembayaran lunas sesuai tagihan periode berjalan',
+                ? 'Pembayaran angsuran tahap 1'
+                : 'Pembayaran lunas periode berjalan',
             status_transaksi: 'BERHASIL',
           })
         }
       })
 
-      // Tambahkan 1 pos tahunan (Kitab Kuning & Seragam) untuk sebagian santri agar variatif
-      if (sIdx % 4 === 0) {
+      // Tagihan Umum / Non-Bulanan (Kitab Kuning & Ujian Semester)
+      if (sIdx % 3 === 0) {
         const kitabNominal = 350000
-        const isLunasKitab = sIdx % 8 === 0
+        const isLunasKitab = sIdx % 6 === 0
         const tId = `tgh-2026-KTB-${santri.nomor_induk}`
-        seededTagihan.push({
+        const billObj = {
           id: tId,
-          kode_tagihan: `INV-KTB26-${santri.nomor_induk}`,
+          kode_tagihan: `TAG-KTB26-${santri.nomor_induk}`,
           santri_id: santri.id,
           nomor_induk: santri.nomor_induk,
           kts_code: santri.kts_code,
@@ -316,9 +329,12 @@ const ensureInitialized = async () => {
           kategori_santri: santri.kategori_santri,
           nama_wali: santri.nama_wali,
           telepon_wali: santri.telepon_wali,
+          bulan_key: '',
           periode_bulan: 'Tahun Ajaran 2026/2027',
+          semester: '1',
           tahun_ajaran: pembayaranMock.data.tahun_ajaran_aktif,
           judul_tagihan: 'Paket Kitab Kuning & Seragam Madin',
+          tipe_pembayaran: 'Paket Kitab Kuning & Seragam Madin',
           jenis_tagihan: 'TAHUNAN',
           rincian_pos: [
             { kode: 'KTB-ALL', nama: 'Paket Kitab Kuning & Seragam Madin', nominal: kitabNominal },
@@ -332,11 +348,51 @@ const ensureInitialized = async () => {
           jatuh_tempo: '2026-09-30',
           status: isLunasKitab ? 'LUNAS' : 'BELUM_LUNAS',
           created_at: '2026-07-15T08:00:00',
-        })
+        }
+        seededTagihan.push(billObj)
+
+        if (isLunasKitab) {
+          const kwNum = `BP-PPQ-202609-${String(kwCounter++).padStart(4, '0')}`
+          seededTransaksi.push({
+            id: `trx-${kwNum}`,
+            no_kwitansi: kwNum,
+            tanggal_bayar: '2026-09-12T10:20:00.000Z',
+            tahun_ajaran: pembayaranMock.data.tahun_ajaran_aktif,
+            semester: '1',
+            santri_id: santri.id,
+            nomor_induk: santri.nomor_induk,
+            nama_santri: santri.nama_lengkap,
+            kelas_madin: santri.kelas_madin || '-',
+            kamar_pondok: santri.kamar_pondok || '-',
+            kategori_santri: santri.kategori_santri,
+            nama_wali: santri.nama_wali,
+            jenis_tagihan: 'TAHUNAN',
+            tipe_pembayaran: billObj.judul_tagihan,
+            total_tagihan_awal: kitabNominal,
+            tagihan_ids: [tId],
+            rincian_bayar: [
+              {
+                tagihan_id: tId,
+                kode_tagihan: billObj.kode_tagihan,
+                judul_tagihan: billObj.judul_tagihan,
+                periode_bulan: billObj.periode_bulan,
+                nominal_dibayar: kitabNominal,
+                status_akhir: 'LUNAS',
+              },
+            ],
+            total_bayar: kitabNominal,
+            uang_diterima: kitabNominal,
+            kembalian: 0,
+            metode_pembayaran: metodePool[sIdx % metodePool.length],
+            referensi_bank: '-',
+            petugas_nama: petugasPool[sIdx % petugasPool.length],
+            catatan: 'Pelunasan paket kitab kuning tahun ajaran 2026/2027',
+            status_transaksi: 'BERHASIL',
+          })
+        }
       }
     })
 
-    // Urutkan transaksi terbaru di paling atas
     seededTransaksi.sort((a, b) => new Date(b.tanggal_bayar) - new Date(a.tanggal_bayar))
 
     cachedTagihan = seededTagihan
@@ -347,9 +403,6 @@ const ensureInitialized = async () => {
 }
 
 export const pembayaranService = {
-  /**
-   * Ambil daftar santri aktif dengan kategori & profil untuk dropdown / pencarian
-   */
   async getSantriList() {
     return withDelay(async () => {
       const data = await loadSantriMaster()
@@ -363,31 +416,33 @@ export const pembayaranService = {
   },
 
   /**
-   * Dashboard Ringkasan Keuangan Pesantren
+   * Dashboard Ringkasan Pembayaran Santri
    */
   async getDashboardSummary() {
     return withDelay(async () => {
       await ensureInitialized()
+      const santriMaster = await loadSantriMaster()
+      const activeSantri = santriMaster.filter((s) => !s.status || s.status === 'AKTIF')
+      const kelasSet = new Set(activeSantri.map((s) => s.kelas_madin).filter(Boolean))
+
+      const aktifKeringanan = cachedKeringanan.filter((k) => k.status === 'AKTIF')
+      const countByKelompok = (key) =>
+        aktifKeringanan.filter((k) => k.kategori_kelompok === key).length
 
       const todayStr = new Date().toISOString().slice(0, 10)
-      const currentMonthPrefix = new Date().toISOString().slice(0, 7)
-
       const validTrx = cachedTransaksi.filter((t) => t.status_transaksi === 'BERHASIL')
 
-      let kasMasukHariIni = 0
-      let jumlahTrxHariIni = 0
-      let kasMasukBulanIni = 0
-      let jumlahTrxBulanIni = 0
-      let totalKasMasuk = 0
+      let penerimaanHariIni = 0
+      const transaksiHariIni = []
+      let totalPenerimaan = 0
 
       const metodeBreakdown = {
-        TUNAI: { label: 'Tunai Loket', total: 0, count: 0 },
+        TUNAI: { label: 'Tunai', total: 0, count: 0 },
         TRANSFER_BANK: { label: 'Transfer Bank', total: 0, count: 0 },
         QRIS: { label: 'QRIS Pesantren', total: 0, count: 0 },
         VIRTUAL_ACCOUNT: { label: 'Virtual Account', total: 0, count: 0 },
       }
 
-      // 7-day trend
       const dailyMap = {}
       const dailyLabels = []
       const now = new Date()
@@ -402,17 +457,12 @@ export const pembayaranService = {
 
       validTrx.forEach((trx) => {
         const amt = Number(trx.total_bayar || 0)
-        totalKasMasuk += amt
+        totalPenerimaan += amt
         const dKey = String(trx.tanggal_bayar || '').slice(0, 10)
-        const mKey = String(trx.tanggal_bayar || '').slice(0, 7)
 
         if (dKey === todayStr) {
-          kasMasukHariIni += amt
-          jumlahTrxHariIni++
-        }
-        if (mKey === currentMonthPrefix) {
-          kasMasukBulanIni += amt
-          jumlahTrxBulanIni++
+          penerimaanHariIni += amt
+          transaksiHariIni.push(trx)
         }
         if (dailyMap[dKey]) {
           dailyMap[dKey].total += amt
@@ -424,21 +474,20 @@ export const pembayaranService = {
         }
       })
 
-      // Hitung piutang & realisasi per kategori dari tagihan
       let totalTagihanKeseluruhan = 0
       let totalTerbayarTagihan = 0
-      let totalPiutang = 0
+      let totalSisaTagihan = 0
       let jumlahTagihanLunas = 0
       let jumlahTagihanCicilan = 0
       let jumlahTagihanBelum = 0
 
       const kategoriStats = {
-        VIP: { kategori: 'VIP', total_tagihan: 0, terbayar: 0, piutang: 0, santriSet: new Set() },
-        REGULER: { kategori: 'REGULER', total_tagihan: 0, terbayar: 0, piutang: 0, santriSet: new Set() },
-        BIASA: { kategori: 'BIASA', total_tagihan: 0, terbayar: 0, piutang: 0, santriSet: new Set() },
+        VIP: { kategori: 'VIP', total_tagihan: 0, terbayar: 0, sisa_tagihan: 0, santriSet: new Set() },
+        REGULER: { kategori: 'REGULER', total_tagihan: 0, terbayar: 0, sisa_tagihan: 0, santriSet: new Set() },
+        BIASA: { kategori: 'BIASA', total_tagihan: 0, terbayar: 0, sisa_tagihan: 0, santriSet: new Set() },
       }
 
-      const santriMenunggakSet = new Set()
+      const santriBelumLunasSet = new Set()
 
       cachedTagihan.forEach((t) => {
         const nom = Number(t.nominal_tagihan || 0)
@@ -447,21 +496,21 @@ export const pembayaranService = {
 
         totalTagihanKeseluruhan += nom
         totalTerbayarTagihan += paid
-        totalPiutang += sisa
+        totalSisaTagihan += sisa
 
         if (t.status === 'LUNAS') jumlahTagihanLunas++
         else if (t.status === 'CICILAN') {
           jumlahTagihanCicilan++
-          santriMenunggakSet.add(t.santri_id)
+          santriBelumLunasSet.add(t.santri_id)
         } else {
           jumlahTagihanBelum++
-          santriMenunggakSet.add(t.santri_id)
+          santriBelumLunasSet.add(t.santri_id)
         }
 
         const kat = kategoriStats[t.kategori_santri] ? t.kategori_santri : 'REGULER'
         kategoriStats[kat].total_tagihan += nom
         kategoriStats[kat].terbayar += paid
-        kategoriStats[kat].piutang += sisa
+        kategoriStats[kat].sisa_tagihan += sisa
         kategoriStats[kat].santriSet.add(t.santri_id)
       })
 
@@ -475,31 +524,31 @@ export const pembayaranService = {
         jumlah_santri: k.santriSet.size,
         total_tagihan: k.total_tagihan,
         terbayar: k.terbayar,
-        piutang: k.piutang,
+        sisa_tagihan: k.sisa_tagihan,
         persen_lunas:
           k.total_tagihan > 0 ? Math.round((k.terbayar / k.total_tagihan) * 100) : 0,
       }))
 
-      // Pastikan kas masuk bulan ini menampilkan angka periode terbaru jika tanggal sistem di luar bulan November
-      const novemberMasuk = cachedTagihan
-        .filter((t) => t.periode_bulan === 'November 2026')
-        .reduce((acc, t) => acc + Number(t.nominal_terbayar || 0), 0)
-
       return {
         status: 'success',
         code: 200,
-        message: 'Ringkasan dashboard keuangan berhasil dimuat',
+        message: 'Ringkasan dashboard pembayaran santri berhasil dimuat',
         data: {
           tahun_ajaran: pembayaranMock.data.tahun_ajaran_aktif,
-          kas_masuk_hari_ini: kasMasukHariIni,
-          jumlah_trx_hari_ini: jumlahTrxHariIni,
-          kas_masuk_bulan_ini: kasMasukBulanIni || novemberMasuk,
-          jumlah_trx_bulan_ini: jumlahTrxBulanIni,
-          total_kas_masuk: totalKasMasuk,
+          semester_aktif: pembayaranMock.data.semester_aktif || '1 (Ganjil)',
+          jumlah_kelas: kelasSet.size,
+          jumlah_santri: activeSantri.length,
+          jumlah_yatim_kurang_mampu: countByKelompok('YATIM_KURANG_MAMPU'),
+          jumlah_berprestasi: countByKelompok('BERPRESTASI'),
+          jumlah_tahfidz: countByKelompok('TAHFIDZ'),
+          jumlah_anak_guru: countByKelompok('ANAK_GURU'),
+          penerimaan_hari_ini: penerimaanHariIni,
+          jumlah_trx_hari_ini: transaksiHariIni.length,
+          total_penerimaan: totalPenerimaan,
           total_tagihan: totalTagihanKeseluruhan,
-          total_piutang: totalPiutang,
+          total_sisa_tagihan: totalSisaTagihan,
           kolektibilitas_persen: kolektibilitasPersen,
-          jumlah_santri_menunggak: santriMenunggakSet.size,
+          jumlah_santri_belum_lunas: santriBelumLunasSet.size,
           status_tagihan_count: {
             lunas: jumlahTagihanLunas,
             cicilan: jumlahTagihanCicilan,
@@ -509,18 +558,111 @@ export const pembayaranService = {
           metode_breakdown: Object.entries(metodeBreakdown).map(([kode, item]) => ({
             kode,
             ...item,
-            persen: totalKasMasuk > 0 ? Math.round((item.total / totalKasMasuk) * 100) : 0,
+            persen: totalPenerimaan > 0 ? Math.round((item.total / totalPenerimaan) * 100) : 0,
           })),
           kategori_breakdown: kategoriList,
           trend_harian: dailyLabels.map((k) => dailyMap[k]),
-          transaksi_terbaru: validTrx.slice(0, 8),
+          transaksi_hari_ini: transaksiHariIni.length > 0 ? transaksiHariIni : validTrx.slice(0, 8),
+          is_today_fallback: transaksiHariIni.length === 0,
+        },
+      }
+    })
+  },
+
+  /**
+   * CEK TAGIHAN SANTRI: Matriks 12 Bulan (Jul - Jun) + Tagihan Umum
+   */
+  async getCekTagihanMatrix(query, tahunAjaran = '2026/2027') {
+    return withDelay(async () => {
+      await ensureInitialized()
+      const santriList = await loadSantriMaster()
+      const raw = String(query || '').trim()
+      if (!raw) throw new Error('Pilih santri atau pindai kode QR KTS terlebih dahulu.')
+
+      const normalized = raw.toUpperCase().replace(/^KTS-PPQ-/, '')
+      const qLower = raw.toLowerCase()
+
+      const santri =
+        santriList.find(
+          (s) =>
+            s.id === raw ||
+            String(s.nomor_induk).toUpperCase() === normalized ||
+            String(s.kts_code).toUpperCase() === raw.toUpperCase()
+        ) ||
+        santriList.find(
+          (s) =>
+            s.nama_lengkap.toLowerCase().includes(qLower) ||
+            String(s.nomor_induk).toLowerCase().includes(qLower)
+        )
+
+      if (!santri) {
+        throw new Error(`Santri "${raw}" tidak ditemukan pada Buku Induk.`)
+      }
+
+      const tagihanSantri = cachedTagihan.filter(
+        (t) => t.santri_id === santri.id && (!tahunAjaran || t.tahun_ajaran === tahunAjaran)
+      )
+
+      const bulananBills = tagihanSantri.filter((t) => t.jenis_tagihan === 'BULANAN')
+      const umumBills = tagihanSantri.filter((t) => t.jenis_tagihan !== 'BULANAN')
+
+      // Susun matriks 12 bulan (Jul s/d Jun)
+      const bulanCells = BULAN_TAHUN_AJARAN.map((b) => {
+        const found = bulananBills.find(
+          (t) => t.bulan_key === b.key || t.periode_bulan === b.label
+        )
+        if (!found) {
+          return {
+            key: b.key,
+            label: b.label,
+            status: 'BELUM_TERBIT',
+            nominal_tagihan: 0,
+            nominal_terbayar: 0,
+            sisa_tagihan: 0,
+            tagihan_id: null,
+          }
+        }
+        return {
+          key: b.key,
+          label: b.label,
+          status: found.status,
+          nominal_tagihan: found.nominal_tagihan,
+          nominal_terbayar: found.nominal_terbayar,
+          sisa_tagihan: found.sisa_tagihan,
+          tagihan_id: found.id,
+        }
+      })
+
+      const keringananAktif =
+        cachedKeringanan.find((k) => k.santri_id === santri.id && k.status === 'AKTIF') || null
+
+      const tagihanBelumLunas = tagihanSantri.filter((t) => t.status !== 'LUNAS' && t.sisa_tagihan > 0)
+      const totalSisaTagihan = tagihanBelumLunas.reduce((s, t) => s + Number(t.sisa_tagihan || 0), 0)
+
+      return {
+        status: 'success',
+        code: 200,
+        message: `Status tagihan ${santri.nama_lengkap} berhasil dimuat`,
+        data: {
+          tahun_ajaran: tahunAjaran,
+          santri,
+          keringanan_aktif: keringananAktif,
+          bulanan_rows: [
+            {
+              tipe_pembayaran: `SPP / Syahriah (${santri.kategori_santri})`,
+              months: bulanCells,
+            },
+          ],
+          tagihan_umum: umumBills,
+          tagihan_belum_lunas: tagihanBelumLunas,
+          total_sisa_tagihan: totalSisaTagihan,
         },
       }
     })
   },
 
   // ==========================================
-  // MASTER TARIF & POS PEMBAYARAN
+  // MASTER TIPE PEMBAYARAN & TARIF
   // ==========================================
   async getTarifList() {
     return withDelay(async () => {
@@ -537,7 +679,7 @@ export const pembayaranService = {
       return {
         status: 'success',
         code: 200,
-        message: 'Master tarif & pos pembayaran berhasil dimuat',
+        message: 'Master tipe pembayaran & tarif berhasil dimuat',
         data: {
           items: [...cachedTarif],
           paket_ringkasan: paketRingkasan,
@@ -560,7 +702,7 @@ export const pembayaranService = {
       }
 
       if (!cleanPayload.kode || !cleanPayload.nama) {
-        throw new Error('Kode dan nama pos pembayaran wajib diisi.')
+        throw new Error('Kode dan nama tipe pembayaran wajib diisi.')
       }
 
       if (payload.id) {
@@ -578,7 +720,7 @@ export const pembayaranService = {
       return {
         status: 'success',
         code: 200,
-        message: payload.id ? 'Tarif pembayaran berhasil diperbarui' : 'Pos tarif baru berhasil ditambahkan',
+        message: payload.id ? 'Tipe pembayaran berhasil diperbarui' : 'Tipe pembayaran baru berhasil ditambahkan',
         data: [...cachedTarif],
       }
     })
@@ -592,14 +734,14 @@ export const pembayaranService = {
       return {
         status: 'success',
         code: 200,
-        message: 'Pos tarif berhasil dihapus',
+        message: 'Tipe pembayaran berhasil dihapus',
         data: [...cachedTarif],
       }
     })
   },
 
   // ==========================================
-  // MASTER BEASISWA & KERINGANAN SANTRI
+  // MASTER KERINGANAN & BEASISWA SANTRI
   // ==========================================
   async getKeringananList() {
     return withDelay(async () => {
@@ -607,7 +749,7 @@ export const pembayaranService = {
       return {
         status: 'success',
         code: 200,
-        message: 'Data beasiswa & keringanan berhasil dimuat',
+        message: 'Data keringanan & beasiswa santri berhasil dimuat',
         data: [...cachedKeringanan],
       }
     })
@@ -617,8 +759,17 @@ export const pembayaranService = {
     return withDelay(async () => {
       await ensureInitialized()
       if (!payload.santri_id || !payload.jenis_program) {
-        throw new Error('Santri dan jenis program keringanan wajib dipilih.')
+        throw new Error('Santri dan kategori program keringanan wajib dipilih.')
       }
+
+      const kelompokMap = {
+        YATIM_KURANG_MAMPU: 'Anak Yatim / Kurang Mampu',
+        BERPRESTASI: 'Santri Berprestasi',
+        TAHFIDZ: 'Santri Tahfidz Al-Qur\'an',
+        ANAK_GURU: 'Putra / Putri Dewan Guru',
+      }
+
+      const kelompok = payload.kategori_kelompok || 'YATIM_KURANG_MAMPU'
 
       const record = {
         santri_id: payload.santri_id,
@@ -626,7 +777,8 @@ export const pembayaranService = {
         nama_santri: payload.nama_santri || '-',
         kelas_madin: payload.kelas_madin || '-',
         kategori_santri: payload.kategori_santri || 'REGULER',
-        jenis_program: String(payload.jenis_program).trim(),
+        kategori_kelompok: kelompok,
+        jenis_program: String(payload.jenis_program || kelompokMap[kelompok] || 'Keringanan Santri').trim(),
         tipe_potongan: payload.tipe_potongan === 'NOMINAL' ? 'NOMINAL' : 'PERSEN',
         nilai_potongan: Math.max(0, Number(payload.nilai_potongan || 0)),
         berlaku_hingga: payload.berlaku_hingga || '2027-06-30',
@@ -710,9 +862,9 @@ export const pembayaranService = {
 
   async generateBulkTagihan({
     mode = 'PAKET_BULANAN',
-    periodeBulan = 'Desember 2026',
+    periodeBulan = 'Januari 2027',
     tahunAjaran = '2026/2027',
-    jatuhTempo = '2026-12-10',
+    jatuhTempo = '2027-01-10',
     posInsidentalId = null,
     targetSantriIds = [],
   }) {
@@ -730,7 +882,8 @@ export const pembayaranService = {
       let skippedCount = 0
       let totalNominalBaru = 0
 
-      const periodCode = periodeBulan.replace(/\s+/g, '').toUpperCase().slice(0, 6)
+      const matchedBulan = BULAN_TAHUN_AJARAN.find((b) => b.label === periodeBulan)
+      const periodCode = matchedBulan?.code || periodeBulan.replace(/\s+/g, '').toUpperCase().slice(0, 6)
 
       if (mode === 'PAKET_BULANAN') {
         selectedSantri.forEach((santri) => {
@@ -755,7 +908,7 @@ export const pembayaranService = {
 
           const newBill = {
             id: `tgh-${Date.now()}-${santri.nomor_induk}-${createdCount}`,
-            kode_tagihan: `INV-${periodCode}-${santri.nomor_induk}`,
+            kode_tagihan: `TAG-${periodCode}-${santri.nomor_induk}`,
             santri_id: santri.id,
             nomor_induk: santri.nomor_induk,
             kts_code: santri.kts_code,
@@ -766,9 +919,12 @@ export const pembayaranService = {
             kategori_santri: santri.kategori_santri,
             nama_wali: santri.nama_wali,
             telepon_wali: santri.telepon_wali,
+            bulan_key: matchedBulan?.key || '',
             periode_bulan: periodeBulan,
+            semester: matchedBulan?.semester || '1',
             tahun_ajaran: tahunAjaran,
             judul_tagihan: `Syahriah & Paket ${santri.kategori_santri} - ${periodeBulan}`,
+            tipe_pembayaran: 'SPP / Syahriah Bulanan',
             jenis_tagihan: 'BULANAN',
             rincian_pos: paket.items.map((it) => ({
               kode: it.kode,
@@ -791,9 +947,8 @@ export const pembayaranService = {
           totalNominalBaru += netNominal
         })
       } else {
-        // Mode POS INSIDENTAL / TAHUNAN / SEMESTERAN
         const pos = cachedTarif.find((t) => t.id === posInsidentalId)
-        if (!pos) throw new Error('Pos pembayaran insidental wajib dipilih.')
+        if (!pos) throw new Error('Tipe pembayaran umum wajib dipilih.')
 
         selectedSantri.forEach((santri) => {
           const exists = cachedTagihan.some(
@@ -810,7 +965,7 @@ export const pembayaranService = {
           const nom = Number(pos.nominal || 0)
           const newBill = {
             id: `tgh-${Date.now()}-${pos.kode}-${santri.nomor_induk}-${createdCount}`,
-            kode_tagihan: `INV-${pos.kode}-${santri.nomor_induk}`,
+            kode_tagihan: `TAG-${pos.kode}-${santri.nomor_induk}`,
             santri_id: santri.id,
             nomor_induk: santri.nomor_induk,
             kts_code: santri.kts_code,
@@ -821,9 +976,12 @@ export const pembayaranService = {
             kategori_santri: santri.kategori_santri,
             nama_wali: santri.nama_wali,
             telepon_wali: santri.telepon_wali,
+            bulan_key: '',
             periode_bulan: periodeBulan,
+            semester: matchedBulan?.semester || '1',
             tahun_ajaran: tahunAjaran,
             judul_tagihan: pos.nama,
+            tipe_pembayaran: pos.nama,
             jenis_tagihan: pos.frekuensi,
             rincian_pos: [{ kode: pos.kode, nama: pos.nama, nominal: nom }],
             nominal_bruto: nom,
@@ -877,9 +1035,9 @@ export const pembayaranService = {
   },
 
   // ==========================================
-  // LOKET KASIR & PROSES PEMBAYARAN
+  // TRANSAKSI PEMBAYARAN SANTRI
   // ==========================================
-  async lookupSantriKasir(query) {
+  async lookupSantriPembayaran(query) {
     return withDelay(async () => {
       await ensureInitialized()
       const santriList = await loadSantriMaster()
@@ -914,19 +1072,19 @@ export const pembayaranService = {
       const keringananAktif =
         cachedKeringanan.find((k) => k.santri_id === santri.id && k.status === 'AKTIF') || null
 
-      const totalTunggakan = tagihanTerbuka.reduce((sum, t) => sum + Number(t.sisa_tagihan || 0), 0)
+      const totalSisaTagihan = tagihanTerbuka.reduce((sum, t) => sum + Number(t.sisa_tagihan || 0), 0)
 
       return {
         status: 'success',
         code: 200,
-        message: `Profil keuangan ${santri.nama_lengkap} berhasil dimuat`,
+        message: `Profil tagihan ${santri.nama_lengkap} berhasil dimuat`,
         data: {
           santri,
           keringanan_aktif: keringananAktif,
           tagihan_terbuka: tagihanTerbuka,
           semua_tagihan: tagihanSantri,
           riwayat_transaksi: riwayatSantri,
-          total_tunggakan: totalTunggakan,
+          total_sisa_tagihan: totalSisaTagihan,
         },
       }
     })
@@ -934,18 +1092,18 @@ export const pembayaranService = {
 
   async processPayment({
     santriId,
-    allocations = [], // [{ tagihan_id, nominal_bayar }]
+    allocations = [],
     metodePembayaran = 'TUNAI',
     uangDiterima = 0,
     referensiBank = '',
     catatan = '',
-    kasirNama = 'Petugas Kasir Pondok',
+    petugasNama = 'Petugas Pembayaran Pondok',
   }) {
     return withDelay(async () => {
       await ensureInitialized()
 
       if (!santriId || !Array.isArray(allocations) || allocations.length === 0) {
-        throw new Error('Pilih minimal satu tagihan untuk diproses di kasir.')
+        throw new Error('Pilih minimal satu item tagihan untuk diproses pembayarannya.')
       }
 
       const santriList = await loadSantriMaster()
@@ -953,10 +1111,11 @@ export const pembayaranService = {
       if (!santri) throw new Error('Data santri tidak valid.')
 
       let totalBayar = 0
+      let totalTagihanAwal = 0
       const rincianBayar = []
       const tagihanIds = []
+      let jenisUtama = 'BULANAN'
 
-      // Validasi sebelum mutasi
       allocations.forEach((alloc) => {
         const bill = cachedTagihan.find((t) => t.id === alloc.tagihan_id)
         if (!bill) throw new Error('Salah satu tagihan tidak ditemukan.')
@@ -966,13 +1125,14 @@ export const pembayaranService = {
           throw new Error(`Nominal bayar melebihi sisa tagihan ${bill.judul_tagihan}.`)
         }
         totalBayar += bayar
+        totalTagihanAwal += Number(bill.nominal_tagihan || 0)
+        if (bill.jenis_tagihan !== 'BULANAN') jenisUtama = bill.jenis_tagihan
       })
 
       if (metodePembayaran === 'TUNAI' && Number(uangDiterima) < totalBayar) {
         throw new Error('Uang tunai yang diterima kurang dari total pembayaran.')
       }
 
-      // Terapkan pembaruan saldo pada setiap tagihan terpilih
       allocations.forEach((alloc) => {
         const bill = cachedTagihan.find((t) => t.id === alloc.tagihan_id)
         const bayar = Math.round(Number(alloc.nominal_bayar || 0))
@@ -995,15 +1155,17 @@ export const pembayaranService = {
       const now = new Date()
       const ym = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`
       const seq = String(cachedTransaksi.length + 1).padStart(4, '0')
-      const noKwitansi = `KW-PPQ-${ym}-${seq}`
+      const noBukti = `BP-PPQ-${ym}-${seq}`
 
       const diterimaFinal = metodePembayaran === 'TUNAI' ? Number(uangDiterima) : totalBayar
       const kembalian = metodePembayaran === 'TUNAI' ? Math.max(0, diterimaFinal - totalBayar) : 0
 
       const trxRecord = {
         id: `trx-${Date.now()}`,
-        no_kwitansi: noKwitansi,
+        no_kwitansi: noBukti,
         tanggal_bayar: now.toISOString(),
+        tahun_ajaran: pembayaranMock.data.tahun_ajaran_aktif,
+        semester: '1',
         santri_id: santri.id,
         nomor_induk: santri.nomor_induk,
         nama_santri: santri.nama_lengkap,
@@ -1011,6 +1173,12 @@ export const pembayaranService = {
         kamar_pondok: santri.kamar_pondok || '-',
         kategori_santri: santri.kategori_santri,
         nama_wali: santri.nama_wali,
+        jenis_tagihan: jenisUtama,
+        tipe_pembayaran:
+          rincianBayar.length === 1
+            ? rincianBayar[0].judul_tagihan
+            : `${rincianBayar[0].judul_tagihan} (+${rincianBayar.length - 1} lainnya)`,
+        total_tagihan_awal: totalTagihanAwal,
         tagihan_ids: tagihanIds,
         rincian_bayar: rincianBayar,
         total_bayar: totalBayar,
@@ -1019,8 +1187,8 @@ export const pembayaranService = {
         metode_pembayaran: metodePembayaran,
         referensi_bank:
           metodePembayaran === 'TUNAI' ? '-' : String(referensiBank || `REF-${ym}-${seq}`).trim(),
-        kasir_nama: kasirNama,
-        catatan: String(catatan || 'Pembayaran diterima di loket keuangan PP. Qomaruddin').trim(),
+        petugas_nama: petugasNama,
+        catatan: String(catatan || 'Pembayaran diterima oleh Bagian Administrasi PP. Qomaruddin').trim(),
         status_transaksi: 'BERHASIL',
       }
 
@@ -1031,14 +1199,14 @@ export const pembayaranService = {
       return {
         status: 'success',
         code: 200,
-        message: `Pembayaran berhasil dicatat. Nomor Kwitansi: ${noKwitansi}`,
+        message: `Pembayaran berhasil dicatat. Nomor Bukti: ${noBukti}`,
         data: trxRecord,
       }
     })
   },
 
   // ==========================================
-  // RIWAYAT TRANSAKSI & VOID
+  // RIWAYAT PEMBAYARAN & VOID
   // ==========================================
   async getTransaksiList(filters = {}) {
     return withDelay(async () => {
@@ -1067,20 +1235,20 @@ export const pembayaranService = {
             t.no_kwitansi.toLowerCase().includes(q) ||
             t.nama_santri.toLowerCase().includes(q) ||
             String(t.nomor_induk).toLowerCase().includes(q) ||
-            t.kasir_nama.toLowerCase().includes(q)
+            String(t.petugas_nama || '').toLowerCase().includes(q)
         )
       }
 
       return {
         status: 'success',
         code: 200,
-        message: 'Riwayat transaksi pembayaran berhasil dimuat',
+        message: 'Riwayat pembayaran santri berhasil dimuat',
         data: list,
       }
     })
   },
 
-  async voidTransaksi(trxId, alasan = 'Koreksi input kasir') {
+  async voidTransaksi(trxId, alasan = 'Koreksi pencatatan petugas') {
     return withDelay(async () => {
       await ensureInitialized()
       const trx = cachedTransaksi.find((t) => t.id === trxId)
@@ -1089,7 +1257,6 @@ export const pembayaranService = {
         throw new Error('Transaksi ini sudah pernah dibatalkan sebelumnya.')
       }
 
-      // Kembalikan saldo tagihan terkait
       ;(trx.rincian_bayar || []).forEach((item) => {
         const bill = cachedTagihan.find((t) => t.id === item.tagihan_id)
         if (bill) {
@@ -1114,16 +1281,16 @@ export const pembayaranService = {
       return {
         status: 'success',
         code: 200,
-        message: `Transaksi ${trx.no_kwitansi} berhasil dibatalkan dan saldo tagihan dikembalikan.`,
+        message: `Bukti pembayaran ${trx.no_kwitansi} berhasil dibatalkan dan saldo tagihan dikembalikan.`,
         data: trx,
       }
     })
   },
 
   // ==========================================
-  // BUKU PIUTANG / TUNGGAKAN PER SANTRI
+  // DAFTAR TAGIHAN SANTRI (BELUM LUNAS / PER SANTRI)
   // ==========================================
-  async getTunggakanList(filters = {}) {
+  async getTagihanSantriList(filters = {}) {
     return withDelay(async () => {
       await ensureInitialized()
 
@@ -1146,8 +1313,8 @@ export const pembayaranService = {
             jumlah_tagihan_belum: 0,
             total_kewajiban: 0,
             total_terbayar: 0,
-            total_tunggakan: 0,
-            rincian_tunggakan: [],
+            sisa_tagihan: 0,
+            rincian_tagihan: [],
           })
         }
 
@@ -1155,8 +1322,8 @@ export const pembayaranService = {
         entry.jumlah_tagihan_belum += 1
         entry.total_kewajiban += Number(bill.nominal_tagihan || 0)
         entry.total_terbayar += Number(bill.nominal_terbayar || 0)
-        entry.total_tunggakan += Number(bill.sisa_tagihan || 0)
-        entry.rincian_tunggakan.push({
+        entry.sisa_tagihan += Number(bill.sisa_tagihan || 0)
+        entry.rincian_tagihan.push({
           id: bill.id,
           kode_tagihan: bill.kode_tagihan,
           periode_bulan: bill.periode_bulan,
@@ -1169,9 +1336,7 @@ export const pembayaranService = {
         })
       })
 
-      let result = Array.from(grouped.values()).sort(
-        (a, b) => b.total_tunggakan - a.total_tunggakan
-      )
+      let result = Array.from(grouped.values()).sort((a, b) => b.sisa_tagihan - a.sisa_tagihan)
 
       if (filters.kategori && filters.kategori !== 'SEMUA') {
         result = result.filter((r) => r.kategori_santri === filters.kategori)
@@ -1193,35 +1358,29 @@ export const pembayaranService = {
       return {
         status: 'success',
         code: 200,
-        message: 'Buku piutang & tunggakan santri berhasil dimuat',
+        message: 'Daftar tagihan santri berhasil dimuat',
         data: result,
       }
     })
   },
 
   // ==========================================
-  // LAPORAN & REKAPITULASI KEUANGAN
+  // LAPORAN: HARIAN, PEMBAYARAN BULANAN, PEMBAYARAN UMUM
   // ==========================================
-  async getLaporanKeuangan(filters = {}) {
+  async getLaporanHarian(filters = {}) {
     return withDelay(async () => {
       await ensureInitialized()
 
-      const modePeriode = filters.mode_periode || 'BULANAN' // HARIAN | BULANAN | TAHUNAN
-      const selectedBulan = filters.periode_bulan || 'SEMUA'
+      const modeRentang = filters.mode_rentang || 'SEMUA' // TANGGAL | SEMUA
+      const selectedTanggal = filters.tanggal || new Date().toISOString().slice(0, 10)
       const selectedKategori = filters.kategori || 'SEMUA'
       const selectedMetode = filters.metode || 'SEMUA'
-      const selectedTanggal = filters.tanggal || new Date().toISOString().slice(0, 10)
 
       let trxList = cachedTransaksi.filter((t) => t.status_transaksi === 'BERHASIL')
 
-      if (modePeriode === 'HARIAN') {
+      if (modeRentang === 'TANGGAL' && selectedTanggal) {
         trxList = trxList.filter((t) => String(t.tanggal_bayar).slice(0, 10) === selectedTanggal)
-      } else if (modePeriode === 'BULANAN' && selectedBulan !== 'SEMUA') {
-        trxList = trxList.filter((t) =>
-          (t.rincian_bayar || []).some((r) => r.periode_bulan === selectedBulan)
-        )
       }
-
       if (selectedKategori !== 'SEMUA') {
         trxList = trxList.filter((t) => t.kategori_santri === selectedKategori)
       }
@@ -1230,53 +1389,138 @@ export const pembayaranService = {
       }
 
       const totalMasuk = trxList.reduce((acc, t) => acc + Number(t.total_bayar || 0), 0)
-
-      // Breakdown per metode
-      const byMetode = {}
-      METODE_BAYAR_OPTIONS.forEach((m) => {
-        byMetode[m.value] = { kode: m.value, label: m.label, count: 0, total: 0 }
-      })
-      trxList.forEach((t) => {
-        if (byMetode[t.metode_pembayaran]) {
-          byMetode[t.metode_pembayaran].count++
-          byMetode[t.metode_pembayaran].total += Number(t.total_bayar || 0)
-        }
-      })
-
-      // Breakdown per kategori
-      const byKategori = {
-        VIP: { kategori: 'VIP', count: 0, total: 0 },
-        REGULER: { kategori: 'REGULER', count: 0, total: 0 },
-        BIASA: { kategori: 'BIASA', count: 0, total: 0 },
-      }
-      trxList.forEach((t) => {
-        const k = byKategori[t.kategori_santri] ? t.kategori_santri : 'REGULER'
-        byKategori[k].count++
-        byKategori[k].total += Number(t.total_bayar || 0)
-      })
+      const tunaiTotal = trxList
+        .filter((t) => t.metode_pembayaran === 'TUNAI')
+        .reduce((acc, t) => acc + Number(t.total_bayar || 0), 0)
 
       return {
         status: 'success',
         code: 200,
-        message: 'Laporan rekapitulasi kas masuk berhasil dimuat',
+        message: 'Laporan pembayaran harian berhasil dimuat',
         data: {
           ringkasan: {
-            total_kas_masuk: totalMasuk,
+            total_masuk: totalMasuk,
             jumlah_transaksi: trxList.length,
-            rata_rata_transaksi: trxList.length > 0 ? Math.round(totalMasuk / trxList.length) : 0,
-            tunai_total: byMetode.TUNAI.total,
-            non_tunai_total: totalMasuk - byMetode.TUNAI.total,
+            tunai_total: tunaiTotal,
+            non_tunai_total: totalMasuk - tunaiTotal,
           },
-          by_metode: Object.values(byMetode),
-          by_kategori: Object.values(byKategori),
           items: trxList,
         },
       }
     })
   },
 
+  async getLaporanBulananMatrix(filters = {}) {
+    return withDelay(async () => {
+      await ensureInitialized()
+      const santriMaster = await loadSantriMaster()
+
+      let santriList = santriMaster.filter((s) => !s.status || s.status === 'AKTIF')
+      if (filters.kategori && filters.kategori !== 'SEMUA') {
+        santriList = santriList.filter((s) => s.kategori_santri === filters.kategori)
+      }
+      if (filters.search && filters.search.trim()) {
+        const q = filters.search.toLowerCase().trim()
+        santriList = santriList.filter(
+          (s) =>
+            s.nama_lengkap.toLowerCase().includes(q) ||
+            String(s.nomor_induk).toLowerCase().includes(q) ||
+            String(s.kelas_madin || '').toLowerCase().includes(q)
+        )
+      }
+
+      const rows = santriList.map((s) => {
+        const bills = cachedTagihan.filter(
+          (t) => t.santri_id === s.id && t.jenis_tagihan === 'BULANAN'
+        )
+        const monthMap = {}
+        let totalBayar = 0
+        let totalSisa = 0
+
+        BULAN_TAHUN_AJARAN.forEach((b) => {
+          const found = bills.find((t) => t.bulan_key === b.key || t.periode_bulan === b.label)
+          if (found) {
+            monthMap[b.key] = found.status
+            totalBayar += Number(found.nominal_terbayar || 0)
+            totalSisa += Number(found.sisa_tagihan || 0)
+          } else {
+            monthMap[b.key] = 'BELUM_TERBIT'
+          }
+        })
+
+        return {
+          id: s.id,
+          nomor_induk: s.nomor_induk,
+          nama_santri: s.nama_lengkap,
+          kelas_madin: s.kelas_madin || '-',
+          kategori_santri: s.kategori_santri,
+          months: monthMap,
+          total_bayar: totalBayar,
+          total_sisa: totalSisa,
+        }
+      })
+
+      const totalTerkumpul = rows.reduce((acc, r) => acc + r.total_bayar, 0)
+      const totalBelumLunas = rows.reduce((acc, r) => acc + r.total_sisa, 0)
+
+      return {
+        status: 'success',
+        code: 200,
+        message: 'Laporan pembayaran bulanan (12 bulan) berhasil dimuat',
+        data: {
+          months_meta: BULAN_TAHUN_AJARAN,
+          total_terkumpul: totalTerkumpul,
+          total_belum_lunas: totalBelumLunas,
+          items: rows,
+        },
+      }
+    })
+  },
+
+  async getLaporanPembayaranUmum(filters = {}) {
+    return withDelay(async () => {
+      await ensureInitialized()
+      let list = cachedTagihan.filter((t) => t.jenis_tagihan !== 'BULANAN')
+
+      if (filters.kategori && filters.kategori !== 'SEMUA') {
+        list = list.filter((t) => t.kategori_santri === filters.kategori)
+      }
+      if (filters.status && filters.status !== 'SEMUA') {
+        list = list.filter((t) => t.status === filters.status)
+      }
+      if (filters.search && filters.search.trim()) {
+        const q = filters.search.toLowerCase().trim()
+        list = list.filter(
+          (t) =>
+            t.nama_santri.toLowerCase().includes(q) ||
+            String(t.nomor_induk).toLowerCase().includes(q) ||
+            t.judul_tagihan.toLowerCase().includes(q)
+        )
+      }
+
+      const totalTagihan = list.reduce((acc, t) => acc + Number(t.nominal_tagihan || 0), 0)
+      const totalTerbayar = list.reduce((acc, t) => acc + Number(t.nominal_terbayar || 0), 0)
+      const totalSisa = list.reduce((acc, t) => acc + Number(t.sisa_tagihan || 0), 0)
+
+      return {
+        status: 'success',
+        code: 200,
+        message: 'Laporan pembayaran umum berhasil dimuat',
+        data: {
+          ringkasan: {
+            total_tagihan: totalTagihan,
+            total_terbayar: totalTerbayar,
+            total_sisa: totalSisa,
+            jumlah_item: list.length,
+          },
+          items: list,
+        },
+      }
+    })
+  },
+
   // ==========================================
-  // MANAJEMEN USER KEUANGAN MANDIRI
+  // MANAJEMEN USER PEMBAYARAN MANDIRI
   // ==========================================
   async getUsersKeuangan() {
     return withDelay(async () => {
@@ -1284,7 +1528,7 @@ export const pembayaranService = {
       return {
         status: 'success',
         code: 200,
-        message: 'Daftar user keuangan berhasil dimuat',
+        message: 'Daftar user pembayaran berhasil dimuat',
         data: [...cachedUsers],
       }
     })
@@ -1305,23 +1549,23 @@ export const pembayaranService = {
       const roleLabelMap = {
         SUPERADMIN_IT: 'Superadmin IT Keuangan',
         BENDAHARA_PONDOK: 'Bendahara Umum Pondok',
-        KASIR_ASRAMA: 'Kasir Loket Asrama',
+        PETUGAS_PEMBAYARAN: 'Petugas Pembayaran Santri',
         PETUGAS_BANK_MINI: 'Petugas Bank Mini & Transfer',
       }
 
       const record = {
         username,
         nama,
-        role: payload.role || 'KASIR_ASRAMA',
-        role_label: payload.role_label || roleLabelMap[payload.role] || 'Kasir Loket',
-        loket: String(payload.loket || 'Loket Keuangan Pondok').trim(),
+        role: payload.role || 'PETUGAS_PEMBAYARAN',
+        role_label: payload.role_label || roleLabelMap[payload.role] || 'Petugas Pembayaran Santri',
+        unit_tugas: String(payload.unit_tugas || 'Bagian Administrasi Pondok').trim(),
         no_wa: String(payload.no_wa || '').trim(),
         status: payload.status || 'AKTIF',
       }
 
       if (payload.id) {
         const idx = cachedUsers.findIndex((u) => u.id === payload.id)
-        if (idx === -1) throw new Error('Akun petugas keuangan tidak ditemukan.')
+        if (idx === -1) throw new Error('Akun petugas pembayaran tidak ditemukan.')
         cachedUsers[idx] = {
           ...cachedUsers[idx],
           ...record,
@@ -1339,7 +1583,7 @@ export const pembayaranService = {
       return {
         status: 'success',
         code: 200,
-        message: payload.id ? 'Akun petugas keuangan berhasil diperbarui' : 'Akun petugas keuangan baru berhasil dibuat',
+        message: payload.id ? 'Akun petugas berhasil diperbarui' : 'Akun petugas baru berhasil dibuat',
         data: [...cachedUsers],
       }
     })
@@ -1369,7 +1613,7 @@ export const pembayaranService = {
       return {
         status: 'success',
         code: 200,
-        message: 'Akun petugas keuangan berhasil dihapus',
+        message: 'Akun petugas berhasil dihapus',
         data: [...cachedUsers],
       }
     })

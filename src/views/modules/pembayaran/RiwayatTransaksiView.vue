@@ -64,10 +64,10 @@ const statusFilterOptions = [
 ]
 
 const tableColumns = [
-  { key: 'no_kwitansi', label: 'No. Kwitansi' },
+  { key: 'no_kwitansi', label: 'No. Bukti' },
   { key: 'tanggal_bayar', label: 'Tanggal' },
   { key: 'nama_santri', label: 'Santri & Kategori' },
-  { key: 'metode_pembayaran', label: 'Metode & Kasir' },
+  { key: 'metode_pembayaran', label: 'Metode & Petugas' },
   { key: 'total_bayar', label: 'Nominal', class: 'text-right' },
   { key: 'status_transaksi', label: 'Status', class: 'text-center' },
 ]
@@ -136,7 +136,7 @@ const openKwitansi = (trx) => {
 
 const openVoidConfirm = (trx) => {
   trxToVoid.value = trx
-  voidReason.value = 'Koreksi input nominal / metode pembayaran kasir'
+  voidReason.value = 'Koreksi pencatatan nominal / metode pembayaran petugas'
   showVoidModal.value = true
 }
 
@@ -326,7 +326,7 @@ onMounted(() => {
             {{ getMetodeLabel(item.metode_pembayaran) }}
           </div>
           <div class="text-[11px] text-base-content/60">
-            Kasir: {{ item.kasir_nama }}
+            Petugas: {{ item.petugas_nama || '-' }}
           </div>
         </template>
 
@@ -473,9 +473,9 @@ onMounted(() => {
           <div class="flex justify-end pt-2">
             <div class="text-center space-y-1">
               <p class="text-slate-600">Bungah, {{ formatDateLongID(activeKwitansi.tanggal_bayar) }}</p>
-              <p class="font-semibold">Kasir Bertugas,</p>
+              <p class="font-semibold">Petugas Pembayaran Pondok,</p>
               <div class="h-10"></div>
-              <p class="font-bold underline">( {{ activeKwitansi.kasir_nama }} )</p>
+              <p class="font-bold underline">( {{ activeKwitansi.petugas_nama || '-' }} )</p>
             </div>
           </div>
         </div>
