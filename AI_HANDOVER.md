@@ -46,8 +46,8 @@
 Proyek ini dikembangkan menggunakan git worktree terisolasi. Setiap perubahan kode **WAJIB** disinkronkan ke direktori kerja utama developer riil:
 
 - **Worktree Pengembangan (Tempat Agent Bekerja)**:  
-  `C:\Users\Nobita\.gemini\antigravity\worktrees\Buku Induk Pondok\analyze_project_roadmap`  
-  (Branch aktif: `analyze_project_roadmap`)
+  `C:\Users\Nobita\.gemini\antigravity\worktrees\Buku Induk Pondok\fase5_modul_keuangan`  
+  (Branch aktif: `fase5_modul_keuangan` - atau sesuai branch worktree sesi berjalan)
 - **Direktori Proyek Nyata Developer (Real Dev Directory)**:  
   `D:\Projek\PROJEK REAL\Projek pondok\Buku Induk Pondok`  
   (Branch aktif: `master` dan `main`)
@@ -248,27 +248,26 @@ Proyek ini dikembangkan menggunakan git worktree terisolasi. Setiap perubahan ko
 
 ---
 
-## 7. CATATAN KUNCI PENGEMBANGAN FASE 5 (PEMBAYARAN & KEUANGAN)
+## 7. PREFERENSI USER & CATATAN KUNCI PENGEMBANGAN FASE 6 (AKADEMIK & RAPORT)
 
-Ketika user meminta memulai pengerjaan **Fase 5: Modul Pembayaran & Keuangan Santri**, berikut adalah poin-poin acuan yang wajib dipahami:
+### A. Preferensi Wajib User (Berdasarkan Feedback Sesi Sebelumnya)
+1. **100% Murni Frontend**:
+   - Jangan membuat backend, API server, ataupun skrip migrasi database karena tugas developer khusus di sisi Frontend (Vue 3 SPA + PWA). Gunakan `src/mocks/*.json` + `src/services/*Service.js` + `localStorage`.
+2. **UI Clean, Ringkas & Tanpa Elemen Redundan**:
+   - **Hapus kotak/banner "Petugas Aktif" / "Sesi Login"** di dalam halaman modul karena nama pengguna login sudah tampil di header atas (`AppHeader.vue`).
+   - **Jangan menduplikasi tombol menu sidebar** di pojok kanan header halaman.
+   - **Teks deskripsi (*subtitle*) di bawah judul halaman dan kartu** harus singkat, padat, dan langsung pada intinya (maksimal 1 baris pendek).
+   - **Jangan memunculkan popup modal** apabila informasi/tabel sudah langsung terlihat lengkap secara *inline* di halaman utama.
+3. **Terminologi Pesantren yang Autentik**:
+   - Hindari istilah ritel/komersial seperti "Kasir", "Loket", atau "Utang/Piutang" pada modul pembayaran santri. Gunakan istilah **Pembayaran Santri**, **Petugas Pembayaran**, dan **Tagihan Santri**.
 
-1. **Kategori Santri (VIP, REGULER, BIASA)**:
-   - Data santri di Buku Induk sudah memiliki field `kategori_santri`.
-   - Modul pembayaran akan menentukan besaran tagihan SPP / syahriah bulanan berdasarkan kategori ini (misalnya VIP mendapatkan fasilitas kamar ber-AC dan katering khusus sehingga tarifnya berbeda dengan Reguler dan Biasa).
-2. **Komponen Tagihan Santri**:
-   - SPP / Syahriah Bulanan
-   - Uang Asrama / Gedung
-   - Uang Madin & Kitab
-   - Katering / Makan Harian
-3. **Fitur Transaksi & Kasir**:
-   - Loket Kasir Pembayaran Santri (pencarian nama santri / NIS / scan KTS).
-   - Cetak Kwitansi Resmi Pembayaran dengan Kop PP. Qomaruddin dan nomor kuitansi otomatis.
-   - Status tagihan: Lunas, Belum Lunas, Cicilan / Menunggak.
-4. **Laporan & Rekapitulasi Keuangan**:
-   - Rekap kas masuk harian, bulanan, dan tahunan.
-   - Ekspor laporan keuangan ke Excel menggunakan utility `excelReportGenerator.js` dengan formula asli.
-5. **Pemisahan Hak Akses**:
-   - Sesuai prinsip per-modul, buat entri User Keuangan khusus (`Bendahara Pondok`, `Kasir Asrama`, `Petugas Bank Mini`).
+### B. Acuan Awal Fase 6: Modul Akademik & Raport Madin / Tahfidz (`/modules/akademik`)
+Ketika user meminta melanjutkan ke **Fase 6**, siapkan rancangan berbasis *Component-First* dan sinkronisasi data dari Buku Induk (`bukuIndukService.getAll()`) serta Master Mapel & Kelas Madin (`absensiService`):
+1. **Dashboard Akademik & Tahfidz**: Ringkasan progres input nilai semester aktif, statistik tahfidz santri, dan status kelengkapan raport per kelas Sifir.
+2. **Penilaian Mapel Diniyah & Ujian Semester**: Input nilai harian, sorogan kitab, ujian lisan (*ikhtibar syafahi*), dan ujian tulis per kelas Sifir & Mapel.
+3. **Buku Mutaba'ah Tahfidz Al-Qur'an**: Pencatatan setoran hafalan harian (Juz, Surat, Ayat, Predikat Lancar/Mutqin/Muroja'ah).
+4. **Cetak Raport Madrasah Diniyah & Ekspor Excel**: Pratinjau cetak raport resmi ber-Kop Surat Pondok Pesantren Qomaruddin Bungah Gresik serta rekap nilai Excel berumus asli (`excelReportGenerator.js`).
+5. **User Akademik Mandiri**: Pemisahan akun petugas/wali kelas akademik dengan 1-klik Login Akun.
 
 ---
 
