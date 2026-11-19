@@ -100,7 +100,7 @@ const computePotonganSantri = (keringananList, santriId, nominalBruto) => {
 
 // Ambil daftar santri sinkron dari Buku Induk
 const loadSantriMaster = async () => {
-  const res = await bukuIndukService.getSantriList()
+  const res = await bukuIndukService.getAll()
   const raw = res?.data || []
   return raw.map((s, idx) => {
     // Pastikan kategori santri selalu valid (VIP / REGULER / BIASA)
