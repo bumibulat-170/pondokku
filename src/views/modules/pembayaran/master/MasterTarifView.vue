@@ -204,10 +204,10 @@ onMounted(() => {
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-base-content">
-          Master Tarif &amp; Pos Pembayaran
+          Tipe Pembayaran &amp; Tarif
         </h1>
         <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-          Pengaturan komponen biaya bulanan berdasarkan Kategori Santri (VIP, Reguler, Biasa) serta pos biaya insidental pondok.
+          Pengaturan tarif bulanan kategori santri dan biaya umum.
         </p>
       </div>
 

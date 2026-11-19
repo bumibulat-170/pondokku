@@ -242,16 +242,16 @@ onMounted(() => {
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-base-content">
-          Manajemen User Pembayaran Pondok
+          User Pembayaran Pondok
         </h1>
         <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-          Pengelolaan akun terisolasi untuk Bendahara Umum, Petugas Pembayaran Putra/Putri, dan Petugas Bank Mini dengan 1-klik Login Akun.
+          Kelola akun petugas pembayaran dan hak akses.
         </p>
       </div>
 
       <BaseButton variant="primary" size="sm" @click="openAddModal">
         <template #icon-left><Plus class="w-4 h-4" /></template>
-        Tambah Petugas Pembayaran
+        Tambah Petugas
       </BaseButton>
     </div>
 
@@ -266,25 +266,6 @@ onMounted(() => {
       <CheckCircle2 v-if="feedbackMsg.type === 'success'" class="w-5 h-5 shrink-0" />
       <AlertCircle v-else class="w-5 h-5 shrink-0" />
       <span>{{ feedbackMsg.msg }}</span>
-    </div>
-
-    <!-- Sesi Aktif -->
-    <div class="p-4 rounded-2xl bg-base-100 border border-base-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-          <ShieldCheck class="w-5 h-5" />
-        </div>
-        <div>
-          <div class="text-xs text-base-content/60">Sesi Login Saat Ini</div>
-          <div class="text-sm font-bold text-base-content flex items-center gap-2 flex-wrap">
-            <span>{{ authStore.userName }}</span>
-            <BaseBadge variant="primary" size="xs">{{ authStore.userRoleLabel }}</BaseBadge>
-          </div>
-        </div>
-      </div>
-      <div class="text-xs text-base-content/65">
-        Total Akun Terdaftar: <strong class="text-base-content">{{ userList.length }} Petugas</strong>
-      </div>
     </div>
 
     <!-- Tabel Daftar User -->

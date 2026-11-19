@@ -194,10 +194,10 @@ onMounted(() => {
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-base-content">
-          Riwayat Transaksi &amp; Kwitansi
+          Riwayat Pembayaran Santri
         </h1>
         <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-          Arsip lengkap seluruh setoran pembayaran santri, cetak ulang kwitansi resmi, dan pengelolaan pembatalan (void).
+          Arsip bukti pembayaran dan pembatalan transaksi.
         </p>
       </div>
 

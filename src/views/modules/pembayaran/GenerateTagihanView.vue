@@ -306,10 +306,10 @@ onMounted(async () => {
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-base-content">
-          Tagihan &amp; Generate Billing Massal
+          Tagihan &amp; Generate Massal
         </h1>
         <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-          Kelola daftar tagihan santri atau terbitkan tagihan bulanan massal otomatis berdasarkan kategori VIP, Reguler, dan Biasa.
+          Kelola dan terbitkan tagihan bulanan santri.
         </p>
       </div>
 

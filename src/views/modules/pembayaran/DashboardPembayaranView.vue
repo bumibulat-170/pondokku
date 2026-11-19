@@ -89,7 +89,7 @@ onMounted(() => {
 <template>
   <div class="space-y-6">
     <!-- Header Halaman -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <div class="flex items-center gap-2.5 flex-wrap">
           <h1 class="text-xl sm:text-2xl font-bold text-base-content">
@@ -100,56 +100,24 @@ onMounted(() => {
           </BaseBadge>
         </div>
         <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-          Ringkasan administrasi syahriah, data santri penerima keringanan, dan transaksi pembayaran harian Pondok Pesantren Qomaruddin.
+          Ringkasan data santri dan transaksi pembayaran harian.
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <BaseButton variant="outline" size="sm" :loading="loading" @click="loadDashboard">
-          <template #icon-left><RefreshCw class="w-4 h-4" /></template>
-          Muat Ulang
-        </BaseButton>
-        <BaseButton variant="secondary" size="sm" @click="router.push('/modules/pembayaran/cek-tagihan')">
-          <template #icon-left><FileCheck2 class="w-4 h-4" /></template>
-          Cek Tagihan
-        </BaseButton>
-        <BaseButton variant="primary" size="sm" @click="router.push('/modules/pembayaran/transaksi/bayar')">
-          <template #icon-left><CreditCard class="w-4 h-4" /></template>
-          Input Pembayaran Santri
-        </BaseButton>
-      </div>
+      <BaseButton variant="outline" size="sm" :loading="loading" @click="loadDashboard">
+        <template #icon-left><RefreshCw class="w-4 h-4" /></template>
+        Muat Ulang
+      </BaseButton>
     </div>
 
-    <!-- Banner Status WhatsApp Notifikasi & Petugas Aktif -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="lg:col-span-7 px-4 py-3.5 rounded-2xl bg-success/10 border border-success/30 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-success text-success-content flex items-center justify-center shrink-0">
-            <CheckCircle2 class="w-5 h-5" />
-          </div>
-          <div>
-            <div class="text-sm font-bold text-success">WhatsApp Notifikasi Online</div>
-            <div class="text-xs text-base-content/75">
-              Layanan kirim pengingat tagihan wali santri terpantau normal dan siap digunakan.
-            </div>
-          </div>
-        </div>
-        <BaseButton variant="outline" size="xs" @click="router.push('/modules/pembayaran/tagihan-santri')">
-          Tagihan Santri
-        </BaseButton>
+    <!-- Banner Status WhatsApp Notifikasi -->
+    <div class="px-4 py-3 rounded-2xl bg-success/10 border border-success/30 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-success text-success-content flex items-center justify-center shrink-0">
+        <CheckCircle2 class="w-5 h-5" />
       </div>
-
-      <div class="lg:col-span-5 px-4 py-3.5 rounded-2xl bg-base-100 border border-base-300 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <ShieldCheck class="w-5 h-5" />
-          </div>
-          <div class="min-w-0">
-            <div class="text-[11px] text-base-content/60">Petugas Aktif</div>
-            <div class="text-sm font-bold text-base-content truncate">{{ currentUserName }}</div>
-            <BaseBadge variant="neutral" size="xs" class="mt-0.5">{{ currentRoleLabel }}</BaseBadge>
-          </div>
-        </div>
+      <div>
+        <div class="text-sm font-bold text-success leading-tight">WhatsApp Online</div>
+        <div class="text-xs text-base-content/75">WhatsApp notifikasi tagihan terpantau normal.</div>
       </div>
     </div>
 
@@ -267,65 +235,10 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- 4 Ringkasan Realisasi Pembayaran -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 space-y-1">
-          <div class="flex items-center justify-between text-xs text-base-content/60">
-            <span>Penerimaan Hari Ini</span>
-            <Wallet class="w-4 h-4 text-primary" />
-          </div>
-          <div class="text-xl font-extrabold font-mono text-base-content tabular-nums">
-            {{ formatRupiah(summary.penerimaan_hari_ini) }}
-          </div>
-          <div class="text-[11px] text-base-content/60">{{ summary.jumlah_trx_hari_ini }} transaksi masuk hari ini</div>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 space-y-1">
-          <div class="flex items-center justify-between text-xs text-base-content/60">
-            <span>Total Pembayaran Diterima</span>
-            <TrendingUp class="w-4 h-4 text-success" />
-          </div>
-          <div class="text-xl font-extrabold font-mono text-success tabular-nums">
-            {{ formatRupiah(summary.total_penerimaan) }}
-          </div>
-          <div class="text-[11px] text-base-content/60">
-            {{ summary.status_tagihan_count.lunas }} tagihan lunas &bull; {{ summary.status_tagihan_count.cicilan }} cicilan
-          </div>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 space-y-1">
-          <div class="flex items-center justify-between text-xs text-base-content/60">
-            <span>Sisa Tagihan Santri</span>
-            <AlertCircle class="w-4 h-4 text-error" />
-          </div>
-          <div class="text-xl font-extrabold font-mono text-error tabular-nums">
-            {{ formatRupiah(summary.total_sisa_tagihan) }}
-          </div>
-          <div class="text-[11px] text-base-content/60">
-            Pada {{ summary.jumlah_santri_belum_lunas }} santri belum lunas
-          </div>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-base-100 border border-base-300 space-y-1.5">
-          <div class="flex items-center justify-between text-xs text-base-content/60">
-            <span>Persentase Pelunasan</span>
-            <CheckCircle2 class="w-4 h-4 text-secondary" />
-          </div>
-          <div class="text-xl font-extrabold text-base-content tabular-nums">
-            {{ summary.kolektibilitas_persen }}%
-          </div>
-          <progress
-            class="progress progress-primary w-full h-2"
-            :value="summary.kolektibilitas_persen"
-            max="100"
-          ></progress>
-        </div>
-      </div>
-
       <!-- Tabel Transaksi Pembayaran Hari Ini (Mengacu Screenshot Dashboard) -->
       <BaseCard
         :title="summary.is_today_fallback ? 'Transaksi Pembayaran Terbaru' : 'Transaksi Pembayaran Hari Ini'"
-        subtitle="Catatan setoran syahriah dan biaya santri yang masuk pada bagian administrasi pondok"
+        subtitle="Daftar pembayaran santri yang masuk hari ini."
       >
         <template #header-action>
           <BaseButton variant="outline" size="xs" @click="router.push('/modules/pembayaran/transaksi')">
@@ -389,7 +302,7 @@ onMounted(() => {
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <BaseCard
           title="Tren Penerimaan 7 Hari Terakhir"
-          subtitle="Akumulasi pembayaran harian dari seluruh metode transaksi"
+          subtitle="Total pembayaran masuk harian."
           class="lg:col-span-7"
         >
           <template #header-action>
@@ -430,7 +343,7 @@ onMounted(() => {
 
         <BaseCard
           title="Realisasi per Kategori Santri"
-          subtitle="Status pelunasan tagihan kategori VIP, Reguler, dan Biasa"
+          subtitle="Status pelunasan kategori VIP, Reguler, dan Biasa."
           class="lg:col-span-5"
         >
           <div class="space-y-3.5">

@@ -172,7 +172,7 @@ onMounted(() => {
           Daftar Tagihan Santri
         </h1>
         <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-          Pemantauan santri yang masih memiliki sisa tagihan syahriah/umum, cetak surat tagihan wali santri, dan pengingat WhatsApp.
+          Daftar santri dengan sisa tagihan belum lunas.
         </p>
       </div>
 

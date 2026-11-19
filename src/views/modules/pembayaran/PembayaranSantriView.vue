@@ -352,19 +352,13 @@ onUnmounted(() => {
 <template>
   <div class="space-y-6">
     <!-- Header Halaman -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold text-base-content">
-          Transaksi Pembayaran Santri
-        </h1>
-        <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-          Pencatatan pembayaran syahriah bulanan dan tagihan umum santri serta penerbitan bukti pembayaran resmi Pondok Pesantren Qomaruddin.
-        </p>
-      </div>
-      <div class="flex items-center gap-2 text-xs bg-base-100 border border-base-300 px-3.5 py-2 rounded-xl">
-        <User class="w-4 h-4 text-primary shrink-0" />
-        <span>Petugas: <strong class="text-base-content">{{ petugasAktifNama }}</strong></span>
-      </div>
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold text-base-content">
+        Transaksi Pembayaran Santri
+      </h1>
+      <p class="text-xs sm:text-sm text-base-content/70 mt-1">
+        Pencatatan pembayaran syahriah dan tagihan santri.
+      </p>
     </div>
 
     <!-- Notifikasi Feedback -->
@@ -383,7 +377,7 @@ onUnmounted(() => {
     <!-- ================================================ -->
     <!-- SECTION 1: PILIH SANTRI (Mengacu Screenshot 7) -->
     <!-- ================================================ -->
-    <BaseCard title="1. Pilih Santri" subtitle="Tentukan tahun ajaran, semester, lalu pilih santri dari Buku Induk atau pindai QR Code KTS">
+    <BaseCard title="1. Pilih Santri" subtitle="Pilih santri atau pindai QR Code KTS.">
       <div class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <BaseSelect
@@ -522,7 +516,7 @@ onUnmounted(() => {
     <!-- ================================================ -->
     <BaseCard
       title="2. Pembayaran Sekarang"
-      subtitle="Daftar item tagihan yang akan dibayarkan pada transaksi ini (nominal dapat disesuaikan untuk pembayaran cicilan)"
+      subtitle="Daftar tagihan yang akan dibayar."
     >
       <template #header-action>
         <div v-if="profile && availableOpenBills.length > 0" class="flex items-center gap-2">
@@ -645,7 +639,7 @@ onUnmounted(() => {
     <!-- ================================================ -->
     <BaseCard
       title="3. Lakukan Pembayaran"
-      subtitle="Tambahkan tipe pembayaran yang belum lunas, pilih metode bayar, lalu simpan untuk menerbitkan bukti pembayaran resmi"
+      subtitle="Tambah tagihan, pilih metode, lalu simpan."
     >
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- Kiri: Tambah Tipe Pembayaran + Metode -->

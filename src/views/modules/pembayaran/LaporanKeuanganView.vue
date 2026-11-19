@@ -213,7 +213,7 @@ onMounted(() => {
           Laporan Pembayaran Santri
         </h1>
         <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-          Rekapitulasi pembayaran harian, matriks pembayaran bulanan 12 bulan (Jul-Jun), dan laporan pembayaran umum.
+          Rekap pembayaran harian, bulanan, dan umum.
         </p>
       </div>
 

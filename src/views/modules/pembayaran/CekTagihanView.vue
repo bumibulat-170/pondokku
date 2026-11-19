@@ -196,7 +196,7 @@ onUnmounted(() => {
         Cek Tagihan Santri
       </h1>
       <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-        Periksa status pelunasan syahriah 12 bulan (Juli s/d Juni) dan tagihan umum santri secara instan melalui pencarian nama, NIS, atau pindai QR KTS.
+        Periksa status pelunasan tagihan 12 bulan santri.
       </p>
     </div>
 
@@ -216,7 +216,7 @@ onUnmounted(() => {
     <!-- Form Pencarian Cek Tagihan (Mengacu Screenshot Cek Tagihan) -->
     <BaseCard
       title="Pencarian Status Tagihan Santri"
-      subtitle="Pilih santri dari Buku Induk atau gunakan pindai QR Code KTS untuk menampilkan matriks pembayaran"
+      subtitle="Pilih santri atau pindai QR Code KTS."
     >
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
         <div class="lg:col-span-3">

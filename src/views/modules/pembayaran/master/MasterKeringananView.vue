@@ -207,7 +207,7 @@ onMounted(() => {
           Keringanan &amp; Beasiswa Santri
         </h1>
         <p class="text-xs sm:text-sm text-base-content/70 mt-1">
-          Kelola kelompok santri penerima potongan tagihan (Anak Yatim/Kurang Mampu, Berprestasi, Tahfidz, dan Putra/Putri Guru).
+          Kelola daftar santri penerima keringanan dan beasiswa.
         </p>
       </div>
 
