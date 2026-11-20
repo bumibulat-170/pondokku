@@ -41,6 +41,18 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  maxlength: {
+    type: [String, Number],
+    default: undefined,
+  },
+  min: {
+    type: [String, Number],
+    default: undefined,
+  },
+  max: {
+    type: [String, Number],
+    default: undefined,
+  },
   id: {
     type: String,
     default: () => `input-${Math.random().toString(36).substring(2, 9)}`,
@@ -97,6 +109,9 @@ const handleInput = (event) => {
         :placeholder="placeholder"
         :disabled="disabled"
         :required="required"
+        :maxlength="maxlength"
+        :min="min"
+        :max="max"
         :class="[
           inputClasses,
           ($slots['icon-left'] || $slots.prefix) ? 'pl-10' : '',

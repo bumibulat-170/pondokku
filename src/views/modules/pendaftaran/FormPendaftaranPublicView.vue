@@ -1,5 +1,5 @@
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAppStore } from '@/stores/appStore'
 import { useAuthStore } from '@/stores/authStore'
@@ -217,84 +217,281 @@ const removePhoto = () => {
   if (fileInputRef.value) fileInputRef.value.value = ''
 }
 
-// Step Validation
-const validateCurrentStep = () => {
-  stepError.value = ''
+// Step Validation & Auto-Scroll to Empty Required Field
+const fieldErrors = reactive({})
+const activeErrorField = ref('')
 
-  if (currentStep.value === 1) {
+const clearFieldErrors = () => {
+  Object.keys(fieldErrors).forEach((k) => {
+    delete fieldErrors[k]
+  })
+}
+
+const scrollToField = (elementId, fieldKey) => {
+  activeErrorField.value = fieldKey
+  nextTick(() => {
+    const inputEl = document.getElementById(elementId)
+    if (!inputEl) return
+
+    const containerEl = inputEl.closest('.form-control') || inputEl.closest('[data-field-wrapper]') || inputEl.parentElement || inputEl
+    const headerOffset = 120
+    const rect = containerEl.getBoundingClientRect()
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop
+    const targetY = Math.max(0, rect.top + scrollTop - headerOffset)
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+
+    window.scrollTo({
+      top: targetY,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    })
+
+    setTimeout(() => {
+      if (typeof inputEl.focus === 'function') {
+        inputEl.focus({ preventScroll: true })
+      }
+    }, prefersReducedMotion ? 50 : 320)
+
+    setTimeout(() => {
+      if (activeErrorField.value === fieldKey) {
+        activeErrorField.value = ''
+      }
+    }, 2600)
+  })
+}
+
+const getStepInvalidFields = (step) => {
+  const invalid = []
+
+  if (step === 1) {
     if (!form.nama_lengkap.trim()) {
-      stepError.value = 'Nama lengkap calon santri wajib diisi sesuai ijazah/akta.'
-      return false
+      invalid.push({
+        key: 'nama_lengkap',
+        id: 'field-nama_lengkap',
+        message: 'Nama lengkap calon santri wajib diisi sesuai ijazah/akta.',
+      })
     }
-    if (!form.nik || form.nik.length < 16) {
-      stepError.value = 'NIK calon santri wajib diisi lengkap 16 digit.'
-      return false
+    if (!form.nik || String(form.nik).trim().length < 16) {
+      invalid.push({
+        key: 'nik',
+        id: 'field-nik',
+        message: 'NIK calon santri wajib diisi lengkap 16 digit.',
+      })
     }
-    if (!form.nomor_kk || form.nomor_kk.length < 16) {
-      stepError.value = 'Nomor Kartu Keluarga (KK) wajib diisi lengkap 16 digit.'
-      return false
+    if (!form.nomor_kk || String(form.nomor_kk).trim().length < 16) {
+      invalid.push({
+        key: 'nomor_kk',
+        id: 'field-nomor_kk',
+        message: 'Nomor Kartu Keluarga (KK) wajib diisi lengkap 16 digit.',
+      })
+    }
+    if (!form.jenis_kelamin) {
+      invalid.push({
+        key: 'jenis_kelamin',
+        id: 'field-jenis_kelamin',
+        message: 'Jenis kelamin calon santri wajib dipilih.',
+      })
     }
     if (!form.tempat_lahir.trim()) {
-      stepError.value = 'Kota/kabupaten tempat lahir wajib diisi.'
-      return false
+      invalid.push({
+        key: 'tempat_lahir',
+        id: 'field-tempat_lahir',
+        message: 'Kota/kabupaten tempat lahir wajib diisi.',
+      })
     }
     if (!form.tanggal_lahir) {
-      stepError.value = 'Tanggal lahir calon santri wajib diisi.'
-      return false
+      invalid.push({
+        key: 'tanggal_lahir',
+        id: 'field-tanggal_lahir',
+        message: 'Tanggal lahir calon santri wajib diisi.',
+      })
     }
   }
 
-  if (currentStep.value === 2) {
+  if (step === 2) {
     if (!form.alamat.trim()) {
-      stepError.value = 'Alamat jalan/gang/no rumah wajib diisi.'
-      return false
+      invalid.push({
+        key: 'alamat',
+        id: 'field-alamat',
+        message: 'Alamat jalan/gang/no. rumah wajib diisi.',
+      })
     }
     if (!form.desa.trim()) {
-      stepError.value = 'Nama desa / kelurahan wajib diisi.'
-      return false
+      invalid.push({
+        key: 'desa',
+        id: 'field-desa',
+        message: 'Nama desa / kelurahan wajib diisi.',
+      })
     }
     if (!form.kecamatan.trim()) {
-      stepError.value = 'Nama kecamatan domisili wajib diisi.'
-      return false
+      invalid.push({
+        key: 'kecamatan',
+        id: 'field-kecamatan',
+        message: 'Nama kecamatan domisili wajib diisi.',
+      })
     }
     if (!form.kabupaten.trim()) {
-      stepError.value = 'Nama kabupaten / kota wajib diisi.'
-      return false
+      invalid.push({
+        key: 'kabupaten',
+        id: 'field-kabupaten',
+        message: 'Nama kabupaten / kota wajib diisi.',
+      })
+    }
+    if (!form.provinsi.trim()) {
+      invalid.push({
+        key: 'provinsi',
+        id: 'field-provinsi',
+        message: 'Nama provinsi wajib diisi.',
+      })
     }
   }
 
-  if (currentStep.value === 3) {
+  if (step === 3) {
     if (!form.nama_ayah.trim()) {
-      stepError.value = 'Nama ayah kandung wajib diisi.'
-      return false
+      invalid.push({
+        key: 'nama_ayah',
+        id: 'field-nama_ayah',
+        message: 'Nama lengkap ayah kandung wajib diisi.',
+      })
     }
     if (!form.nama_ibu.trim()) {
-      stepError.value = 'Nama ibu kandung wajib diisi.'
-      return false
+      invalid.push({
+        key: 'nama_ibu',
+        id: 'field-nama_ibu',
+        message: 'Nama lengkap ibu kandung wajib diisi.',
+      })
     }
-    if (!form.telepon_wali.trim() || form.telepon_wali.length < 9) {
-      stepError.value = 'Nomor WhatsApp / HP orang tua/wali aktif wajib diisi untuk konfirmasi PSB.'
-      return false
+    if (!form.telepon_wali.trim() || form.telepon_wali.trim().length < 9) {
+      invalid.push({
+        key: 'telepon_wali',
+        id: 'field-telepon_wali',
+        message: 'Nomor WhatsApp / HP orang tua/wali aktif wajib diisi untuk konfirmasi PSB.',
+      })
     }
   }
 
-  if (currentStep.value === 4) {
+  if (step === 4) {
     if (!form.sekolah_asal.trim()) {
-      stepError.value = 'Nama sekolah / madrasah asal wajib diisi.'
-      return false
+      invalid.push({
+        key: 'sekolah_asal',
+        id: 'field-sekolah_asal',
+        message: 'Nama sekolah / madrasah asal wajib diisi.',
+      })
+    }
+    if (!String(form.tahun_lulus || '').trim()) {
+      invalid.push({
+        key: 'tahun_lulus',
+        id: 'field-tahun_lulus',
+        message: 'Tahun lulus sekolah asal wajib diisi.',
+      })
+    }
+    if (!form.sekolah_tujuan) {
+      invalid.push({
+        key: 'sekolah_tujuan',
+        id: 'field-sekolah_tujuan',
+        message: 'Pilihan sekolah formal tujuan wajib dipilih.',
+      })
+    }
+    if (!form.status_mondok) {
+      invalid.push({
+        key: 'status_mondok',
+        id: 'field-status_mondok',
+        message: 'Status keasramaan santri wajib dipilih.',
+      })
+    }
+    if (!form.program_pesantren) {
+      invalid.push({
+        key: 'program_pesantren',
+        id: 'field-program_pesantren',
+        message: 'Pilihan program unggulan kepesantrenan wajib dipilih.',
+      })
     }
     if (!form.pernyataan_setuju) {
-      stepError.value = 'Anda wajib mencentang persetujuan tata tertib pendaftaran santri baru.'
-      return false
+      invalid.push({
+        key: 'pernyataan_setuju',
+        id: 'field-pernyataan_setuju',
+        message: 'Anda wajib mencentang persetujuan tata tertib pendaftaran santri baru.',
+      })
     }
+  }
+
+  return invalid
+}
+
+const validateCurrentStep = () => {
+  stepError.value = ''
+  clearFieldErrors()
+
+  const invalidFields = getStepInvalidFields(currentStep.value)
+  if (invalidFields.length > 0) {
+    invalidFields.forEach((item) => {
+      fieldErrors[item.key] = item.message
+    })
+    const firstInvalid = invalidFields[0]
+    stepError.value = firstInvalid.message
+    scrollToField(firstInvalid.id, firstInvalid.key)
+    return false
   }
 
   return true
 }
 
+// Otomatis bersihkan pesan error pada kolom begitu pengguna mulai mengisi kolom tersebut
+watch(
+  form,
+  () => {
+    const activeErrorKeys = Object.keys(fieldErrors)
+    if (!activeErrorKeys.length && !stepError.value) return
+
+    const stillInvalid = getStepInvalidFields(currentStep.value)
+    const invalidMap = new Map(stillInvalid.map((item) => [item.key, item.message]))
+
+    activeErrorKeys.forEach((k) => {
+      if (!invalidMap.has(k)) {
+        delete fieldErrors[k]
+        if (activeErrorField.value === k) {
+          activeErrorField.value = ''
+        }
+      }
+    })
+
+    if (stillInvalid.length === 0) {
+      stepError.value = ''
+    } else if (stepError.value && !stillInvalid.some((item) => item.message === stepError.value)) {
+      stepError.value = stillInvalid[0].message
+    }
+  },
+  { deep: true }
+)
+
+const focusFirstInvalidField = () => {
+  const invalidFields = getStepInvalidFields(currentStep.value)
+  if (invalidFields.length > 0) {
+    scrollToField(invalidFields[0].id, invalidFields[0].key)
+  }
+}
+
+const handleStepClick = (targetStepId) => {
+  if (targetStepId === currentStep.value) return
+  if (targetStepId < currentStep.value) {
+    stepError.value = ''
+    clearFieldErrors()
+    currentStep.value = targetStepId
+    window.scrollTo({ top: 120, behavior: 'smooth' })
+    return
+  }
+  // Jika klik step di depannya, validasi step saat ini dulu (auto scroll ke kolom kosong bila belum lengkap)
+  if (validateCurrentStep()) {
+    stepError.value = ''
+    clearFieldErrors()
+    currentStep.value = currentStep.value + 1
+    window.scrollTo({ top: 120, behavior: 'smooth' })
+  }
+}
+
 const goToNextStep = () => {
   if (validateCurrentStep()) {
     stepError.value = ''
+    clearFieldErrors()
     currentStep.value++
     window.scrollTo({ top: 120, behavior: 'smooth' })
   }
@@ -302,6 +499,7 @@ const goToNextStep = () => {
 
 const goToPrevStep = () => {
   stepError.value = ''
+  clearFieldErrors()
   if (currentStep.value > 1) {
     currentStep.value--
     window.scrollTo({ top: 120, behavior: 'smooth' })
@@ -353,6 +551,8 @@ const printReceipt = () => {
 const resetAndRegisterAgain = () => {
   registrationResult.value = null
   currentStep.value = 1
+  stepError.value = ''
+  clearFieldErrors()
   form.nama_lengkap = ''
   form.nik = ''
   form.nisn = ''
@@ -480,7 +680,7 @@ onMounted(() => {
                   ? 'text-primary hover:bg-base-200/60'
                   : 'text-base-content/45 hover:bg-base-200/30'
               ]"
-              @click="currentStep > step.id ? (currentStep = step.id) : null"
+              @click="handleStepClick(step.id)"
             >
               <div
                 class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-[11px] sm:text-xs font-bold transition-colors flex-shrink-0"
@@ -507,7 +707,9 @@ onMounted(() => {
       <!-- ERROR ALERT BANNER -->
       <div
         v-if="stepError"
-        class="mb-6 p-4 rounded-2xl bg-error/15 border border-error/30 text-error flex items-start gap-3 text-xs sm:text-sm font-medium"
+        role="alert"
+        class="mb-6 p-4 rounded-2xl bg-error/15 border border-error/30 text-error flex items-start gap-3 text-xs sm:text-sm font-medium cursor-pointer transition-all hover:bg-error/20"
+        @click="focusFirstInvalidField"
       >
         <AlertCircle class="w-5 h-5 flex-shrink-0 mt-0.5" />
         <div class="flex-1">
@@ -578,60 +780,102 @@ onMounted(() => {
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="sm:col-span-2">
+            <div
+              class="sm:col-span-2 rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'nama_lengkap' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
               <BaseInput
+                id="field-nama_lengkap"
                 v-model="form.nama_lengkap"
-                label="Nama Lengkap Calon Santri *"
+                label="Nama Lengkap Calon Santri"
                 placeholder="Contoh: Muhammad Wildan Romadhoni"
+                :error="fieldErrors.nama_lengkap"
+                required
+              />
+            </div>
+
+            <div
+              class="rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'nik' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
+              <BaseInput
+                id="field-nik"
+                v-model="form.nik"
+                label="NIK Calon Santri (16 Digit)"
+                placeholder="Sesuai Akta / KTP / Kartu Identitas Anak"
+                maxlength="16"
+                :error="fieldErrors.nik"
+                required
+              />
+            </div>
+
+            <div
+              class="rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'nomor_kk' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
+              <BaseInput
+                id="field-nomor_kk"
+                v-model="form.nomor_kk"
+                label="Nomor Kartu Keluarga (KK)"
+                placeholder="16 digit nomor kartu keluarga"
+                maxlength="16"
+                :error="fieldErrors.nomor_kk"
                 required
               />
             </div>
 
             <BaseInput
-              v-model="form.nik"
-              label="NIK Calon Santri (16 Digit) *"
-              placeholder="Sesuai Akta / KTP / Kartu Identitas Anak"
-              maxlength="16"
-              required
-            />
-
-            <BaseInput
-              v-model="form.nomor_kk"
-              label="Nomor Kartu Keluarga (KK) *"
-              placeholder="16 digit nomor kartu keluarga"
-              maxlength="16"
-              required
-            />
-
-            <BaseInput
+              id="field-nisn"
               v-model="form.nisn"
               label="NISN (Nomor Induk Siswa Nasional)"
               placeholder="10 digit nomor NISN dari sekolah asal"
               maxlength="10"
             />
 
-            <BaseSelect
-              v-model="form.jenis_kelamin"
-              label="Jenis Kelamin *"
-              :options="genderOptions"
-              required
-            />
+            <div
+              class="rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'jenis_kelamin' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
+              <BaseSelect
+                id="field-jenis_kelamin"
+                v-model="form.jenis_kelamin"
+                label="Jenis Kelamin"
+                :options="genderOptions"
+                :error="fieldErrors.jenis_kelamin"
+                required
+              />
+            </div>
+
+            <div
+              class="rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'tempat_lahir' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
+              <BaseInput
+                id="field-tempat_lahir"
+                v-model="form.tempat_lahir"
+                label="Tempat Lahir"
+                placeholder="Kota / Kabupaten tempat lahir"
+                :error="fieldErrors.tempat_lahir"
+                required
+              />
+            </div>
+
+            <div
+              class="rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'tanggal_lahir' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
+              <BaseInput
+                id="field-tanggal_lahir"
+                v-model="form.tanggal_lahir"
+                type="date"
+                label="Tanggal Lahir"
+                :error="fieldErrors.tanggal_lahir"
+                required
+              />
+            </div>
 
             <BaseInput
-              v-model="form.tempat_lahir"
-              label="Tempat Lahir *"
-              placeholder="Kota / Kabupaten tempat lahir"
-              required
-            />
-
-            <BaseInput
-              v-model="form.tanggal_lahir"
-              type="date"
-              label="Tanggal Lahir *"
-              required
-            />
-
-            <BaseInput
+              id="field-anak_ke"
               v-model="form.anak_ke"
               type="number"
               label="Anak Ke-"
@@ -640,6 +884,7 @@ onMounted(() => {
             />
 
             <BaseInput
+              id="field-riwayat_sakit"
               v-model="form.riwayat_sakit"
               label="Riwayat Sakit Berat / Alergi"
               placeholder="Tulis 'Tidak ada' jika tidak memiliki riwayat"
@@ -662,16 +907,22 @@ onMounted(() => {
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="sm:col-span-2">
+            <div
+              class="sm:col-span-2 rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'alamat' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
               <BaseInput
+                id="field-alamat"
                 v-model="form.alamat"
-                label="Alamat Rumah (Jalan / Gang / No. Rumah) *"
+                label="Alamat Rumah (Jalan / Gang / No. Rumah)"
                 placeholder="Contoh: Jl. KH. Qomaruddin No. 12 RT 02 RW 01"
+                :error="fieldErrors.alamat"
                 required
               />
             </div>
 
             <BaseInput
+              id="field-rt"
               v-model="form.rt"
               label="RT (Rukun Tetangga)"
               placeholder="001"
@@ -679,6 +930,7 @@ onMounted(() => {
             />
 
             <BaseInput
+              id="field-rw"
               v-model="form.rw"
               label="RW (Rukun Warga)"
               placeholder="001"
@@ -686,40 +938,70 @@ onMounted(() => {
             />
 
             <BaseInput
+              id="field-dusun"
               v-model="form.dusun"
               label="Dusun / Lingkungan"
               placeholder="Nama dusun / dukuh"
             />
 
-            <BaseInput
-              v-model="form.desa"
-              label="Desa / Kelurahan *"
-              placeholder="Nama desa atau kelurahan"
-              required
-            />
+            <div
+              class="rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'desa' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
+              <BaseInput
+                id="field-desa"
+                v-model="form.desa"
+                label="Desa / Kelurahan"
+                placeholder="Nama desa atau kelurahan"
+                :error="fieldErrors.desa"
+                required
+              />
+            </div>
+
+            <div
+              class="rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'kecamatan' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
+              <BaseInput
+                id="field-kecamatan"
+                v-model="form.kecamatan"
+                label="Kecamatan"
+                placeholder="Nama kecamatan"
+                :error="fieldErrors.kecamatan"
+                required
+              />
+            </div>
+
+            <div
+              class="rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'kabupaten' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
+              <BaseInput
+                id="field-kabupaten"
+                v-model="form.kabupaten"
+                label="Kabupaten / Kota"
+                placeholder="Nama kabupaten/kota (misal: Gresik)"
+                :error="fieldErrors.kabupaten"
+                required
+              />
+            </div>
+
+            <div
+              class="rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'provinsi' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
+              <BaseInput
+                id="field-provinsi"
+                v-model="form.provinsi"
+                label="Provinsi"
+                placeholder="Jawa Timur"
+                :error="fieldErrors.provinsi"
+                required
+              />
+            </div>
 
             <BaseInput
-              v-model="form.kecamatan"
-              label="Kecamatan *"
-              placeholder="Nama kecamatan"
-              required
-            />
-
-            <BaseInput
-              v-model="form.kabupaten"
-              label="Kabupaten / Kota *"
-              placeholder="Nama kabupaten/kota (misal: Gresik)"
-              required
-            />
-
-            <BaseInput
-              v-model="form.provinsi"
-              label="Provinsi *"
-              placeholder="Jawa Timur"
-              required
-            />
-
-            <BaseInput
+              id="field-kode_pos"
               v-model="form.kode_pos"
               label="Kode Pos"
               placeholder="61152"
@@ -748,24 +1030,34 @@ onMounted(() => {
               <span>Data Ayah Kandung</span>
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              <div
+                class="rounded-xl transition-all duration-300"
+                :class="activeErrorField === 'nama_ayah' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+              >
+                <BaseInput
+                  id="field-nama_ayah"
+                  v-model="form.nama_ayah"
+                  label="Nama Lengkap Ayah Kandung"
+                  placeholder="Nama ayah sesuai KTP / KK"
+                  :error="fieldErrors.nama_ayah"
+                  required
+                />
+              </div>
               <BaseInput
-                v-model="form.nama_ayah"
-                label="Nama Lengkap Ayah Kandung *"
-                placeholder="Nama ayah sesuai KTP / KK"
-                required
-              />
-              <BaseInput
+                id="field-nik_ayah"
                 v-model="form.nik_ayah"
                 label="NIK Ayah Kandung"
                 placeholder="16 digit NIK ayah"
                 maxlength="16"
               />
               <BaseSelect
+                id="field-pekerjaan_ayah"
                 v-model="form.pekerjaan_ayah"
                 label="Pekerjaan Ayah"
                 :options="pekerjaanOptions"
               />
               <BaseSelect
+                id="field-pendidikan_ayah"
                 v-model="form.pendidikan_ayah"
                 label="Pendidikan Terakhir Ayah"
                 :options="pendidikanOptions"
@@ -779,24 +1071,34 @@ onMounted(() => {
               <span>Data Ibu Kandung</span>
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              <div
+                class="rounded-xl transition-all duration-300"
+                :class="activeErrorField === 'nama_ibu' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+              >
+                <BaseInput
+                  id="field-nama_ibu"
+                  v-model="form.nama_ibu"
+                  label="Nama Lengkap Ibu Kandung"
+                  placeholder="Nama ibu sesuai KTP / KK"
+                  :error="fieldErrors.nama_ibu"
+                  required
+                />
+              </div>
               <BaseInput
-                v-model="form.nama_ibu"
-                label="Nama Lengkap Ibu Kandung *"
-                placeholder="Nama ibu sesuai KTP / KK"
-                required
-              />
-              <BaseInput
+                id="field-nik_ibu"
                 v-model="form.nik_ibu"
                 label="NIK Ibu Kandung"
                 placeholder="16 digit NIK ibu"
                 maxlength="16"
               />
               <BaseSelect
+                id="field-pekerjaan_ibu"
                 v-model="form.pekerjaan_ibu"
                 label="Pekerjaan Ibu"
                 :options="pekerjaanOptions"
               />
               <BaseSelect
+                id="field-pendidikan_ibu"
                 v-model="form.pendidikan_ibu"
                 label="Pendidikan Terakhir Ibu"
                 :options="pendidikanOptions"
@@ -811,14 +1113,22 @@ onMounted(() => {
               <span>Kontak Notifikasi Resmi (WhatsApp Panitia)</span>
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              <div
+                class="rounded-xl transition-all duration-300"
+                :class="activeErrorField === 'telepon_wali' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+              >
+                <BaseInput
+                  id="field-telepon_wali"
+                  v-model="form.telepon_wali"
+                  type="tel"
+                  label="Nomor WhatsApp / HP Orang Tua / Wali"
+                  placeholder="Contoh: 081234567890 (Aktif WA)"
+                  :error="fieldErrors.telepon_wali"
+                  required
+                />
+              </div>
               <BaseInput
-                v-model="form.telepon_wali"
-                type="tel"
-                label="Nomor WhatsApp / HP Orang Tua / Wali *"
-                placeholder="Contoh: 081234567890 (Aktif WA)"
-                required
-              />
-              <BaseInput
+                id="field-email_wali"
                 v-model="form.email_wali"
                 type="email"
                 label="Email Orang Tua / Wali (Opsional)"
@@ -826,6 +1136,7 @@ onMounted(() => {
               />
               <div class="sm:col-span-2">
                 <BaseInput
+                  id="field-nama_wali"
                   v-model="form.nama_wali"
                   label="Nama Wali (Hanya diisi jika calon santri tidak tinggal bersama orang tua)"
                   placeholder="Nama wali santri bila ada"
@@ -850,62 +1161,101 @@ onMounted(() => {
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <BaseInput
-              v-model="form.sekolah_asal"
-              label="Nama Sekolah / Madrasah Asal *"
-              placeholder="Contoh: MI Assa'adah / SD Negeri 1 Gresik"
-              required
-            />
+            <div
+              class="rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'sekolah_asal' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
+              <BaseInput
+                id="field-sekolah_asal"
+                v-model="form.sekolah_asal"
+                label="Nama Sekolah / Madrasah Asal"
+                placeholder="Contoh: MI Assa'adah / SD Negeri 1 Gresik"
+                :error="fieldErrors.sekolah_asal"
+                required
+              />
+            </div>
 
-            <BaseInput
-              v-model="form.tahun_lulus"
-              label="Tahun Lulus Sekolah Asal *"
-              placeholder="Contoh: 2027"
-              required
-            />
+            <div
+              class="rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'tahun_lulus' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
+              <BaseInput
+                id="field-tahun_lulus"
+                v-model="form.tahun_lulus"
+                label="Tahun Lulus Sekolah Asal"
+                placeholder="Contoh: 2027"
+                :error="fieldErrors.tahun_lulus"
+                required
+              />
+            </div>
 
-            <div class="sm:col-span-2">
+            <div
+              class="sm:col-span-2 rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'sekolah_tujuan' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
               <BaseSelect
+                id="field-sekolah_tujuan"
                 v-model="form.sekolah_tujuan"
-                label="Pilihan Sekolah Formal Naungan Yayasan Qomaruddin (YPPQ) *"
+                label="Pilihan Sekolah Formal Naungan Yayasan Qomaruddin (YPPQ)"
                 :options="unitSekolahOptions"
+                :error="fieldErrors.sekolah_tujuan"
                 required
               />
             </div>
 
-            <div class="sm:col-span-2">
+            <div
+              class="sm:col-span-2 rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'status_mondok' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
               <BaseSelect
+                id="field-status_mondok"
                 v-model="form.status_mondok"
-                label="Status Keasramaan Santri *"
+                label="Status Keasramaan Santri"
                 :options="statusMondokOptions"
+                :error="fieldErrors.status_mondok"
                 required
               />
             </div>
 
-            <div class="sm:col-span-2">
+            <div
+              class="sm:col-span-2 rounded-xl transition-all duration-300"
+              :class="activeErrorField === 'program_pesantren' ? 'ring-2 ring-error/40 bg-error/5 p-2 -m-2' : ''"
+            >
               <BaseSelect
+                id="field-program_pesantren"
                 v-model="form.program_pesantren"
-                label="Pilihan Program Unggulan Kepesantrenan *"
+                label="Pilihan Program Unggulan Kepesantrenan"
                 :options="programPesantrenOptions"
+                :error="fieldErrors.program_pesantren"
                 required
               />
             </div>
           </div>
 
           <!-- Persetujuan Tata Tertib -->
-          <div class="p-4 rounded-2xl bg-base-200/70 border border-base-300 space-y-3">
+          <div
+            data-field-wrapper="pernyataan_setuju"
+            class="p-4 rounded-2xl bg-base-200/70 border space-y-2 transition-all duration-300"
+            :class="[
+              fieldErrors.pernyataan_setuju ? 'border-error bg-error/5' : 'border-base-300',
+              activeErrorField === 'pernyataan_setuju' ? 'ring-2 ring-error/40' : '',
+            ]"
+          >
             <div class="flex items-start gap-3">
               <input
-                id="persetujuan"
+                id="field-pernyataan_setuju"
                 v-model="form.pernyataan_setuju"
                 type="checkbox"
                 class="checkbox checkbox-success checkbox-sm mt-0.5"
               />
-              <label for="persetujuan" class="text-xs sm:text-sm text-base-content leading-relaxed cursor-pointer select-none">
-                <strong>Pernyataan Kebenaran Data & Tata Tertib Pesantren:</strong><br />
+              <label for="field-pernyataan_setuju" class="text-xs sm:text-sm text-base-content leading-relaxed cursor-pointer select-none">
+                <strong>Pernyataan Kebenaran Data & Tata Tertib Pesantren:</strong> <span class="text-error font-bold">*</span><br />
                 Saya menyatakan bahwa seluruh data yang diisikan dalam formulir pendaftaran ini adalah benar, sah, dan dapat dipertanggungjawabkan. Saya bersedia menaati seluruh tata tertib dan kurikulum yang berlaku di <strong>Pondok Pesantren Qomaruddin</strong> Sampurnan Bungah Gresik.
               </label>
             </div>
+            <p v-if="fieldErrors.pernyataan_setuju" class="text-xs text-error font-medium pl-7">
+              {{ fieldErrors.pernyataan_setuju }}
+            </p>
           </div>
         </div>
 
