@@ -1,8 +1,13 @@
+import api from '@/services/api'
 import authMock from '@/mocks/auth.json'
+
+const USE_LIVE_API = import.meta.env.VITE_ENABLE_MOCK === 'false'
 
 /**
  * Service to handle authentication requests.
- * Uses mock data with simulated asynchronous latency (350ms) for decoupled frontend development.
+ * Supports hybrid mode:
+ * - VITE_ENABLE_MOCK=false -> Live REST API Backend (Express + PostgreSQL Neon)
+ * - VITE_ENABLE_MOCK=true  -> Local Mock JSON fallback
  */
 export const authService = {
   /**
@@ -11,10 +16,22 @@ export const authService = {
    * @returns {Promise<Object>} API envelope response
    */
   async login(credentials) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.post('/auth/login', credentials)
+        return res.data
+      } catch (err) {
+        throw err.response?.data || {
+          status: 'error',
+          code: err.response?.status || 500,
+          message: err.customMessage || 'Gagal terhubung ke server backend autentikasi.',
+        }
+      }
+    }
+
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         const { username, password } = credentials || {}
-        // Basic mock validation
         if (!username || !password) {
           reject({
             status: 'error',
@@ -28,7 +45,6 @@ export const authService = {
           return
         }
 
-        // Simulating invalid credentials check
         if (password.length < 4) {
           reject({
             status: 'error',
@@ -38,7 +54,6 @@ export const authService = {
           return
         }
 
-        // Successful mock login
         resolve({
           ...authMock,
           message: 'Autentikasi berhasil',
@@ -52,6 +67,19 @@ export const authService = {
    * @returns {Promise<Object>} API envelope response
    */
   async getProfile() {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.get('/auth/me')
+        return res.data
+      } catch (err) {
+        throw err.response?.data || {
+          status: 'error',
+          code: err.response?.status || 500,
+          message: err.customMessage || 'Gagal memuat profil pengguna.',
+        }
+      }
+    }
+
     return new Promise((resolve) => {
       setTimeout(() => {
         resolve({
@@ -69,6 +97,15 @@ export const authService = {
    * @returns {Promise<Object>} API envelope response
    */
   async logout() {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.post('/auth/logout')
+        return res.data
+      } catch (err) {
+        return { status: 'success', code: 200, message: 'Sesi lokal diakhiri', data: null }
+      }
+    }
+
     return new Promise((resolve) => {
       setTimeout(() => {
         resolve({
@@ -83,4 +120,3 @@ export const authService = {
 }
 
 export default authService
-

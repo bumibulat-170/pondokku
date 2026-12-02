@@ -1,6 +1,15 @@
 # Temporary scratch directory
 scratch/
 
+# Environment & Secrets (NEVER push credentials to GitHub)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/node_modules/
+
 logs
 *.log
 npm-debug.log*

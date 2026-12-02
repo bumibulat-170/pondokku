@@ -12,6 +12,8 @@
       "route": "/modules/buku-induk/dashboard",
       "badge": "Utama",
       "allowed_roles": [
+        "SUPERADMIN_IT",
+        "SUPERADMIN",
         "ADMIN_UTAMA",
         "OPERATOR_BUKU_INDUK"
       ],
@@ -26,6 +28,8 @@
       "route": "/modules/pendaftaran/dashboard",
       "badge": "Publik & Seleksi",
       "allowed_roles": [
+        "SUPERADMIN_IT",
+        "SUPERADMIN",
         "ADMIN_UTAMA",
         "PANITIA_PENDAFTARAN"
       ],

@@ -1,6 +1,8 @@
 import portalModulesMock from '@/mocks/portal-modules.json'
 import moduleMenusMock from '@/mocks/module-menus.json'
 
+const ROOT_ADMIN_ROLES = ['SUPERADMIN_IT', 'SUPERADMIN', 'ADMIN_UTAMA']
+
 /**
  * Service to handle portal modules and dynamic sidebar menus.
  */
@@ -10,12 +12,16 @@ export const portalService = {
    * @param {string} userRole
    * @returns {Promise<Object>} API envelope response
    */
-  async getModules(userRole = 'ADMIN_UTAMA') {
+  async getModules(userRole = 'SUPERADMIN_IT') {
     return new Promise((resolve) => {
       setTimeout(() => {
+        const normalizedRole = String(userRole || '').toUpperCase()
+        const isRootAdmin = ROOT_ADMIN_ROLES.includes(normalizedRole)
+
         const filteredModules = portalModulesMock.data.filter((module) => {
+          if (isRootAdmin) return true
           if (!module.allowed_roles || module.allowed_roles.length === 0) return true
-          return module.allowed_roles.includes(userRole)
+          return module.allowed_roles.includes(normalizedRole)
         })
 
         resolve({

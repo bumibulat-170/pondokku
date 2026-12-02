@@ -1,0 +1,258 @@
+// Prisma Schema - Sistem Informasi Pondok Pesantren Qomaruddin
+// Modul: BUKU_INDUK (Data Pokok Santri & Master Terpadu)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// -------------------------------------------------------------
+// 1. MASTER USER & AUTENTIKASI GLOBAL
+// -------------------------------------------------------------
+model User {
+  id           String    @id @default(uuid())
+  username     String    @unique @db.VarChar(60)
+  password     String    @db.VarChar(255)
+  nama         String    @db.VarChar(150)
+  email        String?   @unique @db.VarChar(150)
+  role         String    @default("OPERATOR_BUKU_INDUK") @db.VarChar(50)
+  role_label   String    @default("Petugas Buku Induk") @db.VarChar(100)
+  permissions  Json?     @default("[\"*\"]")
+  avatar_url   String?   @db.VarChar(255)
+  no_wa        String?   @db.VarChar(25)
+  guru_id      String?   @db.VarChar(36)
+  status       String    @default("AKTIF") @db.VarChar(20)
+  last_login_at DateTime?
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  // Relasi audit mutasi & perubahan status
+  mutasi_dicatat        SantriMutasi[]
+  status_diubah         SantriRiwayatStatus[]
+
+  @@map("users")
+}
+
+// -------------------------------------------------------------
+// 2. MASTER TAHUN AJARAN & SEMESTER
+// -------------------------------------------------------------
+model TahunAjaran {
+  id              String    @id @default(uuid())
+  tahun           String    @db.VarChar(20) // Contoh: "2026/2027"
+  semester        String    @default("Ganjil") @db.VarChar(10) // "Ganjil" | "Genap"
+  tanggal_mulai   DateTime? @db.Date
+  tanggal_selesai DateTime? @db.Date
+  status          String    @default("NONAKTIF") @db.VarChar(20) // "AKTIF" | "NONAKTIF"
+  is_psb_active   Boolean   @default(false)
+  catatan         String?   @db.Text
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  santri          Santri[]
+
+  @@unique([tahun, semester])
+  @@map("tahun_ajaran")
+}
+
+// -------------------------------------------------------------
+// 3. MASTER KAMAR ASRAMA
+// -------------------------------------------------------------
+model KamarAsrama {
+  id             String    @id @default(uuid())
+  nama_kamar     String    @db.VarChar(100) // Contoh: "Kamar Abu Bakar 01"
+  komplek_gedung String    @db.VarChar(100) // Contoh: "Komplek Al-Fattah"
+  kapasitas      Int       @default(20)
+  terisi         Int       @default(0)
+  gender         String    @default("PA") @db.VarChar(5) // "PA" | "PI"
+  status         String    @default("AKTIF") @db.VarChar(20)
+  musyrif_id     String?
+  musyrif        Guru?     @relation(fields: [musyrif_id], references: [id], onDelete: SetNull)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  santri         Santri[]
+
+  @@map("kamar_asrama")
+}
+
+// -------------------------------------------------------------
+// 4. MASTER DEWAN GURU & ASATIDZ (89 Asatidz)
+// -------------------------------------------------------------
+model Guru {
+  id                   String        @id @default(uuid())
+  nip                  String?       @unique @db.VarChar(50)
+  nama                 String        @db.VarChar(150)
+  gelar                String?       @db.VarChar(50)
+  jenis_kelamin        String        @default("L") @db.VarChar(5) // "L" | "P"
+  telepon              String?       @db.VarChar(25)
+  email                String?       @db.VarChar(100)
+  alamat               String?       @db.Text
+  spesialisasi_kitab   String?       @db.VarChar(150)
+  pendidikan_terakhir  String?       @db.VarChar(50)
+  status_kepegawaian   String        @default("TETAP") @db.VarChar(30)
+  status_aktif         String        @default("AKTIF") @db.VarChar(20)
+  foto_url             String?       @db.VarChar(255)
+  createdAt            DateTime      @default(now()) @map("created_at")
+  updatedAt            DateTime      @updatedAt @map("updated_at")
+
+  kamar_asrama         KamarAsrama[]
+
+  @@map("guru")
+}
+
+// -------------------------------------------------------------
+// 5. DATA POKOK SANTRI (Single Source of Truth)
+// -------------------------------------------------------------
+model Santri {
+  id                    String              @id @default(uuid())
+  nis                   String              @unique @db.VarChar(30)
+  nik                   String?             @unique @db.VarChar(20)
+  nama_lengkap          String              @db.VarChar(150)
+  nama_panggilan        String?             @db.VarChar(60)
+  jenis_kelamin         String              @default("L") @db.VarChar(5) // "L" | "P"
+  tempat_lahir          String?             @db.VarChar(100)
+  tanggal_lahir         DateTime?           @db.Date
+  alamat                String?             @db.Text
+  desa                  String?             @db.VarChar(100)
+  kecamatan             String?             @db.VarChar(100)
+  kabupaten_kota        String?             @db.VarChar(100)
+  provinsi              String?             @db.VarChar(100)
+  kode_pos              String?             @db.VarChar(10)
+  nomor_telepon         String?             @db.VarChar(25)
+  email                 String?             @db.VarChar(100)
+  
+  // Status & Klasifikasi
+  status_santri         String              @default("AKTIF") @db.VarChar(20) // AKTIF, NONAKTIF, LULUS, MUTASI, DROPOUT
+  status_mondok         String              @default("MUKIM") @db.VarChar(20) // MUKIM, NON_MUKIM
+  kategori_santri       String              @default("REGULER") @db.VarChar(20) // VIP, REGULER, BIASA (Acuan Modul Pembayaran)
+  kts_code              String?             @unique @db.VarChar(50) // KTS-PPQ-<NIS> (Acuan QR Presensi Sholat & Cek Tagihan)
+  foto_url              String?             @db.VarChar(255)
+
+  // Relasi Tahun Masuk & Kamar Asrama
+  tahun_masuk_id        String?
+  tahun_masuk           TahunAjaran?        @relation(fields: [tahun_masuk_id], references: [id], onDelete: SetNull)
+  kamar_id              String?
+  kamar                 KamarAsrama?        @relation(fields: [kamar_id], references: [id], onDelete: SetNull)
+
+  // Rombel & Halaqah Lintas Modul (Absensi)
+  kelas_madin_id        String?             @db.VarChar(36)
+  kelas_madin_nama      String?             @db.VarChar(100)
+  kelompok_belajar_id   String?             @db.VarChar(36)
+  kelompok_belajar_nama String?             @db.VarChar(100)
+
+  // Pendidikan Formal
+  sekolah_formal        String?             @db.VarChar(100) // Contoh: "SMA Assa'adah", "MTs Assa'adah II"
+  kelas_formal          String?             @db.VarChar(50)
+
+  createdAt             DateTime            @default(now()) @map("created_at")
+  updatedAt             DateTime            @updatedAt @map("updated_at")
+
+  // Relasi Detail
+  orang_tua             SantriOrangTua?
+  prestasi              SantriPrestasi[]
+  mutasi                SantriMutasi[]
+  riwayat_status        SantriRiwayatStatus[]
+
+  @@index([status_santri])
+  @@index([kategori_santri])
+  @@index([jenis_kelamin])
+  @@map("santri")
+}
+
+// -------------------------------------------------------------
+// 6. BIODATA ORANG TUA / WALI SANTRI
+// -------------------------------------------------------------
+model SantriOrangTua {
+  id               String   @id @default(uuid())
+  santri_id        String   @unique
+  santri           Santri   @relation(fields: [santri_id], references: [id], onDelete: Cascade)
+  no_kk            String?  @db.VarChar(20)
+
+  // Ayah Kandung
+  nama_ayah        String?  @db.VarChar(150)
+  nik_ayah         String?  @db.VarChar(20)
+  pekerjaan_ayah   String?  @db.VarChar(100)
+  penghasilan_ayah String?  @db.VarChar(60)
+  telepon_ayah     String?  @db.VarChar(25)
+  status_ayah      String   @default("HIDUP") @db.VarChar(20)
+
+  // Ibu Kandung
+  nama_ibu         String?  @db.VarChar(150)
+  nik_ibu          String?  @db.VarChar(20)
+  pekerjaan_ibu    String?  @db.VarChar(100)
+  penghasilan_ibu  String?  @db.VarChar(60)
+  telepon_ibu      String?  @db.VarChar(25)
+  status_ibu       String   @default("HIDUP") @db.VarChar(20)
+
+  // Wali Santri (Kontak Utama Notifikasi Tagihan WA)
+  nama_wali        String?  @db.VarChar(150)
+  hubungan_wali    String?  @db.VarChar(50)
+  telepon_wali     String?  @db.VarChar(25)
+  alamat_wali      String?  @db.Text
+
+  @@map("santri_orang_tua")
+}
+
+// -------------------------------------------------------------
+// 7. PRESTASI SANTRI
+// -------------------------------------------------------------
+model SantriPrestasi {
+  id              String   @id @default(uuid())
+  santri_id       String
+  santri          Santri   @relation(fields: [santri_id], references: [id], onDelete: Cascade)
+  nama_prestasi   String   @db.VarChar(150)
+  bidang          String?  @db.VarChar(100) // Kitab Kuning, Pidato Bahasa Arab, Tahfidz, Sains
+  tingkat         String?  @db.VarChar(50)  // Kecamatan, Kabupaten, Provinsi, Nasional
+  peringkat       String?  @db.VarChar(30)  // Juara 1, Juara 2, Harapan 1
+  tahun           String?  @db.VarChar(10)
+  penyelenggara   String?  @db.VarChar(150)
+  keterangan      String?  @db.Text
+  sertifikat_url  String?  @db.VarChar(255)
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("santri_prestasi")
+}
+
+// -------------------------------------------------------------
+// 8. RIWAYAT MUTASI SANTRI
+// -------------------------------------------------------------
+model SantriMutasi {
+  id               String   @id @default(uuid())
+  santri_id        String
+  santri           Santri   @relation(fields: [santri_id], references: [id], onDelete: Cascade)
+  jenis_mutasi     String   @db.VarChar(20) // "MUTASI_MASUK" | "MUTASI_KELUAR"
+  tanggal_mutasi   DateTime @default(now()) @db.Date
+  pesantren_tujuan String?  @db.VarChar(150)
+  alasan           String   @db.Text
+  no_surat         String?  @db.VarChar(60)
+  lampiran_url     String?  @db.VarChar(255)
+  dicatat_oleh_id  String?
+  dicatat_oleh     User?    @relation(fields: [dicatat_oleh_id], references: [id], onDelete: SetNull)
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@map("santri_mutasi")
+}
+
+// -------------------------------------------------------------
+// 9. RIWAYAT PERUBAHAN STATUS SANTRI
+// -------------------------------------------------------------
+model SantriRiwayatStatus {
+  id                 String   @id @default(uuid())
+  santri_id          String
+  santri             Santri   @relation(fields: [santri_id], references: [id], onDelete: Cascade)
+  status_sebelum     String   @db.VarChar(20)
+  status_sesudah     String   @db.VarChar(20)
+  tanggal_perubahan  DateTime @default(now()) @db.Date
+  alasan             String?  @db.Text
+  no_sk              String?  @db.VarChar(60)
+  diubah_oleh_id     String?
+  diubah_oleh        User?    @relation(fields: [diubah_oleh_id], references: [id], onDelete: SetNull)
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  @@map("santri_riwayat_status")
+}

@@ -24,7 +24,7 @@ const appStore = useAppStore()
 
 const form = ref({
   username: 'admin',
-  password: 'password',
+  password: 'admin123',
 })
 
 const errorMessage = ref('')
@@ -74,7 +74,7 @@ const getSafeRedirect = (redirect) => {
 
 const fillDemoAccount = () => {
   form.value.username = 'admin'
-  form.value.password = 'password'
+  form.value.password = 'admin123'
   errorMessage.value = ''
 }
 </script>
@@ -196,8 +196,8 @@ const fillDemoAccount = () => {
           </div>
           <div class="p-2.5 bg-base-200/80 rounded-xl text-[11px] font-mono text-base-content/80 space-y-0.5">
             <p>Username: <strong class="text-base-content">admin</strong></p>
-            <p>Password: <strong class="text-base-content">password</strong></p>
-            <p class="text-[10px] text-base-content/50 pt-1">Role: Administrator Akademik (ADMIN_UTAMA)</p>
+            <p>Password: <strong class="text-base-content">admin123</strong></p>
+            <p class="text-[10px] text-base-content/50 pt-1">Role: Superadmin IT - Admin Utama (Abdullah Syauqillah, S.Kom.)</p>
           </div>
         </div>
       </BaseCard>

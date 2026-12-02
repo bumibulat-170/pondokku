@@ -1,6 +1,17 @@
+import api from '@/services/api'
 import bukuIndukMock from '@/mocks/buku-induk.json'
 import santriMadinMock from '@/mocks/santri-madin.json'
 import guruMock from '@/mocks/guru.json'
+
+const USE_LIVE_API = import.meta.env.VITE_ENABLE_MOCK === 'false'
+
+const unwrapApiError = (err, fallbackMsg = 'Terjadi kesalahan saat berkomunikasi dengan server.') => {
+  throw err.response?.data || {
+    status: 'error',
+    code: err.response?.status || 500,
+    message: err.customMessage || fallbackMsg,
+  }
+}
 
 const STORAGE_SANTRI_KEY = 'buku_induk_santri_records_v2'
 const STORAGE_GURU_KEY = 'buku_induk_guru_records_v2'
@@ -179,6 +190,16 @@ let localMutasi = [
 
 export const bukuIndukService = {
   async getAll(params = {}) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.get('/buku-induk/santri', { params })
+        const items = res.data?.data?.items || res.data?.data || []
+        return { ...res.data, data: items, pagination: res.data?.data?.pagination }
+      } catch (err) {
+        unwrapApiError(err, 'Gagal memuat daftar data pokok santri.')
+      }
+    }
+
     return new Promise((resolve) => {
       setTimeout(() => {
         syncWithSPMB()
@@ -234,6 +255,15 @@ export const bukuIndukService = {
   },
 
   async getById(id) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.get(`/buku-induk/santri/${encodeURIComponent(id)}`)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, `Gagal memuat detail santri ID ${id}.`)
+      }
+    }
+
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         syncWithSPMB()
@@ -257,6 +287,15 @@ export const bukuIndukService = {
   },
 
   async create(payload) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.post('/buku-induk/santri', payload)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal menambahkan data santri baru.')
+      }
+    }
+
     return new Promise((resolve) => {
       setTimeout(() => {
         const nextId = localBukuInduk.length + 1
@@ -282,6 +321,15 @@ export const bukuIndukService = {
   },
 
   async update(id, payload) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.put(`/buku-induk/santri/${encodeURIComponent(id)}`, payload)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal memperbarui data santri.')
+      }
+    }
+
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         const index = localBukuInduk.findIndex((record) => record.id === id)
@@ -308,6 +356,15 @@ export const bukuIndukService = {
   },
 
   async delete(id) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.delete(`/buku-induk/santri/${encodeURIComponent(id)}`)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal menghapus data santri.')
+      }
+    }
+
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         const index = localBukuInduk.findIndex((record) => record.id === id)
@@ -332,6 +389,15 @@ export const bukuIndukService = {
   },
 
   async assignSantriKelas(santriIds = [], targetKelas = '') {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.post('/buku-induk/santri/assign-kelas', { santriIds, targetKelas })
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal menempatkan santri ke kelas.')
+      }
+    }
+
     return new Promise((resolve) => {
       setTimeout(() => {
         let count = 0
@@ -358,6 +424,15 @@ export const bukuIndukService = {
   },
 
   async removeSantriKelas(santriIds = []) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.post('/buku-induk/santri/assign-kelas', { santriIds, targetKelas: '' })
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal mengeluarkan santri dari kelas.')
+      }
+    }
+
     return new Promise((resolve) => {
       setTimeout(() => {
         let count = 0
@@ -384,6 +459,15 @@ export const bukuIndukService = {
   },
 
   async assignSantriKelompok(santriIds = [], targetKelompok = '') {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.post('/buku-induk/santri/assign-kelompok', { santriIds, targetKelompok })
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal menempatkan santri ke kelompok belajar.')
+      }
+    }
+
     return new Promise((resolve) => {
       setTimeout(() => {
         let count = 0
@@ -409,6 +493,15 @@ export const bukuIndukService = {
   },
 
   async removeSantriKelompok(santriIds = []) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.post('/buku-induk/santri/assign-kelompok', { santriIds, targetKelompok: '' })
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal mengeluarkan santri dari kelompok belajar.')
+      }
+    }
+
     return new Promise((resolve) => {
       setTimeout(() => {
         let count = 0
@@ -435,6 +528,16 @@ export const bukuIndukService = {
 
   // Master Guru / Asatidz (Terintegrasi ke Modul Absensi)
   async getAllGuru(params = {}) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.get('/buku-induk/master/guru', { params })
+        const items = res.data?.data?.items || res.data?.data || []
+        return { ...res.data, data: items, pagination: res.data?.data?.pagination }
+      } catch (err) {
+        unwrapApiError(err, 'Gagal memuat data dewan guru.')
+      }
+    }
+
     return new Promise((resolve) => {
       setTimeout(() => {
         let results = [...localGuru]
@@ -464,6 +567,15 @@ export const bukuIndukService = {
   },
 
   async createGuru(payload) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.post('/buku-induk/master/guru', payload)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal menambahkan data guru.')
+      }
+    }
+
     return new Promise((resolve) => {
       setTimeout(() => {
         const nextNum = localGuru.length + 1
@@ -488,6 +600,15 @@ export const bukuIndukService = {
   },
 
   async updateGuru(id, payload) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.put(`/buku-induk/master/guru/${encodeURIComponent(id)}`, payload)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal memperbarui data guru.')
+      }
+    }
+
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         const idx = localGuru.findIndex((g) => g.id === id)
@@ -508,6 +629,15 @@ export const bukuIndukService = {
   },
 
   async deleteGuru(id) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.delete(`/buku-induk/master/guru/${encodeURIComponent(id)}`)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal menghapus data guru.')
+      }
+    }
+
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         const idx = localGuru.findIndex((g) => g.id === id)
@@ -528,6 +658,15 @@ export const bukuIndukService = {
   },
 
   async getStatistics() {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.get('/buku-induk/stats')
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal memuat statistik buku induk.')
+      }
+    }
+
     return new Promise((resolve) => {
       setTimeout(() => {
         const aktifCount = localBukuInduk.filter((s) => s.status === 'AKTIF').length
@@ -555,6 +694,15 @@ export const bukuIndukService = {
   },
 
   async getMutasiRecords(params = {}) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.get('/buku-induk/mutasi', { params })
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal memuat riwayat mutasi.')
+      }
+    }
+
     return new Promise((resolve) => {
       setTimeout(() => {
         let results = [...localMutasi]
@@ -572,6 +720,15 @@ export const bukuIndukService = {
   },
 
   async createMutasi(payload) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.post('/buku-induk/mutasi', payload)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal mencatat mutasi santri.')
+      }
+    }
+
     return new Promise((resolve) => {
       setTimeout(() => {
         const newMutasi = {
@@ -601,6 +758,15 @@ export const bukuIndukService = {
   },
 
   async getRecentActivities() {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.get('/buku-induk/activities')
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal memuat aktivitas terbaru.')
+      }
+    }
+
     return new Promise((resolve) => {
       setTimeout(() => {
         const recent = localBukuInduk.slice(0, 5).map((item, idx) => ({

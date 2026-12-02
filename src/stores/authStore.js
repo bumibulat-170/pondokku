@@ -41,8 +41,8 @@ export const useAuthStore = defineStore('auth', {
     hasRole: (state) => (roles) => {
       if (!state.user?.role) return false
       const currentRole = state.user.role.toUpperCase()
-      // Superadmin always has access
-      if (currentRole === 'SUPERADMIN' || currentRole === 'ADMIN') return true
+      // Superadmin IT & Admin Utama selalu memiliki akses penuh
+      if (['SUPERADMIN_IT', 'SUPERADMIN', 'ADMIN_UTAMA', 'ADMIN'].includes(currentRole)) return true
 
       const requiredRoles = Array.isArray(roles) ? roles.map((r) => r.toUpperCase()) : [roles.toUpperCase()]
       return requiredRoles.includes(currentRole)
@@ -54,7 +54,8 @@ export const useAuthStore = defineStore('auth', {
      * @returns {boolean}
      */
     hasPermission: (state) => (permission) => {
-      if (state.user?.role?.toUpperCase() === 'SUPERADMIN') return true
+      const currentRole = state.user?.role?.toUpperCase() || ''
+      if (['SUPERADMIN_IT', 'SUPERADMIN', 'ADMIN_UTAMA'].includes(currentRole)) return true
       const perms = state.user?.permissions || []
       return perms.includes(permission) || perms.includes('*')
     },

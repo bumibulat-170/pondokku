@@ -1,0 +1,513 @@
+import prisma from '../config/database.js'
+import { ApiError } from '../utils/apiError.js'
+import { getPaginationParams, buildPaginationMeta } from '../utils/pagination.js'
+
+/**
+ * Serializer: memetakan objek Santri Prisma agar 100% kompatibel
+ * dengan struktur field yang dipakai oleh Frontend Vue 3 (DataPokokListView, DetailSantriView, FormSantriView)
+ */
+const formatSantriForFrontend = (s) => {
+  if (!s) return null
+  const ot = s.orang_tua || {}
+  const tglLahirStr = s.tanggal_lahir ? new Date(s.tanggal_lahir).toISOString().split('T')[0] : ''
+  const tahunMasukStr = s.tahun_masuk?.tahun ? String(s.tahun_masuk.tahun).split('/')[0] : '2026'
+  const kamarLabel = s.kamar
+    ? `${s.kamar.komplek_gedung} / ${s.kamar.nama_kamar}`
+    : ''
+
+  return {
+    ...s,
+    // Alias Frontend Vue 3
+    nomor_induk: s.nis,
+    status: s.status_santri,
+    kabupaten: s.kabupaten_kota || '',
+    no_whatsapp: s.nomor_telepon || '',
+    foto_santri: s.foto_url || '',
+    tanggal_lahir: tglLahirStr,
+    kelas_madin: s.kelas_madin_nama || '',
+    kelas_rombel: s.kelas_madin_nama || '',
+    kelompok_belajar: s.kelompok_belajar_nama || '',
+    sekolah_tujuan: s.sekolah_formal || '',
+    kamar_pondok: kamarLabel,
+    tahun_masuk: tahunMasukStr,
+    // Flatten data orang tua / wali
+    nomor_kk: ot.no_kk || '',
+    nama_ayah: ot.nama_ayah || '',
+    nik_ayah: ot.nik_ayah || '',
+    pekerjaan_ayah: ot.pekerjaan_ayah || '',
+    penghasilan_ayah: ot.penghasilan_ayah || '',
+    telepon_ayah: ot.telepon_ayah || '',
+    status_ayah: ot.status_ayah || 'HIDUP',
+    nama_ibu: ot.nama_ibu || '',
+    nik_ibu: ot.nik_ibu || '',
+    pekerjaan_ibu: ot.pekerjaan_ibu || '',
+    penghasilan_ibu: ot.penghasilan_ibu || '',
+    telepon_ibu: ot.telepon_ibu || '',
+    status_ibu: ot.status_ibu || 'HIDUP',
+    nama_wali: ot.nama_wali || ot.nama_ayah || '',
+    hubungan_wali: ot.hubungan_wali || '',
+    telepon_wali: ot.telepon_wali || ot.telepon_ayah || s.nomor_telepon || '',
+    alamat_wali: ot.alamat_wali || '',
+  }
+}
+
+/**
+ * Normalizer: memetakan input dari form Frontend Vue 3 (flat fields)
+ * ke kolom tabel `santri` dan `santri_orang_tua` di Prisma PostgreSQL
+ */
+const parseSantriPayload = (payload = {}) => {
+  const nis = String(payload.nis || payload.nomor_induk || `2026${String(Date.now()).slice(-4)}`).trim()
+
+  const santriData = {
+    nis,
+    nik: payload.nik ? String(payload.nik).trim() : null,
+    nama_lengkap: String(payload.nama_lengkap || '').trim(),
+    nama_panggilan: payload.nama_panggilan || null,
+    jenis_kelamin: payload.jenis_kelamin || 'L',
+    tempat_lahir: payload.tempat_lahir || null,
+    tanggal_lahir: payload.tanggal_lahir ? new Date(payload.tanggal_lahir) : null,
+    alamat: payload.alamat || null,
+    desa: payload.desa || null,
+    kecamatan: payload.kecamatan || null,
+    kabupaten_kota: payload.kabupaten_kota || payload.kabupaten || null,
+    provinsi: payload.provinsi || null,
+    kode_pos: payload.kode_pos || null,
+    nomor_telepon: payload.nomor_telepon || payload.no_whatsapp || null,
+    email: payload.email || null,
+    status_santri: String(payload.status_santri || payload.status || 'AKTIF').toUpperCase(),
+    status_mondok: payload.status_mondok || 'MUKIM',
+    kategori_santri: String(payload.kategori_santri || 'REGULER').toUpperCase(),
+    kts_code: payload.kts_code || `KTS-PPQ-${nis}`,
+    foto_url: payload.foto_url || payload.foto_santri || null,
+    kelas_madin_id: payload.kelas_madin_id || null,
+    kelas_madin_nama: payload.kelas_madin_nama || payload.kelas_madin || payload.kelas_rombel || null,
+    kelompok_belajar_id: payload.kelompok_belajar_id || null,
+    kelompok_belajar_nama: payload.kelompok_belajar_nama || payload.kelompok_belajar || null,
+    sekolah_formal: payload.sekolah_formal || payload.sekolah_tujuan || null,
+    kelas_formal: payload.kelas_formal || null,
+  }
+
+  if (payload.kamar_id) santriData.kamar_id = payload.kamar_id
+  if (payload.tahun_masuk_id) santriData.tahun_masuk_id = payload.tahun_masuk_id
+
+  // Gabungkan data orang tua (bisa dikirim nested `orang_tua` atau flat seperti dari FormSantriView)
+  const ot = payload.orang_tua || {}
+  const orangTuaData = {
+    no_kk: ot.no_kk ?? payload.nomor_kk ?? null,
+    nama_ayah: ot.nama_ayah ?? payload.nama_ayah ?? null,
+    nik_ayah: ot.nik_ayah ?? payload.nik_ayah ?? null,
+    pekerjaan_ayah: ot.pekerjaan_ayah ?? payload.pekerjaan_ayah ?? null,
+    penghasilan_ayah: ot.penghasilan_ayah ?? payload.penghasilan_ayah ?? null,
+    telepon_ayah: ot.telepon_ayah ?? payload.telepon_ayah ?? null,
+    status_ayah: ot.status_ayah ?? payload.status_ayah ?? 'HIDUP',
+    nama_ibu: ot.nama_ibu ?? payload.nama_ibu ?? null,
+    nik_ibu: ot.nik_ibu ?? payload.nik_ibu ?? null,
+    pekerjaan_ibu: ot.pekerjaan_ibu ?? payload.pekerjaan_ibu ?? null,
+    penghasilan_ibu: ot.penghasilan_ibu ?? payload.penghasilan_ibu ?? null,
+    telepon_ibu: ot.telepon_ibu ?? payload.telepon_ibu ?? null,
+    status_ibu: ot.status_ibu ?? payload.status_ibu ?? 'HIDUP',
+    nama_wali: ot.nama_wali ?? payload.nama_wali ?? payload.nama_ayah ?? null,
+    hubungan_wali: ot.hubungan_wali ?? payload.hubungan_wali ?? payload.status_wali ?? null,
+    telepon_wali: ot.telepon_wali ?? payload.telepon_wali ?? payload.telepon_ayah ?? null,
+    alamat_wali: ot.alamat_wali ?? payload.alamat_wali ?? null,
+  }
+
+  const hasOrangTua = Object.values(orangTuaData).some((v) => v !== null && v !== '' && v !== 'HIDUP')
+
+  return { santriData, orangTuaData: hasOrangTua ? orangTuaData : null }
+}
+
+/**
+ * Mengambil daftar santri dengan filter multi-parameter & pagination
+ */
+export const getAllSantri = async (query = {}) => {
+  const { page, limit, skip } = getPaginationParams(query, 100)
+  const where = {}
+
+  if (query.search) {
+    const s = String(query.search).trim()
+    where.OR = [
+      { nama_lengkap: { contains: s, mode: 'insensitive' } },
+      { nama_panggilan: { contains: s, mode: 'insensitive' } },
+      { nis: { contains: s, mode: 'insensitive' } },
+      { nik: { contains: s, mode: 'insensitive' } },
+      { kts_code: { contains: s, mode: 'insensitive' } },
+      { desa: { contains: s, mode: 'insensitive' } },
+      { kabupaten_kota: { contains: s, mode: 'insensitive' } },
+      { kelas_madin_nama: { contains: s, mode: 'insensitive' } },
+    ]
+  }
+
+  const kategori = query.kategori_santri
+  if (kategori && kategori !== 'SEMUA') {
+    where.kategori_santri = String(kategori).toUpperCase()
+  }
+
+  const statusFilter = query.status_santri || query.status
+  if (statusFilter && statusFilter !== 'SEMUA') {
+    where.status_santri = String(statusFilter).toUpperCase()
+  }
+
+  if (query.jenis_kelamin && query.jenis_kelamin !== 'SEMUA') {
+    where.jenis_kelamin = String(query.jenis_kelamin).toUpperCase()
+  }
+
+  if (query.kamar_id) where.kamar_id = query.kamar_id
+  if (query.tahun_masuk_id) where.tahun_masuk_id = query.tahun_masuk_id
+
+  if (query.tahun_masuk && query.tahun_masuk !== 'SEMUA') {
+    where.tahun_masuk = { tahun: { startsWith: String(query.tahun_masuk) } }
+  }
+
+  if (query.kelas_madin && query.kelas_madin !== 'SEMUA') {
+    where.kelas_madin_nama = { contains: String(query.kelas_madin), mode: 'insensitive' }
+  }
+
+  if (query.kelompok_belajar && query.kelompok_belajar !== 'SEMUA') {
+    where.kelompok_belajar_nama = { contains: String(query.kelompok_belajar), mode: 'insensitive' }
+  }
+
+  const [rawItems, totalItems] = await Promise.all([
+    prisma.santri.findMany({
+      where,
+      skip,
+      take: limit,
+      include: {
+        kamar: { select: { id: true, nama_kamar: true, komplek_gedung: true } },
+        tahun_masuk: { select: { id: true, tahun: true, semester: true } },
+        orang_tua: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.santri.count({ where }),
+  ])
+
+  const items = rawItems.map(formatSantriForFrontend)
+
+  return {
+    items,
+    pagination: buildPaginationMeta(totalItems, page, limit),
+  }
+}
+
+/**
+ * Mengambil detail dossier santri lengkap
+ */
+export const getSantriById = async (idOrNis) => {
+  const santri = await prisma.santri.findFirst({
+    where: {
+      OR: [{ id: idOrNis }, { nis: idOrNis }, { kts_code: idOrNis }],
+    },
+    include: {
+      kamar: {
+        include: {
+          musyrif: { select: { id: true, nama: true, telepon: true } },
+        },
+      },
+      tahun_masuk: true,
+      orang_tua: true,
+      prestasi: { orderBy: { createdAt: 'desc' } },
+      mutasi: { orderBy: { tanggal_mutasi: 'desc' } },
+      riwayat_status: { orderBy: { tanggal_perubahan: 'desc' } },
+    },
+  })
+
+  if (!santri) {
+    throw new ApiError(404, `Data santri dengan pengenal "${idOrNis}" tidak ditemukan.`)
+  }
+
+  return formatSantriForFrontend(santri)
+}
+
+/**
+ * Menambahkan santri baru beserta orang tua/wali
+ */
+export const createSantri = async (payload, userId = null) => {
+  const { santriData, orangTuaData } = parseSantriPayload(payload)
+
+  if (!santriData.nama_lengkap) {
+    throw new ApiError(422, 'Nama lengkap santri wajib diisi.', {
+      nama_lengkap: ['Nama lengkap tidak boleh kosong.'],
+    })
+  }
+
+  // Kaitkan ke tahun ajaran aktif jika belum dipilih
+  if (!santriData.tahun_masuk_id) {
+    const activeTa = await prisma.tahunAjaran.findFirst({ where: { status: 'AKTIF' } })
+    if (activeTa) santriData.tahun_masuk_id = activeTa.id
+  }
+
+  const result = await prisma.$transaction(async (tx) => {
+    const createdSantri = await tx.santri.create({ data: santriData })
+
+    if (orangTuaData) {
+      await tx.santriOrangTua.create({
+        data: { santri_id: createdSantri.id, ...orangTuaData },
+      })
+    }
+
+    await tx.santriRiwayatStatus.create({
+      data: {
+        santri_id: createdSantri.id,
+        status_sebelum: 'REGISTRASI',
+        status_sesudah: createdSantri.status_santri || 'AKTIF',
+        alasan: 'Penerimaan santri baru / Registrasi Buku Induk',
+        diubah_oleh_id: userId,
+      },
+    })
+
+    if (createdSantri.kamar_id) {
+      await tx.kamarAsrama.update({
+        where: { id: createdSantri.kamar_id },
+        data: { terisi: { increment: 1 } },
+      })
+    }
+
+    return createdSantri
+  })
+
+  return await getSantriById(result.id)
+}
+
+/**
+ * Memperbarui biodata santri dan orang tua
+ */
+export const updateSantri = async (id, payload, userId = null) => {
+  const existing = await prisma.santri.findUnique({ where: { id } })
+  if (!existing) {
+    throw new ApiError(404, 'Data santri yang akan diupdate tidak ditemukan.')
+  }
+
+  const { santriData, orangTuaData } = parseSantriPayload({ ...existing, ...payload })
+
+  await prisma.$transaction(async (tx) => {
+    if (santriData.kamar_id && santriData.kamar_id !== existing.kamar_id) {
+      if (existing.kamar_id) {
+        await tx.kamarAsrama.update({
+          where: { id: existing.kamar_id },
+          data: { terisi: { decrement: 1 } },
+        })
+      }
+      await tx.kamarAsrama.update({
+        where: { id: santriData.kamar_id },
+        data: { terisi: { increment: 1 } },
+      })
+    }
+
+    if (santriData.status_santri && santriData.status_santri !== existing.status_santri) {
+      await tx.santriRiwayatStatus.create({
+        data: {
+          santri_id: id,
+          status_sebelum: existing.status_santri,
+          status_sesudah: santriData.status_santri,
+          alasan: payload.alasan_perubahan_status || 'Pembaruan status berkala oleh petugas',
+          no_sk: payload.no_sk || null,
+          diubah_oleh_id: userId,
+        },
+      })
+    }
+
+    await tx.santri.update({ where: { id }, data: santriData })
+
+    if (orangTuaData) {
+      await tx.santriOrangTua.upsert({
+        where: { santri_id: id },
+        update: orangTuaData,
+        create: { santri_id: id, ...orangTuaData },
+      })
+    }
+  })
+
+  return await getSantriById(id)
+}
+
+/**
+ * Menghapus data santri
+ */
+export const deleteSantri = async (id) => {
+  const santri = await prisma.santri.findUnique({ where: { id } })
+  if (!santri) {
+    throw new ApiError(404, 'Data santri tidak ditemukan.')
+  }
+
+  await prisma.$transaction(async (tx) => {
+    if (santri.kamar_id) {
+      await tx.kamarAsrama.update({
+        where: { id: santri.kamar_id },
+        data: { terisi: { decrement: 1 } },
+      })
+    }
+    await tx.santri.delete({ where: { id } })
+  })
+
+  return true
+}
+
+/**
+ * Alokasi massal Kelas Madin / Kelompok Belajar (Lintas Modul Absensi)
+ */
+export const assignSantriKelas = async (santriIds = [], targetKelas = '') => {
+  const res = await prisma.santri.updateMany({
+    where: { id: { in: santriIds } },
+    data: { kelas_madin_nama: targetKelas },
+  })
+  return { count: res.count, targetKelas }
+}
+
+export const assignSantriKelompok = async (santriIds = [], targetKelompok = '') => {
+  const res = await prisma.santri.updateMany({
+    where: { id: { in: santriIds } },
+    data: { kelompok_belajar_nama: targetKelompok },
+  })
+  return { count: res.count, targetKelompok }
+}
+
+/**
+ * Statistik Dashboard Buku Induk (Kompatibel penuh dengan DashboardView.vue)
+ */
+export const getSantriDashboardStats = async () => {
+  const [
+    activeTa,
+    totalSantri,
+    totalSantriAktif,
+    totalMutasi,
+    totalLulus,
+    totalVIP,
+    totalReguler,
+    totalBiasa,
+    totalPutra,
+    totalPutri,
+    totalGuru,
+    totalKamar,
+  ] = await Promise.all([
+    prisma.tahunAjaran.findFirst({ where: { status: 'AKTIF' } }),
+    prisma.santri.count(),
+    prisma.santri.count({ where: { status_santri: 'AKTIF' } }),
+    prisma.santri.count({ where: { status_santri: 'MUTASI' } }),
+    prisma.santri.count({ where: { status_santri: 'LULUS' } }),
+    prisma.santri.count({ where: { status_santri: 'AKTIF', kategori_santri: 'VIP' } }),
+    prisma.santri.count({ where: { status_santri: 'AKTIF', kategori_santri: 'REGULER' } }),
+    prisma.santri.count({ where: { status_santri: 'AKTIF', kategori_santri: 'BIASA' } }),
+    prisma.santri.count({ where: { status_santri: 'AKTIF', jenis_kelamin: 'L' } }),
+    prisma.santri.count({ where: { status_santri: 'AKTIF', jenis_kelamin: 'P' } }),
+    prisma.guru.count({ where: { status_aktif: 'AKTIF' } }),
+    prisma.kamarAsrama.count(),
+  ])
+
+  return {
+    tahun_ajaran: activeTa?.tahun || '2026/2027',
+    total_siswa: totalSantriAktif,
+    total_guru: totalGuru,
+    total_kelas: 39,
+    alumni_lulus: totalLulus,
+    siswa_keluar: totalMutasi,
+    total_santri: totalSantri,
+    total_aktif: totalSantriAktif,
+    total_santri_aktif: totalSantriAktif,
+    total_baru: totalSantriAktif,
+    total_mutasi: totalMutasi,
+    total_lulus: totalLulus,
+    kelengkapan_berkas_persen: 96,
+    kategori: { vip: totalVIP, reguler: totalReguler, biasa: totalBiasa },
+    gender: { putra: totalPutra, putri: totalPutri },
+    total_guru_aktif: totalGuru,
+    total_kamar: totalKamar,
+  }
+}
+
+/**
+ * Daftar Aktivitas Terbaru untuk Dashboard Buku Induk
+ */
+export const getRecentActivities = async () => {
+  const recent = await prisma.santri.findMany({
+    take: 5,
+    orderBy: { updatedAt: 'desc' },
+    include: {
+      kamar: { select: { id: true, nama_kamar: true, komplek_gedung: true } },
+      tahun_masuk: { select: { id: true, tahun: true } },
+      orang_tua: true,
+    },
+  })
+
+  return recent.map((item) => ({
+    ...formatSantriForFrontend(item),
+    keterangan: 'Pembaruan data induk di database PostgreSQL',
+  }))
+}
+
+/**
+ * Mengambil Daftar Riwayat Mutasi Santri
+ */
+export const getMutasiRecords = async (query = {}) => {
+  const where = {}
+  if (query.jenis_mutasi && query.jenis_mutasi !== 'SEMUA') {
+    where.jenis_mutasi = query.jenis_mutasi
+  }
+
+  const list = await prisma.santriMutasi.findMany({
+    where,
+    include: {
+      santri: { select: { id: true, nis: true, nama_lengkap: true } },
+      dicatat_oleh: { select: { id: true, nama: true } },
+    },
+    orderBy: { createdAt: 'desc' },
+  })
+
+  return list.map((m) => ({
+    ...m,
+    nomor_surat: m.no_surat || '',
+    nama_santri: m.santri?.nama_lengkap || '',
+    nomor_induk: m.santri?.nis || '',
+    sekolah_tujuan: m.pesantren_tujuan || '',
+    tanggal_mutasi: m.tanggal_mutasi ? new Date(m.tanggal_mutasi).toISOString().split('T')[0] : '',
+  }))
+}
+
+/**
+ * Rekam Mutasi Santri (Masuk / Keluar)
+ */
+export const recordMutasi = async (payload, userId = null) => {
+  const { santri_id, jenis_mutasi, alasan } = payload
+  const pesantren_tujuan = payload.pesantren_tujuan || payload.sekolah_tujuan || payload.sekolah_asal || null
+  const no_surat = payload.no_surat || payload.nomor_surat || `421.3/${Math.floor(100 + Math.random() * 900)}/PONDOK/2026`
+
+  const santri = await prisma.santri.findUnique({ where: { id: santri_id } })
+  if (!santri) throw new ApiError(404, 'Santri tidak ditemukan.')
+
+  return await prisma.$transaction(async (tx) => {
+    const mutasi = await tx.santriMutasi.create({
+      data: {
+        santri_id,
+        jenis_mutasi,
+        alasan: alasan || 'Mutasi tercatat oleh petugas administrasi',
+        pesantren_tujuan,
+        no_surat,
+        tanggal_mutasi: payload.tanggal_mutasi ? new Date(payload.tanggal_mutasi) : new Date(),
+        dicatat_oleh_id: userId,
+      },
+      include: { santri: { select: { nis: true, nama_lengkap: true } } },
+    })
+
+    if (jenis_mutasi === 'MUTASI_KELUAR') {
+      await tx.santri.update({
+        where: { id: santri_id },
+        data: { status_santri: 'MUTASI' },
+      })
+
+      if (santri.kamar_id) {
+        await tx.kamarAsrama.update({
+          where: { id: santri.kamar_id },
+          data: { terisi: { decrement: 1 } },
+        })
+      }
+    }
+
+    return {
+      ...mutasi,
+      nomor_surat: mutasi.no_surat,
+      nama_santri: mutasi.santri?.nama_lengkap,
+      nomor_induk: mutasi.santri?.nis,
+      sekolah_tujuan: mutasi.pesantren_tujuan,
+    }
+  })
+}
