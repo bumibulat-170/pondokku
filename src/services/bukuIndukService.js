@@ -80,6 +80,7 @@ const buildDefaultSantriList = () => {
 }
 
 const initLocalBukuInduk = () => {
+  if (USE_LIVE_API) return []
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
       const stored = localStorage.getItem(STORAGE_SANTRI_KEY)
@@ -94,6 +95,7 @@ const initLocalBukuInduk = () => {
 }
 
 const initLocalGuru = () => {
+  if (USE_LIVE_API) return []
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
       const stored = localStorage.getItem(STORAGE_GURU_KEY)
@@ -131,6 +133,7 @@ const persistGuruState = () => {
 }
 
 const syncWithSPMB = () => {
+  if (USE_LIVE_API) return
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
       const raw = localStorage.getItem('sync_psb_buku_induk') || localStorage.getItem('sync_spmb_buku_induk')
@@ -783,6 +786,214 @@ export const bukuIndukService = {
         })
       }, 180)
     })
+  },
+
+  async updateMutasi(id, payload) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.put(`/buku-induk/mutasi/${encodeURIComponent(id)}`, payload)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal memperbarui catatan mutasi.')
+      }
+    }
+    return { status: 'success', code: 200, data: { id, ...payload } }
+  },
+
+  async deleteMutasi(id) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.delete(`/buku-induk/mutasi/${encodeURIComponent(id)}`)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal menghapus catatan mutasi.')
+      }
+    }
+    return { status: 'success', code: 200, data: null }
+  },
+
+  // Master Kamar Asrama
+  async getAllKamar(params = {}) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.get('/buku-induk/master/kamar', { params })
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal memuat master kamar asrama.')
+      }
+    }
+    return { status: 'success', code: 200, data: [] }
+  },
+
+  async createKamar(payload) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.post('/buku-induk/master/kamar', payload)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal menambahkan kamar asrama.')
+      }
+    }
+    return { status: 'success', code: 201, data: payload }
+  },
+
+  async updateKamar(id, payload) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.put(`/buku-induk/master/kamar/${encodeURIComponent(id)}`, payload)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal memperbarui kamar asrama.')
+      }
+    }
+    return { status: 'success', code: 200, data: { id, ...payload } }
+  },
+
+  async deleteKamar(id) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.delete(`/buku-induk/master/kamar/${encodeURIComponent(id)}`)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal menghapus kamar asrama.')
+      }
+    }
+    return { status: 'success', code: 200, data: null }
+  },
+
+  // Master Tahun Ajaran
+  async getAllTahunAjaran() {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.get('/buku-induk/master/tahun-ajaran')
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal memuat daftar tahun ajaran.')
+      }
+    }
+    return { status: 'success', code: 200, data: [] }
+  },
+
+  async createTahunAjaran(payload) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.post('/buku-induk/master/tahun-ajaran', payload)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal menambahkan tahun ajaran.')
+      }
+    }
+    return { status: 'success', code: 201, data: payload }
+  },
+
+  async updateTahunAjaran(id, payload) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.put(`/buku-induk/master/tahun-ajaran/${encodeURIComponent(id)}`, payload)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal memperbarui tahun ajaran.')
+      }
+    }
+    return { status: 'success', code: 200, data: { id, ...payload } }
+  },
+
+  async deleteTahunAjaran(id) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.delete(`/buku-induk/master/tahun-ajaran/${encodeURIComponent(id)}`)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal menghapus tahun ajaran.')
+      }
+    }
+    return { status: 'success', code: 200, data: null }
+  },
+
+  // Master User Admin
+  async getAllUsers() {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.get('/buku-induk/master/user')
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal memuat daftar pengguna.')
+      }
+    }
+    return { status: 'success', code: 200, data: [] }
+  },
+
+  async createUser(payload) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.post('/buku-induk/master/user', payload)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal menambahkan pengguna baru.')
+      }
+    }
+    return { status: 'success', code: 201, data: payload }
+  },
+
+  async updateUser(id, payload) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.put(`/buku-induk/master/user/${encodeURIComponent(id)}`, payload)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal memperbarui akun pengguna.')
+      }
+    }
+    return { status: 'success', code: 200, data: { id, ...payload } }
+  },
+
+  async deleteUser(id) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.delete(`/buku-induk/master/user/${encodeURIComponent(id)}`)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal menghapus akun pengguna.')
+      }
+    }
+    return { status: 'success', code: 200, data: null }
+  },
+
+  // Riwayat Status Santri
+  async getRiwayatStatus() {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.get('/buku-induk/riwayat-status')
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal memuat riwayat status santri.')
+      }
+    }
+    return { status: 'success', code: 200, data: [] }
+  },
+
+  async createRiwayatStatus(payload) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.post('/buku-induk/riwayat-status', payload)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal menyimpan penetapan status santri.')
+      }
+    }
+    return { status: 'success', code: 201, data: payload }
+  },
+
+  async deleteRiwayatStatus(id) {
+    if (USE_LIVE_API) {
+      try {
+        const res = await api.delete(`/buku-induk/riwayat-status/${encodeURIComponent(id)}`)
+        return res.data
+      } catch (err) {
+        unwrapApiError(err, 'Gagal menghapus riwayat status.')
+      }
+    }
+    return { status: 'success', code: 200, data: null }
   },
 }
 

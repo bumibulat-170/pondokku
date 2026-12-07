@@ -1,9 +1,11 @@
 import 'dotenv/config'
 import app from './app.js'
+import { warmupDatabase } from './config/database.js'
 
 const PORT = process.env.PORT || 8000
 
 app.listen(PORT, () => {
+  warmupDatabase()
   console.log(`
   ==============================================================
   🚀 BACKEND SISTEM INFORMASI PONDOK PESANTREN QOMARUDDIN

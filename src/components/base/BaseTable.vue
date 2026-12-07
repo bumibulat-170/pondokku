@@ -53,9 +53,9 @@ const searchQuery = ref('')
 const currentPage = ref(1)
 const perPage = ref(props.pageSize)
 
-// Reset pagination on items or search change
+// Reset or clamp pagination on items, search, or perPage change
 watch(
-  () => [props.items, searchQuery.value],
+  () => [props.items, searchQuery.value, perPage.value],
   () => {
     currentPage.value = 1
   }
@@ -90,22 +90,50 @@ const displayItems = computed(() => {
   return filteredItems.value.slice(start, start + perPage.value)
 })
 
+const visiblePages = computed(() => {
+  const total = totalPages.value
+  const current = currentPage.value
+
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, idx) => idx + 1)
+  }
+
+  const pages = [1]
+  let start = Math.max(2, current - 1)
+  let end = Math.min(total - 1, current + 1)
+
+  if (current <= 3) {
+    start = 2
+    end = 4
+  } else if (current >= total - 2) {
+    start = total - 3
+    end = total - 1
+  }
+
+  if (start > 2) pages.push('ellipsis-left')
+  for (let p = start; p <= end; p++) pages.push(p)
+  if (end < total - 1) pages.push('ellipsis-right')
+  pages.push(total)
+
+  return pages
+})
+
 const goToPage = (page) => {
-  if (page >= 1 && page <= totalPages.value) {
+  if (typeof page === 'number' && page >= 1 && page <= totalPages.value) {
     currentPage.value = page
   }
 }
 </script>
 
 <template>
-  <div class="w-full flex flex-col gap-3">
+  <div class="w-full min-w-0 flex flex-col gap-3">
     <!-- Top Bar: Search & Toolbar Slots -->
     <div
       v-if="searchable || $slots.toolbar"
-      class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
+      class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 min-w-0"
     >
       <!-- Search Input -->
-      <div v-if="searchable" class="relative max-w-sm w-full">
+      <div v-if="searchable" class="relative w-full sm:max-w-sm min-w-0">
         <Search class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" />
         <input
           v-model="searchQuery"
@@ -116,13 +144,13 @@ const goToPage = (page) => {
       </div>
 
       <!-- Extra Toolbar Slot (e.g. Export, Filter Dropdown) -->
-      <div v-if="$slots.toolbar" class="flex items-center gap-2 self-end sm:self-auto">
+      <div v-if="$slots.toolbar" class="flex flex-wrap items-center gap-2 self-end sm:self-auto">
         <slot name="toolbar" />
       </div>
     </div>
 
     <!-- Table Container -->
-    <div class="overflow-x-auto rounded-xl border border-base-300 bg-base-100 shadow-sm">
+    <div class="w-full max-w-full overflow-x-auto rounded-xl border border-base-300 bg-base-100 shadow-sm">
       <table class="table table-zebra w-full min-w-max text-sm">
         <!-- Table Header -->
         <thead class="bg-base-200/90 text-base-content text-xs uppercase tracking-wider font-bold border-b border-base-300">
@@ -209,14 +237,15 @@ const goToPage = (page) => {
     <!-- Pagination Footer -->
     <div
       v-if="paginated && !loading && filteredItems.length > 0"
-      class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 text-xs text-base-content/70"
+      class="flex flex-col md:flex-row items-center justify-between gap-3 pt-2 text-xs text-base-content/70 w-full min-w-0"
     >
       <!-- Page Size Selector & Count -->
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 whitespace-nowrap shrink-0">
         <span>Menampilkan</span>
         <select
           v-model.number="perPage"
-          class="select select-bordered select-xs rounded-md"
+          aria-label="Jumlah data per halaman"
+          class="select select-bordered select-xs sm:select-sm rounded-md min-h-8"
         >
           <option v-for="sz in pageSizeOptions" :key="sz" :value="sz">
             {{ sz }}
@@ -225,39 +254,59 @@ const goToPage = (page) => {
         <span>dari <strong>{{ filteredItems.length }}</strong> data</span>
       </div>
 
-      <!-- Pagination Buttons -->
-      <div class="join">
+      <!-- Pagination Buttons (Windowed + Responsive) -->
+      <nav
+        aria-label="Navigasi halaman tabel"
+        class="flex flex-wrap items-center justify-center gap-1 max-w-full"
+      >
         <button
           type="button"
-          class="join-item btn btn-xs btn-outline"
+          aria-label="Halaman sebelumnya"
+          class="btn btn-xs sm:btn-sm btn-outline min-w-8 min-h-8 px-2"
           :disabled="currentPage <= 1"
           @click="goToPage(currentPage - 1)"
         >
           <ChevronLeft class="w-3.5 h-3.5" />
         </button>
 
-        <button
-          v-for="page in totalPages"
-          :key="'p-' + page"
-          type="button"
-          :class="[
-            'join-item btn btn-xs',
-            currentPage === page ? 'btn-primary' : 'btn-outline',
-          ]"
-          @click="goToPage(page)"
-        >
-          {{ page }}
-        </button>
+        <!-- Compact mobile indicator (< sm) -->
+        <span class="sm:hidden px-2.5 py-1 font-medium text-base-content whitespace-nowrap">
+          Hal {{ currentPage }} / {{ totalPages }}
+        </span>
+
+        <!-- Windowed numbered pages (sm+) -->
+        <template v-for="item in visiblePages" :key="'p-' + item">
+          <span
+            v-if="typeof item !== 'number'"
+            class="hidden sm:inline-flex items-center justify-center px-1.5 text-base-content/50 select-none"
+          >
+            &hellip;
+          </span>
+          <button
+            v-else
+            type="button"
+            :aria-label="'Halaman ' + item"
+            :aria-current="currentPage === item ? 'page' : undefined"
+            :class="[
+              'hidden sm:inline-flex btn btn-xs sm:btn-sm min-w-8 min-h-8 px-2.5',
+              currentPage === item ? 'btn-primary' : 'btn-outline',
+            ]"
+            @click="goToPage(item)"
+          >
+            {{ item }}
+          </button>
+        </template>
 
         <button
           type="button"
-          class="join-item btn btn-xs btn-outline"
+          aria-label="Halaman berikutnya"
+          class="btn btn-xs sm:btn-sm btn-outline min-w-8 min-h-8 px-2"
           :disabled="currentPage >= totalPages"
           @click="goToPage(currentPage + 1)"
         >
           <ChevronRight class="w-3.5 h-3.5" />
         </button>
-      </div>
+      </nav>
     </div>
   </div>
 </template>

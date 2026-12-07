@@ -12,7 +12,10 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
     "prisma:seed": "node prisma/seed.js",
-    "prisma:sync-admin": "node prisma/sync-admin.js"
+    "prisma:sync-admin": "node prisma/sync-admin.js",
+    "prisma:clear-dummy": "node prisma/clear-dummy.js",
+    "prisma:import-real": "node prisma/import-real-data.js",
+    "prisma:seed-absensi": "node prisma/seed-absensi.js"
   },
   "keywords": [
     "express",

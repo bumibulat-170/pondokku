@@ -9,6 +9,7 @@ import {
   BaseTable,
   BaseBadge,
   BaseModal,
+  BaseActionMenu,
 } from '@/components/base'
 import {
   ArrowRightLeft,
@@ -187,14 +188,9 @@ const handleSubmitMutasi = async () => {
   isSubmitting.value = true
   try {
     if (isEdit.value && currentEditId.value) {
-      const idx = mutasiList.value.findIndex((m) => m.id === currentEditId.value)
-      if (idx !== -1) {
-        mutasiList.value[idx] = {
-          ...mutasiList.value[idx],
-          ...mutasiForm.value,
-        }
-        showNotification(`Catatan mutasi untuk "${mutasiForm.value.nama_santri}" berhasil diperbarui.`)
-      }
+      await bukuIndukService.updateMutasi(currentEditId.value, mutasiForm.value)
+      showNotification(`Catatan mutasi untuk "${mutasiForm.value.nama_santri}" berhasil diperbarui.`)
+      await loadData()
     } else {
       await bukuIndukService.createMutasi(mutasiForm.value)
       showNotification(`Catatan mutasi untuk "${mutasiForm.value.nama_santri}" berhasil dicatat.`)
@@ -220,13 +216,19 @@ const cancelDelete = () => {
   isDeleteModalOpen.value = false
 }
 
-const confirmDelete = () => {
+const confirmDelete = async () => {
   if (!itemToDelete.value) return
   const deletedSurat = itemToDelete.value.nomor_surat
-  mutasiList.value = mutasiList.value.filter((m) => m.id !== itemToDelete.value.id)
-  showNotification(`Surat mutasi "${deletedSurat}" berhasil dihapus.`)
-  itemToDelete.value = null
-  isDeleteModalOpen.value = false
+  try {
+    await bukuIndukService.deleteMutasi(itemToDelete.value.id)
+    showNotification(`Surat mutasi "${deletedSurat}" berhasil dihapus.`)
+    await loadData()
+  } catch (err) {
+    formError.value = err.message || 'Gagal menghapus surat mutasi.'
+  } finally {
+    itemToDelete.value = null
+    isDeleteModalOpen.value = false
+  }
 }
 
 onMounted(() => {
@@ -363,54 +365,36 @@ onMounted(() => {
             </template>
 
             <!-- Actions Slot: Detail, Ubah, Hapus -->
-            <template #actions="{ item, index }">
-              <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
-                <button
-                  tabindex="0"
-                  type="button"
-                  class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
-                  title="Menu Aksi Mutasi"
-                >
-                  <span class="leading-none select-none">Aksi</span>
-                  <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
-                </button>
-                <ul
-                  tabindex="0"
-                  class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-48 border border-base-200 text-xs space-y-0.5 my-1"
-                >
-                  <li>
-                    <button
-                      type="button"
-                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                      @click="handleViewDetail(item)"
-                    >
-                      <Eye class="w-4 h-4 text-primary shrink-0" />
-                      <span>Detail Mutasi</span>
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                      @click="handleOpenEdit(item)"
-                    >
-                      <Edit class="w-4 h-4 text-warning shrink-0" />
-                      <span>Edit Mutasi</span>
-                    </button>
-                  </li>
-                  <li class="border-t border-base-200 my-1"></li>
-                  <li>
-                    <button
-                      type="button"
-                      class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
-                      @click.stop="promptDelete(item)"
-                    >
-                      <Trash2 class="w-4 h-4 text-error shrink-0" />
-                      <span>Hapus Mutasi</span>
-                    </button>
-                  </li>
-                </ul>
-              </div>
+            <template #actions="{ item }">
+              <BaseActionMenu label="Aksi" :menu-width="185">
+                <template #default="{ close }">
+                  <button
+                    type="button"
+                    class="w-full flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                    @click="handleViewDetail(item); close()"
+                  >
+                    <Eye class="w-4 h-4 text-primary shrink-0" />
+                    <span>Detail Mutasi</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="w-full flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                    @click="handleOpenEdit(item); close()"
+                  >
+                    <Edit class="w-4 h-4 text-warning shrink-0" />
+                    <span>Edit Mutasi</span>
+                  </button>
+                  <div class="border-t border-base-200 my-1"></div>
+                  <button
+                    type="button"
+                    class="w-full flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                    @click="promptDelete(item); close()"
+                  >
+                    <Trash2 class="w-4 h-4 text-error shrink-0" />
+                    <span>Hapus Mutasi</span>
+                  </button>
+                </template>
+              </BaseActionMenu>
             </template>
           </BaseTable>
         </div>

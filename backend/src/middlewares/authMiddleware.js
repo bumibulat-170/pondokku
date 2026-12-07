@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken'
 import { ApiError } from '../utils/apiError.js'
 import prisma from '../config/database.js'
+import { cacheGet, cacheSet } from '../utils/cache.js'
 
 /**
  * JWT Bearer Token Authenticator Middleware
@@ -25,20 +26,28 @@ export const authenticate = async (req, res, next) => {
       throw new ApiError(401, 'Token autentikasi tidak valid atau telah dirusak.')
     }
 
-    // Pastikan user masih aktif di database
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.id },
-      select: {
-        id: true,
-        username: true,
-        nama: true,
-        email: true,
-        role: true,
-        role_label: true,
-        permissions: true,
-        status: true,
-      },
-    })
+    // Cek cache auth user (60 detik) untuk hindari query ulang ke Neon di setiap API call
+    const cacheKey = `auth_user:${decoded.id}`
+    let user = cacheGet(cacheKey)
+
+    if (!user) {
+      user = await prisma.user.findUnique({
+        where: { id: decoded.id },
+        select: {
+          id: true,
+          username: true,
+          nama: true,
+          email: true,
+          role: true,
+          role_label: true,
+          permissions: true,
+          status: true,
+        },
+      })
+      if (user && user.status === 'AKTIF') {
+        cacheSet(cacheKey, user, 60000)
+      }
+    }
 
     if (!user || user.status !== 'AKTIF') {
       throw new ApiError(403, 'Akun pengguna tidak ditemukan atau telah dinonaktifkan.')

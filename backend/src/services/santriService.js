@@ -1,6 +1,14 @@
 import prisma from '../config/database.js'
 import { ApiError } from '../utils/apiError.js'
 import { getPaginationParams, buildPaginationMeta } from '../utils/pagination.js'
+import { cacheGet, cacheSet, cacheInvalidatePrefix } from '../utils/cache.js'
+
+const invalidateSantriCaches = () => {
+  cacheInvalidatePrefix('santri:')
+  cacheInvalidatePrefix('master:kamar')
+  cacheInvalidatePrefix('master:tahun')
+  cacheInvalidatePrefix('absensi:')
+}
 
 /**
  * Serializer: memetakan objek Santri Prisma agar 100% kompatibel
@@ -87,8 +95,12 @@ const parseSantriPayload = (payload = {}) => {
     kelas_formal: payload.kelas_formal || null,
   }
 
-  if (payload.kamar_id) santriData.kamar_id = payload.kamar_id
-  if (payload.tahun_masuk_id) santriData.tahun_masuk_id = payload.tahun_masuk_id
+  if (Object.prototype.hasOwnProperty.call(payload, 'kamar_id')) {
+    santriData.kamar_id = payload.kamar_id || null
+  }
+  if (Object.prototype.hasOwnProperty.call(payload, 'tahun_masuk_id')) {
+    santriData.tahun_masuk_id = payload.tahun_masuk_id || null
+  }
 
   // Gabungkan data orang tua (bisa dikirim nested `orang_tua` atau flat seperti dari FormSantriView)
   const ot = payload.orang_tua || {}
@@ -121,7 +133,11 @@ const parseSantriPayload = (payload = {}) => {
  * Mengambil daftar santri dengan filter multi-parameter & pagination
  */
 export const getAllSantri = async (query = {}) => {
-  const { page, limit, skip } = getPaginationParams(query, 100)
+  const { page, limit, skip } = getPaginationParams(query, 2000, 2000)
+  const cacheKey = `santri:list:${JSON.stringify(query)}`
+  const cached = cacheGet(cacheKey)
+  if (cached) return cached
+
   const where = {}
 
   if (query.search) {
@@ -167,27 +183,32 @@ export const getAllSantri = async (query = {}) => {
     where.kelompok_belajar_nama = { contains: String(query.kelompok_belajar), mode: 'insensitive' }
   }
 
-  const [rawItems, totalItems] = await Promise.all([
-    prisma.santri.findMany({
-      where,
-      skip,
-      take: limit,
-      include: {
-        kamar: { select: { id: true, nama_kamar: true, komplek_gedung: true } },
-        tahun_masuk: { select: { id: true, tahun: true, semester: true } },
-        orang_tua: true,
-      },
-      orderBy: { createdAt: 'desc' },
-    }),
-    prisma.santri.count({ where }),
-  ])
+  const rawItems = await prisma.santri.findMany({
+    where,
+    skip,
+    take: limit,
+    include: {
+      kamar: { select: { id: true, nama_kamar: true, komplek_gedung: true } },
+      tahun_masuk: { select: { id: true, tahun: true, semester: true } },
+      orang_tua: true,
+    },
+    orderBy: { createdAt: 'desc' },
+  })
+
+  // Hemat 1 roundtrip query count jika halaman pertama sudah memuat seluruh data
+  const totalItems =
+    skip === 0 && rawItems.length < limit
+      ? rawItems.length
+      : await prisma.santri.count({ where })
 
   const items = rawItems.map(formatSantriForFrontend)
-
-  return {
+  const result = {
     items,
     pagination: buildPaginationMeta(totalItems, page, limit),
   }
+
+  cacheSet(cacheKey, result, 20000)
+  return result
 }
 
 /**
@@ -266,6 +287,7 @@ export const createSantri = async (payload, userId = null) => {
     return createdSantri
   })
 
+  invalidateSantriCaches()
   return await getSantriById(result.id)
 }
 
@@ -318,6 +340,7 @@ export const updateSantri = async (id, payload, userId = null) => {
     }
   })
 
+  invalidateSantriCaches()
   return await getSantriById(id)
 }
 
@@ -340,6 +363,7 @@ export const deleteSantri = async (id) => {
     await tx.santri.delete({ where: { id } })
   })
 
+  invalidateSantriCaches()
   return true
 }
 
@@ -351,6 +375,7 @@ export const assignSantriKelas = async (santriIds = [], targetKelas = '') => {
     where: { id: { in: santriIds } },
     data: { kelas_madin_nama: targetKelas },
   })
+  invalidateSantriCaches()
   return { count: res.count, targetKelas }
 }
 
@@ -359,46 +384,73 @@ export const assignSantriKelompok = async (santriIds = [], targetKelompok = '') 
     where: { id: { in: santriIds } },
     data: { kelompok_belajar_nama: targetKelompok },
   })
+  invalidateSantriCaches()
   return { count: res.count, targetKelompok }
 }
 
 /**
- * Statistik Dashboard Buku Induk (Kompatibel penuh dengan DashboardView.vue)
+ * Statistik Dashboard Buku Induk (Single SQL Aggregate Query + Short Cache)
  */
 export const getSantriDashboardStats = async () => {
-  const [
-    activeTa,
-    totalSantri,
-    totalSantriAktif,
-    totalMutasi,
-    totalLulus,
-    totalVIP,
-    totalReguler,
-    totalBiasa,
-    totalPutra,
-    totalPutri,
-    totalGuru,
-    totalKamar,
-  ] = await Promise.all([
-    prisma.tahunAjaran.findFirst({ where: { status: 'AKTIF' } }),
-    prisma.santri.count(),
-    prisma.santri.count({ where: { status_santri: 'AKTIF' } }),
-    prisma.santri.count({ where: { status_santri: 'MUTASI' } }),
-    prisma.santri.count({ where: { status_santri: 'LULUS' } }),
-    prisma.santri.count({ where: { status_santri: 'AKTIF', kategori_santri: 'VIP' } }),
-    prisma.santri.count({ where: { status_santri: 'AKTIF', kategori_santri: 'REGULER' } }),
-    prisma.santri.count({ where: { status_santri: 'AKTIF', kategori_santri: 'BIASA' } }),
-    prisma.santri.count({ where: { status_santri: 'AKTIF', jenis_kelamin: 'L' } }),
-    prisma.santri.count({ where: { status_santri: 'AKTIF', jenis_kelamin: 'P' } }),
-    prisma.guru.count({ where: { status_aktif: 'AKTIF' } }),
-    prisma.kamarAsrama.count(),
-  ])
+  const cached = cacheGet('santri:stats')
+  if (cached) return cached
 
-  return {
-    tahun_ajaran: activeTa?.tahun || '2026/2027',
+  const rows = await prisma.$queryRaw`
+    WITH rombel AS (
+      SELECT COALESCE(NULLIF(TRIM(kelas_madin_nama), ''), 'Belum Ditempatkan') AS label,
+             COUNT(*)::int AS count
+      FROM santri
+      WHERE status_santri = 'AKTIF'
+      GROUP BY 1
+      ORDER BY count DESC
+    )
+    SELECT
+      (SELECT tahun FROM tahun_ajaran WHERE status = 'AKTIF' LIMIT 1) AS active_tahun,
+      (SELECT COUNT(*)::int FROM guru WHERE status_aktif = 'AKTIF') AS total_guru,
+      (SELECT COUNT(*)::int FROM kamar_asrama) AS total_kamar,
+      (SELECT COALESCE(json_agg(rombel), '[]'::json) FROM rombel) AS rombel_json,
+      COUNT(*)::int AS total_santri,
+      COUNT(*) FILTER (WHERE status_santri = 'AKTIF')::int AS total_aktif,
+      COUNT(*) FILTER (WHERE status_santri IN ('MUTASI', 'MUTASI_KELUAR', 'DROPOUT'))::int AS total_mutasi,
+      COUNT(*) FILTER (WHERE status_santri = 'LULUS')::int AS total_lulus,
+      COUNT(*) FILTER (WHERE status_santri = 'AKTIF' AND kategori_santri = 'VIP')::int AS total_vip,
+      COUNT(*) FILTER (WHERE status_santri = 'AKTIF' AND kategori_santri = 'REGULER')::int AS total_reguler,
+      COUNT(*) FILTER (WHERE status_santri = 'AKTIF' AND kategori_santri = 'BIASA')::int AS total_biasa,
+      COUNT(*) FILTER (WHERE status_santri = 'AKTIF' AND jenis_kelamin = 'L')::int AS total_putra,
+      COUNT(*) FILTER (WHERE status_santri = 'AKTIF' AND jenis_kelamin = 'P')::int AS total_putri,
+      COUNT(*) FILTER (
+        WHERE nik IS NOT NULL AND nik <> ''
+          AND EXISTS (SELECT 1 FROM santri_orang_tua ot WHERE ot.santri_id = santri.id)
+      )::int AS berkas_lengkap
+    FROM santri
+  `
+
+  const row = rows[0] || {}
+  const rombelRows = Array.isArray(row.rombel_json) ? row.rombel_json : []
+  const totalSantri = Number(row.total_santri || 0)
+  const totalSantriAktif = Number(row.total_aktif || 0)
+  const totalMutasi = Number(row.total_mutasi || 0)
+  const totalLulus = Number(row.total_lulus || 0)
+  const totalGuru = Number(row.total_guru || 0)
+  const totalKamar = Number(row.total_kamar || 0)
+  const berkasLengkap = Number(row.berkas_lengkap || 0)
+
+  const maxRombelCount = rombelRows.length > 0 ? Math.max(...rombelRows.map((r) => Number(r.count))) : 1
+  const rombelDistribution = rombelRows.map((r, idx) => ({
+    id: `rombel-${idx}`,
+    label: r.label,
+    count: Number(r.count),
+    height: `${Math.max(15, Math.round((Number(r.count) / maxRombelCount) * 95))}%`,
+  }))
+
+  const realKelasCount = rombelRows.filter((r) => r.label !== 'Belum Ditempatkan').length
+  const kelengkapanPersen = totalSantri > 0 ? Math.round((berkasLengkap / totalSantri) * 100) : 0
+
+  const statsPayload = {
+    tahun_ajaran: row.active_tahun || 'Belum Diatur',
     total_siswa: totalSantriAktif,
     total_guru: totalGuru,
-    total_kelas: 39,
+    total_kelas: realKelasCount,
     alumni_lulus: totalLulus,
     siswa_keluar: totalMutasi,
     total_santri: totalSantri,
@@ -407,18 +459,32 @@ export const getSantriDashboardStats = async () => {
     total_baru: totalSantriAktif,
     total_mutasi: totalMutasi,
     total_lulus: totalLulus,
-    kelengkapan_berkas_persen: 96,
-    kategori: { vip: totalVIP, reguler: totalReguler, biasa: totalBiasa },
-    gender: { putra: totalPutra, putri: totalPutri },
+    kelengkapan_berkas_persen: kelengkapanPersen,
+    rombel_distribution: rombelDistribution,
+    kategori: {
+      vip: Number(row.total_vip || 0),
+      reguler: Number(row.total_reguler || 0),
+      biasa: Number(row.total_biasa || 0),
+    },
+    gender: {
+      putra: Number(row.total_putra || 0),
+      putri: Number(row.total_putri || 0),
+    },
     total_guru_aktif: totalGuru,
     total_kamar: totalKamar,
   }
+
+  cacheSet('santri:stats', statsPayload, 60000)
+  return statsPayload
 }
 
 /**
  * Daftar Aktivitas Terbaru untuk Dashboard Buku Induk
  */
 export const getRecentActivities = async () => {
+  const cached = cacheGet('santri:activities')
+  if (cached) return cached
+
   const recent = await prisma.santri.findMany({
     take: 5,
     orderBy: { updatedAt: 'desc' },
@@ -429,10 +495,13 @@ export const getRecentActivities = async () => {
     },
   })
 
-  return recent.map((item) => ({
+  const formatted = recent.map((item) => ({
     ...formatSantriForFrontend(item),
     keterangan: 'Pembaruan data induk di database PostgreSQL',
   }))
+
+  cacheSet('santri:activities', formatted, 20000)
+  return formatted
 }
 
 /**
@@ -474,7 +543,7 @@ export const recordMutasi = async (payload, userId = null) => {
   const santri = await prisma.santri.findUnique({ where: { id: santri_id } })
   if (!santri) throw new ApiError(404, 'Santri tidak ditemukan.')
 
-  return await prisma.$transaction(async (tx) => {
+  const res = await prisma.$transaction(async (tx) => {
     const mutasi = await tx.santriMutasi.create({
       data: {
         santri_id,
@@ -510,4 +579,128 @@ export const recordMutasi = async (payload, userId = null) => {
       sekolah_tujuan: mutasi.pesantren_tujuan,
     }
   })
+
+  invalidateSantriCaches()
+  return res
+}
+
+export const updateMutasi = async (id, payload) => {
+  const updated = await prisma.santriMutasi.update({
+    where: { id },
+    data: {
+      jenis_mutasi: payload.jenis_mutasi,
+      alasan: payload.alasan,
+      pesantren_tujuan: payload.pesantren_tujuan ?? payload.sekolah_tujuan ?? payload.sekolah_asal,
+      no_surat: payload.no_surat ?? payload.nomor_surat,
+      tanggal_mutasi: payload.tanggal_mutasi ? new Date(payload.tanggal_mutasi) : undefined,
+    },
+    include: { santri: { select: { nis: true, nama_lengkap: true } } },
+  })
+  invalidateSantriCaches()
+  return {
+    ...updated,
+    nomor_surat: updated.no_surat || '',
+    nama_santri: updated.santri?.nama_lengkap || '',
+    nomor_induk: updated.santri?.nis || '',
+    sekolah_tujuan: updated.pesantren_tujuan || '',
+    tanggal_mutasi: updated.tanggal_mutasi ? new Date(updated.tanggal_mutasi).toISOString().split('T')[0] : '',
+  }
+}
+
+export const deleteMutasi = async (id) => {
+  const res = await prisma.santriMutasi.delete({ where: { id } })
+  invalidateSantriCaches()
+  return res
+}
+
+/**
+ * Riwayat Penetapan Status Santri (SetDataStatusView)
+ */
+export const getRiwayatStatus = async () => {
+  const list = await prisma.santriRiwayatStatus.findMany({
+    include: {
+      santri: { select: { id: true, nis: true, nama_lengkap: true, kelas_madin_nama: true } },
+    },
+    orderBy: { createdAt: 'desc' },
+  })
+
+  return list.map((r) => ({
+    id: r.id,
+    santri_id: r.santri_id,
+    nis: r.santri?.nis || '-',
+    nama: r.santri?.nama_lengkap || '-',
+    rombel: r.santri?.kelas_madin_nama || '-',
+    status_awal: r.status_sebelum,
+    status_sekarang: r.status_sesudah,
+    tanggal: r.tanggal_perubahan
+      ? new Date(r.tanggal_perubahan).toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        })
+      : '-',
+    nomor_sk: r.no_sk || '-',
+    alasan: r.alasan || '',
+  }))
+}
+
+export const createRiwayatStatus = async (payload, userId = null) => {
+  const targetStatus = String(payload.status_sekarang || payload.status_sesudah || 'AKTIF').toUpperCase()
+  let santri = null
+
+  if (payload.santri_id) {
+    santri = await prisma.santri.findUnique({ where: { id: payload.santri_id } })
+  } else if (payload.nis) {
+    santri = await prisma.santri.findUnique({ where: { nis: String(payload.nis).trim() } })
+  }
+
+  if (!santri) {
+    throw new ApiError(404, 'Santri dengan NIS/ID tersebut tidak ditemukan di database.')
+  }
+
+  const res = await prisma.$transaction(async (tx) => {
+    const record = await tx.santriRiwayatStatus.create({
+      data: {
+        santri_id: santri.id,
+        status_sebelum: santri.status_santri,
+        status_sesudah: targetStatus,
+        alasan: payload.alasan || 'Penetapan status santri oleh petugas',
+        no_sk: payload.nomor_sk || payload.no_sk || null,
+        diubah_oleh_id: userId,
+      },
+      include: {
+        santri: { select: { id: true, nis: true, nama_lengkap: true, kelas_madin_nama: true } },
+      },
+    })
+
+    await tx.santri.update({
+      where: { id: santri.id },
+      data: { status_santri: targetStatus },
+    })
+
+    return {
+      id: record.id,
+      santri_id: record.santri_id,
+      nis: record.santri?.nis || '-',
+      nama: record.santri?.nama_lengkap || '-',
+      rombel: record.santri?.kelas_madin_nama || '-',
+      status_awal: record.status_sebelum,
+      status_sekarang: record.status_sesudah,
+      tanggal: new Date(record.tanggal_perubahan).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }),
+      nomor_sk: record.no_sk || '-',
+    }
+  })
+
+  invalidateSantriCaches()
+  return res
+}
+
+export const deleteRiwayatStatus = async (id) => {
+  const res = await prisma.santriRiwayatStatus.delete({ where: { id } })
+  invalidateSantriCaches()
+  return res
 }

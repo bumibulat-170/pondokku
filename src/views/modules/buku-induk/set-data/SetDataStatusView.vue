@@ -1,6 +1,7 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { bukuIndukService } from '@/services/bukuIndukService'
 import {
   BaseCard,
   BaseButton,
@@ -9,6 +10,7 @@ import {
   BaseInput,
   BaseSelect,
   BaseModal,
+  BaseActionMenu,
 } from '@/components/base'
 import {
   UserCheck,
@@ -28,21 +30,47 @@ import {
 
 const router = useRouter()
 
-// Status Summary Dataset (Matches 301 Aktif, 196 Lulus, 37 Keluar)
-const statusSummary = [
-  { status: 'AKTIF', label: 'Santri Aktif Mukim', count: 301, badge: 'success', icon: UserCheck, desc: 'Santri aktif belajar dan menetap di asrama pondok' },
-  { status: 'LULUS', label: 'Alumni Lulus', count: 196, badge: 'info', icon: GraduationCap, desc: 'Santri yang telah tamat pendidikan tingkat MTs & MA' },
-  { status: 'MUTASI_KELUAR', label: 'Santri Keluar (Mutasi)', count: 37, badge: 'neutral', icon: UserX, desc: 'Santri pindah sekolah keluar dengan surat resmi' },
-]
+const loading = ref(false)
+const stats = ref({
+  total_siswa: 0,
+  alumni_lulus: 0,
+  siswa_keluar: 0,
+})
 
-// Status records
-const statusRecords = ref([
-  { id: 'st-01', nis: '2026001', nama: 'Ahmad Fauzan Pratama', rombel: 'X-IPA', status_awal: 'MENUNGGU', status_sekarang: 'AKTIF', tanggal: '15 Juli 2026', nomor_sk: 'SK-DIR/081/2026' },
-  { id: 'st-02', nis: '2024089', nama: 'Dimas Aditya Nugroho', rombel: 'XI-IPS', status_awal: 'AKTIF', status_sekarang: 'MUTASI_KELUAR', tanggal: '15 Jan 2026', nomor_sk: '421.3/088/PONDOK/2026' },
-  { id: 'st-03', nis: '2023012', nama: 'Zulfikar Ali Murtadha', rombel: 'XII-IPA', status_awal: 'AKTIF', status_sekarang: 'LULUS', tanggal: '20 Juni 2026', nomor_sk: 'SK-LULUS/099/2026' },
-  { id: 'st-04', nis: '2026002', nama: 'Siti Nabila Azzahra', rombel: 'X-IPA', status_awal: 'MENUNGGU', status_sekarang: 'AKTIF', tanggal: '15 Juli 2026', nomor_sk: 'SK-DIR/082/2026' },
-  { id: 'st-05', nis: '2024045', nama: 'Rian Syahputra', rombel: 'XI-IPA', status_awal: 'AKTIF', status_sekarang: 'MUTASI_KELUAR', tanggal: '10 Feb 2026', nomor_sk: '421.3/014/PONDOK/2026' },
+// Status Summary Dataset Real-Time dari Neon PostgreSQL
+const statusSummary = computed(() => [
+  { status: 'AKTIF', label: 'Santri Aktif Mukim', count: stats.value.total_siswa || 0, badge: 'success', icon: UserCheck, desc: 'Santri aktif belajar dan menetap di asrama pondok' },
+  { status: 'LULUS', label: 'Alumni Lulus', count: stats.value.alumni_lulus || 0, badge: 'info', icon: GraduationCap, desc: 'Santri yang telah tamat pendidikan tingkat MTs & MA' },
+  { status: 'MUTASI', label: 'Santri Keluar (Mutasi)', count: stats.value.siswa_keluar || 0, badge: 'neutral', icon: UserX, desc: 'Santri pindah sekolah keluar dengan surat resmi' },
 ])
+
+// Status records Real-Time dari Neon PostgreSQL
+const statusRecords = ref([])
+const santriList = ref([])
+
+const loadStatusData = async () => {
+  loading.value = true
+  try {
+    const [statsRes, riwayatRes, santriRes] = await Promise.all([
+      bukuIndukService.getStatistics(),
+      bukuIndukService.getRiwayatStatus(),
+      bukuIndukService.getAll(),
+    ])
+    if (statsRes?.data) {
+      stats.value = statsRes.data
+    }
+    statusRecords.value = riwayatRes?.data || []
+    santriList.value = santriRes?.data || []
+  } catch (err) {
+    console.error('Gagal memuat data status santri:', err)
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => {
+  loadStatusData()
+})
 
 // View Mode: 'list' | 'form'
 const viewMode = ref('list')
@@ -132,30 +160,32 @@ const handleCancel = () => {
 }
 
 const isSubmitting = ref(false)
-const handleSaveStatus = () => {
-  if (!form.value.nama) return
+const handleSaveStatus = async () => {
+  if (!form.value.nis && !form.value.nama) {
+    showNotification('Nomor Induk Santri (NIS) wajib diisi.')
+    return
+  }
   isSubmitting.value = true
 
-  setTimeout(() => {
-    if (isEdit.value && currentEditId.value) {
-      const idx = statusRecords.value.findIndex((s) => s.id === currentEditId.value)
-      if (idx !== -1) {
-        statusRecords.value[idx] = {
-          ...statusRecords.value[idx],
-          ...form.value,
-        }
-        showNotification(`Penetapan status untuk "${form.value.nama}" berhasil diperbarui.`)
-      }
-    } else {
-      statusRecords.value.unshift({
-        id: `st-${Date.now()}`,
-        ...form.value,
-      })
-      showNotification(`Penetapan status untuk "${form.value.nama}" berhasil dicatat.`)
-    }
-    isSubmitting.value = false
+  try {
+    const matchedSantri = santriList.value.find(
+      (s) => s.nomor_induk === form.value.nis || s.nama_lengkap === form.value.nama
+    )
+    await bukuIndukService.createRiwayatStatus({
+      santri_id: matchedSantri?.id,
+      nis: form.value.nis,
+      status_sekarang: form.value.status_sekarang,
+      nomor_sk: form.value.nomor_sk,
+      alasan: `Penetapan status ke ${form.value.status_sekarang}`,
+    })
+    showNotification(`Penetapan status untuk "${matchedSantri?.nama_lengkap || form.value.nis}" berhasil disimpan ke database.`)
+    await loadStatusData()
     viewMode.value = 'list'
-  }, 250)
+  } catch (err) {
+    showNotification(err.message || 'Gagal menyimpan penetapan status santri.')
+  } finally {
+    isSubmitting.value = false
+  }
 }
 
 // Delete Confirmation Modal
@@ -170,13 +200,19 @@ const cancelDelete = () => {
   isDeleteModalOpen.value = false
 }
 
-const confirmDelete = () => {
+const confirmDelete = async () => {
   if (!itemToDelete.value) return
   const deletedName = itemToDelete.value.nama
-  statusRecords.value = statusRecords.value.filter((s) => s.id !== itemToDelete.value.id)
-  showNotification(`Data penetapan status "${deletedName}" berhasil dihapus.`)
-  itemToDelete.value = null
-  isDeleteModalOpen.value = false
+  try {
+    await bukuIndukService.deleteRiwayatStatus(itemToDelete.value.id)
+    showNotification(`Data penetapan status "${deletedName}" berhasil dihapus.`)
+    await loadStatusData()
+  } catch (err) {
+    showNotification(err.message || 'Gagal menghapus rekam status.')
+  } finally {
+    itemToDelete.value = null
+    isDeleteModalOpen.value = false
+  }
 }
 </script>
 
@@ -261,6 +297,7 @@ const confirmDelete = () => {
         <BaseTable
           :columns="columns"
           :items="statusRecords"
+          :loading="loading"
           paginated
           :page-size="10"
           :page-size-options="[5, 10, 20]"
@@ -275,44 +312,28 @@ const confirmDelete = () => {
             </template>
 
             <!-- Actions Slot: Ubah, Hapus -->
-            <template #actions="{ item, index }">
-              <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
-                <button
-                  tabindex="0"
-                  type="button"
-                  class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
-                  title="Menu Aksi Status"
-                >
-                  <span class="leading-none select-none">Aksi</span>
-                  <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
-                </button>
-                <ul
-                  tabindex="0"
-                  class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-44 border border-base-200 text-xs space-y-0.5 my-1"
-                >
-                  <li>
-                    <button
-                      type="button"
-                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                      @click="handleOpenEdit(item)"
-                    >
-                      <Edit class="w-4 h-4 text-warning shrink-0" />
-                      <span>Edit Status</span>
-                    </button>
-                  </li>
-                  <li class="border-t border-base-200 my-1"></li>
-                  <li>
-                    <button
-                      type="button"
-                      class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
-                      @click.stop="promptDelete(item)"
-                    >
-                      <Trash2 class="w-4 h-4 text-error shrink-0" />
-                      <span>Hapus Status</span>
-                    </button>
-                  </li>
-                </ul>
-              </div>
+            <template #actions="{ item }">
+              <BaseActionMenu label="Aksi" :menu-width="180">
+                <template #default="{ close }">
+                  <button
+                    type="button"
+                    class="w-full flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                    @click="handleOpenEdit(item); close()"
+                  >
+                    <Edit class="w-4 h-4 text-warning shrink-0" />
+                    <span>Edit Status</span>
+                  </button>
+                  <div class="border-t border-base-200 my-1"></div>
+                  <button
+                    type="button"
+                    class="w-full flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                    @click="promptDelete(item); close()"
+                  >
+                    <Trash2 class="w-4 h-4 text-error shrink-0" />
+                    <span>Hapus Status</span>
+                  </button>
+                </template>
+              </BaseActionMenu>
             </template>
           </BaseTable>
       </BaseCard>

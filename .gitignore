@@ -1,6 +1,9 @@
 # Temporary scratch directory
 scratch/
 
+# Real institutional seed data (local import only)
+backend/prisma/data/
+
 # Environment & Secrets (NEVER push credentials to GitHub)
 .env
 .env.*

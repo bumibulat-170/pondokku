@@ -79,3 +79,38 @@ export const recordMutasi = async (req, res, next) => {
     return successResponse(res, 'Mutasi santri berhasil dicatat.', data, 201)
   } catch (err) { next(err) }
 }
+
+export const updateMutasi = async (req, res, next) => {
+  try {
+    const data = await santriService.updateMutasi(req.params.id, req.body)
+    return successResponse(res, 'Catatan mutasi santri berhasil diperbarui.', data)
+  } catch (err) { next(err) }
+}
+
+export const deleteMutasi = async (req, res, next) => {
+  try {
+    await santriService.deleteMutasi(req.params.id)
+    return successResponse(res, 'Catatan mutasi santri berhasil dihapus.')
+  } catch (err) { next(err) }
+}
+
+export const getRiwayatStatus = async (req, res, next) => {
+  try {
+    const data = await santriService.getRiwayatStatus()
+    return successResponse(res, 'Riwayat penetapan status santri berhasil dimuat.', data)
+  } catch (err) { next(err) }
+}
+
+export const createRiwayatStatus = async (req, res, next) => {
+  try {
+    const data = await santriService.createRiwayatStatus(req.body, req.user?.id)
+    return successResponse(res, 'Penetapan status santri berhasil disimpan.', data, 201)
+  } catch (err) { next(err) }
+}
+
+export const deleteRiwayatStatus = async (req, res, next) => {
+  try {
+    await santriService.deleteRiwayatStatus(req.params.id)
+    return successResponse(res, 'Riwayat status santri berhasil dihapus.')
+  } catch (err) { next(err) }
+}

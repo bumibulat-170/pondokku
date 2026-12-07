@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { bukuIndukService } from '@/services/bukuIndukService'
@@ -8,6 +8,7 @@ import {
   BaseButton,
   BaseBadge,
   BaseTable,
+  BaseActionMenu,
 } from '@/components/base'
 import {
   CalendarCheck,
@@ -28,24 +29,25 @@ import {
 const router = useRouter()
 const authStore = useAuthStore()
 
-// Dashboard Core States (Matching live system cards)
+// Dashboard Core States (100% Real-Time dari Database Neon PostgreSQL)
 const loadingStats = ref(true)
 const stats = ref({
-  tahun_ajaran: '2026/2027',
-  total_siswa: 301,
-  total_guru: 41,
-  total_kelas: 12,
-  alumni_lulus: 196,
-  siswa_keluar: 37,
-  kelengkapan_berkas_persen: 96,
+  tahun_ajaran: '-',
+  total_siswa: 0,
+  total_guru: 0,
+  total_kelas: 0,
+  alumni_lulus: 0,
+  siswa_keluar: 0,
+  kelengkapan_berkas_persen: 0,
+  rombel_distribution: [],
 })
 
 const recentActivities = ref([])
 const loadingActivities = ref(true)
 
 // Active Period Filter
-const selectedPeriod = ref('Tahun Ajaran 2026/2027')
-const periodOptions = ['Tahun Ajaran 2026/2027', 'Semester Ganjil 2026', 'Semester Genap 2025']
+const selectedPeriod = ref('Periode Aktif')
+const periodOptions = ['Periode Aktif']
 
 // Table Columns for BaseTable
 const columns = [
@@ -55,30 +57,33 @@ const columns = [
   { key: 'status', label: 'Status' },
 ]
 
-// 12 Kelas Madin (exactly matching total_kelas: 12 and sum: 301 students)
-const rombelList = ref([
-  { id: 'sifir-a-pa', label: 'Sifir A', count: 26, height: '86%' },
-  { id: 'sifir-b-pi', label: 'Sifir B', count: 25, height: '83%' },
-  { id: 'sifir-2-pa', label: 'Sifir 2', count: 24, height: '80%' },
-  { id: '1-ula-pa', label: '1 Ula PA', count: 28, height: '93%', highlighted: true },
-  { id: '1-ula-pi', label: '1 Ula PI', count: 24, height: '80%' },
-  { id: '2-ula-pa', label: '2 Ula PA', count: 25, height: '83%' },
-  { id: '2-ula-pi', label: '2 Ula PI', count: 24, height: '80%' },
-  { id: '1-wst-pa', label: '1 Wst PA', count: 26, height: '86%' },
-  { id: '1-wst-pi', label: '1 Wst PI', count: 25, height: '83%' },
-  { id: '2-wst-pa', label: '2 Wst PA', count: 27, height: '90%' },
-  { id: '1-ulya', label: '1 Ulya', count: 22, height: '73%' },
-  { id: 'tahfidz', label: 'Tahfidz', count: 25, height: '83%' },
-])
+// Distribusi Kelas Madin Real-Time dari PostgreSQL
+const rombelList = computed(() => stats.value.rombel_distribution || [])
 
 const activeHoveredBar = ref(null)
 
-// Donut Chart Segment Breakdown (Total: 301 Aktif + 196 Alumni + 37 Mutasi = 534)
-const donutSegments = [
-  { label: 'Santri Aktif', count: 301, percentage: 56, color: '#38bdf8', strokeDash: '56 44', strokeOffset: '0' },
-  { label: 'Alumni Lulus', count: 196, percentage: 37, color: '#10b981', strokeDash: '37 63', strokeOffset: '-56' },
-  { label: 'Santri Keluar / Mutasi', count: 37, percentage: 7, color: '#f59e0b', strokeDash: '7 93', strokeOffset: '-93' },
-]
+// Donut Chart Komposisi Status Santri Real-Time
+const totalArsipSantri = computed(() => {
+  return (stats.value.total_siswa || 0) + (stats.value.alumni_lulus || 0) + (stats.value.siswa_keluar || 0)
+})
+
+const donutSegments = computed(() => {
+  const aktif = stats.value.total_siswa || 0
+  const lulus = stats.value.alumni_lulus || 0
+  const mutasi = stats.value.siswa_keluar || 0
+  const total = aktif + lulus + mutasi
+
+  const pct = (val) => (total > 0 ? Math.round((val / total) * 100) : 0)
+  const pAktif = pct(aktif)
+  const pLulus = pct(lulus)
+  const pMutasi = total > 0 ? Math.max(0, 100 - pAktif - pLulus) : 0
+
+  return [
+    { label: 'Santri Aktif', count: aktif, percentage: pAktif, color: '#38bdf8', strokeDash: `${pAktif} ${100 - pAktif}`, strokeOffset: '0' },
+    { label: 'Alumni Lulus', count: lulus, percentage: pLulus, color: '#10b981', strokeDash: `${pLulus} ${100 - pLulus}`, strokeOffset: `-${pAktif}` },
+    { label: 'Santri Keluar / Mutasi', count: mutasi, percentage: pMutasi, color: '#f59e0b', strokeDash: `${pMutasi} ${100 - pMutasi}`, strokeOffset: `-${pAktif + pLulus}` },
+  ]
+})
 
 const loadDashboardData = async () => {
   loadingStats.value = true
@@ -311,13 +316,16 @@ onMounted(() => {
           </div>
           <div class="shrink-0 self-start sm:self-auto">
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold font-mono bg-primary/10 text-primary border border-primary/30 whitespace-nowrap">
-              12 Kelas Madin
+              {{ stats.total_kelas }} Kelas Madin
             </span>
           </div>
         </div>
 
         <!-- Vertical Bar Chart Area (Compact, Scrollable on mobile, Clean top clearance) -->
-        <div class="overflow-x-auto scrollbar-thin py-1 -mx-1 px-1" @mouseleave="activeHoveredBar = null">
+        <div v-if="rombelList.length === 0" class="py-10 text-center text-xs text-base-content/55 border border-dashed border-base-300 rounded-xl my-2">
+          Belum ada data santri di database. Tambahkan santri terlebih dahulu untuk melihat distribusi kelas.
+        </div>
+        <div v-else class="overflow-x-auto scrollbar-thin py-1 -mx-1 px-1" @mouseleave="activeHoveredBar = null">
           <div class="min-w-[480px] sm:min-w-0 relative pt-7 sm:pt-8 pb-1">
             <!-- Chart Graph Area with Y-axis guide lines -->
             <div class="relative h-32 sm:h-36 flex items-end justify-between gap-1.5 sm:gap-2 px-1 border-b border-base-300/70">
@@ -399,7 +407,7 @@ onMounted(() => {
               Arahkan kursor pada batang grafik untuk melihat detail rombel
             </span>
           </div>
-          <span class="text-[11px] font-semibold text-primary">Total: 301 Santri</span>
+          <span class="text-[11px] font-semibold text-primary">Total: {{ stats.total_siswa }} Santri</span>
         </div>
       </div>
 
@@ -449,7 +457,7 @@ onMounted(() => {
               />
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span class="text-sm font-black text-base-content">534</span>
+              <span class="text-sm font-black text-base-content">{{ totalArsipSantri }}</span>
               <span class="text-[9px] text-base-content/60">Total Arsip</span>
             </div>
           </div>
@@ -504,43 +512,27 @@ onMounted(() => {
         </template>
 
         <!-- Actions -->
-        <template #actions="{ item, index }">
-          <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
-            <button
-              tabindex="0"
-              type="button"
-              class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
-              title="Menu Aksi Santri"
-            >
-              <span class="leading-none select-none">Aksi</span>
-              <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
-            </button>
-            <ul
-              tabindex="0"
-              class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-44 border border-base-200 text-xs space-y-0.5 my-1"
-            >
-              <li>
-                <button
-                  type="button"
-                  class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                  @click="handleOpenDetail(item)"
-                >
-                  <Eye class="w-4 h-4 text-primary shrink-0" />
-                  <span>Detail Santri</span>
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                  @click="router.push(`/modules/buku-induk/data-pokok/edit/${item.id}`)"
-                >
-                  <Edit class="w-4 h-4 text-warning shrink-0" />
-                  <span>Edit Data</span>
-                </button>
-              </li>
-            </ul>
-          </div>
+        <template #actions="{ item }">
+          <BaseActionMenu label="Aksi" :menu-width="180">
+            <template #default="{ close }">
+              <button
+                type="button"
+                class="w-full flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                @click="handleOpenDetail(item); close()"
+              >
+                <Eye class="w-4 h-4 text-primary shrink-0" />
+                <span>Detail Santri</span>
+              </button>
+              <button
+                type="button"
+                class="w-full flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                @click="router.push(`/modules/buku-induk/data-pokok/edit/${item.id}`); close()"
+              >
+                <Edit class="w-4 h-4 text-warning shrink-0" />
+                <span>Edit Data</span>
+              </button>
+            </template>
+          </BaseActionMenu>
         </template>
       </BaseTable>
     </BaseCard>

@@ -35,68 +35,7 @@ const config = ref({
   metode_presensi: 'MANUAL_DAN_SCANNER',
 })
 
-const jadwalKegiatan = ref([
-  {
-    id: 'md-01',
-    kategori: 'MADIN',
-    nama: 'Madrasah Diniyah Malam (Jam I & Jam II)',
-    waktu_mulai: '18:30',
-    waktu_selesai: '21:00',
-    lokasi: 'Gedung Madin Putra & Putri (39 Kelas Sifir)',
-    pengawas: 'Dewan Guru Pengampu Mapel Madin',
-    wajib_untuk: 'Seluruh Santri Sifir',
-  },
-  {
-    id: 'sh-01',
-    kategori: 'SHOLAT',
-    nama: 'Sholat Subuh Berjamaah (Scan QR KTS)',
-    waktu_mulai: '04:05',
-    waktu_selesai: '05:00',
-    lokasi: "Pos Scanner Masjid Jami' & Musholla Putri",
-    pengawas: 'Pengurus Keamanan & Ubudiyah Pondok',
-    wajib_untuk: 'Santri Mukim (PA & PI)',
-  },
-  {
-    id: 'sh-02',
-    kategori: 'SHOLAT',
-    nama: 'Sholat Maghrib Berjamaah (Scan QR KTS)',
-    waktu_mulai: '17:20',
-    waktu_selesai: '18:10',
-    lokasi: "Pos Scanner Masjid Jami' & Musholla Putri",
-    pengawas: 'Pengurus Keamanan & Ubudiyah Pondok',
-    wajib_untuk: 'Santri Mukim (PA & PI)',
-  },
-  {
-    id: 'sh-03',
-    kategori: 'SHOLAT',
-    nama: "Sholat Isya' Berjamaah (Scan QR KTS)",
-    waktu_mulai: '18:50',
-    waktu_selesai: '19:45',
-    lokasi: "Pos Scanner Masjid Jami' & Musholla Putri",
-    pengawas: 'Pengurus Keamanan & Ubudiyah Pondok',
-    wajib_untuk: 'Santri Mukim (PA & PI)',
-  },
-  {
-    id: 'ng-01',
-    kategori: 'NGAJI',
-    nama: 'Ngaji Subuh (Tahfidz, Sorogan & Kitab)',
-    waktu_mulai: '05:15',
-    waktu_selesai: '06:30',
-    lokasi: 'Serambi Masjid, Ruang Tahfidz & Musholla Putri',
-    pengawas: 'Ustadz & Ustadzah Pengampu Kelompok',
-    wajib_untuk: 'Santri Peserta Ngaji Subuh',
-  },
-  {
-    id: 'ng-02',
-    kategori: 'NGAJI',
-    nama: 'Ngaji Sore (Tahsin, Pegon & Kitab Dasar)',
-    waktu_mulai: '15:45',
-    waktu_selesai: '17:00',
-    lokasi: 'Gedung Madin & Serambi Selatan Masjid',
-    pengawas: 'Ustadz & Ustadzah Pengampu Kelompok',
-    wajib_untuk: 'Santri Peserta Ngaji Sore',
-  },
-])
+const jadwalKegiatan = ref([])
 
 const loadSettings = async () => {
   loading.value = true
@@ -105,6 +44,7 @@ const loadSettings = async () => {
     const res = await absensiService.getPengaturan()
     if (res?.data) {
       config.value = { ...config.value, ...res.data }
+      jadwalKegiatan.value = Array.isArray(res.data.kegiatanWajib) ? res.data.kegiatanWajib : []
     }
   } catch (err) {
     loadError.value = err.message || 'Gagal memuat konfigurasi aturan presensi.'
@@ -207,6 +147,12 @@ onMounted(() => {
           </div>
 
           <div class="space-y-4">
+            <div
+              v-if="jadwalKegiatan.length === 0"
+              class="p-6 rounded-xl border border-dashed border-base-300 text-center text-xs text-base-content/60"
+            >
+              Belum ada jadwal kegiatan tambahan (Sholat / Ngaji) yang didaftarkan di Master Jadwal.
+            </div>
             <div
               v-for="(item, idx) in jadwalKegiatan"
               :key="item.id"

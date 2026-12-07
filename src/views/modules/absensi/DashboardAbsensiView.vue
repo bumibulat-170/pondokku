@@ -41,44 +41,45 @@ const loading = ref(true)
 const errorMsg = ref('')
 const summary = ref(null)
 
-// Jadwal mengajar spesifik guru pengampu (menyesuaikan nama guru yang login)
+const jadwalList = ref([])
+
+// Jadwal mengajar spesifik guru pengampu (disaring langsung dari jadwal pelajaran DB)
 const jadwalGuruAktif = computed(() => {
-  return [
-    {
-      id: 'jg-1',
-      hari: 'Malam Sabtu',
-      jamKe: 'Jam I (19:30 - 20:15 WIB)',
-      kelas: 'Sifir Awal A PA',
-      mapel: authStore.user?.mapel || 'Tajwid & Fasholatan',
-      mapel2: 'Pedoman Arab Pegon',
-      totalSantri: 32,
-      statusPresensi: 'BELUM',
-    },
-    {
-      id: 'jg-2',
-      hari: 'Malam Sabtu',
-      jamKe: 'Jam II (20:15 - 21:00 WIB)',
-      kelas: 'Sifir Tsani A PA',
-      mapel: 'Mabadi Fiqhiyah',
-      mapel2: '',
-      totalSantri: 30,
-      statusPresensi: 'BELUM',
-    },
-  ]
+  const guruName = String(currentUserName.value || '').toLowerCase().trim()
+  if (!guruName || jadwalList.value.length === 0) return []
+  const items = []
+  for (const jp of jadwalList.value) {
+    if (jp.status === 'NONAKTIF') continue
+    const susunan = Array.isArray(jp.susunan_kbm) ? jp.susunan_kbm : []
+    for (const s of susunan) {
+      const slotGuru = String(s.guru_pengampu || '').toLowerCase()
+      if (slotGuru && slotGuru.includes(guruName)) {
+        items.push({
+          id: `${jp.id}-${s.hari}-${s.jam_ke}-${s.kelas_madin}`,
+          hari: s.hari,
+          jamKe: `Jam ${s.jam_ke} (${s.waktu || '19:30 - 21:00'} WIB)`,
+          kelas: s.kelas_madin,
+          mapel: jp.mapel,
+          mapel2: '',
+          totalSantri: 0,
+        })
+      }
+    }
+  }
+  return items
 })
 
 // Tab tampilan kepala madin: 'monitoring' atau 'mengajar'
 const kepalaTab = ref('monitoring')
 
-// Data live monitoring untuk Kepala Madin / Pondok
-const liveMonitoringMadin = ref([
-  { kelas: 'Sifir Awal A PA', guru: 'Ust. Fadlu Ainul Izzi', mapel: 'Tajwid', hadir: 30, izin: 1, sakit: 1, alpha: 0, status: 'SELESAI' },
-  { kelas: 'Sifir Awal B PA', guru: 'Ust. Ahmad Wasil', mapel: 'Nahwu Jurumiyah', hadir: 29, izin: 2, sakit: 0, alpha: 1, status: 'SELESAI' },
-  { kelas: 'Sifir Awal F PI', guru: 'Ustd. Lilik Zuliyatin', mapel: 'Akhlaq & Pegon', hadir: 28, izin: 1, sakit: 2, alpha: 0, status: 'SELESAI' },
-  { kelas: 'Sifir Awal G PI', guru: 'Ustd. Siti Maf\'udah', mapel: 'Tajwid & Fasholatan', hadir: 27, izin: 3, sakit: 0, alpha: 0, status: 'SELESAI' },
-  { kelas: 'Sifir Tsani A PA', guru: 'Ust. Anwaril Yunus', mapel: 'Shorof Amtsilah', hadir: 0, izin: 0, sakit: 0, alpha: 0, status: 'SEDANG_KBM' },
-  { kelas: 'Sifir Tsalis A PA', guru: 'Ust. M. Wahyu Amrulloh', mapel: 'Washoya & Akhlaq', hadir: 0, izin: 0, sakit: 0, alpha: 0, status: 'BELUM' },
-])
+// Data live monitoring nyata dari backend hari ini
+const liveMonitoringMadin = computed(() => summary.value?.liveMonitoringMadin || [])
+
+const monitoringProgressPct = computed(() => {
+  const totalKelas = Number(summary.value?.totalKelasMadin || 0)
+  if (totalKelas <= 0) return 0
+  return Math.min(100, Math.round((liveMonitoringMadin.value.length / totalKelas) * 100))
+})
 
 const navigateToPresensiGuru = (item) => {
   router.push({
@@ -96,8 +97,12 @@ const loadDashboard = async () => {
   loading.value = true
   errorMsg.value = ''
   try {
-    const res = await absensiService.getDashboardSummary()
+    const [res, resJadwal] = await Promise.all([
+      absensiService.getDashboardSummary(),
+      isGuru.value ? absensiService.getJadwalPelajaran() : Promise.resolve({ data: [] }),
+    ])
     summary.value = res.data
+    jadwalList.value = resJadwal.data || []
   } catch (err) {
     errorMsg.value = err?.message || 'Gagal memuat ringkasan modul absensi.'
   } finally {
@@ -153,7 +158,7 @@ onMounted(() => {
               </div>
               <div>
                 <span class="badge badge-success badge-sm text-white font-semibold mb-1">
-                  Selamat Datang, {{ selectedGuruName }}
+                  Selamat Datang, {{ currentUserName }}
                 </span>
                 <h2 class="text-base sm:text-lg font-bold text-base-content">
                   Jadwal Mengajar Anda Hari Ini
@@ -249,11 +254,15 @@ onMounted(() => {
                 <p class="text-base-content/65">Rombongan belajar Madrasah Diniyah yang telah melaporkan presensi</p>
               </div>
               <div class="flex items-center gap-2">
-                <span class="text-xs font-mono font-bold text-emerald-600">4 / 6 Terisi (67%)</span>
-                <BaseBadge variant="success" size="xs">KBM Berlangsung</BaseBadge>
+                <span class="text-xs font-mono font-bold text-emerald-600">
+                  {{ liveMonitoringMadin.length }} / {{ summary.totalKelasMadin }} Terisi ({{ monitoringProgressPct }}%)
+                </span>
+                <BaseBadge :variant="liveMonitoringMadin.length > 0 ? 'success' : 'neutral'" size="xs">
+                  {{ liveMonitoringMadin.length > 0 ? 'KBM Berlangsung' : 'Belum Ada Input Hari Ini' }}
+                </BaseBadge>
               </div>
             </div>
-            <progress class="progress progress-success w-full h-2.5" value="67" max="100"></progress>
+            <progress class="progress progress-success w-full h-2.5" :value="monitoringProgressPct" max="100"></progress>
           </div>
 
           <!-- Tabel Live Monitoring KBM -->
@@ -273,6 +282,11 @@ onMounted(() => {
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-base-200">
+                  <tr v-if="liveMonitoringMadin.length === 0">
+                    <td colspan="8" class="text-center py-8 text-xs text-base-content/60">
+                      Belum ada sesi presensi Madin yang disimpan hari ini.
+                    </td>
+                  </tr>
                   <tr v-for="(row, idx) in liveMonitoringMadin" :key="idx" class="hover:bg-base-200/30">
                     <td class="font-bold text-base-content">{{ row.kelas }}</td>
                     <td class="text-base-content/85">{{ row.guru }}</td>

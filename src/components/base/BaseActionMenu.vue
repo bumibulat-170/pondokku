@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { ChevronDown } from 'lucide-vue-next'
 
 const props = defineProps({
@@ -19,23 +19,25 @@ const props = defineProps({
 
 const isOpen = ref(false)
 const triggerRef = ref(null)
+const desktopMenuRef = ref(null)
 const pos = ref({ top: 0, left: 0, openUpwards: false })
 
-const updatePosition = () => {
+const updatePosition = (measuredHeight = null) => {
   if (!triggerRef.value) return
   const rect = triggerRef.value.getBoundingClientRect()
   const menuW = props.menuWidth
-  const menuH = 220 // perkiraan tinggi menu aksi
+  const menuH = measuredHeight || desktopMenuRef.value?.offsetHeight || 160
 
-  // Hitung ruang di bawah vs atas viewport
   const spaceBelow = window.innerHeight - rect.bottom
-  const openUpwards = spaceBelow < menuH && rect.top > menuH
+  const openUpwards = spaceBelow < menuH + 12 && rect.top > menuH + 12
 
   let top = openUpwards ? rect.top - menuH - 6 : rect.bottom + 6
-  // Sejajarkan sisi kanan menu dengan sisi kanan tombol aksi
-  let left = rect.right - menuW
+  if (top + menuH > window.innerHeight - 10) {
+    top = Math.max(10, window.innerHeight - menuH - 10)
+  }
+  if (top < 10) top = 10
 
-  // Pastikan menu tidak keluar layar (viewport boundaries)
+  let left = rect.right - menuW
   if (left < 10) left = 10
   if (left + menuW > window.innerWidth - 10) {
     left = window.innerWidth - menuW - 10
@@ -44,7 +46,7 @@ const updatePosition = () => {
   pos.value = { top, left, openUpwards }
 }
 
-const toggleMenu = (event) => {
+const toggleMenu = async (event) => {
   event?.stopPropagation()
   if (isOpen.value) {
     isOpen.value = false
@@ -52,13 +54,16 @@ const toggleMenu = (event) => {
   }
   updatePosition()
   isOpen.value = true
+  await nextTick()
+  if (desktopMenuRef.value) {
+    updatePosition(desktopMenuRef.value.offsetHeight)
+  }
 }
 
 const closeMenu = () => {
   isOpen.value = false
 }
 
-// Tangani perubahan scroll atau resize layar agar posisi tetap akurat atau tertutup rapi
 const handleWindowScroll = () => {
   if (isOpen.value) {
     closeMenu()
@@ -91,12 +96,14 @@ onBeforeUnmount(() => {
       <button
         ref="triggerRef"
         type="button"
-        class="btn btn-xs btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
+        class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
         :class="[buttonClass, { 'btn-active border-primary text-primary': isOpen }]"
         title="Buka menu aksi"
+        :aria-expanded="isOpen"
+        aria-haspopup="menu"
         @click="toggleMenu"
       >
-        <span>{{ label }}</span>
+        <span class="leading-none select-none">{{ label }}</span>
         <ChevronDown
           class="w-3.5 h-3.5 shrink-0 opacity-70 transition-transform duration-150"
           :class="{ 'rotate-180': isOpen }"
@@ -105,16 +112,18 @@ onBeforeUnmount(() => {
       </button>
     </slot>
 
-    <!-- Teleport Portal Menu ke Body -->
+    <!-- Teleport Portal Menu ke Body (100% bebas clipping overflow tabel) -->
     <Teleport to="body">
       <div
         v-if="isOpen"
-        class="fixed inset-0 z-[9999] pointer-events-auto"
+        class="fixed inset-0 z-[9999] pointer-events-auto bg-black/20 sm:bg-transparent"
         @click="closeMenu"
       >
         <!-- Desktop / Tablet Floating Action Menu -->
         <div
-          class="hidden sm:block fixed bg-base-100 rounded-2xl shadow-2xl border border-base-300 p-1.5 text-xs z-[10000] animate-in fade-in zoom-in-95 duration-100 space-y-0.5"
+          ref="desktopMenuRef"
+          role="menu"
+          class="hidden sm:block fixed bg-base-100 rounded-2xl shadow-2xl border border-base-300 p-1.5 text-xs z-[10000] space-y-0.5"
           :style="{
             width: `${menuWidth}px`,
             top: `${pos.top}px`,
@@ -125,28 +134,25 @@ onBeforeUnmount(() => {
           <slot :close="closeMenu" />
         </div>
 
-        <!-- Mobile Bottom Sheet Action Menu -->
+        <!-- Mobile Bottom Sheet Action Menu (Tap target lega min 44px) -->
         <div
-          class="sm:hidden fixed inset-x-0 bottom-0 bg-base-100 rounded-t-3xl shadow-2xl border-t border-base-300 p-4 space-y-2 z-[10000] max-h-[85vh] overflow-y-auto animate-in slide-in-from-bottom duration-200"
+          role="menu"
+          class="sm:hidden fixed inset-x-0 bottom-0 bg-base-100 rounded-t-3xl shadow-2xl border-t border-base-300 p-4 space-y-2 z-[10000] max-h-[85vh] overflow-y-auto"
           @click.stop
         >
-          <!-- Drag bar indicator -->
           <div class="w-12 h-1 bg-base-300 rounded-full mx-auto mb-2"></div>
 
-          <!-- Header slot on Mobile -->
           <div v-if="$slots.header" class="pb-2 border-b border-base-200">
             <slot name="header" />
           </div>
 
-          <!-- Menu Items -->
-          <div class="space-y-1.5 pt-1">
+          <div class="space-y-1.5 pt-1 [&_button]:min-h-[44px] [&_button]:text-sm">
             <slot :close="closeMenu" />
           </div>
 
-          <!-- Close Button -->
           <button
             type="button"
-            class="btn btn-ghost btn-sm w-full mt-3 rounded-xl text-base-content/70"
+            class="btn btn-ghost w-full min-h-[44px] mt-3 rounded-xl text-base-content/75"
             @click="closeMenu"
           >
             Tutup

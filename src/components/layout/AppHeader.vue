@@ -210,45 +210,55 @@ const handleGoToDesignSystem = () => {
           </span>
         </button>
 
-        <ul
+        <div
           tabindex="0"
-          class="dropdown-content menu p-2 shadow-xl bg-base-100 rounded-2xl w-64 max-w-[calc(100vw-2rem)] border border-base-300 z-50 text-xs space-y-1 mt-2"
+          class="dropdown-content profile-dropdown-box p-2 shadow-xl bg-base-100 rounded-2xl w-72 max-w-[calc(100vw-1.5rem)] border border-base-300 z-50 text-xs mt-2 overflow-hidden"
         >
-          <li class="menu-title px-3 py-2 border-b border-base-200 mb-1">
-            <div class="flex flex-col gap-0.5">
-              <span class="font-bold text-sm text-base-content">{{ authStore.userName }}</span>
-              <span class="text-[11px] text-base-content/70 truncate">{{ authStore.user?.email || 'admin@qomaruddin.com' }}</span>
+          <div class="px-3 py-2.5 border-b border-base-200 mb-1.5 min-w-0">
+            <div class="flex flex-col gap-1 min-w-0">
+              <span class="font-bold text-sm text-base-content break-words leading-snug">{{ authStore.userName }}</span>
+              <span class="text-[11px] text-base-content/70 truncate block w-full" :title="authStore.user?.email || 'admin@qomaruddin.com'">
+                {{ authStore.user?.email || 'admin@qomaruddin.com' }}
+              </span>
               <div class="pt-1">
-                <BaseBadge variant="primary" size="xs">
-                  {{ authStore.userRoleLabel }}
+                <BaseBadge variant="primary" size="xs" class="max-w-full">
+                  <span class="truncate">{{ authStore.userRoleLabel }}</span>
                 </BaseBadge>
               </div>
             </div>
-          </li>
+          </div>
 
-          <li>
-            <button type="button" class="py-2 flex items-center gap-2" @click="handleGoToPortal">
-              <Grid class="w-4 h-4 text-primary" aria-hidden="true" />
-              <span>Pindah Modul (Portal)</span>
+          <div class="space-y-1">
+            <button
+              type="button"
+              class="w-full px-3 py-2.5 min-h-[44px] sm:min-h-0 rounded-xl hover:bg-base-200 text-base-content font-medium flex items-center gap-2.5 text-left transition-colors"
+              @click="handleGoToPortal"
+            >
+              <Grid class="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+              <span class="truncate">Pindah Modul (Portal)</span>
             </button>
-          </li>
 
-          <li>
-            <button type="button" class="py-2 flex items-center gap-2" @click="handleGoToDesignSystem">
-              <Palette class="w-4 h-4 text-secondary" aria-hidden="true" />
-              <span>Prototype Design System</span>
+            <button
+              type="button"
+              class="w-full px-3 py-2.5 min-h-[44px] sm:min-h-0 rounded-xl hover:bg-base-200 text-base-content font-medium flex items-center gap-2.5 text-left transition-colors"
+              @click="handleGoToDesignSystem"
+            >
+              <Palette class="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
+              <span class="truncate">Prototype Design System</span>
             </button>
-          </li>
 
-          <li class="border-t border-base-200 my-1"></li>
+            <div class="border-t border-base-200 my-1.5"></div>
 
-          <li>
-            <button type="button" class="py-2 text-error hover:bg-error/10 flex items-center gap-2 font-medium" @click="handleLogout">
-              <LogOut class="w-4 h-4" aria-hidden="true" />
+            <button
+              type="button"
+              class="w-full px-3 py-2.5 min-h-[44px] sm:min-h-0 rounded-xl text-error hover:bg-error/10 flex items-center gap-2.5 font-medium text-left transition-colors"
+              @click="handleLogout"
+            >
+              <LogOut class="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Keluar (Logout)</span>
             </button>
-          </li>
-        </ul>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -256,7 +266,8 @@ const handleGoToDesignSystem = () => {
 
 <style scoped>
 @media (max-width: 639px) {
-  .notification-dropdown-box {
+  .notification-dropdown-box,
+  .profile-dropdown-box {
     position: fixed !important;
     left: 0.75rem !important;
     right: 0.75rem !important;

@@ -26,10 +26,16 @@ router.put('/santri/:id', authorizeRole('SUPERADMIN', 'ADMIN', 'OPERATOR_BUKU_IN
 router.delete('/santri/:id', authorizeRole('SUPERADMIN', 'ADMIN'), santriController.deleteSantri)
 
 // -------------------------------------------------------------
-// 3. MUTASI SANTRI
+// 3. MUTASI & RIWAYAT STATUS SANTRI
 // -------------------------------------------------------------
 router.get('/mutasi', santriController.getMutasiList)
 router.post('/mutasi', authorizeRole('SUPERADMIN', 'ADMIN', 'OPERATOR_BUKU_INDUK'), santriController.recordMutasi)
+router.put('/mutasi/:id', authorizeRole('SUPERADMIN', 'ADMIN', 'OPERATOR_BUKU_INDUK'), santriController.updateMutasi)
+router.delete('/mutasi/:id', authorizeRole('SUPERADMIN', 'ADMIN'), santriController.deleteMutasi)
+
+router.get('/riwayat-status', santriController.getRiwayatStatus)
+router.post('/riwayat-status', authorizeRole('SUPERADMIN', 'ADMIN', 'OPERATOR_BUKU_INDUK'), santriController.createRiwayatStatus)
+router.delete('/riwayat-status/:id', authorizeRole('SUPERADMIN', 'ADMIN'), santriController.deleteRiwayatStatus)
 
 // -------------------------------------------------------------
 // 4. MASTER TAHUN AJARAN

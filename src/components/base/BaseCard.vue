@@ -23,6 +23,8 @@ const props = defineProps({
 const cardClasses = computed(() => {
   const classes = [
     'card',
+    'min-w-0',
+    'max-w-full',
     'bg-base-100',
     'border',
     'border-base-300',
@@ -48,22 +50,22 @@ const cardClasses = computed(() => {
 
 <template>
   <div :class="cardClasses">
-    <div :class="['card-body', noPadding ? 'p-0' : 'p-5 sm:p-6']">
+    <div :class="['card-body min-w-0 max-w-full', noPadding ? 'p-0' : 'p-4 sm:p-6']">
       <!-- Card Header (if title, subtitle, or header-action slot exists) -->
       <div
         v-if="title || subtitle || $slots['header-action']"
-        :class="['flex items-start justify-between gap-4 mb-4', noPadding ? 'p-5 sm:p-6 pb-2' : '']"
+        :class="['flex flex-wrap sm:flex-nowrap items-start justify-between gap-2.5 sm:gap-4 mb-4', noPadding ? 'p-5 sm:p-6 pb-2' : '']"
       >
-        <div>
-          <h3 v-if="title" class="card-title text-base sm:text-lg font-semibold text-base-content leading-snug">
+        <div class="min-w-0 flex-1">
+          <h3 v-if="title" class="card-title text-base sm:text-lg font-semibold text-base-content leading-snug break-words">
             {{ title }}
           </h3>
-          <p v-if="subtitle" class="text-xs sm:text-sm text-base-content/70 mt-0.5">
+          <p v-if="subtitle" class="text-xs sm:text-sm text-base-content/70 mt-0.5 break-words">
             {{ subtitle }}
           </p>
         </div>
 
-        <div v-if="$slots['header-action']" class="flex-shrink-0">
+        <div v-if="$slots['header-action']" class="flex-shrink-0 max-w-full">
           <slot name="header-action" />
         </div>
       </div>

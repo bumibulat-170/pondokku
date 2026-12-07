@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import prisma from '../config/database.js'
 import { ApiError } from '../utils/apiError.js'
+import { cacheSet } from '../utils/cache.js'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'ppqomaruddin_jwt_secret_super_secure_key_2026'
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '1d'
@@ -40,11 +41,29 @@ export const loginUser = async ({ username, password }) => {
   const accessToken = jwt.sign(tokenPayload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN })
   const refreshToken = jwt.sign(tokenPayload, JWT_REFRESH_SECRET, { expiresIn: JWT_REFRESH_EXPIRES_IN })
 
-  // Perbarui waktu login terakhir
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { last_login_at: new Date() },
-  })
+  // Pre-warm cache auth middleware agar request pertama setelah login langsung 0ms cek user
+  cacheSet(
+    `auth_user:${user.id}`,
+    {
+      id: user.id,
+      username: user.username,
+      nama: user.nama,
+      email: user.email,
+      role: user.role,
+      role_label: user.role_label,
+      permissions: user.permissions || ['*'],
+      status: user.status,
+    },
+    60000
+  )
+
+  // Perbarui waktu login terakhir secara non-blocking agar respon login cepat
+  prisma.user
+    .update({
+      where: { id: user.id },
+      data: { last_login_at: new Date() },
+    })
+    .catch(() => {})
 
   // Format profil user (tanpa hash kata sandi)
   const userProfile = {

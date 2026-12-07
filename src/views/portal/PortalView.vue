@@ -71,33 +71,34 @@ onMounted(() => {
 <template>
   <div class="min-h-screen bg-base-200 text-base-content flex flex-col">
     <!-- Portal Sticky Header -->
-    <header class="sticky top-0 z-30 bg-base-100/90 backdrop-blur-md border-b border-base-300 px-4 sm:px-8 py-3.5 transition-colors">
-      <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+    <header class="sticky top-0 z-30 bg-base-100/90 backdrop-blur-md border-b border-base-300 px-3 sm:px-8 py-3 transition-colors">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
         <!-- Logo & Title -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white p-1 shadow-xs border border-base-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white p-1 shadow-xs border border-base-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
             <img
               src="/images/Logo_Qomaruddin.png"
               alt="Logo Pondok Pesantren Qomaruddin"
               class="w-full h-full object-contain"
             />
           </div>
-          <div>
-            <h1 class="font-bold text-sm sm:text-base text-base-content leading-tight">
+          <div class="min-w-0">
+            <h1 class="font-bold text-sm sm:text-base text-base-content leading-tight truncate">
               Portal Modul Terpadu
             </h1>
-            <p class="text-[11px] text-base-content/60">
+            <p class="text-[11px] text-base-content/60 truncate">
               Pondok Pesantren Qomaruddin Bungah Gresik
             </p>
           </div>
         </div>
 
         <!-- Right User Actions & Theme Toggle -->
-        <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
           <!-- Theme Toggle -->
           <BaseButton
             variant="ghost"
             size="sm"
+            class="min-h-[44px] min-w-[44px] sm:min-h-8 sm:min-w-8"
             aria-label="Toggle tema tampilan"
             @click="appStore.toggleTheme"
           >
@@ -112,7 +113,7 @@ onMounted(() => {
             <label
               tabindex="0"
               role="button"
-              class="btn btn-ghost btn-sm pl-1 pr-2.5 rounded-full flex items-center gap-2 border border-base-300"
+              class="btn btn-ghost btn-sm min-h-[44px] sm:min-h-8 pl-1.5 pr-2 sm:pr-2.5 rounded-full flex items-center gap-2 border border-base-300"
             >
               <div class="avatar">
                 <div class="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
@@ -125,62 +126,72 @@ onMounted(() => {
                   <User v-else class="w-4 h-4" />
                 </div>
               </div>
-              <span class="text-xs font-semibold text-base-content hidden sm:inline max-w-[120px] truncate">
+              <span class="text-xs font-semibold text-base-content hidden sm:inline max-w-[140px] truncate">
                 {{ authStore.userName }}
               </span>
             </label>
 
-            <ul
+            <div
               tabindex="0"
-              class="dropdown-content menu p-2 shadow-2xl bg-base-100 rounded-2xl w-60 max-w-[calc(100vw-2rem)] border border-base-300 z-50 text-xs space-y-1 mt-2"
+              class="dropdown-content portal-profile-dropdown p-2 shadow-2xl bg-base-100 rounded-2xl w-72 max-w-[calc(100vw-1.5rem)] border border-base-300 z-50 text-xs mt-2 overflow-hidden"
             >
-              <li class="menu-title px-3 py-2 border-b border-base-200 mb-1">
-                <div class="flex flex-col gap-0.5">
-                  <span class="font-bold text-sm text-base-content">{{ authStore.userName }}</span>
-                  <span class="text-[11px] text-base-content/60 truncate">{{ authStore.user?.email }}</span>
+              <div class="px-3 py-2.5 border-b border-base-200 mb-1.5 min-w-0">
+                <div class="flex flex-col gap-1 min-w-0">
+                  <span class="font-bold text-sm text-base-content break-words leading-snug">
+                    {{ authStore.userName }}
+                  </span>
+                  <span class="text-[11px] text-base-content/65 truncate block w-full" :title="authStore.user?.email">
+                    {{ authStore.user?.email }}
+                  </span>
                   <div class="pt-1">
-                    <BaseBadge variant="primary" size="xs">
-                      {{ authStore.userRoleLabel }}
+                    <BaseBadge variant="primary" size="xs" class="max-w-full">
+                      <span class="truncate">{{ authStore.userRoleLabel }}</span>
                     </BaseBadge>
                   </div>
                 </div>
-              </li>
+              </div>
 
-              <li>
-                <router-link to="/pendaftaran" class="py-2 flex items-center gap-2">
-                  <Globe class="w-4 h-4 text-secondary" />
-                  <span>Lihat Landing Page Publik</span>
+              <div class="space-y-1">
+                <router-link
+                  to="/pendaftaran"
+                  class="flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] sm:min-h-0 rounded-xl hover:bg-base-200 text-base-content font-medium transition-colors"
+                >
+                  <Globe class="w-4 h-4 text-secondary shrink-0" />
+                  <span class="truncate">Lihat Landing Page Publik</span>
                 </router-link>
-              </li>
 
-              <li>
-                <router-link to="/design-system" class="py-2 flex items-center gap-2">
-                  <Sparkles class="w-4 h-4 text-accent" />
-                  <span>Prototype Design System</span>
+                <router-link
+                  to="/design-system"
+                  class="flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] sm:min-h-0 rounded-xl hover:bg-base-200 text-base-content font-medium transition-colors"
+                >
+                  <Sparkles class="w-4 h-4 text-accent shrink-0" />
+                  <span class="truncate">Prototype Design System</span>
                 </router-link>
-              </li>
 
-              <div class="divider my-1"></div>
+                <div class="border-t border-base-200 my-1.5"></div>
 
-              <li>
-                <a @click="handleLogout" class="py-2 text-error hover:bg-error/10 flex items-center gap-2 font-medium">
-                  <LogOut class="w-4 h-4" />
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] sm:min-h-0 rounded-xl text-error hover:bg-error/10 font-medium transition-colors text-left"
+                  @click="handleLogout"
+                >
+                  <LogOut class="w-4 h-4 shrink-0" />
                   <span>Keluar (Logout)</span>
-                </a>
-              </li>
-            </ul>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </header>
 
     <!-- Main Portal Body -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-10 space-y-8">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
       <!-- Greeting Banner Card -->
       <BaseCard>
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <h2 class="text-xl sm:text-2xl font-extrabold text-base-content flex items-center gap-2">
+          <div class="space-y-1 min-w-0 flex-1">
+            <h2 class="text-lg sm:text-2xl font-extrabold text-base-content break-words leading-snug">
               Selamat Datang, {{ authStore.userName }}!
             </h2>
             <p class="text-xs sm:text-sm text-base-content/70">
@@ -188,11 +199,11 @@ onMounted(() => {
             </p>
           </div>
 
-          <div class="flex items-center gap-2 bg-base-200/80 px-3 py-2 rounded-xl border border-base-300 text-xs">
+          <div class="flex items-center gap-2.5 bg-base-200/80 px-3.5 py-2.5 rounded-xl border border-base-300 text-xs w-full sm:w-auto max-w-full min-w-0 shrink-0">
             <ShieldCheck class="w-4 h-4 text-primary flex-shrink-0" />
-            <div>
+            <div class="min-w-0">
               <span class="text-base-content/60 block text-[10px]">Akses Aktif:</span>
-              <span class="font-bold text-base-content">{{ authStore.userRoleLabel }}</span>
+              <span class="font-bold text-base-content block truncate">{{ authStore.userRoleLabel }}</span>
             </div>
           </div>
         </div>
@@ -200,19 +211,19 @@ onMounted(() => {
 
       <!-- Modules Grid -->
       <section class="space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <h3 class="text-base sm:text-lg font-bold text-base-content flex items-center gap-2">
-            <Layers class="w-5 h-5 text-primary" />
-            Modul yang Tersedia
+            <Layers class="w-5 h-5 text-primary shrink-0" />
+            <span>Modul yang Tersedia</span>
           </h3>
-          <span class="text-xs text-base-content/60">
+          <span class="text-xs text-base-content/60 whitespace-nowrap">
             {{ modules.length }} Modul Terdaftar
           </span>
         </div>
 
         <!-- Loading Skeleton -->
-        <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div v-for="n in 3" :key="'skel-' + n" class="card bg-base-100 border border-base-300 p-6 rounded-2xl shadow-sm animate-pulse space-y-4">
+        <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div v-for="n in 3" :key="'skel-' + n" class="card bg-base-100 border border-base-300 p-5 sm:p-6 rounded-2xl shadow-sm animate-pulse space-y-4">
             <div class="w-12 h-12 bg-base-300 rounded-xl"></div>
             <div class="h-5 bg-base-300 rounded w-1/2"></div>
             <div class="h-14 bg-base-300 rounded"></div>
@@ -221,7 +232,7 @@ onMounted(() => {
         </div>
 
         <!-- Module Cards Grid -->
-        <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           <!-- Dynamic Module Cards from API -->
           <BaseCard
             v-for="mod in modules"
@@ -337,3 +348,17 @@ onMounted(() => {
     </footer>
   </div>
 </template>
+
+<style scoped>
+@media (max-width: 639px) {
+  .portal-profile-dropdown {
+    position: fixed !important;
+    right: 0.75rem !important;
+    left: 0.75rem !important;
+    top: 4.25rem !important;
+    width: auto !important;
+    max-width: 22rem !important;
+    margin-left: auto !important;
+  }
+}
+</style>

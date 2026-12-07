@@ -24,8 +24,10 @@ model User {
   role_label   String    @default("Petugas Buku Induk") @db.VarChar(100)
   permissions  Json?     @default("[\"*\"]")
   avatar_url   String?   @db.VarChar(255)
-  no_wa        String?   @db.VarChar(25)
-  guru_id      String?   @db.VarChar(36)
+  no_wa         String?   @db.VarChar(25)
+  gender        String?   @db.VarChar(5)
+  mapel         String?   @db.VarChar(150)
+  guru_id       String?   @db.VarChar(36)
   status       String    @default("AKTIF") @db.VarChar(20)
   last_login_at DateTime?
   createdAt    DateTime  @default(now()) @map("created_at")
@@ -70,6 +72,7 @@ model KamarAsrama {
   terisi         Int       @default(0)
   gender         String    @default("PA") @db.VarChar(5) // "PA" | "PI"
   status         String    @default("AKTIF") @db.VarChar(20)
+  musyrif_nama   String?   @db.VarChar(150)
   musyrif_id     String?
   musyrif        Guru?     @relation(fields: [musyrif_id], references: [id], onDelete: SetNull)
   createdAt      DateTime  @default(now()) @map("created_at")
@@ -157,6 +160,10 @@ model Santri {
   prestasi              SantriPrestasi[]
   mutasi                SantriMutasi[]
   riwayat_status        SantriRiwayatStatus[]
+  absen_madin           AbsensiMadinDetail[]
+  absen_ngaji           AbsensiNgajiDetail[]
+  absen_sholat          AbsensiSholatLog[]
+  perizinan             AbsensiPerizinan[]
 
   @@index([status_santri])
   @@index([kategori_santri])
@@ -255,4 +262,230 @@ model SantriRiwayatStatus {
   createdAt          DateTime @default(now()) @map("created_at")
 
   @@map("santri_riwayat_status")
+}
+
+// =============================================================
+// MODUL ABSENSI TERPADU (MADIN, SHOLAT QR, NGAJI, PERIZINAN)
+// =============================================================
+
+model AbsensiMapel {
+  id            String   @id @default(uuid())
+  kode          String   @unique @db.VarChar(20)
+  nama          String   @unique @db.VarChar(100)
+  kitab_rujukan String?  @db.VarChar(200)
+  jenjang       String?  @db.VarChar(200)
+  guru_pengampu Json     @default("[]")
+  total_jam     Int      @default(0)
+  keterangan    String?  @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("absensi_mapel")
+}
+
+model AbsensiKelasMadin {
+  id           String   @id @default(uuid())
+  nama         String   @unique @db.VarChar(100)
+  tingkat      String   @db.VarChar(60)
+  gender       String   @default("PA") @db.VarChar(5)
+  wali_kelas   String?  @db.VarChar(150)
+  ampu_mapel   Boolean  @default(true)
+  no_wa        String?  @db.VarChar(30)
+  kuota        Int      @default(32)
+  jumlah_excel Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("absensi_kelas_madin")
+}
+
+model AbsensiKelompokBelajar {
+  id             String   @id @default(uuid())
+  nama           String   @unique @db.VarChar(120)
+  kategori       String   @default("Ngaji Subuh") @db.VarChar(60)
+  waktu_ngaji    String   @default("SUBUH") @db.VarChar(20)
+  materi         String?  @db.VarChar(200)
+  pengampu       String?  @db.VarChar(150)
+  lokasi         String?  @db.VarChar(150)
+  kuota          Int      @default(35)
+  jumlah_default Int      @default(0)
+  mapel_aktif    Json     @default("[]")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("absensi_kelompok_belajar")
+}
+
+model AbsensiJadwalPelajaran {
+  id               String   @id @default(uuid())
+  kode_mapel       String   @db.VarChar(20)
+  mapel            String   @db.VarChar(100)
+  kelompok_jenjang String?  @db.VarChar(200)
+  guru_pa          String?  @db.Text
+  guru_pi          String?  @db.Text
+  susunan_kbm      Json     @default("[]")
+  status           String   @default("AKTIF") @db.VarChar(20)
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("absensi_jadwal_pelajaran")
+}
+
+model AbsensiJadwalNgaji {
+  id               String   @id @default(uuid())
+  waktu_sesi       String   @default("SUBUH") @db.VarChar(20)
+  hari_aktif       String   @default("Sabtu - Kamis") @db.VarChar(60)
+  jam_mulai        String   @db.VarChar(10)
+  jam_selesai      String   @db.VarChar(10)
+  kelompok_belajar String   @db.VarChar(150)
+  kitab_materi     String?  @db.VarChar(200)
+  pengampu         String?  @db.VarChar(150)
+  lokasi           String?  @db.VarChar(150)
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("absensi_jadwal_ngaji")
+}
+
+model AbsensiJadwalSholat {
+  id                String   @id @default(uuid())
+  kode              String   @unique @db.VarChar(20)
+  nama              String   @db.VarChar(120)
+  jam_buka_scan     String   @db.VarChar(10)
+  batas_tepat_waktu String   @db.VarChar(10)
+  jam_tutup_scan    String   @db.VarChar(10)
+  lokasi_pos        String?  @db.VarChar(200)
+  pengurus_pemantau Json     @default("[]")
+  metode            String   @default("Scan QR Code KTS") @db.VarChar(50)
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("absensi_jadwal_sholat")
+}
+
+model AbsensiMadinSession {
+  id               String               @id @default(uuid())
+  tanggal          String               @db.VarChar(10)
+  hari             String               @db.VarChar(30)
+  jam_ke           String               @db.VarChar(10)
+  kelas_madin      String               @db.VarChar(100)
+  mapel            String               @db.VarChar(150)
+  guru_pengampu    String               @db.VarChar(150)
+  materi_pokok     String?              @db.Text
+  updated_at_label String?              @db.VarChar(30)
+  dicatat_oleh_id  String?              @db.VarChar(36)
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+
+  details          AbsensiMadinDetail[]
+
+  @@unique([tanggal, jam_ke, kelas_madin])
+  @@index([tanggal])
+  @@map("absensi_madin_session")
+}
+
+model AbsensiMadinDetail {
+  id         String              @id @default(uuid())
+  session_id String
+  session    AbsensiMadinSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
+  santri_id  String
+  santri     Santri              @relation(fields: [santri_id], references: [id], onDelete: Cascade)
+  status     String              @default("HADIR") @db.VarChar(20)
+  catatan    String?             @db.Text
+  createdAt  DateTime            @default(now()) @map("created_at")
+  updatedAt  DateTime            @updatedAt @map("updated_at")
+
+  @@unique([session_id, santri_id])
+  @@index([santri_id])
+  @@map("absensi_madin_detail")
+}
+
+model AbsensiNgajiSession {
+  id               String               @id @default(uuid())
+  tanggal          String               @db.VarChar(10)
+  waktu_sesi       String               @db.VarChar(20)
+  kelompok_belajar String               @db.VarChar(150)
+  pengampu         String?              @db.VarChar(150)
+  materi_harian    String?              @db.Text
+  updated_at_label String?              @db.VarChar(30)
+  dicatat_oleh_id  String?              @db.VarChar(36)
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+
+  details          AbsensiNgajiDetail[]
+
+  @@unique([tanggal, waktu_sesi, kelompok_belajar])
+  @@index([tanggal])
+  @@map("absensi_ngaji_session")
+}
+
+model AbsensiNgajiDetail {
+  id         String              @id @default(uuid())
+  session_id String
+  session    AbsensiNgajiSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
+  santri_id  String
+  santri     Santri              @relation(fields: [santri_id], references: [id], onDelete: Cascade)
+  status     String              @default("HADIR") @db.VarChar(20)
+  capaian    String?             @db.VarChar(200)
+  catatan    String?             @db.Text
+  createdAt  DateTime            @default(now()) @map("created_at")
+  updatedAt  DateTime            @updatedAt @map("updated_at")
+
+  @@unique([session_id, santri_id])
+  @@index([santri_id])
+  @@map("absensi_ngaji_detail")
+}
+
+model AbsensiSholatLog {
+  id            String   @id @default(uuid())
+  tanggal       String   @db.VarChar(10)
+  waktu_sholat  String   @db.VarChar(20)
+  santri_id     String
+  santri        Santri   @relation(fields: [santri_id], references: [id], onDelete: Cascade)
+  status        String   @default("HADIR") @db.VarChar(20)
+  jam_scan      String   @db.VarChar(25)
+  pengurus      String?  @db.VarChar(150)
+  pos_perangkat String?  @db.VarChar(150)
+  catatan       String?  @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@unique([tanggal, waktu_sholat, santri_id])
+  @@index([tanggal, waktu_sholat])
+  @@index([santri_id])
+  @@map("absensi_sholat_log")
+}
+
+model AbsensiPerizinan {
+  id              String   @id @default(uuid())
+  nomor_surat     String   @unique @db.VarChar(50)
+  santri_id       String
+  santri          Santri   @relation(fields: [santri_id], references: [id], onDelete: Cascade)
+  jenis_izin      String   @db.VarChar(100)
+  tanggal_mulai   String   @db.VarChar(10)
+  tanggal_kembali String   @db.VarChar(10)
+  alasan          String   @db.Text
+  penjemput       String?  @db.VarChar(100)
+  no_hp_wali      String?  @db.VarChar(30)
+  status          String   @default("DISETUJUI") @db.VarChar(20)
+  keterangan      String?  @db.Text
+  dicatat_oleh_id String?  @db.VarChar(36)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([santri_id])
+  @@map("absensi_perizinan")
+}
+
+model AbsensiPengaturan {
+  id                        String   @id @default("default") @db.VarChar(30)
+  toleransi_terlambat_menit Int      @default(15)
+  waktu_buka_presensi_menit Int      @default(25)
+  sanksi_alpha_berturut     String   @db.Text
+  notifikasi_wali_santri    Boolean  @default(true)
+  metode_presensi           String   @default("QR_KTS_DAN_MANUAL") @db.VarChar(50)
+  updatedAt                 DateTime @updatedAt @map("updated_at")
+
+  @@map("absensi_pengaturan")
 }

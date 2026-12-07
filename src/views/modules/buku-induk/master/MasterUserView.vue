@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { bukuIndukService } from '@/services/bukuIndukService'
 import {
   BaseCard,
   BaseButton,
@@ -8,6 +9,7 @@ import {
   BaseInput,
   BaseSelect,
   BaseModal,
+  BaseActionMenu,
 } from '@/components/base'
 import {
   Users,
@@ -26,48 +28,24 @@ import {
   ChevronDown,
 } from 'lucide-vue-next'
 
-const userList = ref([
-  {
-    id: 'usr-01',
-    username: 'admin',
-    nama: 'Abdullah Syauqillah, S.Kom.',
-    email: 'admin@institusi.sch.id',
-    role: 'ADMIN',
-    role_label: 'Administrator Sistem',
-    status: 'AKTIF',
-    last_login: 'Hari ini, 08:30',
-  },
-  {
-    id: 'usr-02',
-    username: 'akademik',
-    nama: 'Ustadzah Fatimah, M.Pd.',
-    email: 'fatimah@institusi.sch.id',
-    role: 'STAF_AKADEMIK',
-    role_label: 'Petugas Buku Induk',
-    status: 'AKTIF',
-    last_login: 'Kemarin, 14:15',
-  },
-  {
-    id: 'usr-03',
-    username: 'psb_operator',
-    nama: 'Ahmad Fauzi, S.Sos.',
-    email: 'fauzi.psb@institusi.sch.id',
-    role: 'PETUGAS_PSB',
-    role_label: 'Panitia Pendaftaran PSB',
-    status: 'AKTIF',
-    last_login: '2 hari lalu',
-  },
-  {
-    id: 'usr-04',
-    username: 'pengasuh',
-    nama: 'K.H. Abdullah Syukri, M.A.',
-    email: 'pengasuh@institusi.sch.id',
-    role: 'PENGASUH',
-    role_label: 'Pimpinan & Pengasuh',
-    status: 'AKTIF',
-    last_login: '3 hari lalu',
-  },
-])
+const userList = ref([])
+const loading = ref(false)
+
+const loadUsers = async () => {
+  loading.value = true
+  try {
+    const res = await bukuIndukService.getAllUsers()
+    userList.value = res.data || []
+  } catch (err) {
+    console.error('Gagal memuat daftar pengguna:', err)
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => {
+  loadUsers()
+})
 
 // View Mode: 'list' | 'form'
 const viewMode = ref('list')
@@ -117,7 +95,9 @@ const form = ref({
 })
 
 const roleOptions = [
+  { label: 'Superadmin IT (Admin Utama)', value: 'SUPERADMIN_IT' },
   { label: 'Administrator Sistem (Akses Penuh)', value: 'ADMIN' },
+  { label: 'Petugas Buku Induk', value: 'OPERATOR_BUKU_INDUK' },
   { label: 'Staf Buku Induk & Akademik', value: 'STAF_AKADEMIK' },
   { label: 'Panitia Pendaftaran PSB', value: 'PETUGAS_PSB' },
   { label: 'Pimpinan & Pengasuh Pondok', value: 'PENGASUH' },
@@ -178,41 +158,30 @@ const handleCancelForm = () => {
 }
 
 const isSubmitting = ref(false)
-const handleSaveUser = () => {
+const handleSaveUser = async () => {
   if (!form.value.username || !form.value.nama) return
   isSubmitting.value = true
 
-  setTimeout(() => {
+  const payload = {
+    ...form.value,
+    role_label: getRoleLabel(form.value.role),
+  }
+
+  try {
     if (isEdit.value && currentEditId.value) {
-      const idx = userList.value.findIndex((u) => u.id === currentEditId.value)
-      if (idx !== -1) {
-        userList.value[idx] = {
-          ...userList.value[idx],
-          username: form.value.username,
-          nama: form.value.nama,
-          email: form.value.email,
-          role: form.value.role,
-          role_label: getRoleLabel(form.value.role),
-          status: form.value.status,
-        }
-        showNotification(`Akun pengguna "${form.value.nama}" berhasil diperbarui.`)
-      }
+      await bukuIndukService.updateUser(currentEditId.value, payload)
+      showNotification(`Akun pengguna "${form.value.nama}" berhasil diperbarui.`)
     } else {
-      userList.value.push({
-        id: `usr-${Date.now()}`,
-        username: form.value.username,
-        nama: form.value.nama,
-        email: form.value.email || `${form.value.username}@institusi.sch.id`,
-        role: form.value.role,
-        role_label: getRoleLabel(form.value.role),
-        status: form.value.status,
-        last_login: 'Belum pernah',
-      })
+      await bukuIndukService.createUser(payload)
       showNotification(`Akun pengguna "${form.value.nama}" berhasil ditambahkan.`)
     }
-    isSubmitting.value = false
+    await loadUsers()
     viewMode.value = 'list'
-  }, 250)
+  } catch (err) {
+    showNotification(err.message || 'Gagal menyimpan data pengguna.')
+  } finally {
+    isSubmitting.value = false
+  }
 }
 
 // Delete Confirmation Modal
@@ -227,13 +196,19 @@ const cancelDelete = () => {
   isDeleteModalOpen.value = false
 }
 
-const confirmDelete = () => {
+const confirmDelete = async () => {
   if (!itemToDelete.value) return
   const deletedName = itemToDelete.value.nama
-  userList.value = userList.value.filter((u) => u.id !== itemToDelete.value.id)
-  showNotification(`Akun pengguna "${deletedName}" berhasil dihapus.`)
-  itemToDelete.value = null
-  isDeleteModalOpen.value = false
+  try {
+    await bukuIndukService.deleteUser(itemToDelete.value.id)
+    showNotification(`Akun pengguna "${deletedName}" berhasil dihapus.`)
+    await loadUsers()
+  } catch (err) {
+    showNotification(err.message || 'Gagal menghapus akun pengguna.')
+  } finally {
+    itemToDelete.value = null
+    isDeleteModalOpen.value = false
+  }
 }
 </script>
 
@@ -302,7 +277,7 @@ const confirmDelete = () => {
           <div>
             <span class="text-[11px] text-base-content/60 font-semibold block uppercase">Administrator</span>
             <span class="text-xl font-black text-info">
-              {{ userList.filter((u) => u.role === 'ADMIN').length }} Admin
+              {{ userList.filter((u) => ['SUPERADMIN_IT', 'SUPERADMIN', 'ADMIN_UTAMA', 'ADMIN'].includes(u.role)).length }} Admin
             </span>
           </div>
         </div>
@@ -357,6 +332,7 @@ const confirmDelete = () => {
           <BaseTable
             :columns="columns"
             :items="filteredUserList"
+            :loading="loading"
             paginated
             :page-size="10"
             :page-size-options="[5, 10, 20]"
@@ -371,7 +347,7 @@ const confirmDelete = () => {
             <!-- Custom Cell Role Badge -->
             <template #cell-role_label="{ value, item }">
               <BaseBadge
-                :variant="item.role === 'ADMIN' ? 'primary' : item.role === 'PENGASUH' ? 'accent' : item.role === 'PETUGAS_PSB' ? 'info' : 'neutral'"
+                :variant="['SUPERADMIN_IT', 'SUPERADMIN', 'ADMIN_UTAMA', 'ADMIN'].includes(item.role) ? 'primary' : item.role === 'PENGASUH' ? 'accent' : item.role === 'PETUGAS_PSB' ? 'info' : 'neutral'"
                 size="sm"
               >
                 {{ value }}
@@ -386,44 +362,28 @@ const confirmDelete = () => {
             </template>
 
             <!-- Actions Slot: Ubah & Hapus -->
-            <template #actions="{ item, index }">
-              <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
-                <button
-                  tabindex="0"
-                  type="button"
-                  class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
-                  title="Menu Aksi Pengguna"
-                >
-                  <span class="leading-none select-none">Aksi</span>
-                  <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
-                </button>
-                <ul
-                  tabindex="0"
-                  class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-44 border border-base-200 text-xs space-y-0.5 my-1"
-                >
-                  <li>
-                    <button
-                      type="button"
-                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                      @click="handleOpenEdit(item)"
-                    >
-                      <Edit class="w-4 h-4 text-warning shrink-0" />
-                      <span>Edit User</span>
-                    </button>
-                  </li>
-                  <li class="border-t border-base-200 my-1"></li>
-                  <li>
-                    <button
-                      type="button"
-                      class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
-                      @click.stop="promptDelete(item)"
-                    >
-                      <Trash2 class="w-4 h-4 text-error shrink-0" />
-                      <span>Hapus User</span>
-                    </button>
-                  </li>
-                </ul>
-              </div>
+            <template #actions="{ item }">
+              <BaseActionMenu label="Aksi" :menu-width="180">
+                <template #default="{ close }">
+                  <button
+                    type="button"
+                    class="w-full flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                    @click="handleOpenEdit(item); close()"
+                  >
+                    <Edit class="w-4 h-4 text-warning shrink-0" />
+                    <span>Edit User</span>
+                  </button>
+                  <div class="border-t border-base-200 my-1"></div>
+                  <button
+                    type="button"
+                    class="w-full flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                    @click="promptDelete(item); close()"
+                  >
+                    <Trash2 class="w-4 h-4 text-error shrink-0" />
+                    <span>Hapus User</span>
+                  </button>
+                </template>
+              </BaseActionMenu>
             </template>
           </BaseTable>
         </div>

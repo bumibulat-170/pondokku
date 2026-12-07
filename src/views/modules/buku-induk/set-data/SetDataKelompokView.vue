@@ -9,6 +9,7 @@ import {
   BaseInput,
   BaseSelect,
   BaseModal,
+  BaseActionMenu,
 } from '@/components/base'
 import {
   Layers,
@@ -34,16 +35,30 @@ import { bukuIndukService } from '@/services/bukuIndukService'
 
 const router = useRouter()
 
-const kelompokList = ref([
-  { id: 'kp-01', tipe: 'ASRAMA', nama_kelompok: 'Komplek Al-Fattah / Kamar A.01', gedung: 'Asrama Putra Al-Fattah Lt. 1', pembina: 'Ustadz Zainal Abidin, S.Ag.', kapasitas: 12, terisi: 2 },
-  { id: 'kp-02', tipe: 'ASRAMA', nama_kelompok: 'Komplek Al-Fattah / Kamar A.02', gedung: 'Asrama Putra Al-Fattah Lt. 1', pembina: 'Ustadz Zainal Abidin, S.Ag.', kapasitas: 12, terisi: 1 },
-  { id: 'kp-03', tipe: 'ASRAMA', nama_kelompok: 'Komplek Al-Ghazali / Kamar B.01', gedung: 'Asrama Putra Al-Ghazali Lt. 1', pembina: 'Ustadz Hasan Basri, Lc.', kapasitas: 12, terisi: 2 },
-  { id: 'kp-04', tipe: 'ASRAMA', nama_kelompok: 'Komplek Al-Ghazali / Kamar B.02', gedung: 'Asrama Putra Al-Ghazali Lt. 2', pembina: 'Ustadz Hasan Basri, Lc.', kapasitas: 12, terisi: 2 },
-  { id: 'kp-05', tipe: 'ASRAMA', nama_kelompok: 'Komplek Khadijah / Kamar D.01', gedung: 'Asrama Putri Khadijah Lt. 1', pembina: 'Ustadzah Fatimah, M.Pd.', kapasitas: 12, terisi: 2 },
-  { id: 'kp-06', tipe: 'ASRAMA', nama_kelompok: 'Komplek Khadijah / Kamar D.02', gedung: 'Asrama Putri Khadijah Lt. 2', pembina: 'Ustadzah Fatimah, M.Pd.', kapasitas: 12, terisi: 2 },
-  { id: 'kp-07', tipe: 'ASRAMA', nama_kelompok: 'Komplek Aisyah / Kamar E.01', gedung: 'Asrama Putri Aisyah Lt. 1', pembina: 'Ustadzah Aminah, S.Pd.I.', kapasitas: 12, terisi: 1 },
-  { id: 'kp-08', tipe: 'ASRAMA', nama_kelompok: 'Komplek Aisyah / Kamar E.02', gedung: 'Asrama Putri Aisyah Lt. 2', pembina: 'Ustadzah Aminah, S.Pd.I.', kapasitas: 12, terisi: 1 },
-])
+const kelompokList = ref([])
+const loading = ref(false)
+
+const mapKamarToKelompok = (k) => ({
+  id: k.id,
+  tipe: 'ASRAMA',
+  nama_kelompok: k.nama_kamar,
+  gedung: k.gedung || k.komplek_gedung || '-',
+  pembina: k.musyrif || '-',
+  kapasitas: k.kuota || k.kapasitas || 12,
+  terisi: k.terisi || 0,
+})
+
+const loadKelompokList = async () => {
+  loading.value = true
+  try {
+    const res = await bukuIndukService.getAllKamar()
+    kelompokList.value = (res.data || []).map(mapKamarToKelompok)
+  } catch (err) {
+    console.error('Gagal memuat kelompok kamar:', err)
+  } finally {
+    loading.value = false
+  }
+}
 
 // View Mode: 'list' | 'form' | 'roster'
 const viewMode = ref('list')
@@ -124,31 +139,32 @@ const handleCancel = () => {
 }
 
 const isSubmitting = ref(false)
-const handleSaveKelompok = () => {
+const handleSaveKelompok = async () => {
   if (!form.value.nama_kelompok) return
   isSubmitting.value = true
 
-  setTimeout(() => {
+  const payload = {
+    nama_kamar: form.value.nama_kelompok,
+    komplek_gedung: form.value.gedung || 'Komplek Utama',
+    musyrif: form.value.pembina,
+    kapasitas: form.value.kapasitas,
+  }
+
+  try {
     if (isEdit.value && currentEditId.value) {
-      const idx = kelompokList.value.findIndex((k) => k.id === currentEditId.value)
-      if (idx !== -1) {
-        kelompokList.value[idx] = {
-          ...kelompokList.value[idx],
-          ...form.value,
-        }
-        showNotification(`Kelompok kamar "${form.value.nama_kelompok}" berhasil diperbarui.`)
-      }
+      await bukuIndukService.updateKamar(currentEditId.value, payload)
+      showNotification(`Kelompok kamar "${form.value.nama_kelompok}" berhasil diperbarui.`)
     } else {
-      kelompokList.value.push({
-        id: `kp-${Date.now()}`,
-        ...form.value,
-        terisi: 0,
-      })
+      await bukuIndukService.createKamar(payload)
       showNotification(`Kelompok kamar "${form.value.nama_kelompok}" berhasil ditambahkan.`)
     }
-    isSubmitting.value = false
+    await loadKelompokList()
     viewMode.value = 'list'
-  }, 250)
+  } catch (err) {
+    showNotification(err.message || 'Gagal menyimpan kelompok kamar.')
+  } finally {
+    isSubmitting.value = false
+  }
 }
 
 // Delete Confirmation Modal
@@ -162,13 +178,19 @@ const cancelDelete = () => {
   isDeleteModalOpen.value = false
 }
 
-const confirmDelete = () => {
+const confirmDelete = async () => {
   if (!itemToDelete.value) return
   const deletedName = itemToDelete.value.nama_kelompok
-  kelompokList.value = kelompokList.value.filter((k) => k.id !== itemToDelete.value.id)
-  showNotification(`Kelompok kamar "${deletedName}" berhasil dihapus.`)
-  itemToDelete.value = null
-  isDeleteModalOpen.value = false
+  try {
+    await bukuIndukService.deleteKamar(itemToDelete.value.id)
+    showNotification(`Kelompok kamar "${deletedName}" berhasil dihapus.`)
+    await loadKelompokList()
+  } catch (err) {
+    showNotification(err.message || 'Gagal menghapus kelompok kamar.')
+  } finally {
+    itemToDelete.value = null
+    isDeleteModalOpen.value = false
+  }
 }
 
 // Roster santri kamar integration
@@ -295,8 +317,8 @@ const handleSaveSantriToKelompok = async () => {
   try {
     for (const santriId of selectedSantriIds.value) {
       await bukuIndukService.update(santriId, {
-        kamar_pondok: selectedKelompok.value.nama_kelompok,
-        status_mondok: 'Mondok (Santri Mukim)',
+        kamar_id: selectedKelompok.value.id,
+        status_mondok: 'MUKIM',
       })
     }
 
@@ -305,6 +327,7 @@ const handleSaveSantriToKelompok = async () => {
     )
     isAddSantriModalOpen.value = false
     selectedSantriIds.value = []
+    await loadKelompokList()
     await loadKelompokRoster(selectedKelompok.value.nama_kelompok)
   } catch (err) {
     console.error('Gagal menambahkan santri ke kamar:', err)
@@ -318,30 +341,20 @@ const removeSantriFromKelompok = async (santri) => {
   if (!selectedKelompok.value) return
   try {
     await bukuIndukService.update(santri.id, {
-      kamar_pondok: '- (Santri Kalong)',
-      status_mondok: 'Non-Mukim (Santri Kalong)',
+      kamar_id: null,
+      status_mondok: 'NON_MUKIM',
     })
     showNotification(`Santri "${santri.nama_lengkap}" berhasil dilepas dari "${selectedKelompok.value.nama_kelompok}".`)
+    await loadKelompokList()
     await loadKelompokRoster(selectedKelompok.value.nama_kelompok)
   } catch (err) {
     console.error('Gagal melepas santri dari kamar:', err)
   }
 }
 
-// Initial count sync
+// Muat data kamar nyata dari Neon PostgreSQL
 onMounted(async () => {
-  try {
-    const res = await bukuIndukService.getAll()
-    const allSantri = res.data || []
-    kelompokList.value.forEach((k) => {
-      const count = allSantri.filter((s) => s.kamar_pondok === k.nama_kelompok).length
-      if (count > 0) {
-        k.terisi = count
-      }
-    })
-  } catch (err) {
-    console.error('Initial sync:', err)
-  }
+  await loadKelompokList()
 })
 </script>
 
@@ -412,7 +425,7 @@ onMounted(async () => {
         </div>
         <div class="p-4 rounded-2xl bg-base-100 border border-base-300 shadow-sm">
           <span class="text-xs text-base-content/60">Komplek Gedung</span>
-          <p class="text-2xl font-black text-secondary mt-1">4 Komplek Asrama</p>
+          <p class="text-2xl font-black text-secondary mt-1">{{ new Set(kelompokList.map((k) => k.gedung).filter(Boolean)).size }} Komplek Asrama</p>
         </div>
       </div>
 
@@ -424,6 +437,7 @@ onMounted(async () => {
         <BaseTable
           :columns="columns"
           :items="kelompokList"
+          :loading="loading"
           paginated
           :page-size="10"
           :page-size-options="[5, 10, 20]"
@@ -461,54 +475,36 @@ onMounted(async () => {
           </template>
 
           <!-- Actions Slot: Kelola Santri, Ubah, Hapus -->
-          <template #actions="{ item, index }">
-            <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
-              <button
-                tabindex="0"
-                type="button"
-                class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
-                title="Menu Aksi Kelompok"
-              >
-                <span class="leading-none select-none">Aksi</span>
-                <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
-              </button>
-              <ul
-                tabindex="0"
-                class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-48 border border-base-200 text-xs space-y-0.5 my-1"
-              >
-                <li>
-                  <button
-                    type="button"
-                    class="flex items-center gap-3 py-2 px-3 font-medium text-primary hover:bg-primary/10 rounded-xl transition-colors"
-                    @click="openRosterKelompok(item)"
-                  >
-                    <Users class="w-4 h-4 text-primary shrink-0" />
-                    <span>Kelola Santri</span>
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                    @click="handleOpenEdit(item)"
-                  >
-                    <Edit class="w-4 h-4 text-warning shrink-0" />
-                    <span>Edit Kelompok</span>
-                  </button>
-                </li>
-                <li class="border-t border-base-200 my-1"></li>
-                <li>
-                  <button
-                    type="button"
-                    class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
-                    @click.stop="promptDelete(item)"
-                  >
-                    <Trash2 class="w-4 h-4 text-error shrink-0" />
-                    <span>Hapus Kelompok</span>
-                  </button>
-                </li>
-              </ul>
-            </div>
+          <template #actions="{ item }">
+            <BaseActionMenu label="Aksi" :menu-width="190">
+              <template #default="{ close }">
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-3 py-2 px-3 font-medium text-primary hover:bg-primary/10 rounded-xl transition-colors"
+                  @click="openRosterKelompok(item); close()"
+                >
+                  <Users class="w-4 h-4 text-primary shrink-0" />
+                  <span>Kelola Santri</span>
+                </button>
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                  @click="handleOpenEdit(item); close()"
+                >
+                  <Edit class="w-4 h-4 text-warning shrink-0" />
+                  <span>Edit Kelompok</span>
+                </button>
+                <div class="border-t border-base-200 my-1"></div>
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                  @click="promptDelete(item); close()"
+                >
+                  <Trash2 class="w-4 h-4 text-error shrink-0" />
+                  <span>Hapus Kelompok</span>
+                </button>
+              </template>
+            </BaseActionMenu>
           </template>
         </BaseTable>
       </BaseCard>
@@ -734,44 +730,28 @@ onMounted(async () => {
           </template>
 
           <!-- Table Actions: Detail & Lepas dari Kamar -->
-          <template #actions="{ item, index }">
-            <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
-              <button
-                tabindex="0"
-                type="button"
-                class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
-                title="Menu Aksi Santri"
-              >
-                <span class="leading-none select-none">Aksi</span>
-                <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
-              </button>
-              <ul
-                tabindex="0"
-                class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-48 border border-base-200 text-xs space-y-0.5 my-1"
-              >
-                <li>
-                  <button
-                    type="button"
-                    class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                    @click="router.push(`/modules/buku-induk/data-pokok/detail/${item.id}`)"
-                  >
-                    <Eye class="w-4 h-4 text-primary shrink-0" />
-                    <span>Detail Santri</span>
-                  </button>
-                </li>
-                <li class="border-t border-base-200 my-1"></li>
-                <li>
-                  <button
-                    type="button"
-                    class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
-                    @click="removeSantriFromKelompok(item)"
-                  >
-                    <UserX class="w-4 h-4 text-error shrink-0" />
-                    <span>Keluarkan Santri</span>
-                  </button>
-                </li>
-              </ul>
-            </div>
+          <template #actions="{ item }">
+            <BaseActionMenu label="Aksi" :menu-width="190">
+              <template #default="{ close }">
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                  @click="router.push(`/modules/buku-induk/data-pokok/detail/${item.id}`); close()"
+                >
+                  <Eye class="w-4 h-4 text-primary shrink-0" />
+                  <span>Detail Santri</span>
+                </button>
+                <div class="border-t border-base-200 my-1"></div>
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                  @click="removeSantriFromKelompok(item); close()"
+                >
+                  <UserX class="w-4 h-4 text-error shrink-0" />
+                  <span>Keluarkan Santri</span>
+                </button>
+              </template>
+            </BaseActionMenu>
           </template>
         </BaseTable>
       </BaseCard>

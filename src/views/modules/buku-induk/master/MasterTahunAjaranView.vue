@@ -1,5 +1,6 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { bukuIndukService } from '@/services/bukuIndukService'
 import {
   BaseCard,
   BaseButton,
@@ -8,6 +9,7 @@ import {
   BaseInput,
   BaseSelect,
   BaseModal,
+  BaseActionMenu,
 } from '@/components/base'
 import {
   CalendarCheck,
@@ -23,12 +25,25 @@ import {
   Save,
 } from 'lucide-vue-next'
 
-const tahunList = ref([
-  { id: 'th-01', tahun: '2026/2027', semester: 'Ganjil', tanggal_mulai: '15 Juli 2026', tanggal_selesai: '20 Desember 2026', status: 'AKTIF' },
-  { id: 'th-02', tahun: '2025/2026', semester: 'Genap', tanggal_mulai: '05 Januari 2026', tanggal_selesai: '25 Juni 2026', status: 'SELESAI' },
-  { id: 'th-03', tahun: '2025/2026', semester: 'Ganjil', tanggal_mulai: '16 Juli 2025', tanggal_selesai: '22 Desember 2025', status: 'SELESAI' },
-  { id: 'th-04', tahun: '2024/2025', semester: 'Genap', tanggal_mulai: '06 Januari 2025', tanggal_selesai: '24 Juni 2025', status: 'SELESAI' },
-])
+const tahunList = ref([])
+const loading = ref(false)
+const activePeriode = computed(() => tahunList.value.find((t) => t.status === 'AKTIF') || null)
+
+const loadTahunAjaran = async () => {
+  loading.value = true
+  try {
+    const res = await bukuIndukService.getAllTahunAjaran()
+    tahunList.value = res.data || []
+  } catch (err) {
+    console.error('Gagal memuat tahun ajaran:', err)
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => {
+  loadTahunAjaran()
+})
 
 // View Mode: 'list' | 'form'
 const viewMode = ref('list')
@@ -100,8 +115,8 @@ const handleOpenEdit = (item) => {
   form.value = {
     tahun: item.tahun,
     semester: item.semester,
-    tanggal_mulai: item.tanggal_mulai,
-    tanggal_selesai: item.tanggal_selesai,
+    tanggal_mulai: item.tanggal_mulai_iso || item.tanggal_mulai,
+    tanggal_selesai: item.tanggal_selesai_iso || item.tanggal_selesai,
     status: item.status,
   }
   viewMode.value = 'form'
@@ -117,37 +132,35 @@ const handleCancel = () => {
 }
 
 const isSubmitting = ref(false)
-const handleSaveTahun = () => {
+const handleSaveTahun = async () => {
   if (!form.value.tahun) return
   isSubmitting.value = true
 
-  setTimeout(() => {
+  try {
     if (isEdit.value && currentEditId.value) {
-      const idx = tahunList.value.findIndex((t) => t.id === currentEditId.value)
-      if (idx !== -1) {
-        tahunList.value[idx] = {
-          ...tahunList.value[idx],
-          ...form.value,
-        }
-        showNotification(`Tahun ajaran "${form.value.tahun}" berhasil diperbarui.`)
-      }
+      await bukuIndukService.updateTahunAjaran(currentEditId.value, form.value)
+      showNotification(`Tahun ajaran "${form.value.tahun}" berhasil diperbarui.`)
     } else {
-      tahunList.value.unshift({
-        id: `th-${Date.now()}`,
-        ...form.value,
-      })
+      await bukuIndukService.createTahunAjaran(form.value)
       showNotification(`Tahun ajaran "${form.value.tahun}" berhasil ditambahkan.`)
     }
-    isSubmitting.value = false
+    await loadTahunAjaran()
     viewMode.value = 'list'
-  }, 250)
+  } catch (err) {
+    showNotification(err.message || 'Gagal menyimpan tahun ajaran.')
+  } finally {
+    isSubmitting.value = false
+  }
 }
 
-const setActiveTahun = (item) => {
-  tahunList.value.forEach((t) => {
-    t.status = t.id === item.id ? 'AKTIF' : 'SELESAI'
-  })
-  showNotification(`Tahun ajaran "${item.tahun}" ditetapkan sebagai periode aktif berjalan.`)
+const setActiveTahun = async (item) => {
+  try {
+    await bukuIndukService.updateTahunAjaran(item.id, { status: 'AKTIF' })
+    showNotification(`Tahun ajaran "${item.tahun}" ditetapkan sebagai periode aktif berjalan.`)
+    await loadTahunAjaran()
+  } catch (err) {
+    showNotification(err.message || 'Gagal mengaktifkan tahun ajaran.')
+  }
 }
 
 // Delete Confirmation Modal
@@ -162,13 +175,19 @@ const cancelDelete = () => {
   isDeleteModalOpen.value = false
 }
 
-const confirmDelete = () => {
+const confirmDelete = async () => {
   if (!itemToDelete.value) return
   const deletedYear = itemToDelete.value.tahun
-  tahunList.value = tahunList.value.filter((t) => t.id !== itemToDelete.value.id)
-  showNotification(`Periode "${deletedYear}" berhasil dihapus.`)
-  itemToDelete.value = null
-  isDeleteModalOpen.value = false
+  try {
+    await bukuIndukService.deleteTahunAjaran(itemToDelete.value.id)
+    showNotification(`Periode "${deletedYear}" berhasil dihapus.`)
+    await loadTahunAjaran()
+  } catch (err) {
+    showNotification(err.message || 'Gagal menghapus tahun ajaran.')
+  } finally {
+    itemToDelete.value = null
+    isDeleteModalOpen.value = false
+  }
 }
 </script>
 
@@ -226,10 +245,14 @@ const confirmDelete = () => {
           </div>
           <div>
             <span class="text-xs text-base-content/60 font-semibold block uppercase tracking-wider">Periode Aktif Saat Ini</span>
-            <span class="text-xl sm:text-2xl font-black text-base-content">Tahun Ajaran 2026/2027 (Semester Ganjil)</span>
+            <span class="text-xl sm:text-2xl font-black text-base-content">
+              {{ activePeriode ? `Tahun Ajaran ${activePeriode.tahun} (Semester ${activePeriode.semester})` : 'Belum ada tahun ajaran aktif' }}
+            </span>
           </div>
         </div>
-        <BaseBadge variant="info" size="sm">SEDANG BERJALAN</BaseBadge>
+        <BaseBadge :variant="activePeriode ? 'info' : 'neutral'" size="sm">
+          {{ activePeriode ? 'SEDANG BERJALAN' : 'BELUM DIATUR' }}
+        </BaseBadge>
       </div>
 
       <!-- Table Card -->
@@ -238,6 +261,7 @@ const confirmDelete = () => {
           <BaseTable
             :columns="columns"
             :items="tahunList"
+            :loading="loading"
           >
             <template #cell-status="{ value }">
               <BaseBadge
@@ -249,54 +273,37 @@ const confirmDelete = () => {
             </template>
 
             <!-- Actions Slot: Jadikan Aktif, Ubah, Hapus -->
-            <template #actions="{ item, index }">
-              <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
-                <button
-                  tabindex="0"
-                  type="button"
-                  class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
-                  title="Menu Aksi Periode"
-                >
-                  <span class="leading-none select-none">Aksi</span>
-                  <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
-                </button>
-                <ul
-                  tabindex="0"
-                  class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-48 border border-base-200 text-xs space-y-0.5 my-1"
-                >
-                  <li v-if="item.status !== 'AKTIF'">
-                    <button
-                      type="button"
-                      class="flex items-center gap-3 py-2 px-3 font-medium text-success hover:bg-success/10 rounded-xl transition-colors"
-                      @click="setActiveTahun(item)"
-                    >
-                      <CheckCircle2 class="w-4 h-4 text-success shrink-0" />
-                      <span>Set Aktif</span>
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                      @click="handleOpenEdit(item)"
-                    >
-                      <Edit class="w-4 h-4 text-warning shrink-0" />
-                      <span>Edit Periode</span>
-                    </button>
-                  </li>
-                  <li class="border-t border-base-200 my-1"></li>
-                  <li>
-                    <button
-                      type="button"
-                      class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
-                      @click.stop="promptDelete(item)"
-                    >
-                      <Trash2 class="w-4 h-4 text-error shrink-0" />
-                      <span>Hapus Periode</span>
-                    </button>
-                  </li>
-                </ul>
-              </div>
+            <template #actions="{ item }">
+              <BaseActionMenu label="Aksi" :menu-width="190">
+                <template #default="{ close }">
+                  <button
+                    v-if="item.status !== 'AKTIF'"
+                    type="button"
+                    class="w-full flex items-center gap-3 py-2 px-3 font-medium text-success hover:bg-success/10 rounded-xl transition-colors"
+                    @click="setActiveTahun(item); close()"
+                  >
+                    <CheckCircle2 class="w-4 h-4 text-success shrink-0" />
+                    <span>Set Aktif</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="w-full flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                    @click="handleOpenEdit(item); close()"
+                  >
+                    <Edit class="w-4 h-4 text-warning shrink-0" />
+                    <span>Edit Periode</span>
+                  </button>
+                  <div class="border-t border-base-200 my-1"></div>
+                  <button
+                    type="button"
+                    class="w-full flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                    @click="promptDelete(item); close()"
+                  >
+                    <Trash2 class="w-4 h-4 text-error shrink-0" />
+                    <span>Hapus Periode</span>
+                  </button>
+                </template>
+              </BaseActionMenu>
             </template>
           </BaseTable>
         </div>

@@ -1,5 +1,25 @@
+import api from '@/services/api'
 import absensiMock from '@/mocks/absensi.json'
 import { bukuIndukService } from '@/services/bukuIndukService'
+
+const USE_LIVE_API = import.meta.env.VITE_ENABLE_MOCK === 'false'
+
+const unwrapApiError = (err, fallbackMsg = 'Terjadi kesalahan saat berkomunikasi dengan server.') => {
+  throw err.response?.data || {
+    status: 'error',
+    code: err.response?.status || 500,
+    message: err.customMessage || err.message || fallbackMsg,
+  }
+}
+
+const requestLive = async (fn, fallbackMsg) => {
+  try {
+    const res = await fn()
+    return res.data
+  } catch (err) {
+    unwrapApiError(err, fallbackMsg)
+  }
+}
 
 const KEYS = {
   MAPEL: 'absensi_master_mapel_v2',
@@ -38,17 +58,17 @@ const saveStorage = (key, value) => {
   }
 }
 
-let localMapel = loadStorage(KEYS.MAPEL, absensiMock.data.masterMapel || [])
-let localKelas = loadStorage(KEYS.KELAS, absensiMock.data.masterKelasMadin || [])
-let localKelompok = loadStorage(KEYS.KELOMPOK, absensiMock.data.masterKelompokBelajar || [])
-let localJadwalPelajaran = loadStorage(KEYS.JADWAL_PELAJARAN, absensiMock.data.jadwalPelajaran || [])
-let localJadwalNgaji = loadStorage(KEYS.JADWAL_NGAJI, absensiMock.data.jadwalNgaji || [])
-let localJadwalSholat = loadStorage(KEYS.JADWAL_SHOLAT, absensiMock.data.jadwalSholat || [])
-let localSheetMadin = loadStorage(KEYS.SHEET_MADIN, {})
-let localScanSholat = loadStorage(KEYS.SCAN_SHOLAT, absensiMock.data.logScanSholat || [])
-let localSheetNgaji = loadStorage(KEYS.SHEET_NGAJI, {})
-let localPerizinan = loadStorage(KEYS.PERIZINAN, absensiMock.data.perizinanSantri || [])
-let localPengaturan = loadStorage(KEYS.PENGATURAN, absensiMock.data.pengaturanPresensi || {})
+let localMapel = USE_LIVE_API ? [] : loadStorage(KEYS.MAPEL, absensiMock.data.masterMapel || [])
+let localKelas = USE_LIVE_API ? [] : loadStorage(KEYS.KELAS, absensiMock.data.masterKelasMadin || [])
+let localKelompok = USE_LIVE_API ? [] : loadStorage(KEYS.KELOMPOK, absensiMock.data.masterKelompokBelajar || [])
+let localJadwalPelajaran = USE_LIVE_API ? [] : loadStorage(KEYS.JADWAL_PELAJARAN, absensiMock.data.jadwalPelajaran || [])
+let localJadwalNgaji = USE_LIVE_API ? [] : loadStorage(KEYS.JADWAL_NGAJI, absensiMock.data.jadwalNgaji || [])
+let localJadwalSholat = USE_LIVE_API ? [] : loadStorage(KEYS.JADWAL_SHOLAT, absensiMock.data.jadwalSholat || [])
+let localSheetMadin = USE_LIVE_API ? {} : loadStorage(KEYS.SHEET_MADIN, {})
+let localScanSholat = USE_LIVE_API ? [] : loadStorage(KEYS.SCAN_SHOLAT, absensiMock.data.logScanSholat || [])
+let localSheetNgaji = USE_LIVE_API ? {} : loadStorage(KEYS.SHEET_NGAJI, {})
+let localPerizinan = USE_LIVE_API ? [] : loadStorage(KEYS.PERIZINAN, absensiMock.data.perizinanSantri || [])
+let localPengaturan = USE_LIVE_API ? {} : loadStorage(KEYS.PENGATURAN, absensiMock.data.pengaturanPresensi || {})
 
 const DEFAULT_USERS_ABSENSI = [
   {
@@ -170,7 +190,7 @@ const DEFAULT_USERS_ABSENSI = [
   },
 ]
 
-let localUsers = loadStorage(KEYS.USERS, DEFAULT_USERS_ABSENSI)
+let localUsers = USE_LIVE_API ? [] : loadStorage(KEYS.USERS, DEFAULT_USERS_ABSENSI)
 
 export const absensiService = {
   // Konektor langsung ke Buku Induk
@@ -200,6 +220,9 @@ export const absensiService = {
 
   // Ringkasan Dashboard
   async getDashboardSummary() {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.get('/absensi/dashboard'), 'Gagal memuat ringkasan dashboard absensi.')
+    }
     return new Promise((resolve) => {
       setTimeout(async () => {
         const santriRes = await bukuIndukService.getAll({ status: 'AKTIF' })
@@ -251,6 +274,12 @@ export const absensiService = {
 
   // 1. ABSEN MADIN (Guru Pengampu per Mata Pelajaran & Kelas Madin)
   async getAbsenMadinSheet({ tanggal, hari, jam_ke, kelas_madin }) {
+    if (USE_LIVE_API) {
+      return requestLive(
+        () => api.get('/absensi/madin/sheet', { params: { tanggal, hari, jam_ke, kelas_madin } }),
+        'Gagal memuat lembar presensi madin.'
+      )
+    }
     return new Promise((resolve) => {
       setTimeout(async () => {
         const resSantri = await bukuIndukService.getAll({
@@ -321,6 +350,22 @@ export const absensiService = {
   },
 
   async saveAbsenMadinSheet({ tanggal, hari, jam_ke, kelas_madin, mapel, guru_pengampu, materi_pokok, records }) {
+    if (USE_LIVE_API) {
+      return requestLive(
+        () =>
+          api.post('/absensi/madin/sheet', {
+            tanggal,
+            hari,
+            jam_ke,
+            kelas_madin,
+            mapel,
+            guru_pengampu,
+            materi_pokok,
+            records,
+          }),
+        'Gagal menyimpan lembar presensi madin.'
+      )
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         const sheetKey = `${tanggal}__${jam_ke}__${kelas_madin}`
@@ -348,6 +393,12 @@ export const absensiService = {
 
   // 2. ABSEN SHOLAT (Subuh, Maghrib, Isya' via Scan QR KTS)
   async getAbsenSholatSession({ tanggal, waktu_sholat = 'SUBUH' }) {
+    if (USE_LIVE_API) {
+      return requestLive(
+        () => api.get('/absensi/sholat/session', { params: { tanggal, waktu_sholat } }),
+        'Gagal memuat sesi presensi sholat.'
+      )
+    }
     return new Promise((resolve) => {
       setTimeout(async () => {
         const resSantri = await bukuIndukService.getAll({ status: 'AKTIF' })
@@ -393,6 +444,12 @@ export const absensiService = {
   },
 
   async scanQrKtsSholat({ query, tanggal, waktu_sholat, pengurus, pos_perangkat }) {
+    if (USE_LIVE_API) {
+      return requestLive(
+        () => api.post('/absensi/sholat/scan', { query, tanggal, waktu_sholat, pengurus, pos_perangkat }),
+        'Gagal memindai QR KTS sholat.'
+      )
+    }
     return new Promise((resolve, reject) => {
       setTimeout(async () => {
         const cleanQuery = String(query || '').trim().toUpperCase()
@@ -481,6 +538,12 @@ export const absensiService = {
   },
 
   async updateStatusSholatManual({ tanggal, waktu_sholat, santri, status, pengurus, catatan }) {
+    if (USE_LIVE_API) {
+      return requestLive(
+        () => api.post('/absensi/sholat/manual', { tanggal, waktu_sholat, santri, status, pengurus, catatan }),
+        'Gagal memperbarui status presensi sholat.'
+      )
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         const existingIdx = localScanSholat.findIndex(
@@ -531,6 +594,12 @@ export const absensiService = {
 
   // 3. ABSEN NGAJI (Hanya Ngaji Subuh & Ngaji Sore, Peserta & Pengampu Terpilih)
   async getAbsenNgajiSheet({ tanggal, waktu_sesi, kelompok_belajar }) {
+    if (USE_LIVE_API) {
+      return requestLive(
+        () => api.get('/absensi/ngaji/sheet', { params: { tanggal, waktu_sesi, kelompok_belajar } }),
+        'Gagal memuat lembar presensi ngaji.'
+      )
+    }
     return new Promise((resolve) => {
       setTimeout(async () => {
         const kelompokObj = localKelompok.find((k) => k.nama === kelompok_belajar) || null
@@ -578,6 +647,20 @@ export const absensiService = {
   },
 
   async saveAbsenNgajiSheet({ tanggal, waktu_sesi, kelompok_belajar, pengampu, materi_harian, records }) {
+    if (USE_LIVE_API) {
+      return requestLive(
+        () =>
+          api.post('/absensi/ngaji/sheet', {
+            tanggal,
+            waktu_sesi,
+            kelompok_belajar,
+            pengampu,
+            materi_harian,
+            records,
+          }),
+        'Gagal menyimpan lembar presensi ngaji.'
+      )
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         const sheetKey = `${tanggal}__${waktu_sesi}__${kelompok_belajar}`
@@ -611,12 +694,18 @@ export const absensiService = {
 
   // MASTER 1: MATA PELAJARAN MADIN
   async getMasterMapel() {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.get('/absensi/master/mapel'), 'Gagal memuat daftar mata pelajaran madin.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => resolve({ status: 'success', code: 200, data: [...localMapel] }), 150)
     })
   },
 
   async saveMasterMapel(payload) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.post('/absensi/master/mapel', payload), 'Gagal menyimpan mata pelajaran madin.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         if (payload.id) {
@@ -632,6 +721,9 @@ export const absensiService = {
   },
 
   async deleteMasterMapel(id) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.delete(`/absensi/master/mapel/${id}`), 'Gagal menghapus mata pelajaran madin.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         localMapel = localMapel.filter((m) => m.id !== id)
@@ -643,6 +735,9 @@ export const absensiService = {
 
   // MASTER 2: KELAS MADIN
   async getMasterKelasMadin() {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.get('/absensi/master/kelas'), 'Gagal memuat daftar kelas madin.')
+    }
     return new Promise((resolve) => {
       setTimeout(async () => {
         const resSantri = await bukuIndukService.getAll({ status: 'AKTIF' })
@@ -660,6 +755,9 @@ export const absensiService = {
   },
 
   async saveMasterKelasMadin(payload) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.post('/absensi/master/kelas', payload), 'Gagal menyimpan kelas madin.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         if (payload.id) {
@@ -675,6 +773,9 @@ export const absensiService = {
   },
 
   async deleteMasterKelasMadin(id) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.delete(`/absensi/master/kelas/${id}`), 'Gagal menghapus kelas madin.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         localKelas = localKelas.filter((k) => k.id !== id)
@@ -686,6 +787,9 @@ export const absensiService = {
 
   // MASTER 3: KELOMPOK BELAJAR / HALAQAH NGAJI
   async getMasterKelompokBelajar() {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.get('/absensi/master/kelompok'), 'Gagal memuat daftar kelompok belajar.')
+    }
     return new Promise((resolve) => {
       setTimeout(async () => {
         const resSantri = await bukuIndukService.getAll({ status: 'AKTIF' })
@@ -707,6 +811,9 @@ export const absensiService = {
   },
 
   async saveMasterKelompokBelajar(payload) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.post('/absensi/master/kelompok', payload), 'Gagal menyimpan kelompok belajar.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         if (payload.id) {
@@ -722,6 +829,9 @@ export const absensiService = {
   },
 
   async deleteMasterKelompokBelajar(id) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.delete(`/absensi/master/kelompok/${id}`), 'Gagal menghapus kelompok belajar.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         localKelompok = localKelompok.filter((k) => k.id !== id)
@@ -733,12 +843,18 @@ export const absensiService = {
 
   // MASTER 4: JADWAL PELAJARAN MADIN
   async getJadwalPelajaran() {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.get('/absensi/jadwal/pelajaran'), 'Gagal memuat jadwal pelajaran madin.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => resolve({ status: 'success', code: 200, data: [...localJadwalPelajaran] }), 150)
     })
   },
 
   async saveJadwalPelajaran(payload) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.post('/absensi/jadwal/pelajaran', payload), 'Gagal menyimpan jadwal pelajaran madin.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         if (payload.id) {
@@ -754,6 +870,9 @@ export const absensiService = {
   },
 
   async deleteJadwalPelajaran(id) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.delete(`/absensi/jadwal/pelajaran/${id}`), 'Gagal menghapus jadwal pelajaran madin.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         localJadwalPelajaran = localJadwalPelajaran.filter((j) => j.id !== id)
@@ -765,12 +884,18 @@ export const absensiService = {
 
   // MASTER 5: JADWAL NGAJI (SUBUH & SORE)
   async getJadwalNgaji() {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.get('/absensi/jadwal/ngaji'), 'Gagal memuat jadwal ngaji.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => resolve({ status: 'success', code: 200, data: [...localJadwalNgaji] }), 150)
     })
   },
 
   async saveJadwalNgaji(payload) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.post('/absensi/jadwal/ngaji', payload), 'Gagal menyimpan jadwal ngaji.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         if (payload.id) {
@@ -786,6 +911,9 @@ export const absensiService = {
   },
 
   async deleteJadwalNgaji(id) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.delete(`/absensi/jadwal/ngaji/${id}`), 'Gagal menghapus jadwal ngaji.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         localJadwalNgaji = localJadwalNgaji.filter((j) => j.id !== id)
@@ -797,12 +925,18 @@ export const absensiService = {
 
   // MASTER 6: JADWAL WAKTU SHOLAT (SUBUH, MAGHRIB, ISYA')
   async getJadwalSholat() {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.get('/absensi/jadwal/sholat'), 'Gagal memuat jadwal waktu sholat.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => resolve({ status: 'success', code: 200, data: [...localJadwalSholat] }), 150)
     })
   },
 
   async saveJadwalSholat(payload) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.post('/absensi/jadwal/sholat', payload), 'Gagal menyimpan jadwal waktu sholat.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         if (payload.id) {
@@ -818,6 +952,9 @@ export const absensiService = {
   },
 
   async deleteJadwalSholat(id) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.delete(`/absensi/jadwal/sholat/${id}`), 'Gagal menghapus jadwal waktu sholat.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         localJadwalSholat = localJadwalSholat.filter((j) => j.id !== id)
@@ -833,6 +970,9 @@ export const absensiService = {
   },
 
   async getPerizinanSantri(params = {}) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.get('/absensi/perizinan', { params }), 'Gagal memuat data perizinan santri.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         let list = [...localPerizinan]
@@ -855,6 +995,9 @@ export const absensiService = {
   },
 
   async createPerizinan(payload) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.post('/absensi/perizinan', payload), 'Gagal menerbitkan surat izin santri.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         const nextNum = String(localPerizinan.length + 91).padStart(3, '0')
@@ -877,6 +1020,12 @@ export const absensiService = {
   },
 
   async updateStatusPerizinan(id, status, keteranganTambahan = '') {
+    if (USE_LIVE_API) {
+      return requestLive(
+        () => api.put(`/absensi/perizinan/${id}/status`, { status, keterangan: keteranganTambahan }),
+        'Gagal memperbarui status izin santri.'
+      )
+    }
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         const idx = localPerizinan.findIndex((i) => i.id === id)
@@ -901,6 +1050,9 @@ export const absensiService = {
   },
 
   async updatePerizinan(id, payload = {}) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.put(`/absensi/perizinan/${id}`, payload), 'Gagal memperbarui data surat izin.')
+    }
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         const idx = localPerizinan.findIndex((i) => i.id === id)
@@ -919,6 +1071,9 @@ export const absensiService = {
   },
 
   async deletePerizinan(id) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.delete(`/absensi/perizinan/${id}`), 'Gagal menghapus surat izin.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         localPerizinan = localPerizinan.filter((i) => i.id !== id)
@@ -937,6 +1092,9 @@ export const absensiService = {
   },
 
   async getRekapitulasiKehadiran(params = {}) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.get('/absensi/rekapitulasi', { params }), 'Gagal memuat rekapitulasi kehadiran.')
+    }
     return new Promise((resolve) => {
       setTimeout(async () => {
         const kategori = params.kategori || 'SEMUA'
@@ -995,6 +1153,9 @@ export const absensiService = {
   },
 
   async getPengaturan() {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.get('/absensi/pengaturan'), 'Gagal memuat pengaturan presensi.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         resolve({
@@ -1025,6 +1186,9 @@ export const absensiService = {
   },
 
   async savePengaturan(config) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.put('/absensi/pengaturan', config), 'Gagal menyimpan pengaturan presensi.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         localPengaturan = { ...localPengaturan, ...config }
@@ -1043,6 +1207,9 @@ export const absensiService = {
   // MANAJEMEN USER PRESENSI (Pengguna & Hak Akses Modul Presensi)
   // ==============================================================
   async getUsersAbsensi(params = {}) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.get('/absensi/users', { params }), 'Gagal memuat daftar user presensi.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         let list = [...localUsers]
@@ -1072,6 +1239,9 @@ export const absensiService = {
   },
 
   async saveUserAbsensi(userPayload) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.post('/absensi/users', userPayload), 'Gagal menyimpan user presensi.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         if (userPayload.id) {
@@ -1107,6 +1277,9 @@ export const absensiService = {
   },
 
   async deleteUserAbsensi(userId) {
+    if (USE_LIVE_API) {
+      return requestLive(() => api.delete(`/absensi/users/${userId}`), 'Gagal menghapus user presensi.')
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         localUsers = localUsers.filter((u) => u.id !== userId)
@@ -1122,6 +1295,12 @@ export const absensiService = {
   },
 
   async resetUserPassword(userId, newPassword = 'password123') {
+    if (USE_LIVE_API) {
+      return requestLive(
+        () => api.post(`/absensi/users/${userId}/reset-password`, { newPassword }),
+        'Gagal mereset kata sandi user presensi.'
+      )
+    }
     return new Promise((resolve) => {
       setTimeout(() => {
         const target = localUsers.find((u) => u.id === userId)

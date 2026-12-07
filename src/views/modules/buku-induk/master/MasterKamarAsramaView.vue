@@ -9,6 +9,7 @@ import {
   BaseInput,
   BaseSelect,
   BaseModal,
+  BaseActionMenu,
 } from '@/components/base'
 import {
   Home,
@@ -37,117 +38,21 @@ import { bukuIndukService } from '@/services/bukuIndukService'
 
 const router = useRouter()
 
-// 12 Master Kamar Asrama Dataset
-const kamarList = ref([
-  {
-    id: 'kmr-01',
-    nama_kamar: 'Komplek Al-Fattah / Kamar A.01',
-    gedung: 'Gedung Asrama Putra Al-Fattah Lt. 1',
-    gender_group: 'PA',
-    musyrif: 'Ustadz Zainal Abidin, S.Ag.',
-    kuota: 12,
-    terisi: 2,
-  },
-  {
-    id: 'kmr-02',
-    nama_kamar: 'Komplek Al-Fattah / Kamar A.02',
-    gedung: 'Gedung Asrama Putra Al-Fattah Lt. 1',
-    gender_group: 'PA',
-    musyrif: 'Ustadz Zainal Abidin, S.Ag.',
-    kuota: 12,
-    terisi: 1,
-  },
-  {
-    id: 'kmr-03',
-    nama_kamar: 'Komplek Al-Ghazali / Kamar B.01',
-    gedung: 'Gedung Asrama Putra Al-Ghazali Lt. 1',
-    gender_group: 'PA',
-    musyrif: 'Ustadz Hasan Basri, Lc.',
-    kuota: 12,
-    terisi: 2,
-  },
-  {
-    id: 'kmr-04',
-    nama_kamar: 'Komplek Al-Ghazali / Kamar B.02',
-    gedung: 'Gedung Asrama Putra Al-Ghazali Lt. 2',
-    gender_group: 'PA',
-    musyrif: 'Ustadz Hasan Basri, Lc.',
-    kuota: 12,
-    terisi: 2,
-  },
-  {
-    id: 'kmr-05',
-    nama_kamar: 'Komplek Ibnu Rusyd / Kamar C.01',
-    gedung: 'Gedung Asrama Putra Ibnu Rusyd Lt. 1',
-    gender_group: 'PA',
-    musyrif: 'Ustadz Nur Hidayat, S.Pd.',
-    kuota: 12,
-    terisi: 1,
-  },
-  {
-    id: 'kmr-06',
-    nama_kamar: 'Komplek Ibnu Sina / Kamar C.02',
-    gedung: 'Gedung Asrama Putra Ibnu Sina Lt. 2',
-    gender_group: 'PA',
-    musyrif: 'Ustadz Nur Hidayat, S.Pd.',
-    kuota: 12,
-    terisi: 2,
-  },
-  {
-    id: 'kmr-07',
-    nama_kamar: 'Komplek Khadijah / Kamar D.01',
-    gedung: 'Gedung Asrama Putri Khadijah Lt. 1',
-    gender_group: 'PI',
-    musyrif: 'Ustadzah Fatimah, M.Pd.',
-    kuota: 12,
-    terisi: 2,
-  },
-  {
-    id: 'kmr-08',
-    nama_kamar: 'Komplek Khadijah / Kamar D.02',
-    gedung: 'Gedung Asrama Putri Khadijah Lt. 2',
-    gender_group: 'PI',
-    musyrif: 'Ustadzah Fatimah, M.Pd.',
-    kuota: 12,
-    terisi: 2,
-  },
-  {
-    id: 'kmr-09',
-    nama_kamar: 'Komplek Aisyah / Kamar E.01',
-    gedung: 'Gedung Asrama Putri Aisyah Lt. 1',
-    gender_group: 'PI',
-    musyrif: 'Ustadzah Aminah, S.Pd.I.',
-    kuota: 12,
-    terisi: 1,
-  },
-  {
-    id: 'kmr-10',
-    nama_kamar: 'Komplek Aisyah / Kamar E.02',
-    gedung: 'Gedung Asrama Putri Aisyah Lt. 2',
-    gender_group: 'PI',
-    musyrif: 'Ustadzah Aminah, S.Pd.I.',
-    kuota: 12,
-    terisi: 1,
-  },
-  {
-    id: 'kmr-11',
-    nama_kamar: 'Komplek Fatimah / Kamar F.01',
-    gedung: 'Gedung Asrama Putri Fatimah Lt. 1',
-    gender_group: 'PI',
-    musyrif: 'Ustadzah Nurul Izzah, S.Si.',
-    kuota: 12,
-    terisi: 2,
-  },
-  {
-    id: 'kmr-12',
-    nama_kamar: 'Komplek Maryam / Kamar F.02',
-    gedung: 'Gedung Asrama Putri Maryam Lt. 2',
-    gender_group: 'PI',
-    musyrif: 'Ustadzah Nurul Izzah, S.Si.',
-    kuota: 12,
-    terisi: 2,
-  },
-])
+// Master Kamar Asrama Dataset (100% Live dari Neon PostgreSQL)
+const kamarList = ref([])
+const loading = ref(false)
+
+const loadKamarList = async () => {
+  loading.value = true
+  try {
+    const res = await bukuIndukService.getAllKamar()
+    kamarList.value = res.data || []
+  } catch (err) {
+    console.error('Gagal memuat daftar kamar asrama:', err)
+  } finally {
+    loading.value = false
+  }
+}
 
 // View Mode: 'list' | 'form' | 'roster'
 const viewMode = ref('list')
@@ -252,31 +157,25 @@ const handleCancelForm = () => {
 }
 
 const isSubmitting = ref(false)
-const handleSaveKamar = () => {
+const handleSaveKamar = async () => {
   if (!form.value.nama_kamar) return
   isSubmitting.value = true
 
-  setTimeout(() => {
+  try {
     if (isEdit.value && currentEditId.value) {
-      const idx = kamarList.value.findIndex((k) => k.id === currentEditId.value)
-      if (idx !== -1) {
-        kamarList.value[idx] = {
-          ...kamarList.value[idx],
-          ...form.value,
-        }
-        showNotification(`Data kamar "${form.value.nama_kamar}" berhasil diperbarui.`)
-      }
+      await bukuIndukService.updateKamar(currentEditId.value, form.value)
+      showNotification(`Data kamar "${form.value.nama_kamar}" berhasil diperbarui.`)
     } else {
-      kamarList.value.push({
-        id: `kmr-${Date.now()}`,
-        ...form.value,
-        terisi: 0,
-      })
+      await bukuIndukService.createKamar(form.value)
       showNotification(`Kamar "${form.value.nama_kamar}" berhasil ditambahkan ke master asrama.`)
     }
-    isSubmitting.value = false
+    await loadKamarList()
     viewMode.value = 'list'
-  }, 250)
+  } catch (err) {
+    showNotification(err.message || 'Gagal menyimpan data kamar asrama.')
+  } finally {
+    isSubmitting.value = false
+  }
 }
 
 // Delete Kamar
@@ -290,13 +189,19 @@ const cancelDelete = () => {
   isDeleteModalOpen.value = false
 }
 
-const confirmDelete = () => {
+const confirmDelete = async () => {
   if (!itemToDelete.value) return
   const deletedName = itemToDelete.value.nama_kamar
-  kamarList.value = kamarList.value.filter((k) => k.id !== itemToDelete.value.id)
-  showNotification(`Kamar "${deletedName}" berhasil dihapus dari master asrama.`)
-  itemToDelete.value = null
-  isDeleteModalOpen.value = false
+  try {
+    await bukuIndukService.deleteKamar(itemToDelete.value.id)
+    showNotification(`Kamar "${deletedName}" berhasil dihapus dari master asrama.`)
+    await loadKamarList()
+  } catch (err) {
+    showNotification(err.message || 'Gagal menghapus kamar asrama.')
+  } finally {
+    itemToDelete.value = null
+    isDeleteModalOpen.value = false
+  }
 }
 
 // Roster santri kamar integration
@@ -430,8 +335,8 @@ const handleSaveSantriToKamar = async () => {
   try {
     for (const santriId of selectedSantriIds.value) {
       await bukuIndukService.update(santriId, {
-        kamar_pondok: selectedKamar.value.nama_kamar,
-        status_mondok: 'Mondok (Santri Mukim)',
+        kamar_id: selectedKamar.value.id,
+        status_mondok: 'MUKIM',
       })
     }
 
@@ -440,6 +345,7 @@ const handleSaveSantriToKamar = async () => {
     )
     isAddSantriModalOpen.value = false
     selectedSantriIds.value = []
+    await loadKamarList()
     await loadKamarRoster(selectedKamar.value.nama_kamar)
   } catch (err) {
     console.error('Gagal menambahkan santri ke kamar:', err)
@@ -454,30 +360,20 @@ const removeSantriFromKamar = async (santri) => {
   if (!selectedKamar.value) return
   try {
     await bukuIndukService.update(santri.id, {
-      kamar_pondok: '- (Santri Kalong)',
-      status_mondok: 'Non-Mukim (Santri Kalong)',
+      kamar_id: null,
+      status_mondok: 'NON_MUKIM',
     })
     showNotification(`Santri "${santri.nama_lengkap}" berhasil dilepas dari "${selectedKamar.value.nama_kamar}".`)
+    await loadKamarList()
     await loadKamarRoster(selectedKamar.value.nama_kamar)
   } catch (err) {
     console.error('Gagal melepas santri dari kamar:', err)
   }
 }
 
-// Synchronize initial room counts on component mount
+// Muat daftar kamar dari Neon PostgreSQL saat halaman dibuka
 onMounted(async () => {
-  try {
-    const res = await bukuIndukService.getAll()
-    const allSantri = res.data || []
-    kamarList.value.forEach((k) => {
-      const count = allSantri.filter((s) => s.kamar_pondok === k.nama_kamar).length
-      if (count > 0) {
-        k.terisi = count
-      }
-    })
-  } catch (err) {
-    console.error('Initial room count sync:', err)
-  }
+  await loadKamarList()
 })
 // Export & Import Handlers for Kamar Asrama
 const handleExportKamar = () => {
@@ -753,54 +649,36 @@ const handleProcessImport = async () => {
           </template>
 
           <!-- Actions Slot: Kelola Santri, Ubah, Hapus -->
-          <template #actions="{ item, index }">
-            <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
-              <button
-                tabindex="0"
-                type="button"
-                class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
-                title="Menu Aksi Kamar"
-              >
-                <span class="leading-none select-none">Aksi</span>
-                <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
-              </button>
-              <ul
-                tabindex="0"
-                class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-48 border border-base-200 text-xs space-y-0.5 my-1"
-              >
-                <li>
-                  <button
-                    type="button"
-                    class="flex items-center gap-3 py-2 px-3 font-medium text-primary hover:bg-primary/10 rounded-xl transition-colors"
-                    @click="openRosterKamar(item)"
-                  >
-                    <Users class="w-4 h-4 text-primary shrink-0" />
-                    <span>Kelola Santri</span>
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                    @click="handleOpenEdit(item)"
-                  >
-                    <Edit class="w-4 h-4 text-warning shrink-0" />
-                    <span>Edit Kamar</span>
-                  </button>
-                </li>
-                <li class="border-t border-base-200 my-1"></li>
-                <li>
-                  <button
-                    type="button"
-                    class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
-                    @click.stop="promptDelete(item)"
-                  >
-                    <Trash2 class="w-4 h-4 text-error shrink-0" />
-                    <span>Hapus Kamar</span>
-                  </button>
-                </li>
-              </ul>
-            </div>
+          <template #actions="{ item }">
+            <BaseActionMenu label="Aksi" :menu-width="190">
+              <template #default="{ close }">
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-3 py-2 px-3 font-medium text-primary hover:bg-primary/10 rounded-xl transition-colors"
+                  @click="openRosterKamar(item); close()"
+                >
+                  <Users class="w-4 h-4 text-primary shrink-0" />
+                  <span>Kelola Santri</span>
+                </button>
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                  @click="handleOpenEdit(item); close()"
+                >
+                  <Edit class="w-4 h-4 text-warning shrink-0" />
+                  <span>Edit Kamar</span>
+                </button>
+                <div class="border-t border-base-200 my-1"></div>
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                  @click="promptDelete(item); close()"
+                >
+                  <Trash2 class="w-4 h-4 text-error shrink-0" />
+                  <span>Hapus Kamar</span>
+                </button>
+              </template>
+            </BaseActionMenu>
           </template>
         </BaseTable>
       </BaseCard>
@@ -1056,44 +934,28 @@ const handleProcessImport = async () => {
           </template>
 
           <!-- Table Actions: Detail & Lepas dari Kamar -->
-          <template #actions="{ item, index }">
-            <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
-              <button
-                tabindex="0"
-                type="button"
-                class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
-                title="Menu Aksi Santri"
-              >
-                <span class="leading-none select-none">Aksi</span>
-                <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
-              </button>
-              <ul
-                tabindex="0"
-                class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-48 border border-base-200 text-xs space-y-0.5 my-1"
-              >
-                <li>
-                  <button
-                    type="button"
-                    class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                    @click="router.push(`/modules/buku-induk/data-pokok/detail/${item.id}`)"
-                  >
-                    <Eye class="w-4 h-4 text-primary shrink-0" />
-                    <span>Detail Santri</span>
-                  </button>
-                </li>
-                <li class="border-t border-base-200 my-1"></li>
-                <li>
-                  <button
-                    type="button"
-                    class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
-                    @click="removeSantriFromKamar(item)"
-                  >
-                    <UserX class="w-4 h-4 text-error shrink-0" />
-                    <span>Keluarkan Santri</span>
-                  </button>
-                </li>
-              </ul>
-            </div>
+          <template #actions="{ item }">
+            <BaseActionMenu label="Aksi" :menu-width="190">
+              <template #default="{ close }">
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                  @click="router.push(`/modules/buku-induk/data-pokok/detail/${item.id}`); close()"
+                >
+                  <Eye class="w-4 h-4 text-primary shrink-0" />
+                  <span>Detail Santri</span>
+                </button>
+                <div class="border-t border-base-200 my-1"></div>
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                  @click="removeSantriFromKamar(item); close()"
+                >
+                  <UserX class="w-4 h-4 text-error shrink-0" />
+                  <span>Keluarkan Santri</span>
+                </button>
+              </template>
+            </BaseActionMenu>
           </template>
         </BaseTable>
       </BaseCard>

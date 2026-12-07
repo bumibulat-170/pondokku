@@ -28,7 +28,7 @@ const mainContentPaddingClass = computed(() => {
       <AppHeader />
 
       <!-- Main Router View Area -->
-      <main class="flex-1 p-3.5 sm:p-5 lg:p-6 xl:p-8 w-full max-w-[1600px] mx-auto">
+      <main class="flex-1 min-w-0 p-3.5 sm:p-5 lg:p-6 xl:p-8 w-full max-w-[1600px] mx-auto">
         <router-view v-slot="{ Component }">
           <transition
             name="page-fade"

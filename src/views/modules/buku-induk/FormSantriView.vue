@@ -104,13 +104,13 @@ const form = reactive({
   sekolah_asal_kategori: 'Lainnya',
   sekolah_asal: '',
   tahun_lulus: '2026',
-  sekolah_tujuan: 'MTs Assa\'adah II',
+  sekolah_tujuan: '',
   kelas_madin: 'Sifir Awal A PA',
   kelas_rombel: 'Sifir Awal A PA',
-  kelompok_belajar: 'Kelompok Sifir Awal (Tahsin & Pegon)',
+  kelompok_belajar: 'Belum Mengikuti Kelompok Ngaji Khusus',
   status_mondok: 'Mondok (Santri Mukim)',
-  kamar_pondok: 'Komplek Al-Fattah / Kamar A.01',
-  tahun_masuk: '2026',
+  kamar_pondok: '',
+  tahun_masuk: String(new Date().getFullYear()),
   status: 'AKTIF',
 
   // Pendaftaran PSB (Penerimaan Santri Baru)

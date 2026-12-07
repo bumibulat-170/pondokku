@@ -10,6 +10,7 @@ import {
   BaseTable,
   BaseBadge,
   BaseModal,
+  BaseActionMenu,
 } from '@/components/base'
 import {
   Users,
@@ -276,7 +277,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-6 min-w-0">
     <!-- Notification Banner -->
     <transition
       enter-active-class="transition duration-300 ease-out"
@@ -358,9 +359,9 @@ onMounted(() => {
 
     <!-- Filter & Search Toolbar Card -->
     <BaseCard>
-      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+      <div class="grid grid-cols-1 sm:grid-cols-6 lg:grid-cols-12 gap-3 items-end">
         <!-- Search Input -->
-        <div class="sm:col-span-4">
+        <div class="sm:col-span-6 lg:col-span-4">
           <BaseInput
             v-model="filters.search"
             label="Pencarian Cepat"
@@ -374,7 +375,7 @@ onMounted(() => {
         </div>
 
         <!-- Filter Kategori Santri -->
-        <div class="sm:col-span-2">
+        <div class="sm:col-span-2 lg:col-span-2">
           <BaseSelect
             v-model="filters.kategori_santri"
             label="Kategori Santri"
@@ -384,7 +385,7 @@ onMounted(() => {
         </div>
 
         <!-- Filter Status -->
-        <div class="sm:col-span-2">
+        <div class="sm:col-span-2 lg:col-span-2">
           <BaseSelect
             v-model="filters.status"
             label="Status Keaktifan"
@@ -394,7 +395,7 @@ onMounted(() => {
         </div>
 
         <!-- Filter Tahun Masuk -->
-        <div class="sm:col-span-2">
+        <div class="sm:col-span-2 lg:col-span-2">
           <BaseSelect
             v-model="filters.tahun_masuk"
             label="Tahun Masuk"
@@ -404,7 +405,7 @@ onMounted(() => {
         </div>
 
         <!-- Apply Button -->
-        <div class="sm:col-span-2 flex gap-2">
+        <div class="sm:col-span-6 lg:col-span-2 flex gap-2">
           <BaseButton
             variant="primary"
             size="md"
@@ -524,72 +525,44 @@ onMounted(() => {
           </template>
 
           <!-- Actions Column Slot -->
-          <template #actions="{ item, index }">
-            <div :class="['dropdown dropdown-end', index >= 3 ? 'dropdown-top' : 'dropdown-bottom']">
-              <button
-                tabindex="0"
-                type="button"
-                class="btn btn-sm btn-outline border-base-300 hover:border-primary hover:bg-primary/10 hover:text-primary rounded-xl font-medium inline-flex items-center justify-center flex-nowrap whitespace-nowrap gap-1.5 px-3 h-8 min-h-[2rem] shadow-2xs transition-all text-xs"
-                title="Menu Aksi Santri"
-              >
-                <span class="leading-none select-none">Aksi</span>
-                <ChevronDown class="w-3.5 h-3.5 shrink-0 opacity-70" />
-              </button>
-              <ul
-                tabindex="0"
-                class="dropdown-content menu z-50 p-1.5 shadow-2xl bg-base-100 rounded-2xl w-44 border border-base-200 text-xs space-y-0.5 my-1"
-              >
-                <!-- Detail -->
-                <li>
-                  <button
-                    type="button"
-                    class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                    @click="handleOpenDetail(item)"
-                  >
-                    <Eye class="w-4 h-4 text-primary shrink-0" />
-                    <span>Detail</span>
-                  </button>
-                </li>
-
-                <!-- Edit -->
-                <li>
-                  <button
-                    type="button"
-                    class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                    @click="handleOpenEdit(item)"
-                  >
-                    <Edit class="w-4 h-4 text-warning shrink-0" />
-                    <span>Edit</span>
-                  </button>
-                </li>
-
-                <!-- Cetak KTS QR -->
-                <li>
-                  <button
-                    type="button"
-                    class="flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
-                    @click="handleOpenKts(item)"
-                  >
-                    <QrCode class="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Cetak KTS (QR)</span>
-                  </button>
-                </li>
-
-                <li class="border-t border-base-200 my-1"></li>
-
-                <!-- Hapus -->
-                <li>
-                  <button
-                    type="button"
-                    class="flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
-                    @click="handlePromptDelete(item)"
-                  >
-                    <Trash2 class="w-4 h-4 text-error shrink-0" />
-                    <span>Hapus</span>
-                  </button>
-                </li>
-              </ul>
-            </div>
+          <template #actions="{ item }">
+            <BaseActionMenu label="Aksi" :menu-width="185">
+              <template #default="{ close }">
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                  @click="handleOpenDetail(item); close()"
+                >
+                  <Eye class="w-4 h-4 text-primary shrink-0" />
+                  <span>Detail</span>
+                </button>
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                  @click="handleOpenEdit(item); close()"
+                >
+                  <Edit class="w-4 h-4 text-warning shrink-0" />
+                  <span>Edit</span>
+                </button>
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-3 py-2 px-3 font-medium text-base-content hover:bg-base-200 rounded-xl transition-colors"
+                  @click="handleOpenKts(item); close()"
+                >
+                  <QrCode class="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>Cetak KTS (QR)</span>
+                </button>
+                <div class="border-t border-base-200 my-1"></div>
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-3 py-2 px-3 font-medium text-error hover:bg-error/10 rounded-xl transition-colors"
+                  @click="handlePromptDelete(item); close()"
+                >
+                  <Trash2 class="w-4 h-4 text-error shrink-0" />
+                  <span>Hapus</span>
+                </button>
+              </template>
+            </BaseActionMenu>
           </template>
         </BaseTable>
       </div>

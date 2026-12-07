@@ -95,7 +95,7 @@ const statusFilterOptions = [
 
 const kelasOptions = computed(() =>
   kelasList.value.map((k) => ({
-    label: `${k.nama} (Wali: ${k.wali_kelas})`,
+    label: k.wali_kelas ? `${k.nama} (Wali: ${k.wali_kelas})` : k.nama,
     value: k.nama,
   }))
 )

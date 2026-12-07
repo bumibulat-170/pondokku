@@ -112,7 +112,7 @@ export const updateUser = async (req, res, next) => {
 
 export const deleteUser = async (req, res, next) => {
   try {
-    await masterService.deleteUser(req.params.id)
+    await masterService.deleteUser(req.params.id, req.user?.id)
     return successResponse(res, 'Akun petugas berhasil dihapus.')
   } catch (err) { next(err) }
 }
